@@ -24,6 +24,26 @@ for timeout and settling time options. Absolute moves require position
 readback. After a timeout, check that the turntable is idle before reopening
 the connection.
 
+ComXim notes (tested with a unit that appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
+- The controller starts with the rotation parameters stored in its flash.
+  The factory default is continuous rotation, so the table spins after
+  power-up. There is no stop command; any single move (mataa_turntable_moveby)
+  ends the spin.
+- To make the table stay still at power-up, store stepped mode with zero
+  angle, e.g. with a serial terminal or a short script (115200 baud):
+      CT();  CT+SETMODE(1);  CT+SETANGLE(0);  CT+SETREPEATTIMES(0);
+      CT+SETPAUSETIME(0);  CT+SAVECONF();
+  This was verified on one unit (no movement after a power cycle). To restore
+  the factory behavior: CT+SETMODE(0);  CT+SAVECONF();
+- Position readback (CT+GETOFFSETANGLE) returns a signed angle in degrees
+  (-180 to 180) followed by a degree sign in GBK encoding, which MATAA handles.
+  GETOFFSETANGLE and SETZERO are not in the MT380/600 V1.3 manual but work on
+  the tested unit.
+- This firmware accepts only the misspelled CT+TRUNSINGLE; MATAA tries
+  CT+TURNSINGLE first and falls back automatically.
+- The ComXim protocol is described in the manufacturer's "MT series remote
+  intelligent turntable manual" (see comxim.com), section 9.
+
 MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
 
 Copyright (C) 2006-2016 Matthias S. Brennwald.
