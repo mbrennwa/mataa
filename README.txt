@@ -39,6 +39,10 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
   Note that single moves overwrite the controller's current (unsaved) step
   angle, so do not send CT+SAVECONF(); after moving unless the angle is
   reset to 0 first, or the table will step at the next power-up.
+- Test load for the slip measurements below (60 cm platter): a 32 kg block
+  (80 cm x 52 cm x 32 cm, long side flat, centered on the platter) plus a 28 kg
+  weight centered on the platter rim. Marks were compared by eye (about 1 mm,
+  or 0.2 degrees at the rim).
 - The controller reports its own commanded angle, not a measured one, so lost
   steps are invisible in mataa_turntable_position. With a heavy platter load,
   fast speed levels lost about 0.2 degrees at every start/stop (7.6 degrees
@@ -46,8 +50,11 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
   while levels 40 and 60 stayed within about 0.2 degrees (1 mm). Level 40 and
   above are equally slow (about 3.7 s per 10 degree move), so
   mataa_turntable_open sends CT+SETSPEED(40) by default; use its fourth
-  argument to change it (0..127, higher is slower). The controller also adds
-  about +0.005 degrees per 10 degree move (rounding of the step count).
+  argument to change it (0..127, higher is slower). At level 40, 72 moves of
+  5 degrees left the mark 4 mm behind (0.76 degrees) and 36 moves of 10 degrees
+  left it 1 mm ahead (0.2 degrees). The controller rounds each commanded step
+  (5 degrees comes out as 4.99, 10 degrees as 10.005), which accounts for
+  about the same amounts, so no additional slip was seen at level 40.
   No acceleration setting exists in the CT command list.
 - Position readback (CT+GETOFFSETANGLE, firmware V2R03C01 and later) returns
   a signed angle in degrees (-180 to 180) followed by a degree sign in GBK
