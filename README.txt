@@ -42,7 +42,8 @@ ComXim notes (tested with a unit that appears as /dev/serial/by-id/usb-1a86_USB_
 - This firmware accepts only the misspelled CT+TRUNSINGLE; MATAA tries
   CT+TURNSINGLE first and falls back automatically.
 - The ComXim protocol is described in the manufacturer's "MT series remote
-  intelligent turntable manual" (see comxim.com), section 9.
+  intelligent turntable manual" (see comxim.com), section 9. A copy is in
+  documentation/comxim/ (Chinese, V1.3, 2018; copyright Shenzhen Kangxin).
 
 MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
 
