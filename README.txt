@@ -50,11 +50,16 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
   while levels 40 and 60 stayed within about 0.2 degrees (1 mm). Level 40 and
   above are equally slow (about 3.7 s per 10 degree move), so
   mataa_turntable_open sends CT+SETSPEED(40) by default; use its fourth
-  argument to change it (0..127, higher is slower). At level 40, 72 moves of
-  5 degrees left the mark 4 mm behind (0.76 degrees) and 36 moves of 10 degrees
-  left it 1 mm ahead (0.2 degrees). The controller rounds each commanded step
-  (5 degrees comes out as 4.99, 10 degrees as 10.005), which accounts for
-  about the same amounts, so no additional slip was seen at level 40.
+  argument to change it (0..127, higher is slower). With the count zeroed at
+  aligned marks, 72 moves of 5 degrees at level 40 left the controller count at
+  -0.54 degrees (2.8 mm at the rim) while the mark was 5 mm (0.95 degrees)
+  behind, so most of the lag is the controller rounding each 5 degree step to
+  4.99 degrees, and only about 0.4 degrees (0.006 degrees per move, near the
+  reading precision) is unexplained, probably slip. 36 moves of 10 degrees left
+  the mark 1 mm ahead (0.2 degrees), also close to the rounding drift. The
+  rounding is visible to the controller, so mataa_turntable_moveto corrects it
+  (consider a tolerance of 0.02 degrees); repeated mataa_turntable_moveby calls
+  let it accumulate.
   No acceleration setting exists in the CT command list.
 - Position readback (CT+GETOFFSETANGLE, firmware V2R03C01 and later) returns
   a signed angle in degrees (-180 to 180) followed by a degree sign in GBK
