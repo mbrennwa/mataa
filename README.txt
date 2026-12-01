@@ -45,9 +45,8 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 - CT+TURNSINGLE needs firmware V2R04C02 or later; older firmware only knows
   the misspelled CT+TRUNSINGLE. MATAA tries TURNSINGLE first and falls back
   automatically. CT+GETFWV(); returns the firmware version.
-- The command list is in section 6.3 of the manufacturer's user guide. Copies
-  are in documentation/comxim/ (English V1.5, 2025, and the older Chinese
-  V1.3, 2018). Copyright Shenzhen Kangxin / ComXim.
+- The command list is in section 6.3 of the manufacturer's user guide. A copy
+  (English V1.5, 2025) is in documentation/comxim/. Copyright ComXim.
 
 MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
 
