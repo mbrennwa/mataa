@@ -74,6 +74,7 @@ classdef mataa_comxim_turntable < handle
                     % The degree symbol can be the only end marker for the
                     % offset reading. Accept UTF-8 and single-byte encoding.
                     buffer = strrep(buffer, char([194 176]), ';');
+                    buffer = strrep(buffer, char([161 227]), ';'); % GBK (observed on hardware)
                     buffer = strrep(buffer, char(176), ';');
                 end
 
