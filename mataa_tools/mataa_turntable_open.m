@@ -1,19 +1,49 @@
-function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
-% Open a ComXim USB serial turntable at 115200 baud.
-% TT = MATAA_TURNTABLE_OPEN(PORT, TIMEOUT, SETTLINGTIME, SPEEDLEVEL)
-% PORT is the serial device, e.g. '/dev/ttyUSB0'. TIMEOUT defaults to 60 s
-% per command, including any movement. SETTLINGTIME defaults to 0 s and
-% is applied after the controller reports movement complete.
-% SPEEDLEVEL (integer 0..127, default 40) is sent to the controller as
-% CT+SETSPEED on every open, because the controller forgets it at power-up.
-% Higher numbers are slower. On a NT600RUBL100ProV6 with a heavy platter load,
-% levels up to about 20 lost position (about 0.2 degrees per move, mostly at
-% the start and end of each move), whereas levels 40 and above were slow
-% enough not to lose measurable steps. Levels above about 40 are no slower.
-% The controller reports its own commanded angle, not a measured one, so
-% lost steps are not visible in MATAA_TURNTABLE_POSITION.
-% Open the connection while the turntable is idle and use it exclusively.
-% GNU Octave requires the optional instrument-control package.
+function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
+
+% function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
+%
+% DESCRIPTION:
+% Open a ComXim USB serial turntable at 115200 baud. Open the connection while the turntable is idle and use it exclusively. GNU Octave requires the optional instrument-control package (Debian/Ubuntu: octave-instrument-control).
+%
+% The controller does not report a measured angle. It reports its own commanded angle, so steps lost under load are not visible in mataa_turntable_position. In tests with a NT600RUBL100ProV6 and a heavy platter load (60 kg on a 60 cm platter), speed levels up to about 20 lost position (about 0.2 degrees per move, mostly at the start and end of each move), whereas levels 40 and above were slow enough not to lose measurable steps. Levels above about 40 are no slower. See tests/mataa_test_turntable_slip.m and README.txt.
+%
+% INPUT:
+% port: serial device, e.g. '/dev/ttyUSB0' or '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'.
+% timeout (optional): timeout in seconds per command, including any movement. Default: 60.
+% settlingTime (optional): time in seconds to wait after the controller reports movement complete. Default: 0.
+% speedLevel (optional): integer 0..127, sent to the controller as CT+SETSPEED on every open because the controller forgets it at power-up. Higher numbers are slower. Default: 40.
+%
+% OUTPUT:
+% tt: turntable connection handle, to be used with the other mataa_turntable_* functions. Close it with mataa_turntable_close.
+%
+% EXAMPLE:
+% > tt = mataa_turntable_open ('/dev/ttyUSB0');
+% > cleanup = onCleanup (@() mataa_turntable_close (tt));
+% > mataa_turntable_zero (tt);        % current orientation is 0 degrees
+% > mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
+% > mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther
+% > angle = mataa_turntable_position (tt)
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 2 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA; if not, write to the Free Software
+% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: info@audioroot.net
+% Further information: http://www.audioroot.net/MATAA
 
 if isstring(port) && isscalar(port)
     port = char(port);

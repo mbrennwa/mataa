@@ -1,28 +1,42 @@
 function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
-% Test a ComXim turntable for lost steps with your real load.
-% MATAA_TEST_TURNTABLE_SLIP(PORT, SPEEDLEVEL, STEP, NSTEPS, RADIUS_MM)
+
+% function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
 %
-% PORT          serial device, e.g. '/dev/ttyUSB0'
-% SPEEDLEVEL    ComXim speed level 0..127 (default 40; higher is slower)
-% STEP          step size in degrees (default 10; negative = counterclockwise)
-% NSTEPS        number of steps (default: enough for one full turn)
-% RADIUS_MM     radius of your marker on the platter in mm (default 300)
+% DESCRIPTION:
+% Test a ComXim turntable for lost steps with your real load. Put a mark on the platter and one on the fixed base and align them. The function zeroes the controller's angle count, moves nSteps times by step degrees, and prints the controller's final angle count and the marker offset predicted by it. Then you measure the offset between the two marks and enter it. The controller rounds each step (e.g. 5 degrees is applied as 4.99 degrees), which its count shows. Any difference between the marker and the count is lost steps (slip) or overshoot at the end of each move, which the controller cannot see.
 %
-% Procedure:
-%  1. Put a mark on the platter and one on the fixed base and align them.
-%  2. Run this function. It zeroes the controller's angle count, moves
-%     NSTEPS times by STEP degrees, and prints the controller's angle count.
-%  3. Measure how far the platter mark is from the base mark and enter it
-%     (mm, positive = platter mark ahead in the rotation direction,
-%     negative = behind).
-%  4. The function compares this with the controller's count. The controller
-%     rounds each step (e.g. 5 degrees is applied as 4.99), which the count
-%     shows. Any difference between the marker and the count is lost steps
-%     (slip), or overshoot at the end of each move, which the controller
-%     cannot see.
+% INPUT:
+% port: serial device, e.g. '/dev/ttyUSB0'.
+% speedLevel (optional): ComXim speed level 0..127 (higher is slower). Default: 40.
+% step (optional): step size in degrees. Negative values rotate counterclockwise. Default: 10.
+% nSteps (optional): number of steps. Default: enough for one full turn.
+% radius_mm (optional): radius of the marker on the platter in millimeters. Default: 300.
 %
-% Example: 72 steps of 5 degrees at speed level 40 on a 60 cm platter:
-%     mataa_test_turntable_slip('/dev/ttyUSB0', 40, 5, 72, 300)
+% EXAMPLE:
+% 72 steps of 5 degrees at speed level 40 on a 60 cm platter:
+% > addpath /path/to/mataa/mataa_tools /path/to/mataa/tests
+% > mataa_test_turntable_slip ('/dev/ttyUSB0', 40, 5, 72, 300)
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 2 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA; if not, write to the Free Software
+% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: info@audioroot.net
+% Further information: http://www.audioroot.net/MATAA
 
 if nargin < 1 || isempty(port),       error('PORT is required.'); end
 if nargin < 2 || isempty(speedLevel), speedLevel = 40; end
