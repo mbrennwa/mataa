@@ -24,26 +24,30 @@ for timeout and settling time options. Absolute moves require position
 readback. After a timeout, check that the turntable is idle before reopening
 the connection.
 
-ComXim notes (tested with a unit that appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
+ComXim notes (tested with an NT600RUBL100ProV6, firmware V2R05C02, which
+appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 - The controller starts with the rotation parameters stored in its flash.
   The factory default is continuous rotation, so the table spins after
-  power-up. There is no stop command; any single move (mataa_turntable_moveby)
-  ends the spin.
+  power-up. CT+SETSTOP(); stops it, and so does any single move
+  (mataa_turntable_moveby).
 - To make the table stay still at power-up, store stepped mode with zero
   angle, e.g. with a serial terminal or a short script (115200 baud):
       CT();  CT+SETMODE(1);  CT+SETANGLE(0);  CT+SETREPEATTIMES(0);
       CT+SETPAUSETIME(0);  CT+SAVECONF();
   This was verified on one unit (no movement after a power cycle). To restore
   the factory behavior: CT+SETMODE(0);  CT+SAVECONF();
-- Position readback (CT+GETOFFSETANGLE) returns a signed angle in degrees
-  (-180 to 180) followed by a degree sign in GBK encoding, which MATAA handles.
-  GETOFFSETANGLE and SETZERO are not in the MT380/600 V1.3 manual but work on
-  the tested unit.
-- This firmware accepts only the misspelled CT+TRUNSINGLE; MATAA tries
-  CT+TURNSINGLE first and falls back automatically.
-- The ComXim protocol is described in the manufacturer's "MT series remote
-  intelligent turntable manual" (see comxim.com), section 9. A copy is in
-  documentation/comxim/ (Chinese, V1.3, 2018; copyright Shenzhen Kangxin).
+  Note that single moves overwrite the controller's current (unsaved) step
+  angle, so do not send CT+SAVECONF(); after moving unless the angle is
+  reset to 0 first, or the table will step at the next power-up.
+- Position readback (CT+GETOFFSETANGLE, firmware V2R03C01 and later) returns
+  a signed angle in degrees (-180 to 180) followed by a degree sign in GBK
+  encoding, which MATAA handles.
+- CT+TURNSINGLE needs firmware V2R04C02 or later; older firmware only knows
+  the misspelled CT+TRUNSINGLE. MATAA tries TURNSINGLE first and falls back
+  automatically. CT+GETFWV(); returns the firmware version.
+- The command list is in section 6.3 of the manufacturer's user guide. Copies
+  are in documentation/comxim/ (English V1.5, 2025, and the older Chinese
+  V1.3, 2018). Copyright Shenzhen Kangxin / ComXim.
 
 MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
 
