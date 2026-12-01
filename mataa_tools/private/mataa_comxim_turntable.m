@@ -9,13 +9,14 @@ classdef mataa_comxim_turntable < handle
     end
 
     methods
-        function tt = mataa_comxim_turntable(port, timeout, settlingTime)
+        function tt = mataa_comxim_turntable(port, timeout, settlingTime, speedLevel)
             tt.timeout = timeout;
             tt.settlingTime = settlingTime;
             tt.port = serialport(port, 115200);
             tt.port.Timeout = min(timeout, 1);
             tt.command('CT();');
             tt.command('CT+EVENT(1);');
+            tt.command(sprintf('CT+SETSPEED(%d);', speedLevel));
         end
 
         function close(tt)

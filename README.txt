@@ -39,6 +39,16 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
   Note that single moves overwrite the controller's current (unsaved) step
   angle, so do not send CT+SAVECONF(); after moving unless the angle is
   reset to 0 first, or the table will step at the next power-up.
+- The controller reports its own commanded angle, not a measured one, so lost
+  steps are invisible in mataa_turntable_position. With a heavy platter load,
+  fast speed levels lost about 0.2 degrees at every start/stop (7.6 degrees
+  over 36 moves of 10 degrees at level 1, mark 4 cm off on a 60 cm platter),
+  while levels 40 and 60 stayed within about 0.2 degrees (1 mm). Level 40 and
+  above are equally slow (about 3.7 s per 10 degree move), so
+  mataa_turntable_open sends CT+SETSPEED(40) by default; use its fourth
+  argument to change it (0..127, higher is slower). The controller also adds
+  about +0.005 degrees per 10 degree move (rounding of the step count).
+  No acceleration setting exists in the CT command list.
 - Position readback (CT+GETOFFSETANGLE, firmware V2R03C01 and later) returns
   a signed angle in degrees (-180 to 180) followed by a degree sign in GBK
   encoding, which MATAA handles.
