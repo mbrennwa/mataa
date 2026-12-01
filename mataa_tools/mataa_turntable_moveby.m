@@ -1,0 +1,41 @@
+function mataa_turntable_moveby(tt, angle);
+
+% function mataa_turntable_moveby(tt, angle);
+%
+% DESCRIPTION:
+% Rotate the turntable by a given angle relative to the current orientation. This call waits for the movement to complete and for the settling time given to mataa_turntable_open.
+%
+% NOTE: the controller rounds each commanded step (e.g. 5 degrees is applied as 4.99 degrees), and the errors accumulate over repeated calls. mataa_turntable_moveto corrects this using the position readback.
+%
+% INPUT:
+% tt: turntable connection handle (see mataa_turntable_open).
+% angle: rotation angle in degrees. Positive angles are clockwise.
+%
+% EXAMPLE:
+% > mataa_turntable_moveby (tt, 10);   % 10 degrees clockwise
+% > mataa_turntable_moveby (tt, -10);  % 10 degrees counterclockwise
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 2 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA; if not, write to the Free Software
+% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: info@audioroot.net
+% Further information: http://www.audioroot.net/MATAA
+
+validateattributes(angle, {'numeric'}, {'real','scalar','finite'});
+tt.moveBy(double(angle));
+end

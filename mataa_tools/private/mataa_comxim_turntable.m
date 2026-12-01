@@ -1,0 +1,138 @@
+classdef mataa_comxim_turntable < handle
+    % Internal ComXim serial connection and command handling.
+    properties (Access = private)
+        port
+        timeout
+        settlingTime
+        synchronized = true
+        singleCommand = 'TURNSINGLE'
+    end
+
+    methods
+        function tt = mataa_comxim_turntable(port, timeout, settlingTime, speedLevel)
+            tt.timeout = timeout;
+            tt.settlingTime = settlingTime;
+            tt.port = serialport(port, 115200);
+            tt.port.Timeout = min(timeout, 1);
+            tt.command('CT();');
+            tt.command('CT+EVENT(1);');
+            tt.command(sprintf('CT+SETSPEED(%d);', speedLevel));
+        end
+
+        function close(tt)
+            % Release the last reference to the serial port in both runtimes.
+            tt.port = [];
+        end
+
+        function moveBy(tt, angle)
+            tt.checkConnection();
+            magnitude = sprintf('%.6f', abs(angle));
+            if strcmp(magnitude, '0.000000')
+                return
+            end
+            direction = angle < 0;
+            try
+                tt.command(sprintf('CT+%s(%d,%s);', tt.singleCommand, direction, magnitude), 'motion');
+            catch err
+                if ~strcmp(tt.singleCommand, 'TURNSINGLE') || ...
+                        ~strcmp(err.identifier, 'MATAA:TurntableUnknownCommand')
+                    rethrow(err)
+                end
+                % Older firmware uses the original misspelling. Only retry
+                % after an explicit rejection, never after a timeout.
+                tt.command(sprintf('CT+TRUNSINGLE(%d,%s);', direction, magnitude), 'motion');
+                tt.singleCommand = 'TRUNSINGLE';
+            end
+            pause(tt.settlingTime);
+        end
+
+        function position = command(tt, request, response)
+            if nargin < 3
+                response = 'ack';
+            end
+            tt.checkConnection();
+
+            % Replies carry no transaction ID. After a timeout or interruption
+            % a late acknowledgment or event must not satisfy a later command.
+            tt.synchronized = false;
+            flush(tt.port, 'input');
+            start = tic;
+            write(tt.port, uint8(request), 'uint8');
+            buffer = '';
+            acknowledged = false;
+            completed = false;
+            position = NaN;
+            while toc(start) < tt.timeout
+                available = tt.port.NumBytesAvailable;
+                if available == 0
+                    pause(min(0.01, max(0, tt.timeout - toc(start))));
+                    continue
+                end
+                bytes = read(tt.port, min(available, 1024), 'uint8');
+                buffer = [buffer, char(bytes(:).')]; %#ok<AGROW>
+                buffer(buffer == '#') = []; % Asynchronous heartbeat bytes.
+                if strcmp(response, 'position')
+                    % The degree symbol can be the only end marker for the
+                    % offset reading. Accept UTF-8 and single-byte encoding.
+                    buffer = strrep(buffer, char([194 176]), ';');
+                    buffer = strrep(buffer, char([161 227]), ';'); % GBK (observed on hardware)
+                    buffer = strrep(buffer, char(176), ';');
+                end
+
+                while true
+                    ending = find(buffer == ';' | buffer == char(13) | buffer == char(10), 1);
+                    if isempty(ending)
+                        break
+                    end
+                    frame = strtrim(buffer(1:ending-1));
+                    buffer = buffer(ending+1:end);
+                    if strcmp(frame, 'CR+OK')
+                        acknowledged = true;
+                    elseif strcmp(frame, 'CR+EVENT=TB_END')
+                        completed = true;
+                    elseif strncmp(frame, 'CR+ERR=', 7)
+                        tt.synchronized = true;
+                        id = 'MATAA:TurntableCommandRejected';
+                        if strcmp(frame, 'CR+ERR=52')
+                            id = 'MATAA:TurntableUnknownCommand';
+                        end
+                        error(id, 'ComXim rejected %s (%s).', request, frame);
+                    elseif strcmp(response, 'position')
+                        parts = regexp(frame, ...
+                            '^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', ...
+                            'tokens', 'once');
+                        if ~isempty(parts)
+                            position = str2double(parts{1});
+                            acknowledged = acknowledged || (numel(parts) > 1 && strcmp(parts{2}, 'CR+OK'));
+                        end
+                    end
+                end
+                if acknowledged && (strcmp(response, 'ack') || ...
+                        (strcmp(response, 'motion') && completed) || ...
+                        (strcmp(response, 'position') && isfinite(position)))
+                    tt.synchronized = true;
+                    return
+                end
+                if numel(buffer) > 4096
+                    error('MATAA:TurntableInvalidResponse', ...
+                        'Unterminated ComXim response to %s.', request);
+                end
+            end
+            error('MATAA:TurntableTimeout', ...
+                'Timed out after %.4g seconds waiting for the %s response to %s.', ...
+                tt.timeout, response, request);
+        end
+    end
+
+    methods (Access = private)
+        function checkConnection(tt)
+            if isempty(tt.port)
+                error('MATAA:TurntableClosed', 'The turntable connection is closed.');
+            end
+            if ~tt.synchronized
+                error('MATAA:TurntableUnsynchronized', ...
+                    'The previous command did not finish. Check that the turntable is idle, then close and reopen the connection.');
+            end
+        end
+    end
+end
