@@ -62,13 +62,13 @@ make
 
 5. Copy the portaudio library you just compiled and its headers to the path where the TestTone source code lives, e.g.:
 
-cp lib/.libs/libportaudio.a ~/m-files/mataa/TestTone/source/
-cp include/portaudio.h ~/m-files/mataa/TestTone/source/
+cp lib/.libs/libportaudio.a /path/to/your/mataa/TestTone/source/
+cp include/portaudio.h /path/to/your/mataa/TestTone/source/
 
 
 6. Compile TestTone and TestDevices using the following commands:
 
-cd ~/m-files/mataa/TestTone/source/
+cd /path/to/your/mataa/TestTone/source/
 gcc -o TestTonePA19 TestTonePA19.c libportaudio.a -lpthread -lasound -lm -lrt
 gcc -o TestDevicesPA19 TestDevicesPA19.c libportaudio.a -lasound -lpthread -lm -lrt
 
