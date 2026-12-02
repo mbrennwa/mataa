@@ -39,9 +39,7 @@ addpath(tools_dir);
 % The cutter is private to mataa_tools, so it is not on the user path.
 addpath(fullfile(tools_dir, 'private'));
 
-if exist('OCTAVE_VERSION', 'builtin')
-	more('off');
-end
+more('off');
 
 fs = 48000;
 P = 8;

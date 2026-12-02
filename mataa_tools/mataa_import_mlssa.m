@@ -18,9 +18,9 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 %	mlsdf	       the frequency increment (only for .FRQ files)
 %
 % Comment 1:    Note that an MLS file (.TIM or .FRQ) is half the size of the
-%		corresponding Matlab file (MLSSA uses single precision whereas Matlab
+%		corresponding Octave data file (MLSSA uses single precision whereas Octave
 %		uses double precision). Thus the MLS files can be used and opened every time
-%		data is needed, instead of creating a Matlab copy of the file.
+%		data is needed, instead of creating an Octave copy of the file.
 %
 % Comment 2:	The output parameter stimulus_amp might be needed to scale the impulse
 %		response correctly. MLSSA does not scale the impulse versus the stimulus_amp

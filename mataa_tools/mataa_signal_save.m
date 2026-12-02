@@ -3,7 +3,7 @@ function mataa_signal_save (s,fs,file,description)
 % function mataa_signal_save (s,fs,file,description);
 %
 % DESCRIPTION:
-% Saves the signal s(t) to an binary file (Matlab 6 format).
+% Saves the signal s(t) to an binary file (MAT-file version 6 format).
 %
 % INPUT:
 % ...

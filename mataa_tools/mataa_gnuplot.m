@@ -31,24 +31,20 @@ function mataa_gnuplot (cmd)
 
 warning('mataa_gnuplot: THE FUNCTION mataa_gnuplot SHOULD NOT BE USED ANYMORE, BECAUSE THE GNUPLOT INTERFACE TO OCTAVE HAS CHANGED CONSIDERABLY IN OCTAVE 2.9.X. IT WILL PROPABLY BE CHANGED FURTHER, BREAKING THIS FUNCTION.')
 
-if ~exist('OCTAVE_VERSION','builtin')
-    warning('mataa_gnuplot: talking to Gnuplot from within MATAA only makes sense with GNU Octave.')
-else
-    try
-        v = OCTAVE_VERSION;
-        i = strfind(v,'.'); v = v(1:i(2)-1);
-        
-        cmd = undo_string_escapes(cmd);
-                
-        switch v
-            case '2.1' % v = 2.1.x, use single quotes:
-                eval(sprintf('__gnuplot_raw__( ''%s ; \\n '')',cmd)); % the eval is needed to make Matlab read the file without complaining.
-            case '2.9' % v = 2.9.x, use double quotes:
-                eval(sprintf('__gnuplot_raw__( "%s ; \\n ")',cmd)); % the eval is needed to make Matlab read the file without complaining.
-            otherwise
-                warning('mataa_gnuplot: don''t know how to handle gnuplot commands with your version of GNU Octave.')
-        end
-    catch
-        warning(sprintf('mataa_gnuplot: %s', lasterr))
+try
+    v = OCTAVE_VERSION;
+    i = strfind(v,'.'); v = v(1:i(2)-1);
+    
+    cmd = undo_string_escapes(cmd);
+            
+    switch v
+        case '2.1' % v = 2.1.x, use single quotes:
+            eval(sprintf('__gnuplot_raw__( ''%s ; \\n '')',cmd)); % the eval is needed so that the file is parsed without complaining.
+        case '2.9' % v = 2.9.x, use double quotes:
+            eval(sprintf('__gnuplot_raw__( "%s ; \\n ")',cmd)); % the eval is needed so that the file is parsed without complaining.
+        otherwise
+            warning('mataa_gnuplot: don''t know how to handle gnuplot commands with your version of GNU Octave.')
     end
+catch
+    warning(sprintf('mataa_gnuplot: %s', lasterr))
 end

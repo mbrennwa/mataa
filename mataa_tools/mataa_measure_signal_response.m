@@ -290,9 +290,7 @@ while do_try_audio_IO
 			deleteInputFileAfterIO = 1;
 			out_path = mataa_tempfile;
 
-			if exist('OCTAVE_VERSION','builtin')
-				more('off'),
-			end
+			more('off'),
 			if verbose
 				disp('Sound input / output started...');
 				disp(sprintf('Sound output device: %s',audioInfo.output.name));

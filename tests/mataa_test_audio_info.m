@@ -43,9 +43,7 @@ end
 priv_dir = fullfile (fileparts (script_dir), 'mataa_tools', 'private');
 addpath (priv_dir);
 
-if exist ('OCTAVE_VERSION', 'builtin')
-	more ('off');
-end
+more ('off');
 
 full_text = __transcript ('USB Audio CODEC', 'USB Audio CODEC');
 half_text = __transcript ('USB Audio CODEC', 'HDMI');

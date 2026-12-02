@@ -482,11 +482,7 @@ tic()
 if flag == 1
 	abuff = ones(1,n);
 else
-    if exist('OCTAVE_VERSION','builtin')
-        rand('seed',sum(100*clock));
-    else
-	   rand('state',sum(100*clock));
-	end
+    rand('seed',sum(100*clock));
 	
 	while 1
 		abuff = round(rand(1,n));

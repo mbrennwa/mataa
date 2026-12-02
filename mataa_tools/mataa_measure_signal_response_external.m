@@ -85,9 +85,7 @@ end
 T_rec = fudge + length(s) / fs + fudge;
 channel = mataa_settings('channel_DUT');
 
-if exist('OCTAVE_VERSION', 'builtin')
-	more('off');
-end
+more('off');
 
 % PortAudio's first open scans devices and is slow. Do it before the user
 % starts playback, or the lead-in is gone before capture starts.

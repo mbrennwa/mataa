@@ -83,9 +83,7 @@ for i = 1:N
 	end
 
 	% deconvolve in and out signals to yield h:
-	if exist ('OCTAVE_VERSION','builtin')
-		more ('off');
-	end
+	more ('off');
 		
 	l = length (in);
 	uu = flipud ([1:l]'/l);

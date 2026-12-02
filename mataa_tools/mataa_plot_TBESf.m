@@ -56,65 +56,61 @@ A = A(:);
 
 ARange = abs(ARange);
 
-if exist('OCTAVE_VERSION') % use Octave plotting
 
-	if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics toolkit
-		% we're running Octave with FLTK graphics backend, which allows plotting waterfalls similarly to Matlab (see below)
-		ff = unique (f);
-    	for n = 1:length(ff) % loop to plot each slice
-    		i = find(f==ff(n));
-    		xi = f(i);
-    		yi = tau(i);
-    		zi = A(i);
-    		
-    		k = find (yi <= tauRange);
-    		xi = xi(k);
-    		yi = yi(k);
-    		zi = zi(k);
-    		
-    		% append values make closed patch / path
-    		xi = [ xi(1) ; xi(:) ; xi(end) ];
-    		yi = [ yi(1) ; yi(:) ; yi(end) ];
-    		z0 = min ([-ARange;zi(:)]);
-    		zi = [ z0 ; zi(:) ; z0 ];
-    		
-    		% construct vertices matrix (list of vertices; x/y/z coordinates):
-    		V = [ xi(:) yi(:) zi(:) ];
-    
-    		% construct faces matrix (list of vertices defining triangles that make up the patch, values in list correspond to line in V matrix):
-			F = [ 1:length(xi) ];
-			
-		    % plot slice
-    		p = patch ('Vertices',V, 'Faces',F, 'Edgecolor','k', 'Facecolor',[1 1 1] , 'Linestyle','-' ); hold on; % fill slice
-    		
-    	end % plotting slices
+if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics toolkit
+	% we're running Octave with FLTK graphics backend, which allows plotting waterfalls
+	ff = unique (f);
+	for n = 1:length(ff) % loop to plot each slice
+		i = find(f==ff(n));
+		xi = f(i);
+		yi = tau(i);
+		zi = A(i);
+		
+		k = find (yi <= tauRange);
+		xi = xi(k);
+		yi = yi(k);
+		zi = zi(k);
+		
+		% append values make closed patch / path
+		xi = [ xi(1) ; xi(:) ; xi(end) ];
+		yi = [ yi(1) ; yi(:) ; yi(end) ];
+		z0 = min ([-ARange;zi(:)]);
+		zi = [ z0 ; zi(:) ; z0 ];
+		
+		% construct vertices matrix (list of vertices; x/y/z coordinates):
+		V = [ xi(:) yi(:) zi(:) ];
 
-		hold off
-		set(gca,'XScale','log');
-		set(gca,'YDir','reverse')
-		grid on
-		set(gca,'Box','off'); % should be off anyway, but...
-		view(12,30)
+		% construct faces matrix (list of vertices defining triangles that make up the patch, values in list correspond to line in V matrix):
+		F = [ 1:length(xi) ];
 		
-		r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
-		axis ( r );
+	    % plot slice
+		p = patch ('Vertices',V, 'Faces',F, 'Edgecolor','k', 'Facecolor',[1 1 1] , 'Linestyle','-' ); hold on; % fill slice
 		
-    	% plot 'frame in the back':
-    	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
-    	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
-    	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
-    	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
-    	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
-		
-	else
-		% we're running Octave without FLTK graphics backend (propably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
-		error ('mataa_plot_TBESf: TBES plotting using Octave without FLTK graphics backend is not available. Ask a guru to implement this.')
-			
-	end % Octave plotting
+	end % plotting slices
+
+	hold off
+	set(gca,'XScale','log');
+	set(gca,'YDir','reverse')
+	grid on
+	set(gca,'Box','off'); % should be off anyway, but...
+	view(12,30)
 	
-else % We're running Matlab
-    error ('mataa_plot_TBESf: TBES plotting using Matlab is not available. Ask a guru to implement this.')
-end % Matlab plotting
+	r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
+	axis ( r );
+	
+	% plot 'frame in the back':
+	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
+	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
+	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
+	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
+	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
+	
+else
+	% we're running Octave without FLTK graphics backend (propably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
+	error ('mataa_plot_TBESf: TBES plotting using Octave without FLTK graphics backend is not available. Ask a guru to implement this.')
+		
+end % Octave plotting
+
 
 title(['MATAA: tone burst energy decay' annote]);
 xlabel('Frequency (Hz)');

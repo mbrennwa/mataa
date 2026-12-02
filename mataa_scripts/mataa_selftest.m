@@ -23,19 +23,13 @@
 % Contact: info@audioroot.net
 % Further information: http://www.audioroot.net/MATAA.html
 
-if exist('OCTAVE_VERSION','builtin')
-	more('off'),
-end
+more('off'),
 
 err = 0;
 
 disp('****** MATAA self test ******')
 
-if exist('OCTAVE_VERSION','builtin')
-    disp(sprintf('You are running Octave version %s.',version))
-else
-    disp(sprintf('You are running Matlab version %s.',version))
-end
+disp(sprintf('You are running Octave version %s.',version))
 
 disp(sprintf('The computer platform is %s.',mataa_computer))
 

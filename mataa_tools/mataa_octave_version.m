@@ -3,7 +3,7 @@ function [version,subversion,subsubversion] = mataa_octave_version
 % function [version,subversion,subsubversion] = mataa_octave_version
 %
 % DESCRIPTION:
-% Returns the Octave version. If called with Matlab, the output values are set to NaN.
+% Returns the Octave version.
 % 
 % INPUT:
 % (none)
@@ -40,15 +40,9 @@ function [version,subversion,subsubversion] = mataa_octave_version
 % Contact: info@audioroot.net
 % Further information: http://www.audioroot.net/MATAA
 
-if exist('OCTAVE_VERSION','builtin')
-    v = OCTAVE_VERSION;
-    p = strfind(v,'.');
-    version = str2num(v(1:p(1)-1));
-    subversion = str2num(v(p(1)+1:p(2)-1));
-    subsubversion = str2num(v(p(2)+1:end));
-else
-    version = NaN;
-    subversion = NaN;
-    subsubversion = NaN;
-end
+v = OCTAVE_VERSION;
+p = strfind(v,'.');
+version = str2num(v(1:p(1)-1));
+subversion = str2num(v(p(1)+1:p(2)-1));
+subsubversion = str2num(v(p(2)+1:end));
     
