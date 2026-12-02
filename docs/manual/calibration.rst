@@ -14,24 +14,38 @@ from the result.
 The measurement chain
 ---------------------
 
-MATAA describes the hardware as a chain of three blocks:
+The calibration describes the hardware of the
+:ref:`measurement set-up <measurement-setup>`:
 
-.. code-block:: text
+.. figure:: figures/measurement_setup.png
+   :class: only-light
+   :alt: Measurement setup: soundcard output, amplifier A, DUT, sensor B, amplifier C, filter D, soundcard input
 
-   MATAA ---> DAC ---> DUT ---> SENSOR ---> ADC ---> MATAA
-   (digital)  (digital -> V)    (unit -> V)  (V -> digital)
+.. only:: html
 
-- **DAC**: the digital-to-analogue converter, including any amplifier or
-  buffer between the sound card output and the DUT. Its *sensitivity* is the
-  peak output voltage for a digital full-scale signal (unit ``V``).
-- **SENSOR**: whatever picks up the DUT output: a measurement microphone, an
-  accelerometer, or simply a wire for electronic measurements. Its
+   .. figure:: figures/measurement_setup_dark.png
+      :class: only-dark
+      :alt: Measurement setup: soundcard output, amplifier A, DUT, sensor B, amplifier C, filter D, soundcard input
+
+MATAA groups everything except the DUT into three blocks, and the calibration
+must reflect the hardware you actually have in each of them:
+
+- **DAC** (upper dashed box): the sound card output plus everything between it
+  and the DUT, such as a buffer or power amplifier (A). Its *sensitivity* is
+  the peak voltage at the DUT input for a digital full-scale signal (unit
+  ``V``).
+- **SENSOR** (B): whatever picks up the DUT output: a measurement microphone,
+  an accelerometer, or simply a wire for electronic measurements. Its
   sensitivity is the output voltage per unit of the measured quantity (for
   example ``V/Pa`` for a microphone, ``V/V`` for a wire).
-- **ADC**: the analogue-to-digital converter, including any microphone
-  preamplifier or buffer in front of the sound card input. Its sensitivity is
-  the digital value (fraction of full scale) for an input of 1 V peak (unit
-  ``1/V``).
+- **ADC** (lower dashed box): the sound card input plus everything between the
+  sensor and it, such as a microphone preamplifier (C) and an anti-aliasing
+  filter (D). Its sensitivity is the digital value (fraction of full scale)
+  for 1 V peak at the sensor output (unit ``1/V``).
+
+If you add, remove or change any of these elements, or change a gain setting
+(an amplifier volume knob, the sound card input gain, the operating system
+mixer), the calibration no longer matches and must be changed too.
 
 Each block may also have a frequency-dependent *transfer function* (gain in dB
 relative to its sensitivity), for example the frequency response of
@@ -299,7 +313,7 @@ a sine signal, peak = RMS × √2.
    and note the positions of all gain knobs.
 
 2. **DAC.** Play a full-scale 1 kHz sine and measure the RMS voltage at the
-   point that connects to the DUT (after the amplifier, if you use one)::
+   point that connects to the DUT (after the amplifier A, if you use one)::
 
       >> fs = 48000;
       >> s = mataa_signal_generator ('sine', fs, 10, 1000);
@@ -307,8 +321,9 @@ a sine signal, peak = RMS × √2.
 
    The DAC sensitivity is the measured RMS voltage × √2, in ``V``.
 
-3. **ADC.** Feed a 1 kHz sine with a known voltage into the input (after the
-   preamplifier, if you use one) and record it without calibration::
+3. **ADC.** Feed a 1 kHz sine with a known voltage into the point where the
+   sensor connects (in front of the preamplifier C, if you use one) and record
+   it without calibration::
 
       >> [out,in,t] = mataa_measure_signal_response (zeros(fs,1), fs, 0.2, 1, 1);
       >> A = sqrt(2) * sqrt(mean(out(:,1).^2))   % digital peak amplitude
