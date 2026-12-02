@@ -86,7 +86,7 @@ else
 	try
 		audio_IO_method = mataa_settings ('audio_IO_method');
 	catch
-		audio_IO_method = 'TestTone';
+		audio_IO_method = 'PlayRec';
 	end
 
 	if strcmp(upper(audio_IO_method),'TESTTONE')

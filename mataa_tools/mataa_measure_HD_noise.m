@@ -11,7 +11,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % fs: sampling frequency in Hz
 % N_h: number of harmonics to consider (including the fundamental)
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
-% cal (optional): calibration data for data calibration (see mataa_signal_calibrate for details).
+% cal (optional): calibration data for data calibration (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details).
 % amplitude and unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)

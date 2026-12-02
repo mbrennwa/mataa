@@ -70,7 +70,7 @@ if reset_to_def
 	mataa_settings.channel_DUT = 1;
 	mataa_settings.channel_REF = 2;
 
-	mataa_settings.audio_IO_method = 'TestTone';
+	mataa_settings.audio_IO_method = 'PlayRec';
 	
 	mataa_settings.audio_PlayRec_InputDeviceName  = 'unknown';
 	mataa_settings.audio_PlayRec_OutputDeviceName = 'unknown';
