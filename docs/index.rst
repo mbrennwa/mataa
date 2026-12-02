@@ -1,7 +1,7 @@
-MATAA
-=====
+Mat's Audio Analyser (MATAA)
+============================
 
-**Mat's Audio Analyser** is a toolbox for audio measurements and analysis with
+MATAA is a toolbox for audio measurements and analysis with
 `GNU Octave <https://octave.org>`_. It plays a test signal through a sound
 card to the device under test (DUT), records the response at the same time, and
 analyses it. The DUT can be a loudspeaker, an amplifier, a filter, or anything
