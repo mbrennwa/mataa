@@ -2,8 +2,20 @@ function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 
 % function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 %
-% Real-time spectrum analyser (PlayRec only). THIS IS WORK IN PROGRESS!!!
-% 
+% DESCRIPTION:
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels, applies a Hann window (hanning), and shows the time signal (top) and the magnitude spectrum (bottom) in a figure that updates continuously. Close the figure window to stop. THIS IS WORK IN PROGRESS!
+%
+% INPUT:
+% chan_out: row vector of the PlayRec output channels to initialize
+% chan_in: row vector of the PlayRec input channels to analyse
+% fx: (currently not used)
+% fs: sampling frequency (Hz)
+% N_len: number of samples per recorded block (rounded to the nearest power of 2). The FFT length is 2*N_len.
+% N_avg: (currently not used)
+%
+% OUTPUT:
+% (none)
+%
 % EXAMPLE:
 % > mataa_spectrum_analyser( 1, 1, 1000.0, 44100, 1024, 5 )
 
