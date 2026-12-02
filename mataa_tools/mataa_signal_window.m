@@ -39,6 +39,9 @@ function s = mataa_signal_window (s0,window,par,len)
 %
 % > s = mataa_signal_window(repmat(1,1,1000),'gauss',0.4); % returns just the gauss window itself
 %
+% SEE ALSO:
+% Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 

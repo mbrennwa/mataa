@@ -59,7 +59,7 @@ pascals; with ``'Pa'`` it returns dB-SPL.
    :end-before: % [gate-end]
 
 The gated part has about 140 samples and lasts T = 3.15 ms, so the SPL data come at
-frequencies spaced by Δf = 1/T ≈ 317 Hz, starting at 317 Hz. Each dot is one
+frequencies spaced by :math:`\Delta f = 1/T \approx 317` Hz, starting at 317 Hz. Each dot is one
 frequency value; the steps show the width of each frequency bin.
 
 .. figure:: ../images/ir_to_spl_gated_light.png
@@ -118,7 +118,7 @@ Zero padding
 
 :mat:func:`mataa_signal_pad_Zeros` appends zeros up to a total length of 0.1 s,
 so the SPL curve is calculated on a 10 Hz grid. This adds no information: the
-data below 1/T ≈ 317 Hz are still not determined by the measurement.
+data below :math:`1/T \approx 317` Hz are still not determined by the measurement.
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_IR_to_SPL.m
    :language: octave

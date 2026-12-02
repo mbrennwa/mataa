@@ -307,7 +307,7 @@ Making your own calibration files
 
 You need a voltmeter that measures AC voltage (RMS) correctly at the test
 frequency, and for acoustic measurements the data of your microphone. For
-a sine signal, peak = RMS × √2.
+a sine signal, peak = RMS × :math:`\sqrt{2}`.
 
 1. **Fix the settings.** Calibration is only valid for fixed volume settings.
    Set the operating system mixer to 100 % (or another value you can restore)
@@ -320,7 +320,7 @@ a sine signal, peak = RMS × √2.
       >> s = mataa_signal_generator ('sine', fs, 10, 1000);
       >> mataa_measure_signal_response (s, fs, 0.2, 1, 1);
 
-   The DAC sensitivity is the measured RMS voltage × √2, in V.
+   The DAC sensitivity is the measured RMS voltage × :math:`\sqrt{2}`, in V.
 
 3. **ADC.** Feed a 1 kHz sine with a known voltage into the point where the
    sensor connects (in front of the preamplifier C, if you use one) and record

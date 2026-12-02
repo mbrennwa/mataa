@@ -20,6 +20,9 @@ function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 % s: padded signal (column vector)
 % t: time values of s (s, column vector)
 % 
+% SEE ALSO:
+% Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 

@@ -51,6 +51,9 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 % > loglog(h(2).f,h(2).percent,'-b;2nd;' , h(3).f,h(3).percent,'r-;3rd;') % plot levels relative to fundamental
 % > xlim([300 20E3]); ylabel ('HD (%)'); xlabel ('Frequency (Hz)');
 % 
+% SEE ALSO:
+% Theory page 'The Farina method' of the manual: https://mataa.readthedocs.io/en/latest/theory/farina.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 

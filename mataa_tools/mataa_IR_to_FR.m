@@ -32,6 +32,9 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 % > subplot (2,1,1); semilogx (f,mag); ylabel (sprintf('SPL (%s)',unit_mag)); % plot magnitude response
 % > subplot (2,1,2); semilogx (f,phase); ylabel ('Phase (deg.)'); xlabel ('Frequency (Hz)'); % plot phase response
 %
+% SEE ALSO:
+% Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 

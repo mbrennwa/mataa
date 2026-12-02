@@ -15,6 +15,9 @@ function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 % s: signal samples of cropped signal
 % t: time coordinates of cropped signal (in seconds)
 %
+% SEE ALSO:
+% Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 

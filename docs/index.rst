@@ -42,6 +42,7 @@ Contents
 - :doc:`manual/working`
 - :doc:`manual/calibration`
 - :doc:`theory/ir_to_spl`
+- :doc:`theory/farina`
 - :doc:`reference/index`
 - :doc:`contributing/headers`
 
@@ -69,6 +70,7 @@ Contents
    :caption: Theory
 
    theory/ir_to_spl
+   theory/farina
 
 .. toctree::
    :hidden:
