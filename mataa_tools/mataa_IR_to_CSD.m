@@ -15,7 +15,7 @@ function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval)
 % spl: CSD data (dB)
 % f: frequency (Hz)
 % d: delay of CSD data (seconds)
-%  
+%
 % EXAMPLE:
 % [h,t] = mataa_IR_demo ('FE108');
 % T = [0:1E-4:4E-3];
@@ -24,27 +24,27 @@ function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if isscalar(t)
-    t = [0:1/t:(length(h)-1)/t];
+	t = [0:1/t:(length(h)-1)/t];
 end
 
 % make sure we've got column vectors:
@@ -60,11 +60,11 @@ spl=[]; f=[]; d=[];
 dT=T(2)-T(1);
 
 for n=1:length(T)
-	% construct a time window to (smoothly) cut off the beginning of the impulse response:	
+	% construct a time window to (smoothly) cut off the beginning of the impulse response:
 	window = repmat(NaN,length(h),1);
 	window(t<T(n)-dT/2) = 0;
 	window(t>T(n)+dT/2) = 1;
-	i = find(isnan(window)); 
+	i = find(isnan(window));
 	window(i)=0.5+0.5*sin(pi*(t(i)-T(n))/dT); % smooth transition from 0 to 1
 	h = window.*h;
 
@@ -74,7 +74,7 @@ for n=1:length(T)
 		else
 			[splI,phase,fI] = mataa_IR_to_FR(h,t,[],'FS');
 		end
-		
+
 		clear phase;
 
 		% throw away data with f < fMin THIS IS TOO RESTRICTIVE!!!
@@ -85,13 +85,13 @@ for n=1:length(T)
 		% make sure we've got column vectors:
 		splI = splI(:);
 		fI = fI(:);
-	
+
 		% add the data to the output:
 		f   = [ f   ; fI ];
 		spl = [ spl ; splI ];
 		d   = [ d   ; repmat(T(n),size(fI)) ];
-    end
-%	else
-%		T(n) = NaN;
-%	end
+	end
+	%	else
+	%		T(n) = NaN;
+	%	end
 end

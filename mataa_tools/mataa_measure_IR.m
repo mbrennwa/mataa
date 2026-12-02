@@ -27,23 +27,23 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % > fs = 44100; s = mataa_signal_generator ('sweep',fs,1,[50 20000]); % test signal
 % > [h,t,unit] = mataa_measure_IR (s,fs,1,0.1,0,'GENERIC_CHAIN_ACOUSTIC.txt');
 % > plot (t,h); xlabel ('Time (s)'); ylabel (sprintf('Amplitude (%s)',unit)); % plot result
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008,2015 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -72,9 +72,9 @@ end
 
 for i = 1:N
 
-	% do the sound I/O	
+	% do the sound I/O
 	if exist ('cal','var')
-		if exist ('unit','var')		
+		if exist ('unit','var')
 			[out,in,t,out_unit,in_unit,X0_RMS] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal,unit);
 		else
 			[out,in,t,out_unit,in_unit,X0_RMS] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal);
@@ -85,10 +85,10 @@ for i = 1:N
 
 	% deconvolve in and out signals to yield h:
 	more ('off');
-		
+
 	l = length (in);
 	uu = flipud ([1:l]'/l);
-	
+
 	if ~loopback % no loopback calibration
 		disp ('Deconvolving data using raw test signal as reference (no loopback data available)...')
 		dut = out(:,1); dut_unit = out_unit{1};
@@ -98,21 +98,21 @@ for i = 1:N
 		disp ('Deconvolving data using loopback signal as reference...')
 		dut = out(:,1); dut_unit = out_unit{1};
 		ref = out(:,2);	ref_unit = out_unit{2};
-		
+
 	end
 
-	dut = [ dut ; uu*dut(end) ];	
-	ref = [ ref ; uu*ref(end) ];		
+	dut = [ dut ; uu*dut(end) ];
+	ref = [ ref ; uu*ref(end) ];
 	H = fft(dut) ./ fft(ref) ; % normalise by 'ref' signal
 
 	H(1) = 0; % remove DC
-	
-	dummy = ifft (H);	
+
+	dummy = ifft (H);
 	dummy = dummy(1:l); % the other half is redundant since the signal is real
 	dummy = abs (dummy) .* sign (real(dummy)); % turn it back to the real-axis (complex part is much smaller than real part, so this works fine)
-	
+
 	disp ('...deconvolution done.');
-	
+
 	if i == 1
 		h = dummy / N;
 	else

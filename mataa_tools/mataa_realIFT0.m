@@ -12,38 +12,38 @@ function [s,t] = mataa_realIFT0 (S,f)
 % OUTPUT:
 % s: signal samples (real-valued samples)
 % t: time values of the signal
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~any (size (S) == 1)
-    error ('mataa_realFT0: the input signal s must be of dimension 1xN or Nx1 !')
+	error ('mataa_realFT0: the input signal s must be of dimension 1xN or Nx1 !')
 end
 
 S = S(:); f = f(:); % make sure these are column vectors
 
 if f(1) ~= 0
-    f = [0 ; f];
-    S = [0 ; S];
-    warning ('mataa_realIFT0: first frequency value was not zero; padded sample for f=0.');
+	f = [0 ; f];
+	S = [0 ; S];
+	warning ('mataa_realIFT0: first frequency value was not zero; padded sample for f=0.');
 end
 
 N = length(f); % number of positive frequency values, including f=0
@@ -52,12 +52,12 @@ f0 = min (f (find(f~=0)));
 % construct full complex spectrum with negative frequencies
 
 if imag (S(end)) == 0   % S can be expressed by a signal with an even number of samples
-    S = [ S ; flipud(conj(S(2:end-1))) ];
-    L = 2 * (N-1);
-    
+	S = [ S ; flipud(conj(S(2:end-1))) ];
+	L = 2 * (N-1);
+
 else % an additional sample is needed, giving a signal with an odd number of samples
-    S = [ S ; flipud(conj(S(2:end))) ];
-    L = 2 * (N-1) + 1;
+	S = [ S ; flipud(conj(S(2:end))) ];
+	L = 2 * (N-1) + 1;
 
 end
 

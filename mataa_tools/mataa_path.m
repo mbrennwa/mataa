@@ -19,43 +19,43 @@ function pth = mataa_path (whichPath)
 % 'calibration'      the path where calibration files are stored (microphones, audio interfaces / soundcards, etc.)
 %
 % If whichPath is not specified, it is set to 'main' by default.
-% 
+%
 % OUTPUT:
 % pth: the MATAA path as indicated by whichPath (string)
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('whichPath','var')
-    warning('mataa_path: no path specified, assuming whichPath=main.');
-    whichPath = 'main';
+	warning('mataa_path: no path specified, assuming whichPath=main.');
+	whichPath = 'main';
 end
 
 main = which('mataa_path');
 main = main(1:end-length('mataa_path.m'));
 
 if length(main) > 1
-if strcmp(main(end-1:end),sprintf('%s%s',filesep,filesep))
-    main = main(1:end-1);
-end
+	if strcmp(main(end-1:end),sprintf('%s%s',filesep,filesep))
+		main = main(1:end-1);
+	end
 end
 
 i1 = strfind(main,filesep);
@@ -64,40 +64,40 @@ i = unique([i1 i2]);
 main = main(1:i(end-1));
 
 switch whichPath
-    case 'main',            pth = main;
-    case 'signals',         pth = [main 'test_signals' filesep];
-    case 'tools',           pth = [main 'mataa_tools' filesep];
+	case 'main',            pth = main;
+	case 'signals',         pth = [main 'test_signals' filesep];
+	case 'tools',           pth = [main 'mataa_tools' filesep];
 	case 'TestDevices',		pth = mataa_path('TestTone');
-    case 'TestTone',
-    	plat = mataa_computer;
-    	pth  = [main 'TestTone' filesep plat filesep];
-    case 'mataa_scripts',     pth = [main 'mataa_scripts' filesep];
-%    case 'user_scripts',    pth = [main 'user_scripts' filesep];
-    case 'microphone'
-    	warning ('mataa_path: the ''microphone'' identifier is deprecated. Returning the ''calibration'' path instead.')
-    	pth = mataa_path ('calibration');
-    case 'calibration',      pth = [main 'calibration' filesep];
-%    case 'data',            pth = [main 'mataa_data' filesep];
-    case 'settings',        
-        if strcmp (mataa_computer,'PCWIN')
-        	if exist ('userpath'); % use userpath if it is available
-	            pth = userpath;
-	        else % otherwise use the first entry of the search path
-	        	pth = strsplit (path,pathsep);
-	        	pth = pth{1};
-	        end
-            if isempty(pth) % userpath may be return an empty string on Windows (argh!)
-                pth = pwd;
-                warning('mataa_path: Windows userpath empty, using current working directory (pwd) as settings path.');
-            end
-            if strcmp(pth(end),';')
-                pth = pth(1:end-1);
-            end
-            if ~strcmp(pth(end),filesep)
-                pth = [ pth filesep ];
-            end
-        else
-            pth = ['~' filesep]; % this may cause issues if the tilde is not supported, e.g. on fancy Windows systems
-        end
-    otherwise               error(sprintf('mataa_path: Unknown path specifier (''%s'').',whichPath))
+	case 'TestTone',
+		plat = mataa_computer;
+		pth  = [main 'TestTone' filesep plat filesep];
+	case 'mataa_scripts',     pth = [main 'mataa_scripts' filesep];
+		%    case 'user_scripts',    pth = [main 'user_scripts' filesep];
+	case 'microphone'
+		warning ('mataa_path: the ''microphone'' identifier is deprecated. Returning the ''calibration'' path instead.')
+		pth = mataa_path ('calibration');
+	case 'calibration',      pth = [main 'calibration' filesep];
+		%    case 'data',            pth = [main 'mataa_data' filesep];
+	case 'settings',
+		if strcmp (mataa_computer,'PCWIN')
+			if exist ('userpath'); % use userpath if it is available
+				pth = userpath;
+			else % otherwise use the first entry of the search path
+				pth = strsplit (path,pathsep);
+				pth = pth{1};
+			end
+			if isempty(pth) % userpath may be return an empty string on Windows (argh!)
+				pth = pwd;
+				warning('mataa_path: Windows userpath empty, using current working directory (pwd) as settings path.');
+			end
+			if strcmp(pth(end),';')
+				pth = pth(1:end-1);
+			end
+			if ~strcmp(pth(end),filesep)
+				pth = [ pth filesep ];
+			end
+		else
+			pth = ['~' filesep]; % this may cause issues if the tilde is not supported, e.g. on fancy Windows systems
+		end
+	otherwise               error(sprintf('mataa_path: Unknown path specifier (''%s'').',whichPath))
 end

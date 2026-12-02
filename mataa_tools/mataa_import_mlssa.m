@@ -46,20 +46,20 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -83,26 +83,26 @@ if isempty(File),
 		File = [Filepath,File];
 	end
 end
-nfname = length(File);	
+nfname = length(File);
 filextfirst = File(nfname-2);
 if filextfirst == 't' | filextfirst == 'T',
-   filext = 'TIM';
+	filext = 'TIM';
 elseif filextfirst == 'f' | filextfirst == 'F',
-   filext = 'FRQ';
+	filext = 'FRQ';
 end
 
 Withirflag = 'no ';
 if nargin == 3,
-   if Withir(1) == 'W' | Withir(1) == 'w',
-      Withirflag = 'yes';
-   end
+	if Withir(1) == 'W' | Withir(1) == 'w',
+		Withirflag = 'yes';
+	end
 end
 
 %--------------------------------------------------------------------------
 % First the file is test opened with ieee-le. If it doesn't give the
 % correct id_tag, try with ieee-be.
 
-Machinetype = 'ieee-le';		
+Machinetype = 'ieee-le';
 fid = fopen(File,'r',Machinetype);
 if fid == -1,
 	error(['ERROR: The file ',File,' was not found'])
@@ -114,99 +114,99 @@ id_tag2 = fread(fid,1,'ushort');
 correcttype = 0;
 
 if filext == 'TIM' & id_tag1 == 43981 % id_tag2 == 65535,
-   correcttype = 1;
-elseif filext == 'FRQ' & id_tag1 == 48350 & id_tag2 == 65535,	
-     correcttype = 1;
+	correcttype = 1;
+elseif filext == 'FRQ' & id_tag1 == 48350 & id_tag2 == 65535,
+	correcttype = 1;
 end
 
 if correcttype == 0,
-   fclose(fid);
-   Machinetype = 'ieee-be';		
-   fid = fopen(File,'r',Machinetype);
+	fclose(fid);
+	Machinetype = 'ieee-be';
+	fid = fopen(File,'r',Machinetype);
 	id_tag1 = fread(fid,1,'ushort');
 	id_tag2 = fread(fid,1,'ushort');
-	if filext == 'TIM' & id_tag1 == 52651 % id_tag2 == 65535,	
-       correcttype = 1;
-	elseif filext == 'FRQ' & id_tag1 == 57020 & id_tag2 == 65535,	
-      correcttype = 1;
-   end
+	if filext == 'TIM' & id_tag1 == 52651 % id_tag2 == 65535,
+		correcttype = 1;
+	elseif filext == 'FRQ' & id_tag1 == 57020 & id_tag2 == 65535,
+		correcttype = 1;
+	end
 end
 
 %-------------------------------------------------------------------------------
 % If correcttype has the value 1, we know that the file was successfully opened.
 
 if correcttype == 1,
-   if filext == 'TIM',
-	   acquisition_algorithm = fread(fid,1,'short');
-	   delta_time = fread(fid,1,'float');
-	      mlsfs = 1/delta_time*1000;
-	   data_length = fread(fid,1,'ulong');
-	   mlsvec = fread(fid,[data_length,1],'float');
-	   title = setstr(fread(fid,80,'uchar')).';
-	   mlsdf = NaN;
-   elseif filext == 'FRQ', 
-	   delta_frequency = fread(fid,1,'float');
-	      mlsdf = delta_frequency*1000;
-	   data_length = fread(fid,1,'ulong');
-	   nfft = 2*(data_length-1);
-	   F = fread(fid,data_length*2,'float');
-	      mlsvec = F(1:2:2*data_length) + j*F(2:2:2*data_length);
-	   acquisition_algorithm = NaN; title = NaN;
-	   mlsfs = nfft*mlsdf;
-   end
+	if filext == 'TIM',
+		acquisition_algorithm = fread(fid,1,'short');
+		delta_time = fread(fid,1,'float');
+		mlsfs = 1/delta_time*1000;
+		data_length = fread(fid,1,'ulong');
+		mlsvec = fread(fid,[data_length,1],'float');
+		title = setstr(fread(fid,80,'uchar')).';
+		mlsdf = NaN;
+	elseif filext == 'FRQ',
+		delta_frequency = fread(fid,1,'float');
+		mlsdf = delta_frequency*1000;
+		data_length = fread(fid,1,'ulong');
+		nfft = 2*(data_length-1);
+		F = fread(fid,data_length*2,'float');
+		mlsvec = F(1:2:2*data_length) + j*F(2:2:2*data_length);
+		acquisition_algorithm = NaN; title = NaN;
+		mlsfs = nfft*mlsdf;
+	end
 
-   comment = setstr(fread(fid,60,'uchar')).';
+	comment = setstr(fread(fid,60,'uchar')).';
 
-% Now, read the long struct containing all the auxiliary parameters.
+	% Now, read the long struct containing all the auxiliary parameters.
 
-   fftsize = fread(fid,1,'ulong');
-   window_type = fread(fid,1,'short');
-   sample_rate = fread(fid,1,'float');
-   filter_band = fread(fid,1,'float');
-   filter_gain = fread(fid,1,'float');
-   filter_gain_num = fread(fid,1,'short');
-   trigger_delay = fread(fid,1,'ulong');
-   trigger_type = fread(fid,1,'short');
-   stimulus_type = fread(fid,1,'short');
-   stimulus_period = fread(fid,1,'ulong');
-   stimulus_order = fread(fid,1,'short');
-   stimulus_amp = fread(fid,1,'float');
-   stimulus_on = fread(fid,1,'short');
-   acquire_size = fread(fid,1,'ulong');
-   acquire_algorithm = fread(fid,1,'short');
-   filter_type = fread(fid,1,'short');
-   printer_type = fread(fid,1,'short');
-   beeper_on = fread(fid,1,'short');
-   dc_couple = fread(fid,1,'short');
-   autorange_on = fread(fid,1,'short');
-   units_factor = fread(fid,1,'float');
-   units_label = setstr(fread(fid,11,'uchar'));
-   db_reference = fread(fid,1,'float');
-   stim_units_factor = fread(fid,1,'float');
-   stim_units_label = setstr(fread(fid,11,'uchar'));
-   ratio_mode = fread(fid,1,'short');
-   phase_units = fread(fid,1,'short');
-   equalize_on = fread(fid,1,'short');
-   stimulus_low = fread(fid,1,'ulong');
-   stimulus_high = fread(fid,1,'ulong');
-   fclose(fid);
+	fftsize = fread(fid,1,'ulong');
+	window_type = fread(fid,1,'short');
+	sample_rate = fread(fid,1,'float');
+	filter_band = fread(fid,1,'float');
+	filter_gain = fread(fid,1,'float');
+	filter_gain_num = fread(fid,1,'short');
+	trigger_delay = fread(fid,1,'ulong');
+	trigger_type = fread(fid,1,'short');
+	stimulus_type = fread(fid,1,'short');
+	stimulus_period = fread(fid,1,'ulong');
+	stimulus_order = fread(fid,1,'short');
+	stimulus_amp = fread(fid,1,'float');
+	stimulus_on = fread(fid,1,'short');
+	acquire_size = fread(fid,1,'ulong');
+	acquire_algorithm = fread(fid,1,'short');
+	filter_type = fread(fid,1,'short');
+	printer_type = fread(fid,1,'short');
+	beeper_on = fread(fid,1,'short');
+	dc_couple = fread(fid,1,'short');
+	autorange_on = fread(fid,1,'short');
+	units_factor = fread(fid,1,'float');
+	units_label = setstr(fread(fid,11,'uchar'));
+	db_reference = fread(fid,1,'float');
+	stim_units_factor = fread(fid,1,'float');
+	stim_units_label = setstr(fread(fid,11,'uchar'));
+	ratio_mode = fread(fid,1,'short');
+	phase_units = fread(fid,1,'short');
+	equalize_on = fread(fid,1,'short');
+	stimulus_low = fread(fid,1,'ulong');
+	stimulus_high = fread(fid,1,'ulong');
+	fclose(fid);
 
 	if ~isempty(Outfile),
-	
-	   Varlist=[' fftsize window_type sample_rate filter_band filter_gain filter_gain_num '];
-	   Varlist=[Varlist 'trigger_delay trigger_type stimulus_type stimulus_period stimulus_order '];
-	   Varlist=[Varlist 'stimulus_amp stimulus_on acquire_size acquire_algorithm filter_type '];
-	   Varlist=[Varlist 'printer_type beeper_on dc_couple autorange_on units_factor units_label '];
-	   Varlist=[Varlist 'db_reference stim_units_factor stim_units_label ratio_mode phase_units '];
-	   Varlist=[Varlist 'equalize_on stimulus_low stimulus_high comment title '];
-	   if Withirflag == 'yes',
-	      Varlist = [Varlist 'mlsvec mlsfs mlsdf'];
-	   end
 
-	   eval(['save ',Outfile,Varlist])
+		Varlist=[' fftsize window_type sample_rate filter_band filter_gain filter_gain_num '];
+		Varlist=[Varlist 'trigger_delay trigger_type stimulus_type stimulus_period stimulus_order '];
+		Varlist=[Varlist 'stimulus_amp stimulus_on acquire_size acquire_algorithm filter_type '];
+		Varlist=[Varlist 'printer_type beeper_on dc_couple autorange_on units_factor units_label '];
+		Varlist=[Varlist 'db_reference stim_units_factor stim_units_label ratio_mode phase_units '];
+		Varlist=[Varlist 'equalize_on stimulus_low stimulus_high comment title '];
+		if Withirflag == 'yes',
+			Varlist = [Varlist 'mlsvec mlsfs mlsdf'];
+		end
+
+		eval(['save ',Outfile,Varlist])
 	end
 
 else,	% The file couldn't be opened as expected
-   fclose(fid);
-   error('ERROR:   The file was found but could not be opened as expected.')
+	fclose(fid);
+	error('ERROR:   The file was found but could not be opened as expected.')
 end

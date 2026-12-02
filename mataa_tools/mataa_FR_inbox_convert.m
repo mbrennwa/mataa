@@ -4,7 +4,7 @@ function mag = mataa_FR_inbox_convert (mag,f,Vb,r)
 %
 % DESCRIPTION:
 % Convert SPL frequency response measured inside a loudspeaker box to free-field SPL frequency response (2pi). The method follows the description by R.H. Small (see reference below), but does not implement the compensation of acoustic losses (expressed as QL in the Small paper). The microphone-in-box (MIB) technique is useful to determine the acoustic performance of a loudspeaker at low frequencies in the 2pi free field. The MIB technique works well for closed and vented boxes, no matter how many radiators there are. It is not suitable for transmission lines. If Vb and r are specified (optional), the code calculates the absolute free-field SPL response. Otherwise the SPL curve is normalised to 0 dB-SPL at 100 Hz. Note that the method yields the 2pi free field SPL response, so it does not account for baffle edge diffraction of similar effects. Also note that the results are strictly only accurate for frequencies with wavelength that are considerably larger than the longest dimension of the loudspeaker box. However, it is often possible to stretch this limit a bit by experimenting with the microphone position within the box (positioning the microphone close to the geometric centre of the box often allows a somewhat higher upper frequency limit).
-% 
+%
 % SEE ALSO:
 % - R.H. Small, “Simplified Loudspeaker Measurements at low Frequencies”, J. Audio Engineering Society, Vol. 20, pp. 28-33, 1972
 % - https://audioxpress.com/article/measuring-loudspeaker-low-frequency-response
@@ -20,20 +20,20 @@ function mag = mataa_FR_inbox_convert (mag,f,Vb,r)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2019 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa

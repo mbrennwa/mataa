@@ -22,23 +22,23 @@ function audioInfo = mataa_audio_info
 % > info = mataa_audio_info;
 % > info.input      % shows information about the input device
 % > info.output     % shows information about the output device
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -64,9 +64,9 @@ end
 
 if u
 	% Skip the TestDevices run, return generic info for a typical audio interface instead
-	
+
 	%%% warning ('mataa_audio_interface: checking audio interface properties is turned off in the MATAA settings. Returning audio info for a typical / generic audio interface!')
-	
+
 	API = '???';
 	switch plat
 		case 'MAC'
@@ -83,16 +83,16 @@ if u
 			API = 'ALSA';
 		case 'LINUX_ARM_AARCH64'
 			API = 'ALSA';
-		end
-    
+	end
+
 	audioInfo.input.name = '***GENERIC-UNTESTED***';
 	audioInfo.input.channels = 2;
 	audioInfo.input.sampleRates = [ 44100 48000 88200 96000 176400 192000 ];
 	audioInfo.input.API = API;
 	audioInfo.output = audioInfo.input;
-	
+
 else
-	
+
 	try
 		audio_IO_method = mataa_settings ('audio_IO_method');
 	catch
@@ -102,15 +102,15 @@ else
 	if strcmp(upper(audio_IO_method),'TESTTONE')
 
 		switch plat
-		 case {'MAC','PCWIN','LINUX_X86-32','LINUX_X86-64','LINUX_PPC','LINUX_ARM_GNUEABIHF'}
+			case {'MAC','PCWIN','LINUX_X86-32','LINUX_X86-64','LINUX_PPC','LINUX_ARM_GNUEABIHF'}
 				if strcmp(plat,'PCWIN')
 					extension = '.exe';
 				else
 					extension = '';
-				end    	
-		 
+				end
+
 				TestDevices = sprintf('%s%s%s',mataa_path('TestDevices'),'TestDevicesPA19',extension);
-				
+
 				infoFile = mataa_tempfile;
 
 				if strcmp(plat,'PCWIN')
@@ -118,30 +118,30 @@ else
 				else
 					system(sprintf('"%s" > %s 2>/dev/null',TestDevices,infoFile)); % the ' are needed if the paths contain spaces
 				end
-						
+
 				fid=fopen(infoFile,'rt');
 				audioInfo = mataa_audio_info_parse(fid, audioInfo);
 				fclose(fid);
 				delete(infoFile);
-					
+
 			otherwise
 				error(sprintf('mataa_audio_info: Sorry, this computer platform is not (yet) supported by the TestDevices program.',plat));
 		end % switch
-	
+
 	elseif strcmp(upper(audio_IO_method),'PLAYREC')
-		
+
 		warning ('mataa_audio_info: audio I/O using PlayRec is not yet implemented. Using generic audio device parameters...')
-		
+
 		u = mataa_settings ('audioinfo_skipcheck');
 		u = mataa_settings ('audioinfo_skipcheck', 1);
 		audioInfo = mataa_audio_info()
 		u = mataa_settings ('audioinfo_skipcheck', u);
 		audioInfo.input.name = '***PLAYREC -- GENERIC-UNTESTED***';
 		audioInfo.output.name = '***PLAYREC -- GENERIC-UNTESTED***';
-		
+
 	else
 		error (sprintf('mataa_audio_info: unknown audio I/O method <%s>.',audio_IO_method))
 
 	end
-	
+
 end

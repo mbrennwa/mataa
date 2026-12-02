@@ -31,20 +31,20 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2018 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -55,7 +55,7 @@ if ~exist('latency','var')
 	latency = []; % use default value (best guess)
 end
 if ~exist('cal','var')
-    cal=[];
+	cal=[];
 end
 if ~exist('amplitude','var')
 	amplitude = 1; % use default value
@@ -83,7 +83,7 @@ if do_plot > 0
 	else
 		old_fig = gcf();
 	end
-	figure(do_plot); % open new figure 
+	figure(do_plot); % open new figure
 end
 
 % init Gm and tf

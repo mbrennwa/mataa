@@ -4,21 +4,21 @@
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% 
+%
 % Copyright (C) 2020 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -263,7 +263,7 @@ window  = 'hann';
 
 % adjust f0 values to match FFT bins
 t = [0:round(T*fs)-1]/fs;
-for i = 1:length(f0)	
+for i = 1:length(f0)
 	ff = mataa_t_to_f(t(:));
 	[v,k] = min(abs(ff-f0(i)));
 	if v > 1E-10
@@ -285,7 +285,7 @@ disp(sprintf('- Number of averages per measurement: %i', N_avg))
 disp(sprintf('- DUT label: %s',DUT_label))
 disp(sprintf('- DUT voltage gain (approx. initial value) gain = %g (%g dB)',gain_ini,20*log10(gain_ini)))
 if do_save_data
-	disp (sprintf('- Saving measurement data in %s.',pwd))	
+	disp (sprintf('- Saving measurement data in %s.',pwd))
 	filename = sprintf("%s_SETTINGS.mat",DUT_label);
 	save ("-V7",filename,"DUT_label", "N_OUTLEVELS", "N_avg", "N_f0", "N_h", "OUTrms_end", "OUTrms_start", "P_or_V", "R_load", "T", "V_out_RMS", "calfile", "do_save_data", "do_save_plots", "f0", "ff", "fmin", "fs", "gain_ini", "latency", "t", "tgt", "tgt_unit", "window");
 else
@@ -307,7 +307,7 @@ if ~exist('fig_spectrum','var')
 	fig_spectrum = figure(); clf;
 end
 figure(fig_spectrum)
-			
+
 % determine DUT voltage gain:
 disp('')
 fg = f0(round(length(f0)/2));
@@ -323,15 +323,15 @@ THD = repmat(NA,length(V_out_RMS),length(f0));
 for i = 1:length(V_out_RMS)
 	u = [];
 	for j = 1:length(f0)
-		
+
 		DAC_out_VRMS = V_out_RMS(i) / gain;
-		
+
 		disp('')
 		disp (sprintf('Testing: DAC output = %g Hz at %g VRMS...', f0(j), DAC_out_VRMS))
-		
+
 		try
 			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit,window,fLow,fHigh,N_avg );
-						
+
 			if do_save_data
 				filename = sprintf("%s_%gVRMS_%gHz_DATA.mat",DUT_label,V_out_RMS(i),f0(j));
 				f_fundamental = f0(j);
@@ -340,7 +340,7 @@ for i = 1:length(V_out_RMS)
 
 			% store THD result:
 			THD(i,j) = thd;
-			
+
 			% plot spectrum:
 			y = L(:,1) / sqrt(2); % RMS voltage values
 			semilogy (f, y, 'r', 'linewidth', lw );
@@ -362,7 +362,7 @@ for i = 1:length(V_out_RMS)
 		catch
 			disp('mataa_electronic_HD_analysis: measurement failed.')
 		end
-	end	
+	end
 end
 
 % plot THD vs F0 and VOLT:

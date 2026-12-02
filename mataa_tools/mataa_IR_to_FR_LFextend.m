@@ -21,20 +21,20 @@ function [mag,phase,f,unit] = mataa_IR_to_FR_LFextend (h,t,t1,t2,t3,N,smooth_int
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -50,7 +50,7 @@ if ~exist ('smooth_interval','var')
 end
 
 if isscalar(t)
-    t = [0:1/t:(length(h)-1)/t]';
+	t = [0:1/t:(length(h)-1)/t]';
 end
 
 % convert t1, t2 and t3 to absolute time values:
@@ -70,13 +70,13 @@ f2 = f2(1:end-1);
 p2 = repmat (NaN,size(f2));
 m2 = repmat (NaN,size(f2));
 for k = 1:N
-    i = find (t >= t1 & t <=t1+ 1/f2(k));
-    s = h(i); ts = t(i);
-    s = s - mean(s); % remove DC component
-    [mm,pp,ff,unit_m] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
-    f2(k) = ff(1);
-    m2(k) = mm(1);
-    p2(k) = pp(1);
+	i = find (t >= t1 & t <=t1+ 1/f2(k));
+	s = h(i); ts = t(i);
+	s = s - mean(s); % remove DC component
+	[mm,pp,ff,unit_m] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
+	f2(k) = ff(1);
+	m2(k) = mm(1);
+	p2(k) = pp(1);
 end
 
 f = [ f2(:) ; f1(:) ]';

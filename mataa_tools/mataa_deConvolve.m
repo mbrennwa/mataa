@@ -18,23 +18,23 @@ function [y] = mataa_deConvolve(z,x)
 % Calculating the impulse response of a loudspeaker or other DUT: x is the input signal sent to the speaker (known, length Lx), y is the impulse response of the speaker (not known, length Ly), and z is the measured response of the speaker to x (known, length Lz). Then z = x*y and Lz = Lx + Ly - 1.
 %
 % In the frequency domain, Z = XY (where the uppercase letters denote the complex Fourier transforms of x, y and z), or fft(z) = fft(x) fft(y), where x and y are padded with zeros to length Lz. Hence fft(y) = fft(z) / fft(x), or y = ifft( fft(z) / fft(x) ).
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa

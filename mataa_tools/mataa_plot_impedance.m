@@ -13,34 +13,34 @@ function mataa_plot_impedance (mag,phase,f,annote)
 %
 % OUTPUT:
 % (none)
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist ('annote','var')
-    annote = '';
+	annote = '';
 end
 
 if length (annote) > 0
-    annote = sprintf (' (%s)',annote);
+	annote = sprintf (' (%s)',annote);
 end
 
 annote = sprintf ('MATAA: impedance%s',annote);
@@ -48,6 +48,6 @@ annote = sprintf ('MATAA: impedance%s',annote);
 h = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,mataa_settings ('plotWindow_impedance'),annote,'Frequency (Hz)','Magnitude (Ohm)','Phase (deg.)');
 
 if ~isnan(h(2))
-    r = axis(h(2)); r([3,4]) = [-180 180]; axis(r);
-    set (h(2),'ytick',[-180:90:180]);
+	r = axis(h(2)); r([3,4]) = [-180 180]; axis(r);
+	set (h(2),'ytick',[-180:90:180]);
 end

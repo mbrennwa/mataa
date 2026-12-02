@@ -14,69 +14,69 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
 %
 % EXAMPLES:
-% > [h,t] = mataa_IR_demo; 
+% > [h,t] = mataa_IR_demo;
 % > [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
 % > mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
 % > mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
 % > mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist ('annote','var')
-    annote = '';
+	annote = '';
 end
 
 if length (annote) > 0
-    annote = sprintf (' (%s)',annote);
+	annote = sprintf (' (%s)',annote);
 end
 
 if ~exist('fNorm','var')
-    fNorm = [];
+	fNorm = [];
 end
 
 if ~isempty(fNorm)
-    mag = mag - mataa_interp (f,mag,fNorm);
-    y1lab = sprintf('Magnitude (dB, rel. %i Hz)',fNorm);
+	mag = mag - mataa_interp (f,mag,fNorm);
+	y1lab = sprintf('Magnitude (dB, rel. %i Hz)',fNorm);
 else
-    y1lab = 'Magnitude (dB)';
+	y1lab = 'Magnitude (dB)';
 end
 
 if ~exist('phaseUnwrap','var')
-    phaseUnwrap = 0;
+	phaseUnwrap = 0;
 end
 
 annote = sprintf ('MATAA: frequency response%s',annote);
 
 if phaseUnwrap
-    phase = unwrap(phase/180*pi)/pi*180;
+	phase = unwrap(phase/180*pi)/pi*180;
 else
-    phase = mod (phase+180,360)-180;
+	phase = mod (phase+180,360)-180;
 end
 
 h = mataa_plot_two_logX (f,mag,phase,mataa_settings ('plotWindow_FR'),annote,'Frequency (Hz)',y1lab,'Phase (deg.)');
 
 if ~isnan(h(2))
-    if ~phaseUnwrap
-        r = axis(h(2)); r([3,4]) = [-180 180]; axis(r);
-        set (h(2),'ytick',[-180:90:180]);
-    end
+	if ~phaseUnwrap
+		r = axis(h(2)); r([3,4]) = [-180 180]; axis(r);
+		set (h(2),'ytick',[-180:90:180]);
+	end
 end

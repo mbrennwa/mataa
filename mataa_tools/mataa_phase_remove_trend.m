@@ -24,20 +24,20 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -46,20 +46,20 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 i=[];
 
 if exist('f1','var')
-    if exist('f2','var')
-        if f1 > f2
-            ff = f2; f2 = f1; f1 = ff; clear ff;
-        end
-        i = find(f>=f1 & f<=f2);
-    else
-        error('mataa_phase_remove_trend: f2 not specified');
-    end
+	if exist('f2','var')
+		if f1 > f2
+			ff = f2; f2 = f1; f1 = ff; clear ff;
+		end
+		i = find(f>=f1 & f<=f2);
+	else
+		error('mataa_phase_remove_trend: f2 not specified');
+	end
 else
-    i = 1:length(f);
+	i = 1:length(f);
 end
 
 if isempty(i)
-    error('mataa_phase_remove_trend: frequency range too small');
+	error('mataa_phase_remove_trend: frequency range too small');
 end
 
 % determine delay corresponding to phase trend (excess phase, see D'Appolito, J.  (1998) Testing Loudspeakers, page 111)

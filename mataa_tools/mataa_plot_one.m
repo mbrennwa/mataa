@@ -15,23 +15,23 @@ function h = mataa_plot_one (x,y,figNum,plottit,xtit,ytit)
 %
 % OUTPUT:
 % h: handle to the axes of the plot.
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -43,12 +43,12 @@ x = x(:);
 y = y(:);
 
 if size (x) ~= size (y)
-    error ('mataa_plot_one: size of x and y data does not agree.')
+	error ('mataa_plot_one: size of x and y data does not agree.')
 end
 
 color = mataa_settings ('plotColor');
 if ~isempty(figNum)
-    figure (figNum);
+	figure (figNum);
 end
 mataa_plot_defaults;
 

@@ -4,21 +4,21 @@
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% 
+%
 % Copyright (C) 2018 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -52,7 +52,7 @@ disp (sprintf('Test signal sig = %s',sig))
 
 switch (sig)
 
-	% MLS
+		% MLS
 	case 'MLS'
 		if ~exist('nMLS','var')
 			nMLS = input ('Number of MLS taps n (MLS length = 2^(n-1) samples): ');
@@ -62,12 +62,12 @@ switch (sig)
 		fH = fL = [];
 		T = 2^(nMLS-1) / fs; % length of signal
 
-	% sine sweep:
+		% sine sweep:
 	otherwise
 		if ~exist('T','var')
 			T = input ('Test signal length (s): ');
 		end
-		
+
 		switch sig
 
 			case 'sweep'
@@ -87,15 +87,15 @@ switch (sig)
 
 
 
-			% Pink noise:
+				% Pink noise:
 			case 'pinknoise'
 				s0 = mataa_signal_generator ('pink',fs,T); % pink noise sequence of length T
 
-			% White noise:
+				% White noise:
 			case 'whitenoise'
 				s0 = mataa_signal_generator ('white',fs,T); % white noise sequence of length T
-		
-		end		
+
+		end
 end
 
 if ~strcmp(sig,'sweep')
@@ -140,7 +140,7 @@ end
 if loopback
 	kDUT = mataa_settings('channel_DUT');
 	kREF = mataa_settings('channel_REF');
-	
+
 	calfile = {};
 	calfile{kDUT} = 'MB_ACOUSTIC_CHAIN_DUT.txt';
 	calfile{kREF} = 'MB_ACOUSTIC_CHAIN_REF.txt';
@@ -152,7 +152,7 @@ else
 	calfile = 'MB_ACOUSTIC_CHAIN_DUT.txt';
 	disp (sprintf('DUT --> channel %i',mataa_settings('channel_DUT')));
 	disp (sprintf('Calibration file = %s',calfile))
-end		
+end
 
 % cut-off / time gate:
 if ~exist('fc','var')

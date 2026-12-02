@@ -50,7 +50,7 @@ validateattributes(radius_mm, {'numeric'}, {'real','scalar','positive'});
 
 total = step * nSteps;
 printf('Test: %d x %g deg at speed level %d (total %g deg, marker radius %g mm).\n', ...
-    nSteps, step, speedLevel, total, radius_mm);
+	nSteps, step, speedLevel, total, radius_mm);
 printf('Align the platter mark with the base mark, then press Enter.\n');
 input('', 's');
 
@@ -60,10 +60,10 @@ cleanup = onCleanup(@() mataa_turntable_close(tt));
 mataa_turntable_zero(tt);
 t0 = tic;
 for k = 1:nSteps
-    mataa_turntable_moveby(tt, step);
-    if mod(k, 10) == 0 || k == nSteps
-        printf('  step %d / %d, %.0f s\n', k, nSteps, toc(t0));
-    end
+	mataa_turntable_moveby(tt, step);
+	if mod(k, 10) == 0 || k == nSteps
+		printf('  step %d / %d, %.0f s\n', k, nSteps, toc(t0));
+	end
 end
 count = mataa_turntable_position(tt);
 printf('Done in %.0f s. Controller count: %+.2f deg.\n', toc(t0), count);
@@ -76,7 +76,7 @@ mm_per_deg = radius_mm * pi / 180;
 predicted_deg = sign(step) * wrap(count - total);   % turned more/less than commanded
 predicted_mm = predicted_deg * mm_per_deg;
 printf('The controller count predicts a marker offset of %+.2f deg (%+.1f mm) from\n', ...
-    predicted_deg, predicted_mm);
+	predicted_deg, predicted_mm);
 printf('its own step rounding alone.\n');
 
 printf('Measure the marker offset in mm (+ = platter mark ahead in the direction\n');
@@ -89,15 +89,14 @@ extra_deg = extra_mm / mm_per_deg;
 printf('\nMarker:       %+.1f mm (%+.2f deg)\n', measured_mm, measured_deg);
 printf('Count says:   %+.1f mm (%+.2f deg)\n', predicted_mm, predicted_deg);
 printf('Unexplained:  %+.1f mm (%+.2f deg), %+.4f deg per move\n', ...
-    extra_mm, extra_deg, extra_deg / nSteps);
+	extra_mm, extra_deg, extra_deg / nSteps);
 printf('Reading precision is about 1 mm (%.2f deg).\n', 1 / mm_per_deg);
 if abs(extra_mm) <= 1.5
-    printf('Result: no lost steps beyond the reading precision.\n');
+	printf('Result: no lost steps beyond the reading precision.\n');
 elseif extra_mm < 0
-    printf('Result: the platter lagged (lost steps) by %.2f deg in total.\n', abs(extra_deg));
+	printf('Result: the platter lagged (lost steps) by %.2f deg in total.\n', abs(extra_deg));
 else
-    printf('Result: the platter overshot by %.2f deg in total (e.g. at braking).\n', abs(extra_deg));
+	printf('Result: the platter overshot by %.2f deg in total (e.g. at braking).\n', abs(extra_deg));
 end
 
 printf('The turntable is at the controller angle %+.2f deg. To bring it home: mataa_turntable_moveto(tt, 0).\n', count);
-end

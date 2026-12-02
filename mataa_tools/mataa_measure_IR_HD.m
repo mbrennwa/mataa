@@ -8,7 +8,7 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 % The Farina times fix the spacing of the harmonics. That grid is slid across the impulse response to the position that best matches every harmonic together. Each harmonic is then cut out around its beginning and kept for tL, unless the next harmonic arrives sooner. A half-sine fade brings both ends of that piece to zero before the spectrum is calculated.
 %
 % REFERENCES:
-% A. Farina, “Simultaneous Measurement of Impulse Response and Distortion with a Swept-Sine Technique”, presented at 108th AES Convention, Paris, France, Feb. 19-22, 2000. Paper 5093. 
+% A. Farina, “Simultaneous Measurement of Impulse Response and Distortion with a Swept-Sine Technique”, presented at 108th AES Convention, Paris, France, Feb. 19-22, 2000. Paper 5093.
 % Ian H. Chan: "Swept Sine Chirps for Measuring Impulse Response", Technical Note, Stanford Research Systems, Inc, 2010. Available at https://www.thinksrs.com/downloads/PDFs/ApplicationNotes/SR1_SweptSine.pdf
 % K. Vetter, S. di Rosario: "ExpoChirpToolbox: a Pure Data implementation of ESS impulse response measurement", Rotterdam/London, July 2011. Available at https://web.archive.org/web/20160412183343/http://www.uni-weimar.de/medien/wiki/PDCON:Conference/Pure_Data_implementation_of_an_ESS-based_impulse_response_acoustic_measurement_tool. ExpoChirpToolbox page: https://www.katjaas.nl/expochirp/expochirp.html.
 %
@@ -25,7 +25,7 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 % latency (optional): see mataa_measure_signal_response
 % cal (optional): see mataa_measure_signal_response
 % A, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'
-% 
+%
 % OUTPUT:
 % hi: vector of structs with measured data. hi(1) corresponds to the fundamental, h(k) to the k-th harmonic, with k = 2...N.
 %	hi(k).mag: magnitude data
@@ -50,26 +50,26 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 % > figure(2);
 % > loglog(h(2).f,h(2).percent,'-b;2nd;' , h(3).f,h(3).percent,'r-;3rd;') % plot levels relative to fundamental
 % > xlim([300 20E3]); ylabel ('HD (%)'); xlabel ('Frequency (Hz)');
-% 
+%
 % SEE ALSO:
 % Theory page 'The Farina method' of the manual: https://mataa.readthedocs.io/en/latest/theory/farina.html
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2017 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -78,10 +78,10 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 
 % check input:
 if (P - fix(P)) ~= 0
-  error('mataa_measure_IR_HD: P must be an integer');
+	error('mataa_measure_IR_HD: P must be an integer');
 end
 if P <= 1
-  error('mataa_measure_IR_HD: P must be greater than 1 (first octave is used for fade in of test signal)');
+	error('mataa_measure_IR_HD: P must be greater than 1 (first octave is used for fade in of test signal)');
 end
 
 if ~exist('A','var')
@@ -92,10 +92,10 @@ if ~exist('unit','var')
 end
 
 if (N - fix(N)) ~= 0
-  error('mataa_measure_IR_HD: N must be an integer');
+	error('mataa_measure_IR_HD: N must be an integer');
 end
 if N <= 0
-  error('mataa_measure_IR_HD: N must be greater than 0');
+	error('mataa_measure_IR_HD: N must be greater than 0');
 end
 
 if ~exist ('latency','var')
