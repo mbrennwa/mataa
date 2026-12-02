@@ -3,31 +3,346 @@
 Data Calibration
 ================
 
-.. note::
+Without calibration, MATAA works with the raw numbers that the sound card
+sends and receives: a test signal runs from -1 to +1 (digital full scale),
+and a recorded signal is a fraction of full scale. Calibration turns these
+numbers into physical units, for example volts at the DUT input and pascals
+at the microphone. It also removes the frequency response of the
+measurement hardware (for example the response of a measurement microphone)
+from the result.
 
-   This page was converted from the old Texinfo manual and has not been
-   revised yet. Some of it is out of date (see `issue #28
-   <https://github.com/mbrennwa/mataa/issues/28>`_).
+The measurement chain
+---------------------
 
-MATAA allows calibrating the test data in terms of real physical units. To achieve this, many MATAA tools which send or record test signals to/from a DUT allow specifying (i) the physical units of the test data and (ii) a file that describes the measurement chain in terms of the sensitivities and transfer functions of the various hardware blocks in the measurement chain.
+MATAA describes the hardware as a chain of three blocks:
 
-The measurement chain is reflected by the DAC, the SENSOR, and the ADC:
+.. code-block:: text
 
-- The digital-to-analogue converter (DAC) outputs a test signal to the device under test (DUT). If an amplifier or buffer is used in between the DAC and the DUT, MATAA considers this amplifier/buffer as part of the DAC for the purposes for calibration.
+   MATAA ---> DAC ---> DUT ---> SENSOR ---> ADC ---> MATAA
+   (digital)  (digital -> V)    (unit -> V)  (V -> digital)
 
-- The SENSOR is used to probe the DUT output signal. This could be a microphone, vibration sensor, or simply a plain wire “sensing” an electronic signal.
+- **DAC**: the digital-to-analogue converter, including any amplifier or
+  buffer between the sound card output and the DUT. Its *sensitivity* is the
+  peak output voltage for a digital full-scale signal (unit ``V``).
+- **SENSOR**: whatever picks up the DUT output: a measurement microphone, an
+  accelerometer, or simply a wire for electronic measurements. Its
+  sensitivity is the output voltage per unit of the measured quantity (for
+  example ``V/Pa`` for a microphone, ``V/V`` for a wire).
+- **ADC**: the analogue-to-digital converter, including any microphone
+  preamplifier or buffer in front of the sound card input. Its sensitivity is
+  the digital value (fraction of full scale) for an input of 1 V peak (unit
+  ``1/V``).
 
-- The analogue-to-digital converter (ADC) records the output signal from the SENSOR. If an amplifier or buffer is used in between the SENSOR and the ADC (e.g., a microphone amplifier), MATAA considers this amplifier/buffer as part of the ADC for the purposes for calibration.
+Each block may also have a frequency-dependent *transfer function* (gain in dB
+relative to its sensitivity), for example the frequency response of
+a microphone from its calibration certificate.
 
-MATAA calibrates the test data by evaluating the test signals at the input and the output of the DUT:
+What MATAA does with it
+-----------------------
 
-- Calibration of the test signal applied to the DUT input works by considering the gain and transfer function of the DAC. This is implemented in the function :mat:func:`mataa_signal_calibrate_DUTin`.
+The signal at the DUT input is calculated by
+:mat:func:`mataa_signal_calibrate_DUTin`:
 
-- Calibration of the test signal output by the DUT works by considering the gains and transfer functions of the sensor and the ADC. This is implemented in the function :mat:func:`mataa_signal_calibrate_DUTout`.
+.. code-block:: text
+
+   DUT input = digital signal x DAC sensitivity            (unit: V)
+
+The signal at the DUT output is calculated by
+:mat:func:`mataa_signal_calibrate_DUTout`:
+
+.. code-block:: text
+
+   DUT output = recorded signal / ADC sensitivity / SENSOR sensitivity
+
+The unit of the DUT output follows from the units of the SENSOR and ADC:
+a ``V/Pa`` microphone with a ``1/V`` ADC gives pascals, and a ``V/V`` wire
+gives volts. If the SENSOR or ADC has a transfer function, the recorded signal
+is divided by it in the frequency domain. If the transfer function is
+given as magnitude only, MATAA calculates its phase assuming a minimum-phase
+system. Outside the frequency range of the table, the first and last values
+are used.
+
+You rarely call these two functions directly: the measurement functions do it
+for you when you give them calibration data (see
+:ref:`calibration-in-measurements`).
 
 .. _calibration-files:
 
 Calibration files
 -----------------
 
-This section is under construction. For the time being, it is recommended to study the examples in the mataa/calibration/ directory to learn how the calibration files work. Note that there are two types of calibration files. On the one hand, there are files that describe the individual hardware blocks (DAC, SENSOR, or ADC types). On the other hand, there are “CHAIN” type files, which describe a complete measurement chain. These CHAIN files contain the links to the corresponding DAC, SENSOR and ADC files.
+Calibration data are plain text files in the ``calibration/`` folder of MATAA.
+They are read by :mat:func:`mataa_load_calibration`. There are two kinds:
+
+- **Device files** describe one block: a DAC, an ADC, or a SENSOR (or
+  MICROPHONE).
+- **Chain files** describe a complete measurement chain by linking one DAC, one
+  SENSOR and one ADC file. Measurement functions normally get a chain file.
+
+Where the files are found
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+File names are always relative to the ``calibration/`` folder, both when you
+pass a name to a MATAA function and in the ``FILE`` lines of a chain file. Put
+your own files into that folder, or into a subfolder and give the relative
+path (for example ``'extras/MB_RTX_AUTOSCALING_LEFT.txt'``). Absolute paths
+do not work.
+
+File format
+~~~~~~~~~~~
+
+- ``%`` starts a comment, either on its own line or after a value.
+- Settings are written as ``keyword = value``. Keywords are not
+  case-sensitive.
+- Any other non-empty line is a row of the transfer function table:
+  frequency (Hz), gain (dB, relative to the sensitivity), and optionally phase.
+  Columns are separated by spaces or tabs, and the rows may be in any order.
+
+.. list-table:: Keywords
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Keyword
+     - Meaning
+   * - ``name``
+     - Name of the device, shown in messages.
+   * - ``type``
+     - ``DAC``, ``ADC``, ``SENSOR``, ``MICROPHONE`` (same as ``SENSOR``) or
+       ``CHAIN``.
+   * - ``sensitivity``
+     - Value and unit, separated by a space, for example ``2.5 V``. See the
+       table of units below.
+   * - ``sensitivity_autoscalefunction``
+     - Instead of a fixed sensitivity: an Octave function call that reads the
+       current sensitivity from the hardware (see :ref:`calibration-autoscaling`).
+   * - ``FILE``
+     - Chain files only: name of a device file to include. Use one ``FILE`` line
+       each for the DAC, SENSOR and ADC.
+
+.. list-table:: Sensitivity units
+   :header-rows: 1
+   :widths: 20 20 60
+
+   * - Type
+     - Unit
+     - Meaning
+   * - DAC
+     - ``V``
+     - Peak output voltage for a digital full-scale signal (1.0).
+   * - ADC
+     - ``1/V``
+     - Digital value (fraction of full scale) for 1 V peak at the input.
+   * - SENSOR, MICROPHONE
+     - ``V/Pa``, ``mV/Pa``, ``V/V``, ...
+     - Output voltage per unit of the measured quantity. ``mV/Pa`` is
+       converted to ``V/Pa`` when the file is loaded. The part after the ``/``
+       becomes the unit of the calibrated DUT output signal.
+
+Notes on the transfer function:
+
+- The phase column is optional, and none of the files shipped with MATAA
+  uses it. Without it, the phase is calculated assuming minimum phase,
+  which is right for typical microphones.
+- A transfer function is used for SENSOR and ADC files. A DAC transfer
+  function is ignored (with a warning), and a chain file should not contain
+  one.
+
+Example device file (microphone):
+
+.. code-block:: text
+
+   % Calibration data for my measurement microphone
+   name = MY MICROPHONE (SN 12345)
+   type = MICROPHONE
+   sensitivity = 12.5 mV/Pa     % from the calibration certificate, at 1 kHz
+
+   % Frequency response from the certificate:
+   % frequency (Hz)   gain (dB, relative to the sensitivity)
+   20       -0.5
+   100       0.0
+   1000      0.0
+   10000     1.2
+   20000    -1.5
+
+Example chain file:
+
+.. code-block:: text
+
+   type = chain
+   FILE = MY_DAC.txt              % sound card output (+ amplifier)
+   FILE = MY_MICROPHONE.txt       % sensor
+   FILE = MY_ADC.txt              % sound card input (+ microphone preamplifier)
+
+Files shipped with MATAA
+~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **Templates:** ``GENERIC_DAC.txt``, ``GENERIC_ADC.txt``,
+  ``GENERIC_EXAMPLE_MICROPHONE.txt``, ``LOOPBACK_SENSOR.txt`` (a wire,
+  1 V/V), and the chains ``GENERIC_CHAIN_ACOUSTIC.txt`` (with a microphone)
+  and ``GENERIC_CHAIN_DIRECT.txt`` (electronic, with the wire).
+  ``FLAT_SOUNDCARD.txt`` and ``FLAT_MICROPHONE.txt`` describe ideal flat
+  devices.
+- **Real devices:** measurement microphones (Behringer ECM8000, Beyerdynamic
+  MM1, Earthworks M23, iSEMcon EMX-7150) for individual serial numbers, the
+  Behringer UMC202HD, and the RTX6001 audio analyser in all its level settings
+  (fixed and :ref:`autoscaling <calibration-autoscaling>`).
+- **The maintainer's set-up:** the ``MB_*`` chain files describe the
+  maintainer's own measurement hardware. The measurement scripts in
+  ``mataa_scripts/`` use them by name, so either edit them for your
+  hardware or change the file names in the scripts.
+
+Check a file by loading it:
+
+.. code-block:: octave
+
+   >> cal = mataa_load_calibration ('GENERIC_CHAIN_ACOUSTIC.txt')
+
+A chain gives a struct with the fields ``DAC``, ``SENSOR`` and ``ADC``.
+
+.. _calibration-in-measurements:
+
+Using calibration in measurements
+---------------------------------
+
+The measurement functions take the calibration as an argument called ``cal``,
+usually followed by the amplitude and unit of the test signal, for example
+:mat:func:`mataa_measure_IR`, :mat:func:`mataa_measure_HD_noise`,
+:mat:func:`mataa_measure_sine_distortion`, :mat:func:`mataa_measure_IR_HD`,
+:mat:func:`mataa_measure_impedance` and the underlying
+:mat:func:`mataa_measure_signal_response`. ``cal`` can be the name of a
+calibration file or a struct loaded with :mat:func:`mataa_load_calibration`.
+
+**Test signal level.** With ``unit = 'V'``, the test signal amplitude is
+given in volts at the DUT input, and MATAA uses the DAC sensitivity to set
+the digital level. MATAA warns if the requested voltage exceeds what the DAC
+can deliver. With ``unit = 'digital'`` (the default), the amplitude is
+a fraction of digital full scale.
+
+.. code-block:: octave
+
+   >> % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
+   >> [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
+
+**Two channels (DUT and REF).** If two channels are recorded, each needs its
+own calibration, given as a cell array in the order of the channels: the
+DUT channel first, then the REF channel. A typical case is a loudspeaker
+measurement with a microphone in the DUT channel and a loopback cable in the
+REF channel:
+
+.. code-block:: octave
+
+   >> fs = 48000;
+   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   >> cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
+   >> [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa'
+
+:mat:func:`mataa_measure_impedance` uses the same chain for both of its
+channels, so it takes a single ``cal``.
+
+**Without calibration.** If ``cal`` is not given (or empty), the data are not
+calibrated: the results are in digital units, and the returned unit is
+``'???'``.
+
+.. _calibration-autoscaling:
+
+Autoscaling
+-----------
+
+Some hardware has switchable level ranges. Instead of keeping a separate
+calibration file for every range, a device file can name a function that
+reads the current range from the hardware:
+
+.. code-block:: text
+
+   name = RTX6001 AUTOSCALING INPUT (LEFT CHANNEL)
+   type = ADC
+   sensitivity_autoscalefunction = RTX6001_AUTOSCALINGFUNCTION_ADC('LEFT')
+
+:mat:func:`mataa_measure_signal_response` calls
+:mat:func:`mataa_cal_autoscale` before every measurement, which runs these
+functions and uses the sensitivities they return. Changing the range on the
+front panel between two measurements is therefore taken into account.
+
+**RTX6001.** MATAA ships autoscaling files for the RTX6001 inputs
+(``RTX6001_INPUT_AUTOSCALING_LEFT/RIGHT.txt``) and outputs
+(``RTX6001_OUTPUT_AUTOSCALING_BALANCED_*`` and ``..._SE_*``). The functions
+``RTX6001_AUTOSCALINGFUNCTION_ADC``, ``..._DAC_BALANCED`` and ``..._DAC_SE``
+read the level settings over USB with the ``RTX6001_USB_STATUS`` helper
+program; see the :ref:`installation notes <rtx6001>` for setting it up.
+``extras/MB_RTX_AUTOSCALING_LEFT.txt`` is a complete chain for electronic
+measurements that you can use as a starting point.
+
+**Other hardware.** Write a function that returns a struct with a ``DAC`` or
+``ADC`` field containing ``name``, ``sensitivity`` and ``sensitivity_unit``,
+put it in the ``calibration/`` folder (which is on the search path), and name
+it in the device file. ``RTX6001_NEUROCHROME286_AUTOSCALINGFUNCTION_DAC_BALANCED.m``
+shows how to build on an existing function, here by adding the gain of a power
+amplifier after the RTX6001 output:
+
+.. code-block:: octave
+
+   function c = MY_AUTOSCALINGFUNCTION_DAC (channel)
+     c = RTX6001_AUTOSCALINGFUNCTION_DAC_BALANCED (channel);
+     c.DAC.sensitivity = c.DAC.sensitivity * 19.9;   % measured gain of the amplifier
+     c.DAC.name = [c.DAC.name ' + MY AMPLIFIER'];
+   end
+
+Making your own calibration files
+---------------------------------
+
+You need a voltmeter that measures AC voltage (RMS) correctly at the test
+frequency, and for acoustic measurements the data of your microphone. For
+a sine signal, peak = RMS × √2.
+
+1. **Fix the settings.** Calibration is only valid for fixed volume settings.
+   Set the operating system mixer to 100 % (or another value you can restore)
+   and note the positions of all gain knobs.
+
+2. **DAC.** Play a full-scale 1 kHz sine and measure the RMS voltage at the
+   point that connects to the DUT (after the amplifier, if you use one)::
+
+      >> fs = 48000;
+      >> s = mataa_signal_generator ('sine', fs, 10, 1000);
+      >> mataa_measure_signal_response (s, fs, 0.2, 1, 1);
+
+   The DAC sensitivity is the measured RMS voltage × √2, in ``V``.
+
+3. **ADC.** Feed a 1 kHz sine with a known voltage into the input (after the
+   preamplifier, if you use one) and record it without calibration::
+
+      >> [out,in,t] = mataa_measure_signal_response (zeros(fs,1), fs, 0.2, 1, 1);
+      >> A = sqrt(2) * sqrt(mean(out(:,1).^2))   % digital peak amplitude
+
+   The ADC sensitivity is ``A`` divided by the peak input voltage, in
+   ``1/V``. Use a level well below clipping. A loopback cable from the
+   calibrated DAC output to the input works as a voltage source.
+
+4. **SENSOR.** For a microphone, take the sensitivity (usually in ``mV/Pa``)
+   and the frequency response from its calibration certificate. For
+   electronic measurements, use ``LOOPBACK_SENSOR.txt``.
+
+5. **Chain.** Write a chain file with the three ``FILE`` lines, load it with
+   :mat:func:`mataa_load_calibration` to check it, and use it in your
+   measurements.
+
+6. **Check.** Measure a known signal with the complete chain: for
+   electronic measurements, a loopback cable should give a gain of 1 (0 dB);
+   for acoustic measurements, a sound level calibrator (94 dB-SPL = 1 Pa RMS)
+   on the microphone should read 1.41 Pa peak.
+
+Known problems
+--------------
+
+- Calibrating several channels at once in
+  :mat:func:`mataa_signal_calibrate_DUTin` and
+  :mat:func:`mataa_signal_calibrate_DUTout` fails; the measurement functions
+  are not affected because they calibrate each channel separately
+  (`issue #47 <https://github.com/mbrennwa/mataa/issues/47>`_).
+- DAC autoscaling only works if the ADC of the same chain also autoscales
+  (`issue #42 <https://github.com/mbrennwa/mataa/issues/42>`_).
+- ``mataa_impedance_measure`` and some chains in ``calibration/extras/``
+  refer to calibration files that do not exist
+  (`issue #48 <https://github.com/mbrennwa/mataa/issues/48>`_).
+- The unit of the optional phase column is not defined yet, and files must be
+  inside the ``calibration/`` folder
+  (`issue #49 <https://github.com/mbrennwa/mataa/issues/49>`_).

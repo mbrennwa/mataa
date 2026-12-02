@@ -200,6 +200,8 @@ Specific sound cards
 
 This section is a collection of notes on using specific sound cards with MATAA.
 
+.. _rtx6001:
+
 RTX6001 Audio Analyser
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -219,9 +221,7 @@ The RTX6001 is a high-performance audio analyser that works using a standard USB
 
 5. Make sure the ``mataa/calibration`` folder is in your Octave search path.
 
-6. Configure your calibration file to suit your setup. You may use the ``MB_RTX_AUTOSCALING_LEFT.txt`` calibration file as a template.
-
-7. Use the :mat:func:`mataa_cal_autoscale` function with your calibration file (or just use the ``MB_RTX_AUTOSCALING_LEFT.txt`` file to test things).
+6. Use the autoscaling calibration files in your measurements (see :ref:`calibration-autoscaling`). To test things, load the chain ``extras/MB_RTX_AUTOSCALING_LEFT.txt`` with :mat:func:`mataa_cal_autoscale`: ``cal = mataa_cal_autoscale ('extras/MB_RTX_AUTOSCALING_LEFT.txt')`` should show the current level settings.
 
 Sound channel allocation
 ------------------------

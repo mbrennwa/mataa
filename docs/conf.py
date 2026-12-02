@@ -16,4 +16,10 @@ primary_domain = "mat"
 matlab_src_dir = os.path.abspath("..")
 matlab_short_links = True
 html_theme = "furo"
+# Furo shades the section targeted by a URL anchor (#...) with an olive/yellow
+# background; disable that highlight.
+html_theme_options = {
+    "light_css_variables": {"color-highlight-on-target": "transparent"},
+    "dark_css_variables": {"color-highlight-on-target": "transparent"},
+}
 exclude_patterns = ["_build", "spike.rst"]
