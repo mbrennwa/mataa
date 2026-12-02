@@ -3,7 +3,7 @@
 Overview
 ========
 
-MATAA (Mat's Audio Analyzer) is a toolbox for audio measurements and analysis. It uses the computer's sound card (or an external audio interface) to feed a test signal to the device under test (DUT) and to record the response of the DUT at the same time. The response is then analysed with the MATAA tools.
+MATAA (Mat's Audio Analyser) is a toolbox for audio measurements and analysis. It uses the computer's sound card (or an external audio interface) to feed a test signal to the device under test (DUT) and to record the response of the DUT at the same time. The response is then analysed with the MATAA tools.
 
 MATAA is not a single program, but a collection of small functions (the *tools*, see the :doc:`function reference </reference/index>`) for `GNU Octave <https://octave.org>`_. They acquire, process, transform and plot audio data: impulse, step and frequency responses, harmonic distortion, impedance, and more. The tools can be combined in any way you like. A few scripts for typical measurements are included, for example to measure the impulse response of a loudspeaker. Writing commands and scripts instead of clicking in a graphical interface makes you think about how a measurement works, and once a script works it is easy to repeat a measurement.
 
