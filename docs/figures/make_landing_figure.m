@@ -45,16 +45,16 @@ end
 
 function style_axes (ax, T)
   % full frame; grid below the data
-  set (ax, 'box', 'on', 'color', hex2rgb (T.bg), 'xcolor', hex2rgb (T.fg2), 'ycolor', hex2rgb (T.fg2), ...
-       'fontname', T.font, 'fontsize', T.size, 'linewidth', 1, 'tickdir', 'in', 'ticklength', [0.012 0.012], ...
+  set (ax, 'box', 'on', 'color', hex2rgb (T.bg), 'xcolor', hex2rgb (T.fg), 'ycolor', hex2rgb (T.fg), ...
+       'fontname', T.font, 'fontsize', T.size, 'linewidth', 1.2, 'tickdir', 'in', 'ticklength', [0.012 0.012], ...
        'gridcolor', hex2rgb (T.border), 'gridalpha', 1, 'minorgridlinestyle', 'none', 'gridlinestyle', '-', 'layer', 'bottom', ...
        'xminortick', 'off', 'yminortick', 'off');
   grid (ax, 'on');
 end
 
 function label (ax, T, xl, yl)
-  h = xlabel (ax, xl); set (h, 'color', hex2rgb (T.fg2), 'fontname', T.font, 'fontsize', T.size);
-  h = ylabel (ax, yl); set (h, 'color', hex2rgb (T.fg2), 'fontname', T.font, 'fontsize', T.size);
+  h = xlabel (ax, xl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
+  h = ylabel (ax, yl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
 end
 
 function freq_ticks (ax, f)
@@ -86,8 +86,13 @@ function draw (T, outfile, datadir)
     [f, mag] = mataa_import_FRD (fullfile (datadir, sprintf ('spl_%ddeg.frd', angles(k))));
     col = colours{k};
     semilogx (f, mag, 'color', col); hold on
-    text (12000, interp1 (f, mag, 12000) + 3, sprintf ('%d°', angles(k)), 'color', col, 'fontname', T.font, ...
-          'fontsize', T.size, 'horizontalalignment', 'center', 'verticalalignment', 'bottom');
+    if angles(k) == 0  % label above the curve at 12 kHz
+      fl = 12000; yl = interp1 (f, mag, fl) + 3; va = 'bottom';
+    else               % label below the curve near 8 kHz
+      fl = 8000; yl = min (mag(f > 6500 & f < 9500)) - 1.5; va = 'top';
+    end
+    text (fl, yl, sprintf ('%d°', angles(k)), 'color', col, 'fontname', T.font, ...
+          'fontsize', T.size, 'horizontalalignment', 'center', 'verticalalignment', va);
   end
   hold off
   axis ([500 16000 80 120]);
