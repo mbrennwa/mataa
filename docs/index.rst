@@ -37,6 +37,7 @@ Contents
 --------
 
 - :doc:`manual/installation`
+- :doc:`manual/setup`
 - :doc:`manual/working`
 - :doc:`manual/calibration`
 - :doc:`reference/index`
@@ -56,6 +57,7 @@ Contents
 
    manual/overview
    manual/installation
+   manual/setup
    manual/working
    manual/calibration
    manual/primer
