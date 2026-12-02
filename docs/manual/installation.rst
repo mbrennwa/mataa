@@ -52,14 +52,18 @@ Getting MATAA
 Get MATAA from https://github.com/mbrennwa/mataa, preferably with
 `git <https://git-scm.com>`_, which makes updating easy. Install git first if
 your system does not have it (on Debian and Ubuntu: ``sudo apt install git``;
-for other systems see https://git-scm.com/downloads). Then::
+for other systems see https://git-scm.com/downloads). This manual keeps
+Octave code in the folder ``~/m-files/``; use any folder you like::
 
+   mkdir -p ~/m-files
+   cd ~/m-files
    git clone https://github.com/mbrennwa/mataa.git
 
 Update later with ``git pull`` in the ``mataa`` folder. Alternatively, download
-a ZIP file from GitHub (green *Code* button, *Download ZIP*).
+a ZIP file from GitHub (green *Code* button, *Download ZIP*) and expand it in
+``~/m-files/``.
 
-This manual assumes that MATAA is in ``~/Octave/mataa/``. Its main folders are:
+MATAA is now in ``~/m-files/mataa/``. Its main folders are:
 
 - ``mataa_tools/``: the MATAA functions (see the
   :doc:`function reference </reference/index>`).
@@ -74,7 +78,7 @@ MATAA stores its settings in ``~/.mataa_settings.mat`` (on Windows, in the
 first folder of the search path) and creates the file when it is missing.
 
 Keep your own scripts in a separate folder, for example
-``~/Octave/mataa_user_scripts/``, so that updating MATAA does not touch them.
+``~/m-files/mataa_user_scripts/``, so that updating MATAA does not touch them.
 
 .. _octave-path:
 
@@ -84,10 +88,10 @@ Telling Octave where MATAA is
 Add the MATAA folders to the Octave search path in the Octave startup file
 ``~/.octaverc``::
 
-   addpath ("~/Octave/mataa/mataa_tools");
-   addpath ("~/Octave/mataa/mataa_scripts");
-   addpath ("~/Octave/mataa/calibration");
-   addpath ("~/Octave/mataa_user_scripts");   % your own scripts, if any
+   addpath ("~/m-files/mataa/mataa_tools");
+   addpath ("~/m-files/mataa/mataa_scripts");
+   addpath ("~/m-files/mataa/calibration");
+   addpath ("~/m-files/mataa_user_scripts");   % your own scripts, if any
 
 .. _software-interfaces:
 .. _using-playrec:
@@ -117,7 +121,7 @@ PlayRec repository):
 4. Check that it works with ``playrec('about')``, and add the ``playrec``
    folder to ``~/.octaverc``::
 
-     addpath ("~/Octave/playrec");
+     addpath ("~/m-files/playrec");
 
 Then tell MATAA which audio devices to use.
 :mat:func:`mataa_audio_playrec_list_devices` lists the available devices; give
