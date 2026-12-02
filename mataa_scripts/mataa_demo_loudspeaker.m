@@ -1,5 +1,5 @@
 % DESCRIPTION:
-% This script runs various tests to check the set up of MATAA
+% Interactive demo of a loudspeaker analysis with MATAA. The script loads an example impulse response (mataa_IR_demo), applies a half-Hann window, and then calculates and plots the step response, the frequency response (magnitude and phase, smoothed to 1/48 octave), and the cumulative spectral decay (CSD). No audio hardware is needed.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
