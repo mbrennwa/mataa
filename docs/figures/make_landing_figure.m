@@ -39,7 +39,7 @@ function T = theme (name)
       T.bg = '#131416'; T.fg = '#cfd0d0'; T.fg2 = '#9ca0a5'; T.border = '#303335'; T.brand = '#3d94ff'; T.red = '#ee5151'; T.green = '#4cc38a'; T.pink = '#f06595';
   end
   T.name = name;
-  T.font = 'Arial'; % Liberation Sans is used where Arial is not installed
+  T.font = 'Arial'; % needs the Arial font (Debian: ttf-mscorefonts-installer); otherwise a substitute is used
   T.size = 13;
 end
 

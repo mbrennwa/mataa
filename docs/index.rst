@@ -24,7 +24,7 @@ MATAA can:
 - Measure the impulse, step and frequency response of loudspeakers and
   electronics
 - Measure electrical impedance
-- Measure non-linear distortion (harmonics, THD+N, multitone, GedLee metric, ...)
+- Measure non-linear distortion (harmonics, THD+N, multitone, GedLee, ...)
 - Calibrate the data in physical units, from files that describe the measurement chain (soundcard, microphone, sensors, ...)
 - Control programmable turntables for polar measurements
 
