@@ -34,8 +34,8 @@ function h = mataa_plot_two (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 h = repmat (NaN,2,1);
 

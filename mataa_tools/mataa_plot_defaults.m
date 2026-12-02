@@ -23,8 +23,8 @@ function mataa_plot_defaults
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2006 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 %
 % HISTORY:
 % 26. December 2007 (Matthias Brennwald): commented out all commands so they have no effect anymore. Leave setting of plotting options to the user.

@@ -44,8 +44,8 @@ function n = mataa_signal_clipcheck (s,N)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 x = size(s);
 if x(1) < x(2)

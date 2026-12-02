@@ -38,8 +38,8 @@ function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2025 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
   if (width_erb <= 0)
 	mag_s = mag; phase_s = phase; return;

@@ -73,4 +73,4 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
 
 Copyright (C) 2006-2016 Matthias S. Brennwald.
-Contact: info@audioroot.net
+Contact: mbrennwa@gmail.com

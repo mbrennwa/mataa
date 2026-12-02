@@ -26,8 +26,8 @@ function mataa_plot_save (fileName)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if length(fileName) < 4
     fileName = [ fileName '.eps' ];

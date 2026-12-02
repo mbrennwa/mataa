@@ -20,8 +20,8 @@
 %
 % 
 % Copyright (C) 2018 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA.html
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 
 

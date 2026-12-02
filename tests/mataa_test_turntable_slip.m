@@ -35,8 +35,8 @@ function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 %
 % Copyright (C) 2026 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if nargin < 1 || isempty(port),       error('PORT is required.'); end
 if nargin < 2 || isempty(speedLevel), speedLevel = 40; end

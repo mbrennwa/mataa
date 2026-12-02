@@ -37,8 +37,8 @@ function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2020 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 N_len = 2^(round(log2(N_len)));
 

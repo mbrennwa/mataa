@@ -35,8 +35,8 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2015 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_TBES'));

@@ -37,8 +37,8 @@ function [mag,phase,f,unit] = mataa_IR_to_FR_LFextend (h,t,t1,t2,t3,N,smooth_int
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA.html
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if ~exist ('unit','var')
 	warning ("mataa_IR_to_FR_LFextend: unit of input data not given. Assuming unit = 'FS' (digital full scale ranging from -1 to +1).")

@@ -90,5 +90,5 @@ You should have received a copy of the GNU General Public License along with MAT
 Copyright (C) 2006, 2007 Matthias S. Brennwald.
 
 Contact
-info@audioroot.net
-http://www.audioroot.net/mataa.html
+mbrennwa@gmail.com
+https://mbrennwa.github.io/mataa

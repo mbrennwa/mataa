@@ -76,8 +76,8 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 rand('seed',sum(100*clock)); % 'randomize' rand random generator, in case we need it
 

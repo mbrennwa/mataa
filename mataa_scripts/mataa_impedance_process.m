@@ -21,8 +21,8 @@
 %
 % 
 % Copyright (C) 2018 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA.html
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 % load data:
 [fname,fpath] = uigetfile ('*.mat', 'Select MAT file with raw impedancee data');

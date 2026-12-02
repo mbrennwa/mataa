@@ -38,8 +38,8 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if ~exist ('unit_mag','var')
 	warning ("mataa_FR_to_IR: unit of input data not given. Assuming unit_mag = 'dB-FS' (FS = digital full scale ranging from -1 to +1).")

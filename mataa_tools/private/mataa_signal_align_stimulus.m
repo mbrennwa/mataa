@@ -65,8 +65,8 @@ function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2026 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if nargin < 3
 	error('mataa_signal_align_stimulus: need y, x, and fs.');

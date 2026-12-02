@@ -48,8 +48,8 @@ function [mag,phase] = mataa_impedance_speaker_model_LR2 (f,Rdc,f0,Qe,Qm,L1,L2,R
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if nargin < 8;
     R2 = Inf;

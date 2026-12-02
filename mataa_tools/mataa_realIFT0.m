@@ -31,8 +31,8 @@ function [s,t] = mataa_realIFT0 (S,f)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if ~any (size (S) == 1)
     error ('mataa_realFT0: the input signal s must be of dimension 1xN or Nx1 !')

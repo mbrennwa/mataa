@@ -42,8 +42,8 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2026 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if nargin < 5
 	error('mataa_stimulus_wav_write: need s, fs, file, T_lead, and T_trail.');

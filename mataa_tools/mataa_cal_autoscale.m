@@ -29,8 +29,8 @@ function cal = mataa_cal_autoscale (c)
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2018 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if ischar(c) % name of calibration file instead of cal struct
 	c = mataa_load_calibration (c);

@@ -48,8 +48,8 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 % 
 % Copyright (C) 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
 
 if any ([Rdc,f0,Qe,Qm] == 0)
     error ('mataa_impedance_speaker_model_WRIGHT: Rdc, f0, Qe and Qm must not be zero!')
