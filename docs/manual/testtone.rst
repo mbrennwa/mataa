@@ -29,6 +29,14 @@ Configuration on Mac OS X
 -------------------------
 
 .. figure:: figures/mac_os_x_audio_settings.png
+   :class: only-light
+   :alt: Mac OS X sound settings for output (A, B, C) and input (D, E)
+
+.. only:: html
+
+   .. figure:: figures/mac_os_x_audio_settings_dark.png
+      :class: only-dark
+      :alt: Mac OS X sound settings for output (A, B, C) and input (D, E)
 
 To set up the audio hardware in Mac OS X, choose ‘System Preferences’ in the Apple menu. Then, click on ‘Sound’, and follow the instructions in the figure below.
 
