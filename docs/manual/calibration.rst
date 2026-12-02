@@ -13,11 +13,11 @@ MATAA allows calibrating the test data in terms of real physical units. To achie
 
 The measurement chain is reflected by the DAC, the SENSOR, and the ADC:
 
-- The digital-to-analog converter (DAC) outputs a test signal to the device under test (DUT). If an amplifier or buffer is used in between the DAC and the DUT, MATAA considers this amplifier/buffer as part of the DAC for the purposes for calibration.
+- The digital-to-analogue converter (DAC) outputs a test signal to the device under test (DUT). If an amplifier or buffer is used in between the DAC and the DUT, MATAA considers this amplifier/buffer as part of the DAC for the purposes for calibration.
 
 - The SENSOR is used to probe the DUT output signal. This could be a microphone, vibration sensor, or simply a plain wire “sensing” an electronic signal.
 
-- The analog-to-digital converter (ADC) records the output signal from the SENSOR. If an amplifier or buffer is used in between the SENSOR and the ADC (e.g., a microphone amplifier), MATAA considers this amplifier/buffer as part of the ADC for the purposes for calibration.
+- The analogue-to-digital converter (ADC) records the output signal from the SENSOR. If an amplifier or buffer is used in between the SENSOR and the ADC (e.g., a microphone amplifier), MATAA considers this amplifier/buffer as part of the ADC for the purposes for calibration.
 
 MATAA calibrates the test data by evaluating the test signals at the input and the output of the DUT:
 
@@ -30,4 +30,4 @@ MATAA calibrates the test data by evaluating the test signals at the input and t
 Calibration files
 -----------------
 
-This section is under constuction. For the time being, it is recommended to study the examples in the mataa/calibration/ directory to learn how the calibration files work. Note that there are two types of calibration files. On the one hand, there are files that describe the individual hardware blocks (DAC, SENSOR, or ADC types). On the other hand, there are “CHAIN” type files, which describe a complete measurement chain. These CHAIN files contain the links to the correspondings DAC, SENSOR and ADC files.
+This section is under construction. For the time being, it is recommended to study the examples in the mataa/calibration/ directory to learn how the calibration files work. Note that there are two types of calibration files. On the one hand, there are files that describe the individual hardware blocks (DAC, SENSOR, or ADC types). On the other hand, there are “CHAIN” type files, which describe a complete measurement chain. These CHAIN files contain the links to the corresponding DAC, SENSOR and ADC files.

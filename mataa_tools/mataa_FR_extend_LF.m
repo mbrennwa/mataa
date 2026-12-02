@@ -108,7 +108,7 @@ pB = a .* PH + (1-a) .* PL;
 
 % mB = [ ml(il)(:) ; mh(ih)(:) ]; pB = [ pl(il)(:) ; ph(ih)(:) ]; fB = [ fl(il)(:) ; fh(ih)(:) ]; % data with f in [f1,f2]
 
-% C. high-frequeny part (frequency > f2):
+% C. high-frequency part (frequency > f2):
 i = find (fh > f2);
 mC = mh(i); pC = ph(i); fC = fh(i); % data with f > f2
 mag = [ mA(:) ; mB(:) ; mC(:) ]; phase = [ pA(:) ; pB(:) ; pC(:) ]; f = [ fA(:) ; fB(:) ; fC(:) ]; % complete data

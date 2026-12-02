@@ -33,7 +33,7 @@ function [t_start,t_end] = mataa_select_signal_window_time
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 
-% input('Make shure that the window showing the signal-plot is active, and the zoom is set accordingly (press ENTER to confirm)...')
+% input('Make sure that the window showing the signal-plot is active, and the zoom is set accordingly (press ENTER to confirm)...')
 
 r = axis;
 
@@ -47,7 +47,7 @@ line([t_start t_start],[-1 1],'Color',0.5*[1 1 1]); axis (r);
 
 disp('Click on end of signal (press ENTER to confirm)...');  fflush (stdout);
 [x,y] = ginput;
-t_end=x(end); % use last value befor ENTER was pressed;
+t_end=x(end); % use last value before ENTER was pressed;
 disp(sprintf('  t_end = %g\n', t_end));  fflush (stdout);
 
 disp(sprintf('  T = t_end - t_start = %g\n', t_end-t_start));  fflush (stdout);

@@ -7,7 +7,7 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 %
 % INPUT:
 % fs: sample rate (samples per second)
-% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) string label or PlayRec ID numers (string or integer)
+% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) string label or PlayRec ID numbers (string or integer)
 % num_output_chan, num_input_chan: number of input channels needed for audio output and input
 %
 % OUTPUT:

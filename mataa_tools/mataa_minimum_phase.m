@@ -11,7 +11,7 @@ function min_phase = mataa_minimum_phase (mag,f)
 % f: frequency coordinates of mag (in Hz)
 %
 % OUTPUT:
-% min_phase: minimum phase at frequnecies f (unwrapped, in degrees)
+% min_phase: minimum phase at frequencies f (unwrapped, in degrees)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -44,7 +44,7 @@ mag = mag/20;
 mag = 10.^mag;
 
 u = log(mag);
-% normalize mag to avoid dependency of min_phase on the scaling of mag
+% normalise mag to avoid dependency of min_phase on the scaling of mag
 u = u-mean(u);
 
 

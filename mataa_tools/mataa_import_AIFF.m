@@ -3,7 +3,7 @@ function [t,s] = mataa_import_AIFF (file)
 % function [t,s] = mataa_import_AIFF (file)
 %
 % DESCRIPTION:
-% Import time-domain data from an AIFF file. This function requires the sndfile-convert utiliy, which is part of libsndfile ( https://libsndfile.github.io/libsndfile/ ).
+% Import time-domain data from an AIFF file. This function requires the sndfile-convert utility, which is part of libsndfile ( https://libsndfile.github.io/libsndfile/ ).
 %
 % INPUT:
 % file: string containing the name of the file containing the data to be imported. The string may contain a complete path. If no path is given, the file is assumed to be located in the current working directory.

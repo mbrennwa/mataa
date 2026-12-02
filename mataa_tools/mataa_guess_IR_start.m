@@ -5,7 +5,7 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % DESCRIPTION:
 % Try to determine the start and and rise time of an impulse response signal.
 %
-% Note: this function calculates the analytic signal to determine the envelope function of h(t), and then analyses the envolope curve to find t_start and t_rise. See, for instance: https://en.wikipedia.org/wiki/Analytic_signal .
+% Note: this function calculates the analytic signal to determine the envelope function of h(t), and then analyses the envelope curve to find t_start and t_rise. See, for instance: https://en.wikipedia.org/wiki/Analytic_signal .
 %
 % INPUT:
 % h: impulse response
@@ -22,7 +22,7 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % > mataa_plot_IR(h,t); % plot the fake signal
 % > [t_start,t_rise] = mataa_guess_IR_start(h,t,20)
 %
-% This gives t_start = 0.288 ms and t_rise = 0.0694 ms. In this example might therefore safely discard all data with t < t_start. In real-world use (with noise and Murphy's law against us), however, it might be worthwile to add some safety margin, e.g. using t_rise: discard all data with t < t_start - t_rise.
+% This gives t_start = 0.288 ms and t_rise = 0.0694 ms. In this example might therefore safely discard all data with t < t_start. In real-world use (with noise and Murphy's law against us), however, it might be worthwhile to add some safety margin, e.g. using t_rise: discard all data with t < t_start - t_rise.
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

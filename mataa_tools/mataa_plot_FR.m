@@ -17,7 +17,7 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % > [h,t] = mataa_IR_demo; 
 % > [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
 % > mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
-% > mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalizes mag by mag(f=1000).
+% > mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
 % > mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
 % 
 % DISCLAIMER:

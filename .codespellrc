@@ -1,0 +1,7 @@
+# Spell check: run `codespell` from the repository root.
+# Words below are intentional: Octave variable names (annote, ans), the
+# Thiele/Small parameter Vas, the misspelt example in docs/contributing/headers.rst
+# (OUPTUT), and 're-uses' (accepted spelling).
+[codespell]
+skip = ./.git,./documentation,./TestTone,./docs/_build,*.pdf,*.png,*.svg,*.tmd,*.frd,*.mat
+ignore-words-list = annote,ans,vas,ouptut,re-uses

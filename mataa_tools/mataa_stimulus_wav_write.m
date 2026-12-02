@@ -15,7 +15,7 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % s: bare stimulus, samples in -1...+1 (vector).
 % fs: sample rate (Hz).
 % file: path of the WAV file to write.
-% T_lead, T_trail: leading and trailing silence added to bare stiumus (seconds).
+% T_lead, T_trail: leading and trailing silence added to bare stimulus (seconds).
 %
 % OUTPUT:
 % (none)

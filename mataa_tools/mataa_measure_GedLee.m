@@ -89,7 +89,7 @@ end
 Gm = tf = [];
 unit0 = unit;
 
-% meausure tf and Gm:
+% measure tf and Gm:
 for i = 1:length(amplitude)
 
 	% measure harmonic distortion spectrum:

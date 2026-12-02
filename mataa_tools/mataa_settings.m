@@ -23,13 +23,13 @@ function val = mataa_settings (field,value)
 % ** get the current settings (this also shows you the available fields):
 % > mataa_settings
 %
-% ** get the current plot color:
+% ** get the current plot colour:
 % > mataa_settings('plotColor')
 %
-% ** set the plot color to red:
+% ** set the plot colour to red:
 % > mataa_settings('plotColor','r')
 %
-% ** In principle, you can store anything in the MATAA settings file. For instance, you can store the birhtday of your grandmother, so you'll never forget that:
+% ** In principle, you can store anything in the MATAA settings file. For instance, you can store the birthday of your grandmother, so you'll never forget that:
 % > mataa_settings('BirthdayOfMyGrandmother','1st of April 1925');
 % 
 % DISCLAIMER:

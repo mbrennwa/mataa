@@ -65,7 +65,7 @@ if Ns > 1 % otherwise no smoothing is required
     % construct sliding window W with effective width Ns:
     W  = linspace (1/Ns,1,round(0.2*Ns));
     W  = [ W repmat(1,1,round(0.8*Ns)) fliplr(W) ];
-    W = W / sum(W); % normalize
+    W = W / sum(W); % normalise
     NW = length(W);
     % convolve mag and phase with W:
     % mag   = conv ([ repmat(mag(1),1,NW) mag repmat(mag(end),1,NW) ],W,'same')(NW+1:end-NW);

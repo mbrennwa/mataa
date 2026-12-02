@@ -167,9 +167,9 @@ else
 	disp (sprintf('SPL response smoothing 1/res = 1/%i octave',res))
 end
 
-% Plot color:
+% Plot colour:
 if ~exist('col','var')
-	col = input ('Plot color (char: k, R, g, b, c, m, y): ','s');
+	col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
 	col = tolower(col);
 end
 if isempty(cell2mat(strfind(col,{'k', 'R', 'g', 'b', 'c', 'm', 'y'})))

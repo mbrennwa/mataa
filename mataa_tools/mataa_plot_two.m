@@ -14,7 +14,7 @@ function h = mataa_plot_two (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 % y1tit, y2tit: y-axis label of the y1 and y2 data
 %
 % OUTPUT:
-% h: a 2-vector containig the handles to the axes of the two plots. If the second plot is omitted h(2) will be set to NaN,
+% h: a 2-vector containing the handles to the axes of the two plots. If the second plot is omitted h(2) will be set to NaN,
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -11,7 +11,7 @@ function [L,f,fi,L0,unit] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,a
 % fs: sampling frequency in Hz
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 % cal (optional): calibration data for data calibration (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details).
-% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'
+% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
@@ -121,7 +121,7 @@ for k = 1:N_avg
 	y = y(i1:i2);
 	t = [0:length(y)-1]/fs;
 	
-	% window the signal to minimize frequency leakage
+	% window the signal to minimise frequency leakage
 	if isstruct (window)
 		y = mataa_signal_window (y,window.name,window.par,window.len);
 	else
@@ -139,7 +139,7 @@ for k = 1:N_avg
 	PP = arg (LL);
 	LL = abs (LL);
 	
-	% normalize L to length of spectrum:
+	% normalise L to length of spectrum:
 	LL = LL / length(LL)*2;
 		
 	if k == 1

@@ -75,8 +75,8 @@ else
 	f     = ff; clear('ff');
 end
 
-% Plot color:
-col = input ('Plot color (char: k, R, g, b, c, m, y): ','s');
+% Plot colour:
+col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
 col = tolower(col);
 if isempty(cell2mat(strfind(col,{'k', 'r', 'g', 'b', 'c', 'm', 'y'})))
 	col = 'r';

@@ -8,10 +8,10 @@ function s = mataa_signal_window (s0,window,par,len)
 %
 % The following window functions are available (see e.g. https://en.wikipedia.org/wiki/Window_function for a description of these functions):
 % 'rectangular', 'rect', 'nowindow', 'none' : rectangular window (i.e., signal is not changed at all)
-% 'gauss': gauss window, whith shape parameter sigma = par (par <= 0.5)
+% 'gauss': gauss window, with shape parameter sigma = par (par <= 0.5)
 % 'sin', 'cos','sine','cosine': sine / cosine window
 % 'hamming', 'hamm': Hamming window
-% 'hann': Hann window (cosine window). Note: in anology to the 'Hamming' window, this is often wrongly referred to as 'Hanning'. However, the name relates to a guy called Julius von Hann.
+% 'hann': Hann window (cosine window). Note: in analogy to the 'Hamming' window, this is often wrongly referred to as 'Hanning'. However, the name relates to a guy called Julius von Hann.
 % 'bartlett','bart','triangular': Bartlett (triangular) window.
 % 'blackman', 'black': Blackman window
 % 'flattop': Flat-top window, using the "SRS shape coefficients" (see https://en.wikipedia.org/wiki/Window_function#Flat_top_window ). This window has broad bandwidth, which makes is useful to maintain sinusoidal amplitudes in spectrum analysers, with the drawback of poor frequency resolution.

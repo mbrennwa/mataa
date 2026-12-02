@@ -147,7 +147,7 @@ if fs <= fmin
 	warning(sprintf('mataa_electronic_HD_analysis: sampling rate (%g per second) is too low to capture all harmonics!',fs))
 end
 
-% frequency bandwith of analysis:
+% frequency bandwidth of analysis:
 if ~exist('fLow','var')
 	fLow = max([0, input('Low-frequency limit of HD analysis (Hz, default = 0): ')]);
 end
@@ -172,7 +172,7 @@ if fHigh > fs/2
 	fHigh = fs/2;
 end
 if fHigh < fmin
-	warning(sprintf('mataa_electronic_HD_analysis: upper limit of analysis bandwith (%g Hz) is too low to capture all harmonics!',fHigh))
+	warning(sprintf('mataa_electronic_HD_analysis: upper limit of analysis bandwidth (%g Hz) is too low to capture all harmonics!',fHigh))
 end
 
 % number of averages:

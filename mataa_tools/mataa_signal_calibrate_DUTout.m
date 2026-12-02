@@ -3,7 +3,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 %
 % DESCRIPTION:
-% This function calibrates the signal s(t) at the output of a DUT using the given calibration data (e.g., for a specific audio interface, microphone, sensor, etc), and it will also (try to) determine the unit of the calibrated data. In other words, this function "converts" the raw data recorded by the sound inteface (ADC) to the physical signal seen by the sensor (e.g., by a measurement microphone). See illustration below.
+% This function calibrates the signal s(t) at the output of a DUT using the given calibration data (e.g., for a specific audio interface, microphone, sensor, etc), and it will also (try to) determine the unit of the calibrated data. In other words, this function "converts" the raw data recorded by the sound interface (ADC) to the physical signal seen by the sensor (e.g., by a measurement microphone). See illustration below.
 %
 % If the transfer function of the analytical chain (sensor, microphone, etc.) given in the cal data is specified using magnitude only (i.e, without phase information), the phase of the transfer function is calculated by assuming a minimum phase system (for example, if the transfer function of a measurement microphone is given by magnitude, it's phase is determined by assuming minimum phase). The DUT response signal is then compensated for the full transfer function taking into account both magnitude and phase.
 %
@@ -173,7 +173,7 @@ function [h,t] = __calib (h,t,subcal,type,verbose)
     	pp = pp(:)';
     	P = [ NaN pp conj(fliplr(pp(1:end-1))) ];
     	
-    	H = mataa_realFT(h,t); % get the 'real' half of the fourier specturm of h
+    	H = mataa_realFT(h,t); % get the 'real' half of the fourier spectrum of h
 
 	%%% DON'T DO THIS, IT SCREWS UP THE DATA / SPECTRUM!
     	%%% % remove data outside of sensor transfer function range:
@@ -184,7 +184,7 @@ function [h,t] = __calib (h,t,subcal,type,verbose)
     	H = H(:)';
     	H = [ 0 H conj(fliplr(H(1:end-1))) ]; % make up full fourier spectrum of h
     	
-    	% normalize H by P (deconvolve h from impulse response of sensor):
+    	% normalise H by P (deconvolve h from impulse response of sensor):
 		H0 = H;
 
     	H = H ./ P;

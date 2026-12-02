@@ -3,7 +3,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude,unit,window,fLow,fHigh,N_avg );
 %
 % DESCRIPTION:
-% Measure harmonic distortion and total harmonic distortion plus noise (THD+N). If necessary, the fundamental frequency (f0) is adjusted to match the center of the closest FFT bin to avoid smearing of the spectrum.
+% Measure harmonic distortion and total harmonic distortion plus noise (THD+N). If necessary, the fundamental frequency (f0) is adjusted to match the centre of the closest FFT bin to avoid smearing of the spectrum.
 % 
 % INPUT:
 % f0: fundamental frequency (Hz).
@@ -12,12 +12,12 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % N_h: number of harmonics to consider (including the fundamental)
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 % cal (optional): calibration data for data calibration (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details).
-% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
+% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
 % 	window.len  = 'len' input argument of mataa_signal_window(...) 
-% fLow,fHigh (optional): frequency bandwith of analysis (default: fLow = [], fHigh = []):
+% fLow,fHigh (optional): frequency bandwidth of analysis (default: fLow = [], fHigh = []):
 %	- If fLow is not empty, only spectral data at frequencies larger or equal to fLow are used for the analysis.
 %	- If fHIgh is not empty, only spectral data at frequencies lower or equal to fHigh are used for the analysis.
 % N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned. This is useful to reduce the noise floor.
@@ -35,9 +35,9 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 %
 % REFERENCES:
 % [1] "On the Definition of Total Harmonic Distortion and Its Effect on Measurement Interpretation", Doron Shmilovitz, IEEE TRANSACTIONS ON POWER DELIVERY, VOL. 20, NO. 1, JANUARY 2005, https://doi.org/10.1109/TPWRD.2004.839744
-% [2] "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor", Walt Kester, Analog Devices MT-003, https://www.analog.com/media/en/training-seminars/tutorials/MT-003.pdf
+% [2] "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor", Walt Kester, Analog Devices MT-003, https://www.analogue.com/media/en/training-seminars/tutorials/MT-003.pdf
 %
-% EXAMPLE-1 (harmonic distorion + noise analysis with 1 kHz fundamental, 1 second test signal, 44.1 kHz sampling rate, includ 10 peaks in analysis (fundamental + 9 harmonics):
+% EXAMPLE-1 (harmonic distortion + noise analysis with 1 kHz fundamental, 1 second test signal, 44.1 kHz sampling rate, include 10 peaks in analysis (fundamental + 9 harmonics):
 % [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 );
 % subplot (2,1,1)
 % semilogy (fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' );
@@ -49,7 +49,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % ylabel ('Phase (deg.)')
 % xlabel ('Frequency (Hz)');
 % 
-% EXAMPLE-2 (like EXAMPLE-1, but with calibrated 0.3 V test signal amplitude, Hann window, bandwith-limit 100 to 10500 Hz, 5 averages)
+% EXAMPLE-2 (like EXAMPLE-1, but with calibrated 0.3 V test signal amplitude, Hann window, bandwidth-limit 100 to 10500 Hz, 5 averages)
 % [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'MB_ELECTRONIC_CHAIN.txt',0.3,'V','hann',100,10500,5 );
 % semilogy ( fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' )
 % ylabel (sprintf('Amplitude (%s-RMS)',unit))
@@ -167,11 +167,11 @@ if df < 1
 elseif df > f0/2
 	df = f0/2;
 end
-kn = find (f<f0-df | f>f0+df ); % index to "harmonics+noise" data (everything that is not close to the fundametal frequency)
+kn = find (f<f0-df | f>f0+df ); % index to "harmonics+noise" data (everything that is not close to the fundamental frequency)
 THDN = sqrt ( sum(L(kn,1).^2) ) / HD(1,1);
-% RMS of L(:,1) without the contributon from the fundamental, normalised to the fundamental
+% RMS of L(:,1) without the contribution from the fundamental, normalised to the fundamental
 % SEE: "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor" by Walt Kester)
-% NOTE: Audio Precision uses different convention (nomralise by total RMS of full spectrum, not the fundamental)
+% NOTE: Audio Precision uses different convention (normalise by total RMS of full spectrum, not the fundamental)
 
 
 % normalise phase angles such that fundamental phase = 0:

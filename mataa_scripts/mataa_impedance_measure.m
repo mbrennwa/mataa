@@ -71,9 +71,9 @@ else
 	res = 1/res;
 end
 
-% Plot color:
+% Plot colour:
 if ~exist('col','var')
-	col = input ('Plot color (char: k, R, g, b, c, m, y): ','s');
+	col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
 end
 if isempty ('col')
 	col = 'r';

@@ -72,7 +72,7 @@ h = h(:); % make sure h is column vector
 % 	fMin = 1/T;
 % 	df = fMin*smooth_interval;
 % 	T = 1/df;
-% 	[h,t] = mataa_signal_pad_Zeros(h,t,T); % pad the impulse response to length T, so we can calculate the freqeuncy response with (faked) frequency resolution of df
+% 	[h,t] = mataa_signal_pad_Zeros(h,t,T); % pad the impulse response to length T, so we can calculate the frequency response with (faked) frequency resolution of df
 % end
 
 [p,f] = mataa_realFT(h,t);
@@ -91,7 +91,7 @@ p_rms = abs(p); % this gives correct levels
 % - Compare the level of the flat line (RMS2) with RMS1. RMS1 and RMS2 should be equal.
 %
 % Test2:
-% - measure RMS signal of a bass loudspeaker (nearfield) playing a slow sweep from 110 Hz to 140 Hz (flat respons), determine RMS level of DUT output (RMS1 = 96.29 dB-SPL)
+% - measure RMS signal of a bass loudspeaker (nearfield) playing a slow sweep from 110 Hz to 140 Hz (flat response), determine RMS level of DUT output (RMS1 = 96.29 dB-SPL)
 % - Use mataa_IR_to_FR to determine SPL nearfield response from the nearfield impulse response of the same loudspeaker with no smoothing and long time-gate, determined mean SPL from 110 Hz to 140 Hz (RMS2 = 96.28 dB-SPL)
 % - RMS1 and RMS2 are identical, so the above normalisation seems to be correct
 

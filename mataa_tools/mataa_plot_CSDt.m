@@ -9,10 +9,10 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 % spl,f,t: see description of output of mataa_IR_to_CSD
 % spl_range: the range covered on the y axis of the waterfall diagram (in dB)
 % annote: annotations to the plot title (string, optional)
-% opts: plot opts (sting or cell string containing multiple opts, optional). Currently, the following opts are available:
+% opts: plot opts (string or cell string containing multiple opts, optional). Currently, the following opts are available:
 %     opts = 'contours' : plot contours of waterfall diagram below the waterfall
 %     opts = 'countours2': plot contours (lines) only in a 2-D plot
-%     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid color)
+%     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid colour)
 % 
 % EXAMPLE:
 % [h,t] = mataa_IR_demo ('FE108');
@@ -69,7 +69,7 @@ while scale > ceil(log10(max(t)))
 end
 
 % format spl values
-spl = spl-max(spl); % normalize spl: max(spl) = 0dB
+spl = spl-max(spl); % normalise spl: max(spl) = 0dB
 spl(find(spl < -spl_range)) = -spl_range; % remove values lower than the 'floor' of the plot
 
 
@@ -120,8 +120,8 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
     	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 
 else		
-	% we're running Octave without FLTK graphics backend (propably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
-	warning('mataa_plot_CSDt: CSD plotting using Octave without FLTK graphics backend migh not result in very beautiful results. Ask the Octave maintainers to improve the 3D plotting functionality of Octave or change to the FLTK plotting backend if possible.')
+	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
+	warning('mataa_plot_CSDt: CSD plotting using Octave without FLTK graphics backend might not result in very beautiful results. Ask the Octave maintainers to improve the 3D plotting functionality of Octave or change to the FLTK plotting backend if possible.')
 	F = union(f,f); % find 'unique' set of all frequency values in the data set
 	T = union(t,t); % vector of unique values in t
 	Z = repmat(NaN,length(T),length(F));

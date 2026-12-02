@@ -204,7 +204,7 @@ switch toupper(cal.type)
 	case {"CHAIN"} % check struct format:
 		cal = rmfield(cal,'type');
 		if isfield (cal,'transfer')
-			warning ("mataa_load_calibration: inclusing an overall transfer function with a 'full chain' calibration file is not recommended and may produce unpredictable results.")
+			warning ("mataa_load_calibration: including an overall transfer function with a 'full chain' calibration file is not recommended and may produce unpredictable results.")
 		end
 	otherwise
 		error (sprintf("mataa_load_calibration: unknown device type '%s.'",cal.type))

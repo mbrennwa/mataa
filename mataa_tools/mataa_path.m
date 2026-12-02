@@ -99,5 +99,5 @@ switch whichPath
         else
             pth = ['~' filesep]; % this may cause issues if the tilde is not supported, e.g. on fancy Windows systems
         end
-    otherwise               error(sprintf('mataa_path: Unkown path specifier (''%s'').',whichPath))
+    otherwise               error(sprintf('mataa_path: Unknown path specifier (''%s'').',whichPath))
 end

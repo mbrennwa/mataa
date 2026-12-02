@@ -17,7 +17,7 @@ function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure
 % and mataa_signal_calibrate_DUTin is not called. A DAC field in cal is ignored.
 %
 % OUTPUTS match mataa_measure_signal_response. X0_RMS is the RMS of the
-% non-zero span of the file, not the analog DAC-output level. dut_in is the
+% non-zero span of the file, not the analogue DAC-output level. dut_in is the
 % whole file, including its own lead-in and trail.
 %
 % INPUT:

@@ -3,7 +3,7 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % function [A,tau,f] = mataa_IR_to_TBES (h,t,f);
 %
 % DESCRIPTION:
-% Calculate tone burst energy storage (TBES) data. The impulse response is convolved with shaped tone burst(s) to analyze the transient response and energy storage of the DUT at different frequencies. Tone burst signals used are 4 cycles of pure sine with a Blackman envelope.
+% Calculate tone burst energy storage (TBES) data. The impulse response is convolved with shaped tone burst(s) to analyse the transient response and energy storage of the DUT at different frequencies. Tone burst signals used are 4 cycles of pure sine with a Blackman envelope.
 % The method is based on the ideas of Siegfried Linkwitz (see https://www.linkwitzlab.com/frontiers_2.htm#M ) and Jochen Fabricius.
 %
 % INPUT:
@@ -13,7 +13,7 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 %
 % OUTPUT:
 % A: amplitude envelope (dB, relative to max value)
-% tau: dimensionless time value (time normalized by period of burst frequency)
+% tau: dimensionless time value (time normalised by period of burst frequency)
 % f: frequency values (same values as in input, useful for plotting TBES results)
 %  
 % EXAMPLE:
@@ -54,7 +54,7 @@ t = t(:);
 
 N = 4; % number of sine cycles in tone burst
 
-% initialize A, tau and ff:
+% initialise A, tau and ff:
 A = tau = ff = [];
 
 for i = 1:length(f) % loop for each frequency
@@ -86,7 +86,7 @@ for i = 1:length(f) % loop for each frequency
 	k = round ( (N/2)*T*fs + lag ); % index to expected max value of envelope
 	a = a(k:end);
 	
-	% normalized time
+	% normalised time
 	t = [0:1/fs:(length(a)-1)/fs] / T;
 	
 	% add results to A, tau, and ff:	

@@ -6,7 +6,7 @@ function y = mataa_running_mean (x,n,w)
 % Returns a running mean of a data series x.
 % 
 % INPUT:
-% x: vector conaining the original data series
+% x: vector containing the original data series
 % n: width of the smoothing window (number of samples, should be an odd number, n > 0)
 % w (optional): name of window type to be used. Default is 'rectangular', for other window types see mataa_signal_window
 % 
@@ -64,9 +64,9 @@ end
 
 % setup the window
 w = mataa_signal_window(repmat(1,n,1),w); % NOTE: n should be odd
-w = w/sum(w); % normalize w
+w = w/sum(w); % normalise w
 
-% pad x to minimize end effects:
+% pad x to minimise end effects:
 x = [ repmat(x(1),n,1) ; x ; repmat(x(end),n,1) ];
 
 % convolve x and w:

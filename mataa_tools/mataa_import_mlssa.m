@@ -38,7 +38,7 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 %		Note however that if a window was used before calculating the transfer function
 %		the windowed impulse response will be extracted.
 %
-% Comment 4:	The MLSSA files contain a large number of auxilliary parameters that are saved in
+% Comment 4:	The MLSSA files contain a large number of auxiliary parameters that are saved in
 %		the Outfile. Refer to the appendix of the MLSSA manual for information about these
 %		parameters, which are those in the setup of the MLSSA measurements. According to
 %		the manual, this setup structure can be changed in future versions. This one is
@@ -157,7 +157,7 @@ if correcttype == 1,
 
    comment = setstr(fread(fid,60,'uchar')).';
 
-% Now, read the long struct containing all the auxilliary parameters.
+% Now, read the long struct containing all the auxiliary parameters.
 
    fftsize = fread(fid,1,'ulong');
    window_type = fread(fid,1,'short');

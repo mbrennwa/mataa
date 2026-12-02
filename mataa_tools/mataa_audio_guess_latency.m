@@ -7,7 +7,7 @@ function latency = mataa_audio_guess_latency (fs,maxLatency)
 %
 % The latency is defined as follows:
 % t1: the time needed by the audio output device to process the signal
-% t2: the time needed by the signal to travel from the audio output to the audio input of the computer (this will be determined by the analytical setup. In case of loudspeaker analysis, t2 will be deteremined mainly by the distance between microphone and loudspeaker).
+% t2: the time needed by the signal to travel from the audio output to the audio input of the computer (this will be determined by the analytical setup. In case of loudspeaker analysis, t2 will be determined mainly by the distance between microphone and loudspeaker).
 % t3: the time needed by the audio input device to process the signal
 %
 % Then: latency = t1 + t2 + t3

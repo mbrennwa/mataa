@@ -6,7 +6,7 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag)
 % Calculate impulse response  (magnitude in dB and phase in degrees) of a system with frequency response mag(f) and phase(f).
 %
 % INPUT:
-% mag: magnigude (in dB-SPL, dB-V, dB-FS)
+% mag: magnitude (in dB-SPL, dB-V, dB-FS)
 % phase: phase (in deg.)
 % f: time coordinates of mag and phase data (vector, in Hz)
 % unit_mag (optional): unit of mag. If no unit is given, unit = 'dB-FS' is assumed.
@@ -85,7 +85,7 @@ phase = unwrap(phase/180*pi);
 mag = 10.^(mag/20); 
 
 
-% determing RMS reference level of mag, depending on unit_mag:
+% determine RMS reference level of mag, depending on unit_mag:
 switch unit_mag
 	case 'dB-SPL'
 		% convert to Pa(rms):
@@ -108,7 +108,7 @@ switch unit_mag
 		unit = '???';
 end
 
-% apply unit conversion using referece level:
+% apply unit conversion using reference level:
 mag = mag_ref * mag; % [mag] = unit
 
 
