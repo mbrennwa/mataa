@@ -41,6 +41,7 @@ Contents
 - :doc:`manual/setup`
 - :doc:`manual/working`
 - :doc:`manual/calibration`
+- :doc:`theory/ir_to_spl`
 - :doc:`reference/index`
 - :doc:`contributing/headers`
 
@@ -61,6 +62,13 @@ Contents
    manual/working
    manual/calibration
    manual/primer
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: Theory
+
+   theory/ir_to_spl
 
 .. toctree::
    :hidden:
