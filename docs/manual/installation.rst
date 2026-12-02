@@ -5,75 +5,100 @@ Installation and Setup
 
 .. note::
 
-   This page was converted from the old Texinfo manual and has not been
-   revised yet. Some of it is out of date (see `issue #28
-   <https://github.com/mbrennwa/mataa/issues/28>`_).
+   This page is being revised (see `issue #28
+   <https://github.com/mbrennwa/mataa/issues/28>`_). Parts of it, such as the
+   notes on TestTone and the hardware set-up, still reflect an older version
+   of MATAA.
 
-Before digging in, I believe the following note is in order: installing MATAA and MATLAB/Octave may be difficult for those who are not experienced computer buffs. If you need help, ask a wizard. If you don’t have a wizard at hand, try asking me at matthias@audioroot.net.
+MATAA is a collection of functions for GNU Octave. Installing it therefore means installing Octave, getting the MATAA files, and telling Octave where to find them. To use the sound card for measurements you also need PlayRec (or the TestTone programs), see :ref:`software-interfaces`.
+
+Installing MATAA and Octave may be difficult for those who are not experienced computer buffs. If you need help, ask a wizard. If you don't have a wizard at hand, open an issue at https://github.com/mbrennwa/mataa/issues.
 
 .. _installing-matlab-octave:
 
-MATLAB/Octave
--------------
+Octave
+------
 
-To run MATAA, you need to install either MATLAB or Octave. I leave it up to you to decide on either of those. You can also install both MATLAB and Octave, they can peacefully co-exist on the same computer. MATLAB is an expensive commercial product, and you get what you pay for (see http://www.mathworks.com for details). In contrast, Octave is free software, but you still get a lot from it (more than enough for MATAA), see http://www.octave.org for details. Furthermore, there is a very helpful mailing list where you can get help and assistance with Octave, see http://www.octave.org/help. Depending on your computer platform and operating system, the installation of MATLAB or Octave will be different. Please follow the instructions that come with MATLAB/Octave.
+MATAA runs under `GNU Octave <https://octave.org>`_, which is free software. It is developed and tested on Linux with a current version of Octave (at the time of writing, Octave 11.3 on Debian). MATAA was originally written for both Octave and MATLAB, and much of the code is plain MATLAB-compatible code, but only Octave is tested.
 
-If you decide to run MATAA using Octave, I highly recommend to use Octave 3.0 or later. While earlier MATAA versions were able to run on Octave 2.1 or 2.9, version 3.0 incorporates a large part of Matlab’s handle-graphics system. To simplifiy further development of MATAA on both Octave and Matlab, I therefore decided to drop support for the older gnuplot-oriented graphics system in Octave. The plotting routines of current versions of MATAA therefore rely on Octave 3.0 or later.
+Install Octave as described on the Octave web site or with the package manager of your system. On Debian and Ubuntu::
 
-I recommend to keep all your MATLAB/Octave code and packages in one directory (which may of course contain several subdirectories). This greatly helps MATLAB/Octave to find your files. For MATLAB, the default path for this is ``~/MATLAB`` (where ``~`` indicates your home directory). For Octave, there is no default (I believe), but I recommend to use either ``~/Octave/`` or, if you have both MATLAB and Octave installed and want to keep the MATLAB/Octave files in the same directory, ``~/MATLAB/``.
+   sudo apt install octave
+
+I recommend to keep all your Octave code and packages in one directory (which may of course contain several subdirectories). For example, use ``~/Octave/``. This greatly helps Octave to find your files.
+
+.. _octave-packages:
+
+Octave packages
+---------------
+
+Most of MATAA works with Octave alone. A few functions need additional Octave packages:
+
+- **signal**: provides ``xcorr``, which is used by ``mataa_measure_multitone`` and when measured signals are aligned with the stimulus. MATAA loads the package itself when it needs it (``pkg load signal``), but the package must be installed.
+
+- **instrument-control**: needed to control a ComXim turntable over its USB serial interface (see :mat:func:`mataa_turntable_open`).
+
+On Debian and Ubuntu, install them with::
+
+   sudo apt install octave-signal octave-instrument-control
+
+On other systems, use Octave's package manager, for example ``pkg install -forge signal``.
 
 .. _installing-mataa:
 
-MATAA
------
+Getting MATAA
+-------------
 
-First of all, download MATAA. There are two possiblities:
+MATAA is hosted on GitHub: https://github.com/mbrennwa/mataa. There are two ways to get it:
 
-- Download a recent package file from https://github.com/mbrennwa/mataa and expand it if your internet browser or computer didn’t do so already. If you later need to update to a more current version, download the most current package file, expand it and replace your previous version with the new one.
+- Use git (recommended, because it makes updating easy)::
 
-- Download the most current version using subversion with the following command: ``svn checkout https://github.com/mbrennwa/mataa/trunk`` Then rename ``trunk`` to ``mataa``. On Linux or Mac OS X: ``mv trunk mataa`` If you later need to update to the current version, use the following command: ``svn update``
+     git clone https://github.com/mbrennwa/mataa.git
 
-You should now have a directory ``mataa`` containing several sub-directories. Make sure ``mataa`` (and its subdirectories) is located in the MATLAB/Octave search path. For the purpose of this documentation, it is assumed that ``mataa`` is installed in ``~/MATLAB/`` (see :ref:`Installing MATLAB/Octave <installing-matlab-octave>`). Your MATAA setup should now look like this (in alphabetical order):
+  To update to the current version later, run ``git pull`` inside the ``mataa`` directory.
 
-- ``~/MATLAB/mataa/documentation/``: This directory contains the MATAA documentation and manual in various formats.
+- Download a package file from GitHub (use the green *Code* button and choose *Download ZIP*) and expand it. If you later need to update, download the current package file, expand it and replace your previous version with the new one.
 
-- ``~/MATLAB/mataa/mataa_scripts/``: This directory contains various demo and test scripts.
+You should now have a directory ``mataa`` containing several sub-directories. For the purpose of this documentation, it is assumed that ``mataa`` is installed in ``~/Octave/``. The main parts of ``mataa`` are:
 
-- ``~/MATLAB/mataa/mataa_tools/``: This directory contains the MATAA ‘tools’ (see :doc:`function reference </reference/index>`).
+- ``~/Octave/mataa/mataa_tools/``: the MATAA 'tools', i.e. the functions that do the work (see the :doc:`function reference </reference/index>`).
 
-- ``~/MATLAB/mataa/microphone_data/``: This directory contains files with information on the characteristics of measurement microphones (this data will be used to correct for the microphone characteristics, e.g. for loudspeaker testing).
+- ``~/Octave/mataa/mataa_scripts/``: scripts for typical measurements and analyses, and the self-test.
 
-- ``~/MATLAB/mataa/test_signals``: This directory contains various test-signal files.
+- ``~/Octave/mataa/calibration/``: calibration files for sound cards, microphones and other hardware (see :ref:`data-calibration`).
 
-- ``~/MATLAB/mataa/TestTone``: This directory contains the TestTone and TestDevices programs (binaries for Mac OS X and Windows, as well as the source code if you want to compile for other platforms.).
+- ``~/Octave/mataa/tests/``: test scripts.
 
-- ``~/.mataa_settings.mat``: This file is used to store the ‘preferences’ of MATAA (e.g. the color to be used for data plotting). Don’t worry if this file is missing—MATAA will create it for you.
+- ``~/Octave/mataa/TestTone/``: the TestTone and TestDevices programs (binaries for several platforms, and the source code if you want to compile for other platforms).
 
-In addition to these files and paths, you might consider to create an additional path to keep your custom MATAA scripts. I highly recommend to keep this path outside the main MATAA path. Otherwise it will be difficult to upgrade to a newer version of MATAA and you increase the risk of accidentally loosing your custom files during the upgrade process. For instance, I keep my custom MATAA scripts in ``~/MATLAB/mataa_user_scripts/``.
+- ``~/Octave/mataa/test_signals/``: a cache for test signals that MATAA generates and re-uses (you can safely delete the files in there).
 
-If everything set up as outlined above, you are ready to use MATAA from within MATLAB/Octave. However, MATLAB/Octave will (most propably) not find the MATAA files. To tell MATLAB/Octave where the MATAA files are, you can use the ``addpath`` (with older versions of Octave, you may have to use ``path`` instead). To automate this task, I recommend to put the necessary commands into the so-called startup file of MATLAB/Octave. This file is executed by MATLAB/Octave everytime MATLAB/Octave is started. You can edit the startup file, which is an ASCII text file, using your preferred text editor:
+- ``~/Octave/mataa/documentation/``: further documents (for example the user guide of the ComXim turntable).
 
-- For MATLAB, the startup file is ``~/MATLAB/startup.m``
+- ``~/.mataa_settings.mat``: this file stores the settings ('preferences') of MATAA, for example the audio I/O method and the audio devices. Don't worry if this file is missing: MATAA will create it for you. (On Windows, it is in the first entry of the search path instead of your home directory.)
 
-- For Octave, the startup file is ``~/.octaverc`` (note the dot in the file name)
+In addition to these files and paths, you might consider to create an additional path to keep your custom MATAA scripts. I highly recommend to keep this path outside the main MATAA path. Otherwise it will be difficult to upgrade to a newer version of MATAA and you increase the risk of accidentally losing your custom files during the upgrade process. For instance, I keep my custom MATAA scripts in ``~/Octave/mataa_user_scripts/``.
 
-For example, assume you have installed MATAA to ``~/MATLAB/mataa/``. Add the following lines to the end of this file:
+.. _octave-path:
 
-::
+Telling Octave where MATAA is
+-----------------------------
 
-   addpath ("~/MATLAB/mataa/mataa_tools");
-   addpath ("~/MATLAB/mataa/mataa_scripts");
-   addpath ("~/MATLAB/mataa/calibration");
-
-If you created a directory ``~/MATLAB/mataa_user_scripts/`` to store your custom MATAA stuff, you may add the following line to let MATLAB/Octave know about this:
+Octave will not find the MATAA files by itself. To tell Octave where they are, use ``addpath``. To automate this, put the commands into the startup file of Octave, ``~/.octaverc`` (note the dot in the file name). For example, assume you have installed MATAA to ``~/Octave/mataa/``. Add the following lines to the end of this file:
 
 ::
 
-   addpath ("~/MATLAB/mataa_user_scripts");
+   addpath ("~/Octave/mataa/mataa_tools");
+   addpath ("~/Octave/mataa/mataa_scripts");
+   addpath ("~/Octave/mataa/calibration");
 
-If the path to your MATAA files contains spaces, you will need to add a backslash in front of the space(s). Otherwise MATLAB/Octave will not recognize the space(s) and the ``path`` commands will fail. For example, if your MATAA files are in ``~/My Octave files/mataa``, the above lines would read ``addpath ("~/My\ Octave\ files/mataa/mataa_tools/");``, etc.
+If you created a directory ``~/Octave/mataa_user_scripts/`` to store your custom MATAA stuff, you may add the following line to let Octave know about this:
 
-Also, it is not recommended to install the MATAA files (or any of your personal MATLAB/Octave files) to the path where the MATLAB/Octave program is installed. Once you update your MATLAB/Octave software to a later version, the previous program files may be deleted, and hence your MATAA (or other personal MATLAB/Octave files) will be deleted, too.
+::
+
+   addpath ("~/Octave/mataa_user_scripts");
+
+Also, it is not recommended to install the MATAA files (or any of your personal Octave files) to the path where the Octave program is installed. Once you update your Octave software to a later version, the previous program files may be deleted, and hence your MATAA (or other personal Octave files) will be deleted, too.
 
 .. _measurement-setup:
 
@@ -102,25 +127,67 @@ The figure above shows the measurement setup, which consists of several building
 
 - Signal calibration: MATAA takes into account the sensitivity and gain of the DAC and ADC blocks, as well as the sensitivity and the potentially frequency-dependent transfer function of the signal sensor. See :ref:`Data calibration <data-calibration>`.
 
+.. _software-interfaces:
+
 Software interfaces for sound-card access
 -----------------------------------------
 
-The way your sound hardware (soundcard or audio interface) needs to be set up for use with MATAA will depend on the features of the sound card, on your computer platform, and on the type of measurement you want to make. Furthermore, additional devices (e.g. amplifiers, filters, microphones, etc.) may be needed for certain measurements. Hence, the hardware setup will depend on the type of measurement and the specifics your equipment. This manual therefore aims to provide rather general advice and background on what to watch out for.
+The way your sound hardware (soundcard or audio interface) needs to be set up for use with MATAA will depend on the features of the sound card, on your computer platform, and on the type of measurement you want to make. Furthermore, additional devices (e.g. amplifiers, filters, microphones, etc.) may be needed for certain measurements. Hence, the hardware setup will depend on the type of measurement and the specifics of your equipment.
 
-There are two user-selectable methods for MATAA to talk to a sound card. The first method is to use the TestTone and TestDevices programs. The second option is PlayRec. Both options rely on PortAudio to talk to the sound card (http://www.portaudio.com). The quality of the measurement data (sample rate, sample depth) obtained from TestTone or PlayRec is the same. The advantage of TestTone and TestDevices is that they are supported very well by MATAA on many operating systems and sound APIs. The advantage of PlayRec is that it allows much faster data exchange with MATAA, but its current MATAA implementation is still experimental and has been tested on Linux only.
+There are two user-selectable methods for MATAA to talk to a sound card. Both rely on `PortAudio <http://www.portaudio.com>`_ to talk to the sound card, and the quality of the measurement data (sample rate, sample depth) is the same:
 
-The use of TestTone / TestDevices vs. PlayRec is configured in MATAA by using the following settings:
+- **PlayRec** (the default): a Matlab and Octave utility (MEX file) that provides fast exchange of audio data with MATAA. PlayRec support in MATAA has been tested on Linux (ALSA). See :ref:`using-playrec`.
+
+- **TestTone and TestDevices**: stand-alone programs that are part of the MATAA package. They exchange the data with MATAA through ASCII files, which is slow, but works reliably on many different platforms. See :ref:`using-testtone`.
+
+The method is selected with the following settings:
 
 ::
 
-   mataa_settings ('audio_IO_method','TestTone')
    mataa_settings ('audio_IO_method','PlayRec')
+   mataa_settings ('audio_IO_method','TestTone')
 
-If you are running MATAA on a modern Linux system that has Pulseaudio, you may experience issues with direct ALSA access to the sound card from within MATAA. To prevent Pulseaudio from interfering with ALSA sound-card access, it is recommended to disable Pulsaudio, for instance by using ``pasuspender`` to run Matlab or GNU Octave:
+.. _using-playrec:
+
+Using MATAA with PlayRec
+------------------------
+
+PlayRec has to be compiled for your version of Octave before MATAA can use it. The following is a summary for Linux with ALSA. The complete, current instructions are in the file ``COMPILE_AND_INSTALL_ON_LINUX.txt`` of the PlayRec repository.
+
+1. Get PlayRec from https://github.com/mbrennwa/playrec. Use the PortAudio archive ``pa_stable_v190700_20210406.tgz`` from the repository and extract it to ``playrec/lib/portaudio/`` (the instructions warn that the newer PortAudio sources on GitHub may cause trouble).
+
+2. Install the dependencies. On Debian and Ubuntu::
+
+     sudo apt install octave-dev libasound2-dev
+
+3. Start Octave, go to the ``playrec`` directory and run the compile script. It asks a few questions about the build options (see the instructions for what to answer)::
+
+     >> compile_playrec_octave_linux_mataa
+
+4. Check that PlayRec works::
+
+     >> playrec('about')
+
+5. Make sure that PlayRec is on the search path of Octave, for example by adding the following to your ``~/.octaverc`` file:
+
+   ::
+
+      addpath ("~/Octave/playrec");
+
+You also need to tell MATAA which audio devices should be used for audio output and input. :mat:func:`mataa_audio_playrec_list_devices` lists the devices that are available to PlayRec. Then use (part of) the device name:
 
 ::
 
-   >> pasuspender octave
+   mataa_settings('audio_PlayRec_OutputDeviceName','RTX6001')
+   mataa_settings('audio_PlayRec_InputDeviceName','RTX6001')
+
+**PulseAudio.** If you are running MATAA on a Linux system that has PulseAudio, PulseAudio may interfere with PlayRec, which needs direct ALSA access to the audio hardware. To prevent this, run Octave using ``pasuspender``. This disables PulseAudio while Octave is running:
+
+::
+
+   pasuspender octave
+
+.. _using-testtone:
 
 Using MATAA with TestTone and TestDevices
 -----------------------------------------
@@ -181,24 +248,6 @@ Compiling TestTone and TestDevices on Linux
 
 Note that the precompiled binaries will run on most computers and Linux distributions. However, if you need to compile TestTone and TestDevices on Linux, please follow the instructions in the README that comes with the source code of TestTone and TestDevices.
 
-Using MATAA with PlayRec
-------------------------
-
-PlayRec is a Matlab and Octave utility (MEX file) that provides simple yet versatile access to soundcards using PortAudio. In principle, PlayRec can be used on different operating systems and sound APIs. However, PlayRec support in MATAA is still experimental and has been tested on Linux only. In contrast to TestTone and TestDevices, PlayRec allows much faster data exchange with MATAA, because the PlayRec MEX utility is executed directly within Matlab or Octave.
-
-To use PlayRec with MATAA, you need to download PlayRec from https://github.com/mbrennwa/playrec. To compile PlayRec for use with MATAA on Linux, follow the instructions in the file ``COMPILE_AND_INSTALL_ON_LINUX.txt``. Make sure that PlayRec is on the searchpath of Matlab or Octave. For example, you could add the following to your ``~/MATLAB/startup.m`` or ``~/.octaverc`` file:
-
-::
-
-   addpath ("~/MATLAB/playrec");
-
-You also need to tell MATAA which audio devices should be used for audio output and input:
-
-::
-
-   mataa_settings('audio_PlayRec_OutputDeviceName','RTX6001')
-   mataa_settings('audio_PlayRec_InputDeviceName','RTX6001')
-
 Specific sound cards
 --------------------
 
@@ -207,7 +256,25 @@ This section is a collection of notes on using specific sound cards with MATAA.
 RTX6001 Audio Analyser
 ~~~~~~~~~~~~~~~~~~~~~~
 
-The RTX6001 is a high-performance audio analyser that works using a standard USB Audio interface, with accurate and switchable input and output levels. MATAA has an integrated tool for read-out of the RTX6001 level settings, which allows automatic calibration of the signal voltages applied at the RTX6001 outputs and inputs via the ``mataa_cal_autoscale`` function. For details on how to install and configure this tool, please see the ``calibration/RTX6001_MATAA_integration_notes.txt`` file.
+The RTX6001 is a high-performance audio analyser that works using a standard USB Audio interface, with accurate and switchable input and output levels. MATAA has an integrated tool for read-out of the RTX6001 level settings, which allows automatic calibration of the signal voltages applied at the RTX6001 outputs and inputs via the :mat:func:`mataa_cal_autoscale` function. To make the autoscaling work:
+
+1. Linux only: allow non-root access to the RTX6001 via USB by making a udev rule. Create the file ``/etc/udev/rules.d/90-RTX6001-hidraw-permissions.rules`` with the following content::
+
+     ATTRS{idVendor}=="0d9a" , ATTRS{idProduct}=="00df" , MODE="0666"
+
+   Then reload the udev rules with ``udevadm control --reload-rules && udevadm trigger`` (or reboot the computer).
+
+2. Make sure you have Python 3 available on your computer, and that the Python hidapi package is installed. On Debian, Ubuntu and similar Linux distributions: ``sudo apt install python3-hid``. On other systems, ``pip install hidapi`` should work.
+
+3. Make sure the ``RTX6001_USB_STATUS`` file in the ``mataa/calibration`` folder is marked as executable.
+
+4. Switch on the RTX6001 and connect it to the computer. Run the ``RTX6001_USB_STATUS`` program to see if it works.
+
+5. Make sure the ``mataa/calibration`` folder is in your Octave search path.
+
+6. Configure your calibration file to suit your setup. You may use the ``MB_RTX_AUTOSCALING_LEFT.txt`` calibration file as a template.
+
+7. Use the :mat:func:`mataa_cal_autoscale` function with your calibration file (or just use the ``MB_RTX_AUTOSCALING_LEFT.txt`` file to test things).
 
 Sound channel allocation
 ------------------------
@@ -240,8 +307,8 @@ To test if your soundcard exhibits interchannel delay, it is best to measure the
 Testing the Installation
 ------------------------
 
-To test your software installation, first start MATLAB or Octave. Then, type ``mataa_selftest`` to the MATLAB/Octave command prompt to run a MATAA self-test. ``mataa_selftest`` is a MATAA script in ``.../mataa/mataa_scripts/`` that runs several tests, that will display various messages on the success of the tests. Some tests may fail, but that does not necessarily mean that your MATAA installation is broken. If in doubt, carefully read the error or warning messages. If still in doubt, contact me at matthias@audioroot.net.
+To test your software installation, first start Octave and make sure the MATAA folders are on the search path (see :ref:`octave-path`). Then type ``mataa_selftest`` at the Octave command prompt to run a MATAA self-test. ``mataa_selftest`` is a MATAA script in ``mataa/mataa_scripts/``. It shows the Octave version, the computer platform and the MATAA paths, lists the available tools, and then tests the audio hardware: it reports the audio devices and sample rates and plays and records a short sine wave. Some tests may fail, but that does not necessarily mean that you cannot use MATAA.
 
-The self-test script also includes a test of the hardware for sound input and output. Details on the setup of the sound hardware are given in :ref:`measurement setup <measurement-setup>`. For now, it will suffice to run the self test with the soundcard input(s) connected directly to the output(s).
+For the audio test, connect the sound-card input(s) directly to the output(s), as described in :ref:`measurement-setup`.
 
-If MATLAB/Octave cannot find the ``mataa_selftest`` script, this most likely indicates that the script file is not on the search path of MATLAB/Octave. Double check the path settings outlined in :ref:`Installing MATAA <installing-mataa>`. You can also type ``path`` to the MATLAB/Octave prompt to display the current search path.
+If you see the message "PlayRec is not available", PlayRec is not installed or not on the search path of Octave (see :ref:`using-playrec`). If Octave cannot find the ``mataa_selftest`` script, the script file is not on the search path of Octave. Double-check the path settings outlined in :ref:`octave-path`. You can also type ``path`` at the Octave prompt to display the current search path.
