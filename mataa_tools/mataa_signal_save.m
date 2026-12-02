@@ -40,7 +40,7 @@ if ~any (size (s) == 1)
 end
 
 if ~any (size (fs) == 1)
-	error ('mataa_signal_save: only signals containing one data channel are supported at the moment.')
+	error ('mataa_signal_save: fs must be a scalar (sampling rate) or a vector (time values).')
 end
 
 if ~isscalar(fs) % fs contains the time values

@@ -18,7 +18,7 @@ function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
 %
 % OUTPUT:
 % mag_s: smoothed magnitude (dB), evaluated at the original f
-% phase_s: smoothed phase (degrees), evaluated at the original f (wrapped to [-180,180])
+% phase_s: smoothed phase (degrees, unwrapped), evaluated at the original f
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -117,5 +117,3 @@ phase_s = phase_s_sorted(inv_idx);
 function e = erb_rate(f)
 e = 21.4 .* log10(1 + 4.37e-3 .* f);
 
-function f = inv_erb_rate(e)
-f = (10.^(e./21.4) - 1) ./ 4.37e-3;

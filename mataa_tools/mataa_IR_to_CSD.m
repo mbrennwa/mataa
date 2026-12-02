@@ -9,7 +9,7 @@ function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval)
 % h: values impulse response (vector)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % T: desired delay times (should be evenly spaced)
-% smooth_interval (optional): if supplied, the SPL curves are smoothed using mataa_IR_to_FR_smooth
+% smooth_interval (optional): if supplied, the SPL curves are smoothed over this octave interval (see mataa_IR_to_FR)
 %
 % OUTPUT:
 % spl: CSD data (dB)

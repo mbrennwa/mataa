@@ -72,7 +72,7 @@ if ~exist ('do_plot','var')
 end
 if isbool(do_plot)
 	if do_plot
-		do_plot = 15
+		do_plot = 15;
 	end
 end
 

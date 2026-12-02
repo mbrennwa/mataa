@@ -1,6 +1,6 @@
 function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsample)
 
-% function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, downsample);
+% function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval,Ndownsample);
 %
 % DESCRIPTION:
 % Smooth frequency response in octave bands.
@@ -10,7 +10,7 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % phase: phase data
 % f: frequency
 % smooth_interval: width of octave band used for smoothing
-% Ndownsample (optional): sample interval to use (default: downsample = 1 --> use every sample)
+% Ndownsample (optional): sample interval to use (default: Ndownsample = 1 --> use every sample)
 %
 % OUTPUT:
 % mag: smoothed frequency response (magnitude)

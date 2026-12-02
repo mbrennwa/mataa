@@ -16,14 +16,14 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % unit: unit of level, passed to mataa_measure_signal_response ('digital', 'V', ...).
 % latency (optional): see mataa_measure_signal_response. Default [].
 % cal_DUT (optional): calibration of the device channel. A file name or a cal struct. Default [].
-% cal_REF (optional): calibration of the reference channel. Empty skips that channel, warns, and returns an empty ref. A single device calibration is not copied onto the reference.
+% cal_REF (optional): calibration of the reference channel. Empty skips that channel, warns, and returns a ref struct without fields. A single device calibration is not copied onto the reference.
 % param (optional): struct of generator and acquisition overrides. For setup 'user' it is required. Fields:
 %   spacing ('octave' or 'phi12r'), tones_per_octave, shaping ('equal', 'eia426b', or an Hz/dB matrix), phases ('iec' or a vector),
 %   N (samples per period; default fs, so the period is 1 s), n_settle (default 1), n_analyse (default 8), f_analyse_high (default min(fs/2, 2*f2)).
 %   'eia426b' is the ARTA import used to match published loudspeaker tests, not the normative EIA-426-B table.
 %
 % OUTPUT:
-% dut, ref: one struct per channel. ref is empty when cal_REF is empty. Fields:
+% dut, ref: one struct per channel. ref is a struct without fields (struct()) when cal_REF is empty. Fields:
 %   f, P_mean, P_coh: frequency (Hz) and one-sided mean-square spectra. The sum of each spectrum equals the mean square of its waveform.
 %   excited: indices into f of the stimulus bins inside the analysis band.
 %   band_f, band_P_mean, band_P_coh: 1/6-octave centres and the unexcited power in each band.

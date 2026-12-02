@@ -11,7 +11,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % which (optional): 'mean' (default) plots P_mean, 'coh' plots P_coh.
 %
 % OUTPUT:
-% h_dut, h_ref: structs of line handles with fields spectrum, peaks, and grass. h_ref is empty when ref was omitted.
+% h_dut, h_ref: structs of line handles with fields spectrum, peaks, and grass. h_ref is a struct without fields when no reference is drawn.
 %
 % EXAMPLE:
 % > [h_dut, h_ref] = mataa_plot_multitone (dut, ref);

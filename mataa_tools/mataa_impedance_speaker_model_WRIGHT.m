@@ -14,7 +14,7 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % f0: resonance frequency of the speaker (Hz)
 % Qe: electrical quality factor of the speaker (at resonance)
 % Qm: mechanical quality factor of the speaker (at resonance)
-% Kr,Xr,Ki,Xi (optional): see above
+% Kr,Xr,Ki,Xi (optional): see above. If not given, the empirical term (c) is left out (Kr = Ki = 0).
 %
 % OUTPUT:
 % mag: magnitude of impedance (Ohm)
@@ -50,6 +50,10 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
+
+if nargin < 9 % no empirical high-frequency term
+	Kr = 0; Xr = 1; Ki = 0; Xi = 1;
+end
 
 if any ([Rdc,f0,Qe,Qm] == 0)
 	error ('mataa_impedance_speaker_model_WRIGHT: Rdc, f0, Qe and Qm must not be zero!')
