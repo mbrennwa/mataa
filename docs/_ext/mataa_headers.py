@@ -191,7 +191,14 @@ def process_docstring(app, what, name, obj, options, lines):
     lines[:] = out
 
 
+def serial_build(app):
+    """sphinxcontrib.matlab cannot read in parallel. Read the Docs passes
+    '-j auto', which would only produce a warning (and fail the build)."""
+    app.parallel = 1
+
+
 def setup(app):
+    app.connect("builder-inited", serial_build)
     app.connect("builder-inited", generate_reference)
     app.connect("autodoc-process-docstring", process_docstring)
     app.connect("autodoc-process-signature", process_signature)
