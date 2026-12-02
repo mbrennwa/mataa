@@ -19,7 +19,7 @@ jobs:
       - name: Install Octave
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends octave octave-signal gnuplot-nox fonts-freefont-otf
+          sudo apt-get install -y octave octave-signal xvfb
       - name: Run the tests
         working-directory: tests
-        run: octave-cli --no-gui --eval "graphics_toolkit ('gnuplot'); exit (~mataa_run_tests ())"
+        run: xvfb-run -a octave --no-gui --eval "exit (~mataa_run_tests ())"
