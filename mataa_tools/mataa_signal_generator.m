@@ -56,7 +56,6 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 %
 % FURTHER READING:
 % - different kinds of noise: http://en.wikipedia.org/wiki/Colors_of_noise
-% - pink noise generation: http://www.mathworks.com/matlabcentral/fileexchange/loadFile.do?objectId=5091&objectkind=FILE
 % - sine sweeps (chirp signals): http://en.wikipedia.org/wiki/Chirp
 % 
 % DISCLAIMER:
@@ -292,7 +291,7 @@ x = real(x);
 
 
 
-% FROM http://www.mathworks.com/matlabcentral/fileexchange/loadFile.do?objectId=1246&objectkind=file
+% M_mls: adapted from mls.m by Christopher Brown (2001), MathWorks File Exchange #1246
 function  y = M_mls(n,flag)
 
 %y = mls(n,{flag});
