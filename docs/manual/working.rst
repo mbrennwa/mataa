@@ -160,10 +160,10 @@ Further reading
 This manual is not an introduction to measurement techniques. Some
 recommended sources:
 
-1. M.S. Brennwald: *How Loudspeaker Impulse Responses Become Sound Pressure
-   Level (SPL) Plots: The Good, the Bad, and the Ugly*. Online:
-   `HTML <https://mbrennwa.github.io/how-impulse-responses-become-spl-plots/>`_,
-   `PDF <https://mbrennwa.github.io/how-impulse-responses-become-spl-plots/how-impulse-responses-become-spl-plots.pdf>`_.
+1. M.S. Brennwald: `How Loudspeaker Impulse Responses Become Sound Pressure
+   Level (SPL) Plots: The Good, the Bad, and the Ugly
+   <https://mbrennwa.github.io/how-impulse-responses-become-spl-plots/how-impulse-responses-become-spl-plots.pdf>`_
+   (PDF).
 
 2. M.S. Brennwald: *MATAA: A Free Computer-Based Audio Analysis System*,
    audioXpress (7), 2007, with worked examples:
