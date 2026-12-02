@@ -17,16 +17,17 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % REFERENCES:
 % [1] "Weighting Up", Keith Howard
 %
-% EXAMPLE-1:
-% [Gm,tf] = mataa_measure_GedLee (1000,0.3,44100,10,0.2);
-% plot (linspace(-1,1,length(tf)),tf);
-% xlabel ('Input (normalised)'); ylabel ('Output (normalised)'); title ('Transfer function')
+% EXAMPLES:
+% (single amplitude):
+% > [Gm,tf] = mataa_measure_GedLee (1000,0.3,44100,10,0.2);
+% > plot (linspace(-1,1,length(tf)),tf);
+% > xlabel ('Input (normalised)'); ylabel ('Output (normalised)'); title ('Transfer function')
 %
-% EXAMPLE-2:
-% ampl = logspace(-3,0,10)*5;
-% [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'MB_ACOUSTIC_CHAIN_DUT.txt',ampl,'V',3);
-% semilogx (ampl/sqrt(2),Gm)
-% xlabel ('Signal (V-RMS)'); ylabel ('Gm value')
+% (range of amplitudes, calibrated):
+% > ampl = logspace(-3,0,10)*5;
+% > [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'MB_ACOUSTIC_CHAIN_DUT.txt',ampl,'V',3);
+% > semilogx (ampl/sqrt(2),Gm)
+% > xlabel ('Signal (V-RMS)'); ylabel ('Gm value')
 %
 % DISCLAIMER:
 % This file is part of MATAA.

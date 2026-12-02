@@ -13,7 +13,7 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % fNorm (optional): frequency to which the magnitude plot is normalised. If you don't want to normalise the plot, but other optional arguments below are required, use fNorm = [].
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
 %
-% EXAMPLE(S):
+% EXAMPLES:
 % > [h,t] = mataa_IR_demo; 
 % > [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
 % > mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)

@@ -34,14 +34,15 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 % Zphase: impedance phase (degrees)
 % f: vector of frequency values
 %
-% EXAMPLE 1 (simple measurement from 10 Hz to 20 kHz, using a reference resistor R=8.0 Ohm, with unspecified signal level):
-% [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100);
-% semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
+% EXAMPLES:
+% (simple measurement from 10 Hz to 20 kHz, using a reference resistor R=8.0 Ohm, with unspecified signal level):
+% > [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100);
+% > semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
 % 
-% EXAMPLE 2 (similar to above, but without smoothing and using a sweep amplitude of +/- 3.0 V-pk):
-% [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100,0,'MB_ELECTRONIC_CHAIN.txt',3.0,'V');
-% subplot (2,1,1); semilogx (f,Zphase); ylabel ('Phase (deg.)')
-% subplot (2,1,2); semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
+% (similar to above, but without smoothing and using a sweep amplitude of +/- 3.0 V-pk):
+% > [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100,0,'GENERIC_CHAIN_DIRECT.txt',3.0,'V');
+% > subplot (2,1,1); semilogx (f,Zphase); ylabel ('Phase (deg.)')
+% > subplot (2,1,2); semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

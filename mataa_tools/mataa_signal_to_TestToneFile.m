@@ -17,9 +17,10 @@ function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs)
 % OUTPUT:
 % pathToFile: the path (including the file name) of the file to which the data was written.
 % 
-% NOTE 1: TestTone assumes that all information regarding the sample rate / time interval in between the samples is handled appropriately. mataa_signal_to_TestToneFile therefore does NOT handle any sample timing information. Only the sample VALUES are written to disk.
+% NOTES:
+% TestTone assumes that all information regarding the sample rate / time interval in between the samples is handled appropriately. mataa_signal_to_TestToneFile therefore does NOT handle any sample timing information. Only the sample VALUES are written to disk.
 %
-% NOTE 2: the data in s should be padded with zeros at the beginning and the end of the signal to avoid problems with sound-I/O latency. If s does not include zeros at the beginning and the end, use the zeroTime option.
+% The data in s should be padded with zeros at the beginning and the end of the signal to avoid problems with sound-I/O latency. If s does not include zeros at the beginning and the end, use the zeroTime option.
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

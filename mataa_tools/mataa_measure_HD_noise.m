@@ -35,25 +35,26 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 %
 % REFERENCES:
 % [1] "On the Definition of Total Harmonic Distortion and Its Effect on Measurement Interpretation", Doron Shmilovitz, IEEE TRANSACTIONS ON POWER DELIVERY, VOL. 20, NO. 1, JANUARY 2005, https://doi.org/10.1109/TPWRD.2004.839744
-% [2] "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor", Walt Kester, Analog Devices MT-003, https://www.analogue.com/media/en/training-seminars/tutorials/MT-003.pdf
+% [2] "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor", Walt Kester, Analog Devices MT-003, https://www.analog.com/media/en/training-seminars/tutorials/MT-003.pdf
 %
-% EXAMPLE-1 (harmonic distortion + noise analysis with 1 kHz fundamental, 1 second test signal, 44.1 kHz sampling rate, include 10 peaks in analysis (fundamental + 9 harmonics):
-% [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 );
-% subplot (2,1,1)
-% semilogy (fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' );
-% xlim([0,fHD(end)])
-% ylabel ('Amplitude (RMS uncal.)')
-% subplot (2,1,2)
-% plot ( fHD,HD(2,:)/pi*180,'ro' );
-% xlim([0,fHD(end)])
-% ylabel ('Phase (deg.)')
-% xlabel ('Frequency (Hz)');
+% EXAMPLES:
+% (harmonic distortion + noise analysis with 1 kHz fundamental, 1 second test signal, 44.1 kHz sampling rate, include 10 peaks in analysis (fundamental + 9 harmonics)):
+% > [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 );
+% > subplot (2,1,1)
+% > semilogy (fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' );
+% > xlim([0,fHD(end)])
+% > ylabel ('Amplitude (RMS uncal.)')
+% > subplot (2,1,2)
+% > plot ( fHD,HD(2,:)/pi*180,'ro' );
+% > xlim([0,fHD(end)])
+% > ylabel ('Phase (deg.)')
+% > xlabel ('Frequency (Hz)');
 % 
-% EXAMPLE-2 (like EXAMPLE-1, but with calibrated 0.3 V test signal amplitude, Hann window, bandwidth-limit 100 to 10500 Hz, 5 averages)
-% [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'MB_ELECTRONIC_CHAIN.txt',0.3,'V','hann',100,10500,5 );
-% semilogy ( fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' )
-% ylabel (sprintf('Amplitude (%s-RMS)',unit))
-% xlabel ('Frequency (Hz)');
+% (like the first example, but with calibrated 0.3 V test signal amplitude, Hann window, bandwidth-limit 100 to 10500 Hz, 5 averages):
+% > [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'GENERIC_CHAIN_DIRECT.txt',0.3,'V','hann',100,10500,5 );
+% > semilogy ( fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' )
+% > ylabel (sprintf('Amplitude (%s-RMS)',unit))
+% > xlabel ('Frequency (Hz)');
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

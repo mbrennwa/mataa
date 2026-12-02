@@ -70,7 +70,11 @@ as one long line and do not wrap it by hand. Use a blank comment line (``%``)
 between paragraphs.
 
 **Examples.** Lines under ``EXAMPLE`` are shown unchanged in a code block.
-Start commands with ``>``.
+Start commands with ``>``. For several examples, use one ``EXAMPLES:``
+section and introduce each example with a caption line in parentheses, for
+example ``% (calibrated, 0.5 V test signal):``. Numbered headings such as
+``EXAMPLE-1:`` or ``EXAMPLE 2 (...):`` are not recognised, and the lint
+reports them.
 
 **Links.** Any ``mataa_xxx`` function name that appears in a header is linked
 to its entry in the manual automatically. ``SEE ALSO`` is not needed; use it
