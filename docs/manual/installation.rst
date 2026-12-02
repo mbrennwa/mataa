@@ -108,6 +108,14 @@ The Building Blocks of the Measurement Setup
 The basic procedure followed during a MATAA measurement is that MATAA feeds a test signal to the soundcard, which is connected to the DUT. The response of the DUT to this test signal is recorded by the soundcard. The response signal is then loaded back into MATAA for further analysis.
 
 .. figure:: figures/measurement_setup.png
+   :class: only-light
+   :alt: Measurement setup: soundcard output, amplifier A, DUT, sensor B, amplifier C, filter D, soundcard input
+
+.. only:: html
+
+   .. figure:: figures/measurement_setup_dark.png
+      :class: only-dark
+      :alt: Measurement setup: soundcard output, amplifier A, DUT, sensor B, amplifier C, filter D, soundcard input
 
 The figure above shows the measurement setup, which consists of several building blocks. Depending on the type of measurement and setup, some (or most) of these building blocks are obsolete. In the figure above, the test signal travels through the following blocks:
 
