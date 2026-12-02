@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.abspath("_ext"))
 
 project = "MATAA"
 author = "Matthias S. Brennwald"
+copyright = "Matthias S. Brennwald"
 extensions = [
     "sphinx.ext.autodoc",
     "sphinxcontrib.matlab",
