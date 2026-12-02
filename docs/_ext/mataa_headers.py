@@ -10,9 +10,6 @@
 import os
 import re
 
-from docutils import nodes
-from sphinx import addnodes
-
 # Section headings recognised in the headers (anything else stays body text,
 # so parameters called 'T' or 'S' in an INPUT block are not mistaken for one).
 SECTIONS = {
@@ -148,18 +145,6 @@ def process_signature(app, what, name, obj, options, signature, return_annotatio
     return None
 
 
-def octave_signatures(app, doctree):
-    """Turn 'name(args) -> outs' into the Octave form '[outs] = name(args)'."""
-    for sig in doctree.findall(addnodes.desc_signature):
-        rets = list(sig.findall(addnodes.desc_returns))
-        if not rets:
-            continue
-        outs = re.sub(r"^\s*->\s*", "", rets[0].astext())   # Sphinx adds " -> "
-        rets[0].parent.remove(rets[0])
-        lhs = f"[{outs}] = " if "," in outs else f"{outs} = "
-        sig.insert(0, nodes.Text(lhs))
-
-
 def process_docstring(app, what, name, obj, options, lines):
     known = getattr(app.env, "mataa_known", {})
     self_name = name.split(".")[-1]
@@ -210,5 +195,4 @@ def setup(app):
     app.connect("builder-inited", generate_reference)
     app.connect("autodoc-process-docstring", process_docstring)
     app.connect("autodoc-process-signature", process_signature)
-    app.connect("doctree-read", octave_signatures)
     return {"parallel_read_safe": False}
