@@ -3,7 +3,7 @@ function [Rdc,f0,Qe,Qm,L1,L2,R2] = mataa_impedance_fit_speaker_LR2 (f,mag,phase)
 % function [Rdc,f0,Qe,Qm,L1,L2,R2] = mataa_impedance_fit_speaker_LR2 (f,mag,phase);
 %
 % DESCRIPTION:
-% Fits the impedance model of mataa_impedance_speaker_model_LR2 to the impedance data mag(f) and phase(f). This can be useful in determining Thielle/Small parameters from impedance measurements.
+% Fits the impedance model of mataa_impedance_speaker_model_LR2 to the impedance data mag(f) and phase(f). This can be useful in determining Thiele/Small parameters from impedance measurements.
 %
 % INPUT:
 % f: frequency values of the impedance data
@@ -18,7 +18,7 @@ function [Rdc,f0,Qe,Qm,L1,L2,R2] = mataa_impedance_fit_speaker_LR2 (f,mag,phase)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -27,12 +27,12 @@ function [Rdc,f0,Qe,Qm,L1,L2,R2] = mataa_impedance_fit_speaker_LR2 (f,mag,phase)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist ('fminsearch','file')
     error ('mataa_impedance_fit_speaker: the ''fminsearch'' function is missing. You may need to install the optim package from Octave forge.')

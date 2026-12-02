@@ -8,11 +8,12 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 %
 % INPUT:
 % test_signal: test signal, vector of signal samples (can be a chirp, MLS, pink noise, Dirac, etc.).
+% fs: sampling rate (Hz)
 % N (optional): the impulse response is measured N times and the mean response is calculated from these measurements. N = 1 is used by default.
 % latency: see mataa_measure_signal_response
 % loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified) is loopback = 0.
 % cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout)
-% unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analog signal at the DUT input.
+% unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input.
 %
 % OUTPUT:
 % h: impulse response
@@ -32,7 +33,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -41,12 +42,12 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008,2015 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist ('N','var')
 	N=1;
@@ -102,7 +103,7 @@ for i = 1:N
 
 	dut = [ dut ; uu*dut(end) ];	
 	ref = [ ref ; uu*ref(end) ];		
-	H = fft(dut) ./ fft(ref) ; % normalize by 'ref' signal
+	H = fft(dut) ./ fft(ref) ; % normalise by 'ref' signal
 
 	H(1) = 0; % remove DC
 	

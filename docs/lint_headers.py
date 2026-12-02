@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# This file is part of MATAA.
+# Copyright (C) 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Check the m-file headers against the MATAA header standard.
 
     python3 docs/lint_headers.py            # warn only
@@ -26,11 +30,16 @@ SIG = re.compile(
     r"^function\s+(?:(?:\[(?P<outs>[^\]]*)\]|(?P<out>\w+))\s*=\s*)?"
     r"(?P<name>\w+)\s*(?:\((?P<args>[^)]*)\))?\s*;?\s*$")
 HEADING = re.compile(r"^%\s?([A-Za-z][A-Za-z() ]*[A-Za-z)]):")
+# A section name that is not followed directly by ':' (e.g. 'EXAMPLE-1:', 'EXAMPLE 2 (...):',
+# 'EXAMPLE(S):') is not recognised as a heading and renders as body text.
+LOOSE = re.compile(r"^%\s?(DESCRIPTION|INPUT|OUTPUT|EXAMPLES?|NOTES?|WARNING|REFERENCES|HISTORY|FORMAT|SEE ALSO)"
+                   r"(?P<rest>[-\s(0-9][^:]*:)")
 VARLINE = re.compile(r"^%\s?([\w.]+(?:\s*,\s*[\w.]+)*)(?:\s*\([^)]*\))?:")
 
 
 def names(text):
-    return [n.strip() for n in (text or "").split(",") if n.strip()]
+    # Octave allows default values in the signature (rebase_time = true); keep the name only.
+    return [n.split("=")[0].strip() for n in (text or "").split(",") if n.strip()]
 
 
 def header_lines(lines):
@@ -61,6 +70,10 @@ def check(path, check_args):
     head = header_lines(lines)
     found = {}
     for n, line in enumerate(head):
+        loose = LOOSE.match(line)
+        if loose:
+            problems.append(f"'{line[1:].strip()[:40]}' is not a section heading; "
+                            f"use '{loose.group(1)}:' alone on the line")
         m = HEADING.match(line)
         if not m:
             continue

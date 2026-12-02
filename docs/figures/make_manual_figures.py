@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# This file is part of MATAA.
+# Copyright (C) 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Make the figures of the manual (docs/manual/figures/) in a light and a dark version.
 
 The line drawings are rendered from their vector sources in

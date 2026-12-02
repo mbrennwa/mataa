@@ -18,7 +18,7 @@ function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -27,12 +27,12 @@ function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2009 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 ph = unwrap (ph/180*pi)/pi*180; % make sure ph and pl are unwrapped
 pl = unwrap (pl/180*pi)/pi*180;
@@ -108,7 +108,7 @@ pB = a .* PH + (1-a) .* PL;
 
 % mB = [ ml(il)(:) ; mh(ih)(:) ]; pB = [ pl(il)(:) ; ph(ih)(:) ]; fB = [ fl(il)(:) ; fh(ih)(:) ]; % data with f in [f1,f2]
 
-% C. high-frequeny part (frequency > f2):
+% C. high-frequency part (frequency > f2):
 i = find (fh > f2);
 mC = mh(i); pC = ph(i); fC = fh(i); % data with f > f2
 mag = [ mA(:) ; mB(:) ; mC(:) ]; phase = [ pA(:) ; pB(:) ; pC(:) ]; f = [ fA(:) ; fB(:) ; fC(:) ]; % complete data

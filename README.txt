@@ -1,8 +1,8 @@
-MATAA (Mat's Audio Analyzer)
+MATAA (Mat's Audio Analyser)
 
 MATAA is an extremely flexible and versatile audio analysis system. Similarly to many other computer-based audio analysis systems, MATAA applies a test signal to the device under test and simultaneously records the response signal for subsequent analysis. MATAA uses a computer soundcard to play and record test signals to and from a device under test.
 
-MATAA runs on all sorts of computer platforms because it uses GNU Octave (a powerful number crunching program which provides a huge toolbox of routines for data analysis and processing). For this reason, MATAA is extremely flexible and easily extendible with custom test signals, data analysis methods, plotting procedures, and scrips to automate measurements.
+MATAA runs on all sorts of computer platforms because it uses GNU Octave (a powerful number crunching program which provides a huge toolbox of routines for data analysis and processing). For this reason, MATAA is extremely flexible and easily extendible with custom test signals, data analysis methods, plotting procedures, and scripts to automate measurements.
 
 Further instructions on how to install and use MATAA are available in the manual provided with MATAA.
 
@@ -70,7 +70,15 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 - The command list is in section 6.3 of the manufacturer's user guide. A copy
   (English V1.5, 2025) is in documentation/hardware/. Copyright ComXim.
 
-MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
+Contributing
+Bug reports and pull requests are welcome at https://github.com/mbrennwa/mataa.
+Every function is documented in the comment header of its m-file. This header
+is what 'help mataa_xxx' shows, and the online manual is generated from it, so
+a new or changed function needs its header updated in the same commit. The
+header format and the checks to run before a pull request are described in
+docs/contributing/headers.rst (also in the manual, under Contributing).
+
+MATAA is free software under the GNU General Public License, version 3 or (at your option) any later version (see LICENSE.txt).
 
 Copyright (C) 2006-2016 Matthias S. Brennwald.
-Contact: info@audioroot.net
+Contact: mbrennwa@gmail.com

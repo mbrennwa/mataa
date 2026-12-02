@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 
+# This file is part of MATAA.
+# Copyright (C) 2018, 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import hid
 from time import sleep
 
@@ -15,7 +19,7 @@ while k < 2:
 	hidraw.write([0x01 , 0x00 , 0x80 , 0x80 , 0x80 , 0x80]) # status querey
 
 	# read response bytes:
-	# NOTE: automatic detection of overflow or overvoltage may introduce additional data bytes that were not requested from staus query!
+	# NOTE: automatic detection of overflow or overvoltage may introduce additional data bytes that were not requested from status query!
 	# Make sure the response has the right size and re-read if necessary.
 	u1 = u2 = []
 	while not( len(u1) == 6 ):

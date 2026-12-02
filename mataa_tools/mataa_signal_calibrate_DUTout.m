@@ -3,7 +3,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 %
 % DESCRIPTION:
-% This function calibrates the signal s(t) at the output of a DUT using the given calibration data (e.g., for a specific audio interface, microphone, sensor, etc), and it will also (try to) determine the unit of the calibrated data. In other words, this function "converts" the raw data recorded by the sound inteface (ADC) to the physical signal seen by the sensor (e.g., by a measurement microphone). See illustration below.
+% This function calibrates the signal s(t) at the output of a DUT using the given calibration data (e.g., for a specific audio interface, microphone, sensor, etc), and it will also (try to) determine the unit of the calibrated data. In other words, this function "converts" the raw data recorded by the sound interface (ADC) to the physical signal seen by the sensor (e.g., by a measurement microphone). See illustration below.
 %
 % If the transfer function of the analytical chain (sensor, microphone, etc.) given in the cal data is specified using magnitude only (i.e, without phase information), the phase of the transfer function is calculated by assuming a minimum phase system (for example, if the transfer function of a measurement microphone is given by magnitude, it's phase is determined by assuming minimum phase). The DUT response signal is then compensated for the full transfer function taking into account both magnitude and phase.
 %
@@ -22,7 +22,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % s: signal samples (unit: dimensionless data as obtained by ADC / soundcard)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in samples per second)
 % cal: name of calibration file (e.g., 'Behringer_ECM8000_transfer.txt') or calibration data (struct object as obtained from mataa_load_calibration). cal data must contain ADC and SENSOR fields. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
-% NOTE: for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same
+% (for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same)
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
 % 
 % OUTPUT:
@@ -30,6 +30,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % t: time coordinates of samples in h
 % s_cal_unit: unit of h_cal (string), i.e. the unit of the calibrated DUT signal
 % 
+% EXAMPLE:
 % Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
 % > fs = 44100;
 % > [s,t] = mataa_signal_generator ('sine',fs,0.2,1000);
@@ -45,7 +46,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -54,12 +55,12 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008, 2015 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 
 
@@ -172,7 +173,7 @@ function [h,t] = __calib (h,t,subcal,type,verbose)
     	pp = pp(:)';
     	P = [ NaN pp conj(fliplr(pp(1:end-1))) ];
     	
-    	H = mataa_realFT(h,t); % get the 'real' half of the fourier specturm of h
+    	H = mataa_realFT(h,t); % get the 'real' half of the fourier spectrum of h
 
 	%%% DON'T DO THIS, IT SCREWS UP THE DATA / SPECTRUM!
     	%%% % remove data outside of sensor transfer function range:
@@ -183,7 +184,7 @@ function [h,t] = __calib (h,t,subcal,type,verbose)
     	H = H(:)';
     	H = [ 0 H conj(fliplr(H(1:end-1))) ]; % make up full fourier spectrum of h
     	
-    	% normalize H by P (deconvolve h from impulse response of sensor):
+    	% normalise H by P (deconvolve h from impulse response of sensor):
 		H0 = H;
 
     	H = H ./ P;

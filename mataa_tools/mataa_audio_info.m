@@ -7,6 +7,16 @@ function audioInfo = mataa_audio_info
 %
 % NOTE: some audio interfaces react in unwanted ways to the audio-info query. For instance, the RTX-6001 goes through a nasty cycle of relays clicking, which causes clicks in its audio output and may lead to excessive wear of the relays. To avoid such effects, the test query can be skipped by changing the value of the 'audioinfo_skipcheck' field in the MATAA settings to a non-zero value. mataa_audio_info will then return audioInfo corresponding to a "typical" generic audio interface.
 %
+% INPUT:
+% (none)
+%
+% OUTPUT:
+% audioInfo: struct with the fields 'input' and 'output', one for each default device. Each contains:
+% name: name of the device (string)
+% channels: number of channels
+% sampleRates: supported sample rates (Hz, vector)
+% API: audio API used by the device (string, for example 'ALSA' or 'Core Audio')
+%
 % EXAMPLE:
 % (get some information on the audio hardware):
 % > info = mataa_audio_info;
@@ -18,7 +28,7 @@ function audioInfo = mataa_audio_info
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -27,12 +37,12 @@ function audioInfo = mataa_audio_info
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 % prepare device info (with empty/unknown entries):
 audioInfo.input.name = '(UNKNOWN)';

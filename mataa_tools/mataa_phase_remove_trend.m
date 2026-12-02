@@ -12,21 +12,22 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 %
 % OUTPUT:
 % phase: phase with excess phase corresponding to delay removed (unwrapped, in degrees)
-% delay: time delay corresponding the the removed phase trend (in seconds)
+% delay: time delay corresponding to the removed phase trend (in seconds)
 %
-% EXAMPLE (remove excess phase and determine "flight time" of impulse response):
-% [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response
-% [mag,phase,f] = mataa_IR_to_FR(h,t,[],unit); % convert to frequency domain
-% min_phase = mataa_minimum_phase (mag,f); % determine minimum phase (in degrees)
-% ex_phase = phase - min_phase; % determine excess phase (phase = minimum-phase + excess-phase)
-% [u,delay] = mataa_phase_remove_trend (ex_phase,f,1400,5000); % determine exess phase trend (ex_phase = -2pi x delay), and determine delay = "flight time"
+% EXAMPLE:
+% (remove excess phase and determine "flight time" of impulse response):
+% > [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response
+% > [mag,phase,f] = mataa_IR_to_FR(h,t,[],unit); % convert to frequency domain
+% > min_phase = mataa_minimum_phase (mag,f); % determine minimum phase (in degrees)
+% > ex_phase = phase - min_phase; % determine excess phase (phase = minimum-phase + excess-phase)
+% > [u,delay] = mataa_phase_remove_trend (ex_phase,f,1400,5000); % determine excess phase trend (ex_phase = -2pi x delay), and determine delay = "flight time"
 %
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -35,12 +36,12 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 i=[];
 
@@ -66,5 +67,5 @@ p = polyfit(f(i),phase(i),1);
 %%% delay = -p(1)/(2*pi);
 delay = -p(1)/360;
 
-% remove exess phase due to delay:
+% remove excess phase due to delay:
 phase = mataa_phase_remove_delay(phase,f,delay);

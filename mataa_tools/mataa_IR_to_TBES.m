@@ -3,8 +3,8 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % function [A,tau,f] = mataa_IR_to_TBES (h,t,f);
 %
 % DESCRIPTION:
-% Calculate tone burst energy storage (TBES) data. The impulse response is convolved with shaped tone burst(s) to analyze the transient response and energy storage of the DUT at different frequencies. Tone burst signals used are 4 cycles of pure sine with a Blackman envelope.
-% The method is based on the ideas of Siegfried Linkwitz (see http://www.linkwitzlab.com/frontiers_2.htm#M ) and Jochen Fabricius.
+% Calculate tone burst energy storage (TBES) data. The impulse response is convolved with shaped tone burst(s) to analyse the transient response and energy storage of the DUT at different frequencies. Tone burst signals used are 4 cycles of pure sine with a Blackman envelope.
+% The method is based on the ideas of Siegfried Linkwitz (see https://www.linkwitzlab.com/frontiers_2.htm#M ) and Jochen Fabricius.
 %
 % INPUT:
 % h: values impulse response (vector)
@@ -13,7 +13,7 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 %
 % OUTPUT:
 % A: amplitude envelope (dB, relative to max value)
-% tau: dimensionless time value (time normalized by period of burst frequency)
+% tau: dimensionless time value (time normalised by period of burst frequency)
 % f: frequency values (same values as in input, useful for plotting TBES results)
 %  
 % EXAMPLE:
@@ -26,7 +26,7 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -35,12 +35,12 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if isscalar(t)
 	fs = t;
@@ -54,7 +54,7 @@ t = t(:);
 
 N = 4; % number of sine cycles in tone burst
 
-% initialize A, tau and ff:
+% initialise A, tau and ff:
 A = tau = ff = [];
 
 for i = 1:length(f) % loop for each frequency
@@ -86,7 +86,7 @@ for i = 1:length(f) % loop for each frequency
 	k = round ( (N/2)*T*fs + lag ); % index to expected max value of envelope
 	a = a(k:end);
 	
-	% normalized time
+	% normalised time
 	t = [0:1/fs:(length(a)-1)/fs] / T;
 	
 	% add results to A, tau, and ff:	

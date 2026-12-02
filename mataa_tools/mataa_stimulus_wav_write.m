@@ -15,7 +15,7 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % s: bare stimulus, samples in -1...+1 (vector).
 % fs: sample rate (Hz).
 % file: path of the WAV file to write.
-% T_lead, T_trail: leading and trailing silence added to bare stiumus (seconds).
+% T_lead, T_trail: leading and trailing silence added to bare stimulus (seconds).
 %
 % OUTPUT:
 % (none)
@@ -29,7 +29,7 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -38,12 +38,12 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2026 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if nargin < 5
 	error('mataa_stimulus_wav_write: need s, fs, file, T_lead, and T_trail.');

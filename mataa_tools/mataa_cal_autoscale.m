@@ -3,14 +3,20 @@ function cal = mataa_cal_autoscale (c)
 % function cal = mataa_cal_autoscale (c);
 %
 % DESCRIPTION:
-% Execute the "autoscaling" function(s) for the ADC and DAC device(s) described by the calibration struct c, and return the ADC and DAC sensitivites in cal struct in the same format as with fixed/non-autoscaling calibration structs.
+% Execute the "autoscaling" function(s) for the ADC and DAC device(s) described by the calibration struct c, and return the ADC and DAC sensitivities in cal struct in the same format as with fixed/non-autoscaling calibration structs.
+%
+% INPUT:
+% c: calibration struct, name of a calibration file (string, loaded with mataa_load_calibration), or cell array of calibration structs
+%
+% OUTPUT:
+% cal: calibration struct like c, with the ADC and DAC fields replaced by the results of their autoscaling functions (a cell array if c is a cell array)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -19,12 +25,12 @@ function cal = mataa_cal_autoscale (c)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2018 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ischar(c) % name of calibration file instead of cal struct
 	c = mataa_load_calibration (c);

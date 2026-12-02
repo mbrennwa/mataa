@@ -1,7 +1,7 @@
 MATAA
 =====
 
-**Mat's Audio Analyzer** is a toolbox for audio measurements and analysis with
+**Mat's Audio Analyser** is a toolbox for audio measurements and analysis with
 `GNU Octave <https://octave.org>`_. It plays a test signal through a sound
 card to the device under test (DUT), records the response at the same time, and
 analyses it. The DUT can be a loudspeaker, an amplifier, a filter, or anything
@@ -29,7 +29,8 @@ MATAA can:
 - Control programmable turntables for polar measurements
 
 MATAA is made of small Octave functions that you can combine in your own
-scripts, and you have the whole of Octave for processing, plotting and exporting data.
+scripts, and you have the whole of Octave for processing, plotting and exporting
+data. Once a script works, repeating a measurement is easy.
 
 MATAA is developed on Linux.
 
@@ -37,14 +38,17 @@ Contents
 --------
 
 - :doc:`manual/installation`
+- :doc:`manual/setup`
 - :doc:`manual/working`
 - :doc:`manual/calibration`
+- :doc:`theory/ir_to_spl`
+- :doc:`theory/farina`
 - :doc:`reference/index`
 - :doc:`contributing/headers`
 
 .. note::
 
-   MATAA is free software (GPL). The source code is at
+   MATAA is free software (GPL version 3 or later). The source code is at
    https://github.com/mbrennwa/mataa. Report issues and bugs at
    https://github.com/mbrennwa/mataa/issues. This documentation is under
    construction.
@@ -54,11 +58,19 @@ Contents
    :maxdepth: 2
    :caption: Manual
 
-   manual/overview
    manual/installation
+   manual/setup
    manual/working
    manual/calibration
    manual/primer
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: Theory
+
+   theory/ir_to_spl
+   theory/farina
 
 .. toctree::
    :hidden:

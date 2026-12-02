@@ -28,7 +28,7 @@ function pth = mataa_path (whichPath)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -37,12 +37,12 @@ function pth = mataa_path (whichPath)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('whichPath','var')
     warning('mataa_path: no path specified, assuming whichPath=main.');
@@ -99,5 +99,5 @@ switch whichPath
         else
             pth = ['~' filesep]; % this may cause issues if the tilde is not supported, e.g. on fancy Windows systems
         end
-    otherwise               error(sprintf('mataa_path: Unkown path specifier (''%s'').',whichPath))
+    otherwise               error(sprintf('mataa_path: Unknown path specifier (''%s'').',whichPath))
 end

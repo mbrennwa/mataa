@@ -4,12 +4,12 @@ TestTone is a console program that reads test-signal data from a text file. This
 
 TestDevices is a console program that prints information about the default audio devices for sound input and output.
 
-TestTone and TestDevices make use of PortAudio to communicate with the audio device (see http://www.portaudio.com). This should allow TestTone to be compiled on several platforms.
+TestTone and TestDevices make use of PortAudio to communicate with the audio device (see https://portaudio.com). This should allow TestTone to be compiled on several platforms.
 
 
 * Compiling TestTone and TestDevices:
 
-If you need/want to compile TestTone and TestDevices yourself, PLEASE read the corresponding sections in the MATAA manual. You may also want to read the instructions given in the tutorial on the portaudio wiki (http://portaudio.com/trac/wiki/TutorialDir/TutorialStart). This involves the following steps:
+If you need/want to compile TestTone and TestDevices yourself, PLEASE read the corresponding sections in the MATAA manual. You may also want to read the instructions given in the tutorial on the portaudio wiki (https://files.portaudio.com/docs/v19-doxydocs/tutorial_start.html). This involves the following steps:
 
 - Download the portaudio package (you'll need version 19 for TestTone and TestDevices).
 - Compile and build the portaudio library for the computer platform on which you intend to use MATAA.
@@ -22,16 +22,16 @@ Follow the instructions on the tutorial on the wiki. Make sure you use the 'Rele
 
 - Windows
 I haven't compiled TestTone and TestDevices myself for Windows. Shu Sang (sangshu@hotmail.com) successfully compiled them, and provided his binaries for inclusion with the MATAA package (thanks Shu!).
-Note that PortAudio seems unable to reliably determine the properties of the default sound input/output device if used with WMME or DirectSound. The only option therefore seems to be ASIO, which is also more efficient (i.e. gives lower latency). Hence, TestTone and especially TestDevices must be compiled with ASIO support only (i.e. WMME and DirecSound support must be disabled). This is achieved by specifying the following #defines (see http://portaudio.com/trac/wiki/TutorialDir/Compile/WindowsASIOMSVC):
+Note that PortAudio seems unable to reliably determine the properties of the default sound input/output device if used with WMME or DirectSound. The only option therefore seems to be ASIO, which is also more efficient (i.e. gives lower latency). Hence, TestTone and especially TestDevices must be compiled with ASIO support only (i.e. WMME and DirecSound support must be disabled). This is achieved by specifying the following #defines (see https://files.portaudio.com/docs/v19-doxydocs/compile_windows_asio_msvc.html):
 
 #define PA_NO_WMME
 #define PA_NO_DS
 
-If your soundcard does not come with an ASIO driver, take a look at ASIO4ALL (http://asio4all.com).
+If your soundcard does not come with an ASIO driver, take a look at ASIO4ALL (https://asio4all.org/).
 Apart from these notes, Shu Sang gave the following instructions:
 
-	1. download and install ASIO4ALL from http://www.asio4all.com/
-	2. download port audio 19 from http://www.portaudio.com/ , unzip the source code, and open the project under MSVC.
+	1. download and install ASIO4ALL from https://asio4all.org/
+	2. download port audio 19 from https://portaudio.com/ , unzip the source code, and open the project under MSVC.
 	3. remove the dsound subdir from the project (optional)
 	4. remove the PA_ENABLE_DEBUG_OUTPUT from solution properties (optional). Or you can just take the dll and lib under mataa testtone.
 	5. To compile the test tone and test device under windows, you need to change filenames from TestTonePA19.c and TestDevicesPA19.c to TestTonePA19.cpp and TestDevicesPA19.cpp.
@@ -62,13 +62,13 @@ make
 
 5. Copy the portaudio library you just compiled and its headers to the path where the TestTone source code lives, e.g.:
 
-cp lib/.libs/libportaudio.a ~/matlab/mataa/TestTone/source/
-cp include/portaudio.h ~/matlab/mataa/TestTone/source/
+cp lib/.libs/libportaudio.a /path/to/your/mataa/TestTone/source/
+cp include/portaudio.h /path/to/your/mataa/TestTone/source/
 
 
 6. Compile TestTone and TestDevices using the following commands:
 
-cd ~/matlab/mataa/TestTone/source/
+cd /path/to/your/mataa/TestTone/source/
 gcc -o TestTonePA19 TestTonePA19.c libportaudio.a -lpthread -lasound -lm -lrt
 gcc -o TestDevicesPA19 TestDevicesPA19.c libportaudio.a -lasound -lpthread -lm -lrt
 
@@ -81,14 +81,14 @@ mv TestDevicesPA19 ../LINUX_X86-64/
 
 * License and Copyright information:
 
-TestTone and TestDevices are part of MATAA. MATAA is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+TestTone and TestDevices are part of MATAA. MATAA is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 
 MATAA is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License for more details.
 
-You should have received a copy of the GNU General Public License along with MATAA; if not, write to the Free Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+You should have received a copy of the GNU General Public License along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 
 Copyright (C) 2006, 2007 Matthias S. Brennwald.
 
 Contact
-info@audioroot.net
-http://www.audioroot.net/mataa.html
+mbrennwa@gmail.com
+https://mbrennwa.github.io/mataa

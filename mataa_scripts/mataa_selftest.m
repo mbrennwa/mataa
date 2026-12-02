@@ -6,7 +6,7 @@
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -15,13 +15,13 @@
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA.html
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 more('off'),
 
@@ -154,7 +154,7 @@ try
     for k=1:size(in,2)
         disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',k,round(max(abs(in(:,k)))*100)))
     end
-    disp('   (these values will depend on the setup of your audio device(s) and the the connections to it.)')
+    disp('   (these values will depend on the setup of your audio device(s) and the connections to it.)')
     disp('...testing of sound input/output completed.')
 catch
     disp(sprintf('** ERROR: %s',lasterr));

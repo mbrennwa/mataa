@@ -8,20 +8,25 @@ function platform = mataa_computer
 % INPUT:
 % (none)
 %
-% OUTPUT
-% platform: string indicating the computer platform:
-% MAC:      Mac OS X (Darwin)
-% PCWIN:    MS Windows
-% LINUX_X86-32:  Linux on x86 / 32 Bit platform
-% LINUX_X86-64:  Linux on AMD / 64 Bit platform
-% UNKNOWN:  unknown platform (unknown to MATAA)
+% OUTPUT:
+% platform: string indicating the computer platform, one of:
+% MAC: macOS (Darwin)
+% PCWIN: MS Windows
+% LINUX_X86-32: Linux on x86, 32 bit
+% LINUX_X86-64: Linux on x86, 64 bit
+% LINUX_PPC: Linux on PowerPC
+% LINUX_ARM_GNUEABIHF: Linux on 32-bit ARM (hard float)
+% LINUX_ARM_AARCH64: Linux on 64-bit ARM
+% LINUX_UNKNOWN: Linux on another processor
+% LINUX: a Unix system that could not be identified further
+% UNKNOWN: unknown platform (unknown to MATAA)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -30,12 +35,12 @@ function platform = mataa_computer
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 platform = computer;
 

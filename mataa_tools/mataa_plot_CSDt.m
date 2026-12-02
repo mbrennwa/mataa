@@ -9,10 +9,10 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 % spl,f,t: see description of output of mataa_IR_to_CSD
 % spl_range: the range covered on the y axis of the waterfall diagram (in dB)
 % annote: annotations to the plot title (string, optional)
-% opts: plot opts (sting or cell string containing multiple opts, optional). Currently, the following opts are available:
+% opts: plot opts (string or cell string containing multiple opts, optional). Currently, the following opts are available:
 %     opts = 'contours' : plot contours of waterfall diagram below the waterfall
 %     opts = 'countours2': plot contours (lines) only in a 2-D plot
-%     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid color)
+%     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid colour)
 % 
 % EXAMPLE:
 % [h,t] = mataa_IR_demo ('FE108');
@@ -25,7 +25,7 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -34,12 +34,12 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('annote')
     annote = '';
@@ -69,7 +69,7 @@ while scale > ceil(log10(max(t)))
 end
 
 % format spl values
-spl = spl-max(spl); % normalize spl: max(spl) = 0dB
+spl = spl-max(spl); % normalise spl: max(spl) = 0dB
 spl(find(spl < -spl_range)) = -spl_range; % remove values lower than the 'floor' of the plot
 
 
@@ -120,8 +120,8 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
     	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 
 else		
-	% we're running Octave without FLTK graphics backend (propably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
-	warning('mataa_plot_CSDt: CSD plotting using Octave without FLTK graphics backend migh not result in very beautiful results. Ask the Octave maintainers to improve the 3D plotting functionality of Octave or change to the FLTK plotting backend if possible.')
+	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
+	warning('mataa_plot_CSDt: CSD plotting using Octave without FLTK graphics backend might not result in very beautiful results. Ask the Octave maintainers to improve the 3D plotting functionality of Octave or change to the FLTK plotting backend if possible.')
 	F = union(f,f); % find 'unique' set of all frequency values in the data set
 	T = union(t,t); % vector of unique values in t
 	Z = repmat(NaN,length(T),length(F));

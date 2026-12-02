@@ -17,16 +17,17 @@ function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs)
 % OUTPUT:
 % pathToFile: the path (including the file name) of the file to which the data was written.
 % 
-% NOTE 1: TestTone assumes that all information regarding the sample rate / time interval in between the samples is handled appropriately. mataa_signal_to_TestToneFile therefore does NOT handle any sample timing information. Only the sample VALUES are written to disk.
+% NOTES:
+% TestTone assumes that all information regarding the sample rate / time interval in between the samples is handled appropriately. mataa_signal_to_TestToneFile therefore does NOT handle any sample timing information. Only the sample VALUES are written to disk.
 %
-% NOTE 2: the data in s should be padded with zeros at the beginning and the end of the signal to avoid problems with sound-I/O latency. If s does not include zeros at the beginning and the end, use the zeroTime option.
+% The data in s should be padded with zeros at the beginning and the end of the signal to avoid problems with sound-I/O latency. If s does not include zeros at the beginning and the end, use the zeroTime option.
 % 
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -35,12 +36,12 @@ function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 % check format of input data:
 nFrames = size(s,1);
@@ -59,7 +60,7 @@ end
 
 if exist('zeroTime','var')
     if ~exist('fs','var')
-        error('mataa_signal_to_TestToneFile: need fs to determine number of zeros to be padded the the signal')
+        error('mataa_signal_to_TestToneFile: need fs to determine number of zeros to be padded to the signal')
     end
     n = zeroTime*fs;
 

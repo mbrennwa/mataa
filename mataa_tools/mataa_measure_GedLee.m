@@ -6,9 +6,9 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % Measure the GedLee distortion metric. This is achieved by measuring the distortion harmonics from a sine signal to construct the transfer function of the system, which is analysed according to the GedLee metric to obtain "Gm".
 %
 % INPUT:
-% (see mataa_measure_HD_noise)
-% 'amplitude' may be specified as a vector of different amplitude values.
-% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysiss. This is useful to check if the right number of harmonics (N_h) is used, or if the hardmonics are lost in the noise floor (default: do_plot = 15).
+% f0, T, fs, N_h, latency, cal, N_avg: see mataa_measure_HD_noise
+% amplitude, unit (optional): see mataa_measure_HD_noise. amplitude may be a vector of different amplitude values.
+% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysis. This is useful to check if the right number of harmonics (N_h) is used, or if the harmonics are lost in the noise floor (default: do_plot = true, which plots to figure 15).
 %
 % OUTPUT:
 % Gm: GedLee metric
@@ -17,23 +17,24 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % REFERENCES:
 % [1] "Weighting Up", Keith Howard
 %
-% EXAMPLE-1:
-% [Gm,tf] = mataa_measure_GedLee (1000,0.3,44100,10,0.2);
-% plot (linspace(-1,1,length(tf)),tf);
-% xlabel ('Input (normalised)'); ylabel ('Output (normalised)'); title ('Transfer function')
+% EXAMPLES:
+% (single amplitude):
+% > [Gm,tf] = mataa_measure_GedLee (1000,0.3,44100,10,0.2);
+% > plot (linspace(-1,1,length(tf)),tf);
+% > xlabel ('Input (normalised)'); ylabel ('Output (normalised)'); title ('Transfer function')
 %
-% EXAMPLE-2:
-% ampl = logspace(-3,0,10)*5;
-% [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'MB_ACOUSTIC_CHAIN_DUT.txt',ampl,'V',3);
-% semilogx (ampl/sqrt(2),Gm)
-% xlabel ('Signal (V-RMS)'); ylabel ('Gm value')
+% (range of amplitudes, calibrated):
+% > ampl = logspace(-3,0,10)*5;
+% > [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'MB_ACOUSTIC_CHAIN_DUT.txt',ampl,'V',3);
+% > semilogx (ampl/sqrt(2),Gm)
+% > xlabel ('Signal (V-RMS)'); ylabel ('Gm value')
 %
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -42,12 +43,12 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2018 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 % check optional arguments:
 if ~exist('latency','var')
@@ -89,7 +90,7 @@ end
 Gm = tf = [];
 unit0 = unit;
 
-% meausure tf and Gm:
+% measure tf and Gm:
 for i = 1:length(amplitude)
 
 	% measure harmonic distortion spectrum:

@@ -10,17 +10,26 @@ function val = mataa_settings (field,value)
 % mataa_settings(field,val) sets the value of the setting 'field' to 'val'.
 % mataa_settings('reset') resets the settings to default values
 %
+% The settings are stored in the file .mataa_settings.mat in the directory given by mataa_path ('settings'). The file is created with the default settings if it does not exist.
+%
+% INPUT:
+% field (optional): name of the setting (string), or 'reset' to reset all settings to their default values
+% value (optional): new value of the setting
+%
+% OUTPUT:
+% val: all settings (struct, if no field is given), the value of the setting 'field', or the new value (if value is given). Empty if the field does not exist.
+%
 % EXAMPLES:
 % ** get the current settings (this also shows you the available fields):
 % > mataa_settings
 %
-% ** get the current plot color:
+% ** get the current plot colour:
 % > mataa_settings('plotColor')
 %
-% ** set the plot color to red:
+% ** set the plot colour to red:
 % > mataa_settings('plotColor','r')
 %
-% ** In principle, you can store anything in the MATAA settings file. For instance, you can store the birhtday of your grandmother, so you'll never forget that:
+% ** In principle, you can store anything in the MATAA settings file. For instance, you can store the birthday of your grandmother, so you'll never forget that:
 % > mataa_settings('BirthdayOfMyGrandmother','1st of April 1925');
 % 
 % DISCLAIMER:
@@ -28,7 +37,7 @@ function val = mataa_settings (field,value)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -37,12 +46,12 @@ function val = mataa_settings (field,value)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 path = mataa_path ('settings');
 path = sprintf('%s.mataa_settings.mat',path);

@@ -6,12 +6,12 @@ function s = mataa_signal_window (s0,window,par,len)
 % Multiplies the signal s0 by the window function with the name 'window', and returns the result in s.
 % Some window functions rely on a parameter, which can be specified by par (par can be omitted for those functions that don't rely on an extra parameter)
 %
-% The following window functions are available (see e.g. http://en.wikipedia.org/wiki/Window_function for a description of these functions):
+% The following window functions are available (see e.g. https://en.wikipedia.org/wiki/Window_function for a description of these functions):
 % 'rectangular', 'rect', 'nowindow', 'none' : rectangular window (i.e., signal is not changed at all)
-% 'gauss': gauss window, whith shape parameter sigma = par (par <= 0.5)
+% 'gauss': gauss window, with shape parameter sigma = par (par <= 0.5)
 % 'sin', 'cos','sine','cosine': sine / cosine window
 % 'hamming', 'hamm': Hamming window
-% 'hann': Hann window (cosine window). Note: in anology to the 'Hamming' window, this is often wrongly referred to as 'Hanning'. However, the name relates to a guy called Julius von Hann.
+% 'hann': Hann window (cosine window). Note: in analogy to the 'Hamming' window, this is often wrongly referred to as 'Hanning'. However, the name relates to a guy called Julius von Hann.
 % 'bartlett','bart','triangular': Bartlett (triangular) window.
 % 'blackman', 'black': Blackman window
 % 'flattop': Flat-top window, using the "SRS shape coefficients" (see https://en.wikipedia.org/wiki/Window_function#Flat_top_window ). This window has broad bandwidth, which makes is useful to maintain sinusoidal amplitudes in spectrum analysers, with the drawback of poor frequency resolution.
@@ -39,12 +39,15 @@ function s = mataa_signal_window (s0,window,par,len)
 %
 % > s = mataa_signal_window(repmat(1,1,1000),'gauss',0.4); % returns just the gauss window itself
 %
+% SEE ALSO:
+% Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -53,12 +56,12 @@ function s = mataa_signal_window (s0,window,par,len)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 N = length(s0);
 n = [0:N-1];

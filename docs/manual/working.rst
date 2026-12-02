@@ -3,24 +3,180 @@
 Working with MATAA
 ==================
 
-.. note::
+You work with MATAA by typing commands at the Octave prompt or by writing them
+into scripts. Each MATAA function does one step: generate a test signal,
+measure, transform, plot. ``help mataa_xxx`` shows how a function is used, and
+the :doc:`function reference </reference/index>` lists them all by topic. If
+you are new to Octave, see :ref:`getting-started-with-octave`.
 
-   This page was converted from the old Texinfo manual and has not been
-   revised yet. Some of it is out of date (see `issue #28
-   <https://github.com/mbrennwa/mataa/issues/28>`_).
+This page walks through a first analysis, a first measurement, and
+a loudspeaker measurement.
 
-This manual assumes you know what kind of measurements you are after, and why. This manual is not an introduction to acoustic measurement principles. Please refer to other sources to find background information on techniques and methods for measurements in electroacoustic systems. Some documents that I can recommend:
+A first analysis (no hardware needed)
+-------------------------------------
 
-1. J. d’Appolito: Testing Loudspeakers, Audio Amateur Press, Peterborough, New Hampshire, USA, 1987.
+MATAA includes a measured impulse response, so you can try the analysis tools
+straight away: the tweeter of the `CAFMEH <https://github.com/mbrennwa/cafmeh>`_
+loudspeaker, measured on axis at 1 m in a normal room, with a test signal of
+0.1414 V RMS. The data are calibrated in pascals.
 
-2. J. d’Appolito: Testing Loudspeakers: Which Measurements Matter (Parts 1 and 2), audioXpress (9,10), 2008.
+Load the impulse response and plot it:
 
-3. L. Olson: A MLSSA Gallery, 2006, http://www.nutshellhifi.com/MLS (last checked 5 May 2007)
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
+   :language: octave
+   :start-after: % [load]
+   :end-before: % [load-end]
 
-4. M.S. Brennwald: MATAA: A Free Computer-Based Audio Analysis System, audioXpress (7), 2007. Copies of this article are distributed together with MATAA (in the ``documentation`` folder), and are available online: `original <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_original.pdf>`_ and `more readable version <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_readable.pdf>`_.
+The plot shows the direct sound from the tweeter, followed by reflections from
+the floor, walls and objects in the room; the first one arrives about 3.5 ms
+after the direct sound. Keep only the part before it (*gating*), and fade out
+the end with a half window so the cut does not cause ripple in the frequency
+response:
 
-The workflow with MATAA can be separated into two parts. First, you need to figure out how to setup the connections between the DUT and the soundcard (see :ref:`measurement setup <measurement-setup>`). Second, you will type commands into Octave telling MATAA to carry out the tests, process the data, or plot the results. This second step requires you to know how to work with Octave (see :ref:`Getting started with Octave <getting-started-with-octave>`). You will also need to know the names of the MATAA commands and how they work.
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
+   :language: octave
+   :start-after: % [gate]
+   :end-before: % [gate-end]
 
-Information on the MATAA commands is available in the :doc:`function reference </reference/index>`. You may also use the online help system on Octave by typing ``help <command>`` into the Octave command prompt. For instance, if you need to know how to use the signal generator command ``mataa_signal_generator``, type ``help mataa_signal_generator``. This help system is not limited to the MATAA commands, but works for all Octave commands (for example, if you want to find out how to save data from within Octave to disk, type ``help save``).
+Calculate the frequency response, smoothed to 1/12 octave, and plot it. Because
+the data are in pascals, the magnitude is in dB-SPL:
 
-For a few worked examples on how to use MATAA in real-world applications, please refer to the MATAA article published in audioXpress (“MATAA: A Free Computer-Based Audio Analysis System”, included with the MATAA package).
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
+   :language: octave
+   :start-after: % [response]
+   :end-before: % [response-end]
+
+Other views of the same data, for example the step response and the
+energy-time curve:
+
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
+   :language: octave
+   :start-after: % [more]
+   :end-before: % [more-end]
+
+All these commands are in the script ``mataa_example_getting_started``; run it
+to see the plots.
+
+The 3.5 ms gate limits the frequency resolution: below about 300 Hz
+(1/3.5 ms) the result is not reliable. The script ``mataa_demo_loudspeaker``
+runs a similar analysis step by step and adds a cumulative spectral decay
+(waterfall) plot.
+
+A first measurement: loopback
+-----------------------------
+
+Before measuring a real device, measure the sound card itself. Install PlayRec
+and select your audio device as described in :ref:`using-playrec`, then
+connect the sound card output directly to its input with a cable (left output
+to left input). ``mataa_selftest`` checks that the audio input and output
+work.
+
+Measure the impulse response of the cable with a one-second sine sweep at
+48 kHz, allowing 0.2 s for the latency of the sound card:
+
+.. code-block:: octave
+
+   >> fs = 48000;
+   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   >> [h,t] = mataa_measure_IR (s, fs, 1, 0.2);
+   >> [mag,phase,f] = mataa_IR_to_FR (h, t, 1/24);
+   >> mataa_plot_FR (mag, phase, f, 'loopback');
+
+The frequency response should be flat over most of the audio range. Roll-off
+at the low and high ends comes from the sound card. Without calibration, the
+result is relative to the test signal. To get volts, give a calibration file
+that describes your sound card, and the test signal amplitude in volts (here
+0.5 V, see :ref:`data-calibration`):
+
+.. code-block:: octave
+
+   >> [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'MY_ELECTRONIC_CHAIN.txt', 'V');
+   >> [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % in dB-V
+
+The same commands measure amplifiers, filters and other electronic devices:
+put the DUT between the output and the input.
+
+Measuring a loudspeaker
+-----------------------
+
+For a loudspeaker, the chain is amplifier, loudspeaker and measurement
+microphone with its preamplifier (see :ref:`measurement-setup`). With
+a calibration file for this chain, the impulse response comes out in pascals
+and the frequency response in dB-SPL:
+
+.. code-block:: octave
+
+   >> fs = 48000;
+   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   >> [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % 1 V at the speaker
+
+Gate the impulse response before the first reflection, as in the first
+analysis (look at the plot to find where it arrives), and calculate the
+frequency response:
+
+.. code-block:: octave
+
+   >> [t_start,t_rise] = mataa_guess_IR_start (h, t);
+   >> [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
+   >> h = mataa_signal_window (h, 'hann_half');
+   >> [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
+   >> mataa_plot_FR (mag, phase, f, 'on axis, 1 m');
+
+For the background on gating and its limits, see *How Loudspeaker Impulse
+Responses Become Sound Pressure Level (SPL) Plots* in the reading list below.
+
+With a second sound card channel, MATAA can also record the signal at the
+loudspeaker terminals as a reference and remove the response of the amplifier
+and sound card from the result (``loopback`` argument of
+:mat:func:`mataa_measure_IR`, see :ref:`sound-channel-allocation`).
+
+Ready-made scripts
+------------------
+
+The scripts in ``mataa_scripts/`` combine these steps for typical
+measurements. They ask for the measurement parameters and save the data. They
+use the maintainer's calibration files by name, so adapt the file names to
+your hardware first.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Script
+     - Purpose
+   * - ``mataa_acoustic_measure``, ``mataa_acoustic_process``
+     - Measure and process the impulse response of a loudspeaker.
+   * - ``mataa_electronic_measure``
+     - Impulse response and transfer function of electronic devices.
+   * - ``mataa_electronic_HD_analysis``
+     - Harmonic distortion of an amplifier or similar device.
+   * - ``mataa_impedance_measure``, ``mataa_impedance_process``
+     - Measure and process impedance.
+   * - ``mataa_demo_loudspeaker``
+     - Analysis demo with the example impulse response (no hardware).
+   * - ``mataa_selftest``
+     - Check the MATAA set-up and the audio hardware.
+
+Further reading
+---------------
+
+This manual is not an introduction to measurement techniques. Some
+recommended sources:
+
+1. M.S. Brennwald: `How Loudspeaker Impulse Responses Become Sound Pressure
+   Level (SPL) Plots: The Good, the Bad, and the Ugly
+   <https://mbrennwa.github.io/how-impulse-responses-become-spl-plots/how-impulse-responses-become-spl-plots.pdf>`_
+   (PDF).
+
+2. M.S. Brennwald: *MATAA: A Free Computer-Based Audio Analysis System*,
+   audioXpress (7), 2007, with worked examples:
+   `original <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_original.pdf>`_,
+   `more readable version <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_readable.pdf>`_.
+
+3. J. d’Appolito: *Testing Loudspeakers*, Audio Amateur Press, Peterborough,
+   New Hampshire, USA, 1987.
+
+4. J. d’Appolito: *Testing Loudspeakers: Which Measurements Matter* (Parts 1
+   and 2), audioXpress (9, 10), 2008.
+
+5. L. Olson: *A MLSSA Gallery*, 2006, http://www.nutshellhifi.com/MLS/

@@ -7,7 +7,7 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 %
 % INPUT:
 % fs: sample rate (samples per second)
-% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) string label or PlayRec ID numers (string or integer)
+% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) string label or PlayRec ID numbers (string or integer)
 % num_output_chan, num_input_chan: number of input channels needed for audio output and input
 %
 % OUTPUT:
@@ -21,7 +21,7 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -30,12 +30,12 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2020 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 success = true;
 

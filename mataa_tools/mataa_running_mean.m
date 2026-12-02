@@ -6,7 +6,7 @@ function y = mataa_running_mean (x,n,w)
 % Returns a running mean of a data series x.
 % 
 % INPUT:
-% x: vector conaining the original data series
+% x: vector containing the original data series
 % n: width of the smoothing window (number of samples, should be an odd number, n > 0)
 % w (optional): name of window type to be used. Default is 'rectangular', for other window types see mataa_signal_window
 % 
@@ -24,7 +24,7 @@ function y = mataa_running_mean (x,n,w)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -33,12 +33,12 @@ function y = mataa_running_mean (x,n,w)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('w','var')
     w = 'rectangular';
@@ -64,9 +64,9 @@ end
 
 % setup the window
 w = mataa_signal_window(repmat(1,n,1),w); % NOTE: n should be odd
-w = w/sum(w); % normalize w
+w = w/sum(w); % normalise w
 
-% pad x to minimize end effects:
+% pad x to minimise end effects:
 x = [ repmat(x(1),n,1) ; x ; repmat(x(end),n,1) ];
 
 % convolve x and w:

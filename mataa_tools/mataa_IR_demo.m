@@ -3,14 +3,18 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 % function [h,t,unit] = mataa_IR_demo (IRtype)
 % 
 % DESCRIPTION:
-% This function returns the an impulse response h(t), specified by 'IRtype'.
+% This function returns an impulse response h(t), specified by 'IRtype'.
 % 
 % INPUT:
-% type (optional): string describing the type of impulse response (see below). If not specified, type = 'DEFAULT' is used.
+% IRtype (optional): string describing the type of impulse response (see below). If not specified, IRtype = 'DEFAULT' is used.
 % 
 % valid choices for 'IRtype':
 % 
 % FE108: impulse response of a Fostex FE108Sigma full-range driver, sampled at a rate of 96 kHz.
+% 
+% CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured on axis at 1 m distance in a normal room with a test signal of 0.1414 V RMS. Unit Pa, sampled at 48 kHz, 50 ms long. The data include the reflections from the room (the first arrives after about 3.5 ms).
+% 
+% 12PR320: impulse response of a 12PR320 woofer, measured on axis at 1 m without room reflections, with a test signal of 1 V RMS. Unit Pa, sampled at 44.1 kHz, 100 ms long; the sound arrives after about 3 ms. Used in the article 'How Loudspeaker Impulse Responses Become Sound Pressure Level (SPL) Plots' (https://github.com/mbrennwa/how-impulse-responses-become-spl-plots).
 % 
 % DIRAC: dirac impulse (first sample is 1, all others are zero), with a length of 1 second, sampled at 44.1 kHz.
 % 
@@ -28,7 +32,7 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -37,12 +41,12 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('IRtype','var')
     IRtype = 'default';
@@ -64,6 +68,14 @@ switch IRtype
         t = [0:44100-1]/44100;
         h = exp(-t/1E-2);
 	unit = 'FS'; % digital Full Scale
+    case '12PR320'
+        f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', '12PR320_1m_onaxis.tmd');
+        [t,h] = mataa_import_TMD (f, 10);
+	unit = 'Pa';
+    case 'CAFMEH'
+        f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', 'CAFMEH_SPL_0deg_100cm.tmd');
+        [t,h] = mataa_import_TMD (f, 10);
+	unit = 'Pa';
     case 'FE108'
         h = [
          0

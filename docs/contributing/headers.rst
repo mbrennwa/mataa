@@ -70,7 +70,11 @@ as one long line and do not wrap it by hand. Use a blank comment line (``%``)
 between paragraphs.
 
 **Examples.** Lines under ``EXAMPLE`` are shown unchanged in a code block.
-Start commands with ``>``.
+Start commands with ``>``. For several examples, use one ``EXAMPLES:``
+section and introduce each example with a caption line in parentheses, for
+example ``% (calibrated, 0.5 V test signal):``. Numbered headings such as
+``EXAMPLE-1:`` or ``EXAMPLE 2 (...):`` are not recognised, and the lint
+reports them.
 
 **Links.** Any ``mataa_xxx`` function name that appears in a header is linked
 to its entry in the manual automatically. ``SEE ALSO`` is not needed; use it
@@ -90,10 +94,15 @@ them a ``DESCRIPTION`` and a ``DISCLAIMER`` in the same layout.
 Checking your header
 --------------------
 
-Build the manual locally and look for warnings::
+Run the same checks as the automatic tests on GitHub, from the repository
+root::
 
-   pip install -r docs/requirements.txt
-   sphinx-build -b html docs docs/_build/html
+   pip install -r docs/requirements.txt codespell
+   python3 docs/lint_headers.py --strict --check-args   # header format
+   codespell                                            # spelling
+   sphinx-build -W -b html docs docs/_build/html         # the manual
 
-A header is fine if its page appears under the expected category with all
-sections, and the build prints no warnings.
+A header is fine if the lint reports no problems, its page appears under the
+expected category with all sections, and the build prints no warnings. Every
+push and pull request runs these checks (``.github/workflows/docs.yml``);
+a weekly run also checks the external links.

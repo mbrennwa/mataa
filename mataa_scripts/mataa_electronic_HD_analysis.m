@@ -7,7 +7,7 @@
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -16,13 +16,13 @@
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
 % 
 % Copyright (C) 2020 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA.html
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 % test signal length:
 if ~exist('T','var')
@@ -147,7 +147,7 @@ if fs <= fmin
 	warning(sprintf('mataa_electronic_HD_analysis: sampling rate (%g per second) is too low to capture all harmonics!',fs))
 end
 
-% frequency bandwith of analysis:
+% frequency bandwidth of analysis:
 if ~exist('fLow','var')
 	fLow = max([0, input('Low-frequency limit of HD analysis (Hz, default = 0): ')]);
 end
@@ -172,7 +172,7 @@ if fHigh > fs/2
 	fHigh = fs/2;
 end
 if fHigh < fmin
-	warning(sprintf('mataa_electronic_HD_analysis: upper limit of analysis bandwith (%g Hz) is too low to capture all harmonics!',fHigh))
+	warning(sprintf('mataa_electronic_HD_analysis: upper limit of analysis bandwidth (%g Hz) is too low to capture all harmonics!',fHigh))
 end
 
 % number of averages:

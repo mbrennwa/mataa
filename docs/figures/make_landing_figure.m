@@ -17,13 +17,15 @@
 %
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 %
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
+%
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 1; % this is a script file, not a function file
 
@@ -68,7 +70,11 @@ function [f, mag] = polar_spl (datadir, angle)
   % CAFMEH (PROTOTYPE-2/measurements/polars/polarplots.m): 3.6 ms gate, scaled from the
   % 0.1414 V rms test signal to 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms
   % gives a fine frequency grid, so the smoothed curve has no straight segments.
-  [t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
+  if angle == 0   % the on-axis response is the demo impulse response of MATAA
+    [h, t] = mataa_IR_demo ('CAFMEH');
+  else
+    [t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
+  end
   [h, t] = mataa_signal_crop (h, t, 0, 3.6e-3);
   h = h / (sqrt (2) / 10) * 2.83;
   [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);

@@ -1,0 +1,54 @@
+function ok = mataa_run_tests
+
+% function ok = mataa_run_tests
+%
+% DESCRIPTION:
+% Runs all tests in tests/ that need no audio hardware and no turntable, and reports which ones fail. Used by the automatic checks on GitHub (.github/workflows/tests.yml). mataa_test_external_stimulus needs the Octave package 'signal'.
+%
+% OUTPUT:
+% ok: true if all tests passed
+%
+% EXAMPLE:
+% > addpath /path/to/mataa/tests
+% > mataa_run_tests
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 3 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
+
+tests = {'mataa_test_examples', 'mataa_test_multitone', 'mataa_test_IR_HD', ...
+         'mataa_test_audio_info', 'mataa_test_external_stimulus'};
+failed = {};
+for k = 1:numel(tests)
+	printf ('\n===== %s =====\n', tests{k});
+	try
+		feval (tests{k});
+	catch err
+		printf ('FAILED: %s\n', err.message);
+		failed{end+1} = tests{k};
+	end
+	close all
+end
+ok = isempty (failed);
+if ok
+	printf ('\nAll %d tests passed.\n', numel (tests));
+else
+	printf ('\n%d of %d tests failed: %s\n', numel (failed), numel (tests), strjoin (failed, ', '));
+end

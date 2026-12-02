@@ -8,7 +8,8 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % INPUT:
 % f,tau,A: see description of output of mataa_IR_to_TBES
 % ARange: range of A axis
-% annote: annotations to the plot title (string, optional)
+% tauRange: range of the tau axis (data with tau > tauRange are not plotted)
+% annote (optional): annotations to the plot title (string)
 % 
 % EXAMPLE:
 % > [h,t] = mataa_IR_demo ('FE108');
@@ -21,7 +22,7 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -30,12 +31,12 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2015 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_TBES'));
@@ -106,7 +107,7 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
 	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 	
 else
-	% we're running Octave without FLTK graphics backend (propably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
+	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
 	error ('mataa_plot_TBESf: TBES plotting using Octave without FLTK graphics backend is not available. Ask a guru to implement this.')
 		
 end % Octave plotting

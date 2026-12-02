@@ -28,7 +28,7 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -37,12 +37,12 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2015 Matthias S. Brennwald.
-% Contact: info@audioroot.net
-% Further information: http://www.audioroot.net/MATAA
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 % fractional octave between last and second-last data point:
 Nf  = log2 (f(end)/f(end-1));
@@ -65,7 +65,7 @@ if Ns > 1 % otherwise no smoothing is required
     % construct sliding window W with effective width Ns:
     W  = linspace (1/Ns,1,round(0.2*Ns));
     W  = [ W repmat(1,1,round(0.8*Ns)) fliplr(W) ];
-    W = W / sum(W); % normalize
+    W = W / sum(W); % normalise
     NW = length(W);
     % convolve mag and phase with W:
     % mag   = conv ([ repmat(mag(1),1,NW) mag repmat(mag(end),1,NW) ],W,'same')(NW+1:end-NW);
