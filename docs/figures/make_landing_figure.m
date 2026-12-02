@@ -57,15 +57,6 @@ function label (ax, T, xl, yl)
   h = ylabel (ax, yl); set (h, 'color', hex2rgb (T.fg2), 'fontname', T.font, 'fontsize', T.size);
 end
 
-function panel_title (ax, T, str, boxed)
-  % title inside the panel (top right), same font as the axes; boxed = true puts it on the background colour
-  h = text (ax, 0.975, 0.95, str, 'units', 'normalized', 'fontname', T.font, 'fontsize', T.size, ...
-            'color', hex2rgb (T.fg2), 'horizontalalignment', 'right', 'verticalalignment', 'top');
-  if nargin > 3 && boxed
-    set (h, 'backgroundcolor', hex2rgb (T.bg), 'margin', 3);
-  end
-end
-
 function freq_ticks (ax, f)
   names = containers.Map ({100, 200, 500, 1000, 2000, 5000, 10000, 20000}, {'100', '200', '500', '1k', '2k', '5k', '10k', '20k'});
   set (ax, 'xtick', f, 'xticklabel', cellfun (@(x) names(x), num2cell (f), 'uniformoutput', false));
@@ -86,7 +77,7 @@ function draw (T, outfile, datadir)
   plot ((t - t0) * 1e3, h, 'color', brand);
   axis ([0 1.5 -0.25 0.4]);
   set (ax, 'xtick', 0:0.5:1.5, 'ytick', -0.2:0.2:0.4);
-  style_axes (ax, T); label (ax, T, 'Time (ms)', 'Pressure (Pa)'); panel_title (ax, T, 'Impulse response');
+  style_axes (ax, T); label (ax, T, 'Time (ms)', 'Pressure (Pa)');
 
   % --- (2) SPL curves -------------------------------------------------------
   ax = axes ('position', [X(2) Y(1) W H]);
@@ -101,7 +92,7 @@ function draw (T, outfile, datadir)
   hold off
   axis ([500 16000 80 120]);
   style_axes (ax, T); freq_ticks (ax, [500 1000 2000 5000 10000]); set (ax, 'ytick', 80:10:120);
-  label (ax, T, 'Frequency (Hz)', 'SPL (dB-SPL)'); panel_title (ax, T, 'SPL');
+  label (ax, T, 'Frequency (Hz)', 'SPL (dB-SPL)');
 
   % --- (3) impedance ----------------------------------------------------
   ax = axes ('position', [X(1) Y(2) W H]);
@@ -110,7 +101,7 @@ function draw (T, outfile, datadir)
   axis ([100 20000 0 45]);
   style_axes (ax, T); freq_ticks (ax, [100 200 500 1000 2000 5000 10000 20000]);
   set (ax, 'ytick', 0:10:40);
-  label (ax, T, 'Frequency (Hz)', 'Impedance (Ω)'); panel_title (ax, T, 'Impedance');
+  label (ax, T, 'Frequency (Hz)', 'Impedance (Ω)');
 
   % --- (4) directivity ----------------------------------------------------
   ax = axes ('position', [X(2) Y(2) W H]);
@@ -134,7 +125,7 @@ function draw (T, outfile, datadir)
   axis ([min(fg) max(fg) -90 90]);
   style_axes (ax, T); grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000]);
   set (ax, 'ytick', -90:45:90, 'layer', 'top');
-  label (ax, T, 'Frequency (Hz)', 'Angle (degrees)'); panel_title (ax, T, 'Directivity', true);
+  label (ax, T, 'Frequency (Hz)', 'Angle (degrees)');
 
   print (fig, outfile, '-dpng', '-r200');
   close (fig);
