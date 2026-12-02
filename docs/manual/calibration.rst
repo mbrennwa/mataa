@@ -345,20 +345,3 @@ a sine signal, peak = RMS × √2.
    electronic measurements, a loopback cable should give a gain of 1 (0 dB);
    for acoustic measurements, a sound level calibrator (94 dB-SPL = 1 Pa RMS)
    on the microphone should read 1.41 Pa peak.
-
-Known problems
---------------
-
-- Calibrating several channels at once in
-  :mat:func:`mataa_signal_calibrate_DUTin` and
-  :mat:func:`mataa_signal_calibrate_DUTout` fails; the measurement functions
-  are not affected because they calibrate each channel separately
-  (`issue #47 <https://github.com/mbrennwa/mataa/issues/47>`_).
-- DAC autoscaling only works if the ADC of the same chain also autoscales
-  (`issue #42 <https://github.com/mbrennwa/mataa/issues/42>`_).
-- ``mataa_impedance_measure`` and some chains in ``calibration/extras/``
-  refer to calibration files that do not exist
-  (`issue #48 <https://github.com/mbrennwa/mataa/issues/48>`_).
-- The unit of the optional phase column is not defined yet, and files must be
-  inside the ``calibration/`` folder
-  (`issue #49 <https://github.com/mbrennwa/mataa/issues/49>`_).

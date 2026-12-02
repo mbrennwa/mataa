@@ -3,13 +3,6 @@
 Installation and Setup
 ======================
 
-.. note::
-
-   This page is being revised (see `issue #28
-   <https://github.com/mbrennwa/mataa/issues/28>`_). Parts of it, such as the
-   notes on TestTone and the hardware set-up, still reflect an older version
-   of MATAA.
-
 MATAA is a collection of functions for GNU Octave. Installing it therefore means installing Octave, getting the MATAA files, and telling Octave where to find them. To use the sound card for measurements you also need PlayRec (or the TestTone programs), see :ref:`software-interfaces`.
 
 Installing MATAA and Octave may be difficult for those who are not experienced computer buffs. If you need help, ask a wizard. If you don't have a wizard at hand, open an issue at https://github.com/mbrennwa/mataa/issues.

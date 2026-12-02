@@ -3,12 +3,6 @@
 Working with MATAA
 ==================
 
-.. note::
-
-   This page was converted from the old Texinfo manual and has not been
-   revised yet. Some of it is out of date (see `issue #28
-   <https://github.com/mbrennwa/mataa/issues/28>`_).
-
 This manual assumes you know what kind of measurements you are after, and why. This manual is not an introduction to acoustic measurement principles. Please refer to other sources to find background information on techniques and methods for measurements in electroacoustic systems. Some documents that I can recommend:
 
 1. J. d’Appolito: Testing Loudspeakers, Audio Amateur Press, Peterborough, New Hampshire, USA, 1987.
