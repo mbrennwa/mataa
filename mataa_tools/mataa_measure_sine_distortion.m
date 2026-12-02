@@ -110,17 +110,11 @@ for k = 1:N_avg
 	% remove the zero padding and make the remaining signal length equal to length(t):
 	i = find(abs(y) > 0.5*max(abs(y)));
 	i1=min(i); i2=max(i);
-	i1=round((i1+i2)/2 - T*fs/2);
-	if i1 < 1
-		i1 = 1;
-	end
-	i2=i1+T*fs-1;
-	if i2 > length(y)
-		i2 = length (y);
-		i1 = i2 - (T*fs-1);
-	end
+	i1 = round((i1+i2)/2 - n/2);
+	i1 = max (i1, 1);
+	i2 = min (i1+n-1, length(y));
+	i1 = max (i2-n+1, 1);
 	y = y(i1:i2);
-	t = [0:length(y)-1]/fs;
 
 	% window the signal to minimise frequency leakage
 	if isstruct (window)
@@ -130,8 +124,9 @@ for k = 1:N_avg
 	end
 
 	if length(y) < n % pad zeros to maintain frequency resolution
-		y = [ y ; repmat(0,n-length(y),1) ];
+		y = [ y ; zeros(n-length(y),1) ];
 	end
+	t = [0:length(y)-1]'/fs;
 
 	% calculate signal spectrum (voltages!)
 	[LL,f] = mataa_realFT (y,t);

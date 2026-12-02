@@ -47,6 +47,10 @@ function n = mataa_signal_clipcheck (s,N)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if ~exist ('N','var') || isempty (N)
+	N = 1;
+end
+
 x = size(s);
 if x(1) < x(2)
 	s = s';
@@ -66,7 +70,7 @@ for chan=1:n_chan
 		n(chan) = 0;
 	else
 		m = max(s(:,chan));
-		i = find(abs(s(:,chan) - m)/m < 0.01);
+		i = find(abs(s(:,chan) - m)/m < N/100);
 		n(chan) = length(i);
 	end
 end

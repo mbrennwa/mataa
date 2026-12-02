@@ -26,6 +26,8 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 % fs (optional): sampling frequency to be used for sound I/O. If not value is given, the lowest possible sampling frequency will be used.
 % resolution (optional): frequency resolution in octaves (example: resolution = 1/24 will give 1/24 octave smoothing). Default is resolution = 1/48. If you want no smoothing at all, use resolution = 0.
 % cal (optional): calibration data (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details). This is required only if the signal amplitude used for the measurement needs to be set to a specific level.
+% amplitude (optional): amplitude of the test signal, in the unit given by 'unit' (default: amplitude = 1)
+% unit (optional): unit of 'amplitude' (default: unit = 'digital', i.e. relative to the full-scale range of the DAC). Any other unit (e.g. 'V') requires cal data with a DAC field.
 % amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). These parameters are used only if 'cal' is specified. Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 %
@@ -71,14 +73,12 @@ if ~exist('fs','var')
 end
 if isempty(fs)
 	info = mataa_audio_info;
-	if exist('intersect')==3
-		% find rates that are supported both by input and output
-		rates = intersect(info.input.sampleRates,info.output.sampleRates);
-	else
-		% assume the sampling rates available for input and output are the same
-		rates = info.input.sampleRates ;
+	% find rates that are supported both by input and output
+	rates = intersect(info.input.sampleRates,info.output.sampleRates);
+	fs = min(rates(rates > 2*fHigh));
+	if isempty(fs)
+		error (sprintf('mataa_measure_impedance: the audio device supports no sample rate above 2*fHigh = %g Hz. Use a lower fHigh or specify fs.',2*fHigh));
 	end
-	fs = min(rates(find(rates > 2*fHigh)));
 end
 
 if ~exist('resolution','var')
@@ -102,6 +102,9 @@ end
 
 if ~exist('unit','var')
 	unit = 'digital';
+end
+if isempty(cal) && ~strcmpi(unit,'digital')
+	error (sprintf("mataa_measure_impedance: amplitude given in unit '%s' needs cal data (with DAC) to convert it to the digital domain.",unit));
 end
 
 % setup test signal:
