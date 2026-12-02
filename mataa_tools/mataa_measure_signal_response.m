@@ -117,7 +117,7 @@ end
 try
 	audio_IO_method = mataa_settings ('audio_IO_method');
 catch
-	audio_IO_method = 'TestTone';
+	audio_IO_method = 'PlayRec';
 end
 plat = mataa_computer;
 if ( ~strcmp(plat,'MAC') && ~strcmp(plat,'PCWIN') && ~strcmp(plat,'LINUX_X86-32') && ~strcmp(plat,'LINUX_X86-64') && ~strcmp(plat,'LINUX_PPC')  && ~strcmp(plat,'LINUX_ARM_GNUEABIHF') )
