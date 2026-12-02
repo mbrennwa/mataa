@@ -1,6 +1,6 @@
 function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit)
 
-% function [dut_out,dut_in,t,dut_out_unit,dut_in_unit] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit);
+% function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit);
 %
 % DESCRIPTION:
 % This function feeds one or more test signal(s) to the DUT(s) and records the response signal(s).
@@ -195,7 +195,7 @@ while do_try_audio_IO
 	X0 = X0_ini;
 
 	if ~iscell(cal)
-		u{1} = cal; cal = u;
+		cal = {cal};
 	end
 
 	if length(cal) ~= size(X0,2)
@@ -209,15 +209,16 @@ while do_try_audio_IO
 	end
 
 	if strcmp (upper(X0_unit),'DIGITAL') % no amplitude conversion
-		if max(X0) > 1.0
+		if max(X0(:)) > 1.0
 			error ('mataa_measure_signal_response: max. value of X0 is higher than 1.0 in digital domain.')
-		elseif min(X0) < -1.0
+		elseif min(X0(:)) < -1.0
 			error ('mataa_measure_signal_response: min. value of X0 is lower than -1.0 in digital domain.')
 		else
 			cal_dac_out_ok = true;
 		end
 
 	else % convert data in each channel of X0 to "digital" using the sensitivity of the DAC cal before sending signal to DAC
+		cal_dac_out_ok = true; % unless a channel is out of range (below)
 		for k = 1:size(X0,2)
 			if ~isfield(cal{k},'DAC')
 				error ('mataa_measure_signal_response: cal data has no DAC field, cannot convert X0 voltages to digital domain (-1...+1).')
@@ -227,13 +228,16 @@ while do_try_audio_IO
 				else
 					if max(X0(:,k)) > cal{k}.DAC.sensitivity
 						disp (sprintf("mataa_measure_signal_response: max. value of X0 (%g Volts) is higher than analog output limit of DAC '%s' (%g %s)",max(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
+						cal_dac_out_ok = false;
 						do_try_audio_IO = retry_audio_IO ();
+						break
 					elseif min(X0(:,k)) < -cal{k}.DAC.sensitivity
 						disp (sprintf("mataa_measure_signal_response: min. value of X0 (%g Volts) is lower than analog output limit of DAC '%s' (%g %s)",min(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
+						cal_dac_out_ok = false;
 						do_try_audio_IO = retry_audio_IO ();
+						break
 					else
 						X0(:,k) = X0(:,k) / cal{k}.DAC.sensitivity; % scale to digital domain
-						cal_dac_out_ok = true;
 					end
 				end % if else
 			end % if else
@@ -409,25 +413,28 @@ while do_try_audio_IO
 
 		if verbose
 			% check for clipping:
+			clipped = false;
 			for chan=1:size(dut_out,2)
 				m = max(abs(dut_out(:,chan)));
 				m0 = 0.95;
 				if m >= m0
 					k = find(abs(dut_out(:,chan)) >= m0);
-					beep
 					disp(sprintf('Signal in channel %i may be clipped (%0.3g%% of all samples)!',channels(chan),length(k)/length(dut_out(:,1))*100));
-					%%% input('If you want to continue, press ENTER. To abort, press CTRL-C.');
-					do_try_audio_IO = retry_audio_IO ();
+					clipped = true;
 				else
-					u = '';
+					label = '';
 					if channels(chan) == mataa_settings ('channel_DUT')
-						u = ' (DUT)';
+						label = ' (DUT)';
 					elseif channels(chan) == mataa_settings ('channel_REF')
-						u = ' (REF)';
+						label = ' (REF)';
 					end
-					disp(sprintf('Max amplitude in channel %i%s: %0.3g%%',channels(chan),u,m*100));
+					disp(sprintf('Max amplitude in channel %i%s: %0.3g%%',channels(chan),label,m*100));
 				end % if m >= m0
 			end % for chan=...
+			if clipped
+				beep
+				do_try_audio_IO = retry_audio_IO ();
+			end
 		end % if verbose
 
 
@@ -450,25 +457,27 @@ while do_try_audio_IO
 
 						% calibrate signal at DUT input for DAC(+BUFFER):
 						RMS_raw = sqrt (sum(dut_in(:,k).^2 / length(dut_in(:,k))));
-						[dut_in(:,k),t_in,dut_in_unit{k}] = mataa_signal_calibrate_DUTin (dut_in(:,k),t,cal{k});
+						[dut_in(:,k),~,dut_in_unit{k}] = mataa_signal_calibrate_DUTin (dut_in(:,k),t,cal{k});
 						RMS_cal = sqrt (sum(dut_in(:,k).^2 / length(dut_in(:,k))));
 
 						% determine RMS amplitude of signal at DUT input (without zero padding):
 						X0_RMS(k) = RMS_cal/RMS_raw * sqrt (sum(X0(:,k).^2 / length(X0(:,k))));
 
 					else
-						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no ADC data! Skipping calibration of signal at DUT input!',k))
+						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no DAC data! Skipping calibration of signal at DUT input!',k))
+						dut_in_unit{k} = '???';
 					end
 
 
+					dut_out_unit{k} = '???';
 					if isfield(cal{k},'ADC')
 						if isfield(cal{k},'SENSOR')
-							[dut_out(:,k),t_out,dut_out_unit{k}] = mataa_signal_calibrate_DUTout (dut_out(:,k),t,cal{k}); % calibrate signal at DUT output for SENSOR and ADC
+							[dut_out(:,k),~,dut_out_unit{k}] = mataa_signal_calibrate_DUTout (dut_out(:,k),t,cal{k}); % calibrate signal at DUT output for SENSOR and ADC
 						else
 							warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no SENSOR data! Skipping calibration of signal at DUT output!',k))
 						end
 					else
-						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no ADC data! Skipping calibration of signal at DUT input!',k))
+						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no ADC data! Skipping calibration of signal at DUT output!',k))
 					end
 				end % if isempty(...)
 			end % for
