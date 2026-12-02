@@ -50,4 +50,15 @@ L1k = interp1 (f,mag,1000);
 assert (L1k > 60 && L1k < 90);   % 0.1414 V RMS at 1 m
 close all
 
+% Theory: from impulse response to SPL curve
+mataa_example_IR_to_SPL;
+assert (strcmp (unit,'Pa'));
+assert (abs (numel (h) - 140) <= 1);              % article: N = 140
+assert (abs (f(1) - 1/T) < 0.02/T && abs (df - f(1)) < 1e-6 * f(1));   % f_1 = df = 1/T, about 317 Hz
+assert (hw(1) == h(1) && hw(end) == 0);           % window: flat start, zero at the end
+assert (abs (f_p(1) - 10) < 0.5);                 % 0.1 s record: 10 Hz grid
+L_ref = interp1 (f_ref,mag_ref,1000); L_p = interp1 (f_p,mag_p,1000);
+assert (abs (L_p - L_ref) < 3);                   % processed curve follows the reference at 1 kHz
+close all
+
 disp ('mataa_test_examples: all checks passed.')
