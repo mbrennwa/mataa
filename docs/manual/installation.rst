@@ -231,10 +231,26 @@ Most soundcards have at least two sound channels for stereo sound. While many me
 While the figure above shows the path of the test signal to and from the DUT, it does not show the path reference signal. The reference-signal path will depend strongly on the type of measurement and the test equipment used. The figure below is an attempt to illustrate some typical examples.
 
 .. figure:: figures/ref_signal_paths.png
+   :class: only-light
+   :alt: Three ways to record the reference signal (A, B, C)
+
+.. only:: html
+
+   .. figure:: figures/ref_signal_paths_dark.png
+      :class: only-dark
+      :alt: Three ways to record the reference signal (A, B, C)
 
 By default, MATAA uses the left channel to record the test signal from the DUT, and the right channel to record the reference signal. If your soundcard uses 3.5 mm jacks, the DUT channel (left) should be on the tip of the 3.5 mm jack. The reference channel (right) should be on the ring in the middle of the jack. The ground (common to both channels) is on the contact closest to the body of the jack (see the figure below). If the left and right channels are revesed on the connectors of your soundcard, you can adjust the channel allocation using the ``mataa_settings`` command.
 
 .. figure:: figures/Jack.png
+   :class: only-light
+   :alt: Contacts of a 3.5 mm stereo jack: tip DUT, ring REF, sleeve GND
+
+.. only:: html
+
+   .. figure:: figures/Jack_dark.png
+      :class: only-dark
+      :alt: Contacts of a 3.5 mm stereo jack: tip DUT, ring REF, sleeve GND
 
 Interchannel delay
 ------------------
