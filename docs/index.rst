@@ -1,8 +1,9 @@
 MATAA
 =====
 
-Spike: function reference generated from the m-file headers.
+Mat's Audio Analyzer: audio measurement and analysis with Octave / Matlab.
 
 .. toctree::
+   :maxdepth: 2
 
-   spike
+   reference/index

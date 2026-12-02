@@ -13,3 +13,4 @@ test_signals/*
 
 # Sphinx build output
 docs/_build/
+docs/reference/
