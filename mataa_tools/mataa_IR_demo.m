@@ -14,6 +14,8 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 % 
 % CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured on axis at 1 m distance in a normal room with a test signal of 0.1414 V RMS. Unit Pa, sampled at 48 kHz, 50 ms long. The data include the reflections from the room (the first arrives after about 3.5 ms).
 % 
+% 12PR320: impulse response of a 12PR320 woofer, measured on axis at 1 m without room reflections, with a test signal of 1 V RMS. Unit Pa, sampled at 44.1 kHz, 100 ms long; the sound arrives after about 3 ms. Used in the article 'How Loudspeaker Impulse Responses Become Sound Pressure Level (SPL) Plots' (https://github.com/mbrennwa/how-impulse-responses-become-spl-plots).
+% 
 % DIRAC: dirac impulse (first sample is 1, all others are zero), with a length of 1 second, sampled at 44.1 kHz.
 % 
 % EXP: exponential decay ( f(t) = exp(-t/tau), with tau=1E-2 seconds), with a length of 1 second, sampled at 44.1 kHz.
@@ -66,6 +68,10 @@ switch IRtype
         t = [0:44100-1]/44100;
         h = exp(-t/1E-2);
 	unit = 'FS'; % digital Full Scale
+    case '12PR320'
+        f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', '12PR320_1m_onaxis.tmd');
+        [t,h] = mataa_import_TMD (f, 10);
+	unit = 'Pa';
     case 'CAFMEH'
         f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', 'CAFMEH_SPL_0deg_100cm.tmd');
         [t,h] = mataa_import_TMD (f, 10);
