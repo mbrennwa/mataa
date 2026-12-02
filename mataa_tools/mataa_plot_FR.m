@@ -55,7 +55,7 @@ end
 
 if ~isempty(fNorm)
 	mag = mag - interp1 (f,mag,fNorm,'linear','extrap');
-	y1lab = sprintf('Magnitude (dB, rel. %i Hz)',fNorm);
+	y1lab = sprintf('Magnitude (dB, rel. %g Hz)',fNorm);
 else
 	y1lab = 'Magnitude (dB)';
 end

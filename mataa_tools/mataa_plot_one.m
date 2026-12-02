@@ -42,7 +42,7 @@ h = NaN;
 x = x(:);
 y = y(:);
 
-if size (x) ~= size (y)
+if numel (x) ~= numel (y)
 	error ('mataa_plot_one: size of x and y data does not agree.')
 end
 

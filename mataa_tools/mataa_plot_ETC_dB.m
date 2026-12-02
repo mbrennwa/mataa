@@ -41,7 +41,7 @@ if length (annote) > 0
 end
 
 annote = sprintf ('MATAA: energy-time curve%s',annote);
-etc = 20*log(etc);
+etc = 20*log10(etc); % etc is an amplitude envelope (see mataa_IR_to_ETC)
 
 h = mataa_plot_one (t,etc,mataa_settings ('plotWindow_ETC'),annote,'Time (s)','ETC (dB)');
 

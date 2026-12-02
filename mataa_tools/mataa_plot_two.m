@@ -43,11 +43,11 @@ x = x(:);
 y1 = y1(:);
 y2 = y2(:);
 
-if size (x) ~= size (y1)
+if numel (x) ~= numel (y1)
 	error ('mataa_plot_two: size of x and y1 data does not agree.')
 end
 
-if size (x) ~= size (y2)
+if ~isempty (y2) && numel (x) ~= numel (y2)
 	error ('mataa_plot_two: size of x and y2 data does not agree.')
 end
 
@@ -61,12 +61,14 @@ if length (y2) > 0
 	% no xlabel on upper subplot
 else
 	subplot(1,1,1) % make sure there's only one (sub)plot, e.g. if there was as previous figure with more than one subplots
-	xlabel (xtit);
 end
 
 plot (x,y1,color)
 title (plottit);
 ylabel (y1tit);
+if isempty (y2)
+	xlabel (xtit); % after plot, which resets the axes labels
+end
 
 h(1) = gca;
 

@@ -1,6 +1,6 @@
 function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 
-% function mataa_plot_time_signal (s,t,plottit,xtit,ytit,plotWindow);
+% function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow);
 %
 % DESCRIPTION:
 % This function plots the signal s(t).
@@ -9,7 +9,7 @@ function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 % s: signal samples
 % t: time values (vector, in seconds), or, alternatively, the sampling frequency of the signal (scalar, in Hz)
 % plottit: plot title.
-% xtit, ytit: labels for the x-axis and y-axis
+% ytit: label for the y-axis (the x-axis shows the time)
 % plotWindow: number (handle) of the figure window to be used for the plot. Use plotWindow = [] if the default window is to be used (e.g. the current plot window)
 %
 % DISCLAIMER:
