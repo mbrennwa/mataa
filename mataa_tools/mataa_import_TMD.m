@@ -44,7 +44,7 @@ if nargin == 0
 end
 
 if length (file) == 0
-	error ('mataa_export_TMD: the file name must not be empty.');
+	error ('mataa_import_TMD: the file name must not be empty.');
 end
 
 t = [];
@@ -58,29 +58,34 @@ if fid == -1
 	error (sprintf ('mataa_import_TMD: %s (file: %s).',msg,file))
 end
 
-%%% s = char (fread(fid,[2,Inf]));
-%%% s = strsplit(s(1:end),"\n");
-
-% read the header
-try_header = 1;
-while try_header
-	l0 = fgetl (fid);
-	if l0 == -1
-		return
-	else
-		l = fliplr(deblank(fliplr(l0)));
-		if strcmp (l(1),'*')
+% read the header (comment lines start with '*'; blank lines are skipped):
+unwind_protect
+	while true
+		pos = ftell (fid);
+		l = fgetl (fid);
+		if ~ischar (l) % end of file
+			break
+		end
+		l = strtrim (l);
+		if isempty (l)
+			continue
+		end
+		if l(1) == '*'
 			nc = nc+1;
-			comments{nc} = fliplr(deblank(fliplr(l)))(2:end);
+			comments{nc} = strtrim (l(2:end));
 		else
-			try_header = 0;
-			fseek (fid,-length(l0)-1,"cof"); % go back to beginning of the line
+			fseek (fid, pos, SEEK_SET); % go back to the beginning of the first data line
+			break
 		end
 	end
+	x = fscanf (fid, '%f', Inf);
+unwind_protect_cleanup
+	fclose (fid);
 end
 
-x = fscanf(fid, '%f%f', Inf);
-fclose (fid);
+if mod (numel (x), 2)
+	error (sprintf ('mataa_import_TMD: the data in %s must have two columns (time, signal).', file));
+end
 x = reshape (x,2,length(x)/2)';
 t = x(:,1);
 s = x(:,2);
@@ -92,6 +97,6 @@ if exist ('timefix','var')
 	end
 end
 
-if max(diff(t)) - min(diff(t)) > 2.5*eps
+if max(diff(t)) - min(diff(t)) > 1e-6 * mean(diff(t)) % relative to the time step (text files have limited precision)
 	warning ('mataa_import_TMD: time values are not evenly spaced. Be careful!')
 end

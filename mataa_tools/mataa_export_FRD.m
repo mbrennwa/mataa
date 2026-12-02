@@ -11,8 +11,8 @@ function mataa_export_FRD (f,mag,phase,comment,file)
 % f: frequency values (Hz)
 % mag: magnitude values (usually in dB)
 % phase: phase (in degrees, usually wrapped to the range -180...+180 degrees)
-% file: string containing the name of the file to be written (may contain a complete path. If no path is given, the file will be written to the current working directory)
 % comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file.
+% file: string containing the name of the file to be written (may contain a complete path. If no path is given, the file will be written to the current working directory)
 %
 % OUTPUT:
 % (none)
@@ -89,7 +89,7 @@ if length (mag) ~= N
 	error ('mataa_export_FRD: mag must be of the same size as f.')
 end
 
-if length (mag) ~= N
+if length (phase) ~= N
 	error ('mataa_export_FRD: phase must be of the same size as f.')
 end
 

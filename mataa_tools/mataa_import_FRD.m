@@ -44,7 +44,7 @@ if nargin == 0
 end
 
 if length (file) == 0
-	error ('mataa_export_FRD: the file name must not be empty.');
+	error ('mataa_import_FRD: the file name must not be empty.');
 end
 
 f = [];
@@ -56,26 +56,37 @@ nc = 0;
 [fid,msg] = fopen (file,'rt');
 
 if fid == -1
-	error (sprintf ('mataa_import_TMD: %s (file: %s).',msg,file))
+	error (sprintf ('mataa_import_FRD: %s (file: %s).',msg,file))
 end
 
-% read the header
-try_header = 1;
-while try_header
-	pos = ftell (fid); % current file positions
-	l0 = fgetl (fid);
-	l = fliplr(deblank(fliplr(l0)));
-	if strcmp (l(1),'*')
-		nc = nc+1;
-		comments{nc} = fliplr(deblank(fliplr(l)))(2:end);
-	else
-		try_header = 0;
-		fseek (fid, pos, SEEK_SET); % go back to the beginning of the first data line
+% read the header (comment lines start with '*'; blank lines are skipped):
+unwind_protect
+	while true
+		pos = ftell (fid);
+		l = fgetl (fid);
+		if ~ischar (l) % end of file
+			break
+		end
+		l = strtrim (l);
+		if isempty (l)
+			continue
+		end
+		if l(1) == '*'
+			nc = nc+1;
+			comments{nc} = strtrim (l(2:end));
+		else
+			fseek (fid, pos, SEEK_SET); % go back to the beginning of the first data line
+			break
+		end
 	end
+	x = fscanf (fid, '%f', Inf);
+unwind_protect_cleanup
+	fclose (fid);
 end
 
-x = fscanf(fid, '%f%f', Inf);
-fclose (fid);
+if mod (numel (x), 3)
+	error (sprintf ('mataa_import_FRD: the data in %s must have three columns (frequency, magnitude, phase).', file));
+end
 
 x = reshape (x,3,length(x)/3)';
 f = x(:,1);

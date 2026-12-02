@@ -83,12 +83,14 @@ if isempty(File),
 		File = [Filepath,File];
 	end
 end
-nfname = length(File);
-filextfirst = File(nfname-2);
-if filextfirst == 't' | filextfirst == 'T',
-	filext = 'TIM';
-elseif filextfirst == 'f' | filextfirst == 'F',
-	filext = 'FRQ';
+[~,~,ext] = fileparts (File);
+switch upper (ext)
+	case '.TIM'
+		filext = 'TIM';
+	case '.FRQ'
+		filext = 'FRQ';
+	otherwise
+		error ('mataa_import_mlssa: the file extension must be .TIM (time data) or .FRQ (frequency data): %s', File);
 end
 
 Withirflag = 'no ';
@@ -105,7 +107,7 @@ end
 Machinetype = 'ieee-le';
 fid = fopen(File,'r',Machinetype);
 if fid == -1,
-	error(['ERROR: The file ',File,' was not found'])
+	error(['mataa_import_mlssa: the file ',File,' was not found'])
 end
 
 id_tag1 = fread(fid,1,'ushort');
@@ -193,20 +195,20 @@ if correcttype == 1,
 
 	if ~isempty(Outfile),
 
-		Varlist=[' fftsize window_type sample_rate filter_band filter_gain filter_gain_num '];
-		Varlist=[Varlist 'trigger_delay trigger_type stimulus_type stimulus_period stimulus_order '];
-		Varlist=[Varlist 'stimulus_amp stimulus_on acquire_size acquire_algorithm filter_type '];
-		Varlist=[Varlist 'printer_type beeper_on dc_couple autorange_on units_factor units_label '];
-		Varlist=[Varlist 'db_reference stim_units_factor stim_units_label ratio_mode phase_units '];
-		Varlist=[Varlist 'equalize_on stimulus_low stimulus_high comment title '];
-		if Withirflag == 'yes',
-			Varlist = [Varlist 'mlsvec mlsfs mlsdf'];
+		Varlist = {'fftsize', 'window_type', 'sample_rate', 'filter_band', 'filter_gain', 'filter_gain_num', ...
+			'trigger_delay', 'trigger_type', 'stimulus_type', 'stimulus_period', 'stimulus_order', ...
+			'stimulus_amp', 'stimulus_on', 'acquire_size', 'acquire_algorithm', 'filter_type', ...
+			'printer_type', 'beeper_on', 'dc_couple', 'autorange_on', 'units_factor', 'units_label', ...
+			'db_reference', 'stim_units_factor', 'stim_units_label', 'ratio_mode', 'phase_units', ...
+			'equalize_on', 'stimulus_low', 'stimulus_high', 'comment', 'title'};
+		if strcmp (Withirflag, 'yes')
+			Varlist = [Varlist {'mlsvec', 'mlsfs', 'mlsdf'}];
 		end
 
-		eval(['save ',Outfile,Varlist])
+		save (Outfile, Varlist{:});
 	end
 
 else,	% The file couldn't be opened as expected
 	fclose(fid);
-	error('ERROR:   The file was found but could not be opened as expected.')
+	error('mataa_import_mlssa: the file was found but is not a valid MLSSA %s file.', filext)
 end

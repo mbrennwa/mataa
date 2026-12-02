@@ -81,8 +81,8 @@ if ~isempty (comment)
 end
 
 for i = 1:N-1
-	fprintf (fid,'%g\t%g\n',t(i),s(i))
+	fprintf (fid,'%.15g\t%.10g\n',t(i),s(i))
 end
-fprintf (fid,'%g\t%g',t(N),s(N)) % print last line without line break
+fprintf (fid,'%.15g\t%.10g',t(N),s(N)) % print last line without line break (15 significant digits keep the time resolution of long signals)
 
 fclose (fid);
