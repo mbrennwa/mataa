@@ -35,11 +35,7 @@ elseif ~strcmp(fileName(end-3:end),'.eps')
 	fileName = [fileName '.eps'];
 end
 
-if exist('print','file')
-	or = orient;
-	orient('landscape');
-	print('-dpsc',fileName);
-	orient(or);
-else
-	error('mataa_plot_save: print function is missing. If you are using Octave, you may need to upgrade to a more current version of Octave (3.0 or loater is recommended).')
-end
+or = orient;
+orient('landscape');
+print('-depsc',fileName);
+orient(or);

@@ -42,9 +42,11 @@ if length(annote) > 0
 	annote = [' (' annote ')' ];
 end
 
-figure(mataa_settings('plotWindow_HD'));
+if length(kn) < 2
+	error ('mataa_plot_HD: kn must contain at least the fundamental and one harmonic.');
+end
 
-set (0,'defaultaxesposition', [0.05, 0.1, 0.9, 0.85])
+figure(mataa_settings('plotWindow_HD'));
 
 holdstate=ishold;
 

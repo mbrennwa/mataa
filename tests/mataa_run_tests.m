@@ -34,7 +34,7 @@ function ok = mataa_run_tests
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 tests = {'mataa_test_examples', 'mataa_test_multitone', 'mataa_test_IR_HD', ...
-	'mataa_test_audio_info', 'mataa_test_external_stimulus'};
+	'mataa_test_audio_info', 'mataa_test_external_stimulus', 'mataa_test_plots'};
 failed = {};
 for k = 1:numel(tests)
 	printf ('\n===== %s =====\n', tests{k});
