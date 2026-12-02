@@ -29,7 +29,8 @@ MATAA can:
 - Control programmable turntables for polar measurements
 
 MATAA is made of small Octave functions that you can combine in your own
-scripts, and you have the whole of Octave for processing, plotting and exporting data.
+scripts, and you have the whole of Octave for processing, plotting and exporting
+data. Once a script works, repeating a measurement is easy.
 
 MATAA is developed on Linux.
 
@@ -55,7 +56,6 @@ Contents
    :maxdepth: 2
    :caption: Manual
 
-   manual/overview
    manual/installation
    manual/setup
    manual/working
