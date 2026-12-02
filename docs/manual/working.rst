@@ -15,7 +15,7 @@ This manual assumes you know what kind of measurements you are after, and why. T
 
 2. J. d’Appolito: Testing Loudspeakers: Which Measurements Matter (Parts 1 and 2), audioXpress (9,10), 2008.
 
-3. L. Olson: A MLSSA Gallery, 2006, http://www.nutshellhifi.com/MLS (last checked 5 May 2007)
+3. L. Olson: A MLSSA Gallery, 2006, http://www.nutshellhifi.com/MLS/ (last checked 5 May 2007)
 
 4. M.S. Brennwald: MATAA: A Free Computer-Based Audio Analysis System, audioXpress (7), 2007. Copies of this article are distributed together with MATAA (in the ``documentation`` folder), and are available online: `original <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_original.pdf>`_ and `more readable version <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_readable.pdf>`_.
 

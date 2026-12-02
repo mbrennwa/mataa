@@ -1,5 +1,5 @@
 /*
- * This is the source code for TestDevicesPA19, which is based on PortAudio V19 (http://www.portaudio.com).
+ * This is the source code for TestDevicesPA19, which is based on PortAudio V19 (https://portaudio.com).
  *
  * TestDevices is part of MATAA. MATAA is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

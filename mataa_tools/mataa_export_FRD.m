@@ -4,7 +4,7 @@ function mataa_export_FRD (f,mag,phase,comment,file)
 %
 % DESCRIPTION:
 % Export frequency-domain data to a FRD file.
-% (see also http://www.pvconsultants.com/audio/frdis.htm)
+% (see also https://web.archive.org/web/20120622071631/http://www.pvconsultants.com:80/audio/frdis.htm)
 % An FRD file is essentially an ASCII file containing three columns of data: frequency, magnitude, and phase. A detailed description of the FRD file format is given below.
 %
 % INPUT:

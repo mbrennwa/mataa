@@ -1,5 +1,5 @@
 /*
- * This is the source code for TestTone, which is based on PortAudio V18 (http://www.portaudio.com).
+ * This is the source code for TestTone, which is based on PortAudio V18 (https://portaudio.com).
  *
  * TestTone is part of MATAA. MATAA is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,7 +24,7 @@
 /* 
 TestTone is a console program that reads a test tone from a text file. This tone is then played through the default audio output device, and simultaneously recorded through the default audio input device. Alternatively, if no input file is given, then a default signal is generated.
 
-TestTone makes use of PortAudio to communicate with the audio device (see http://www.portaudio.com). This should allow TestTone to be compiled on several platforms.
+TestTone makes use of PortAudio to communicate with the audio device (see https://portaudio.com). This should allow TestTone to be compiled on several platforms.
 
 TestTone is invoked from the console as follows:
 console> TestTone testSignal.in > testSignal.out

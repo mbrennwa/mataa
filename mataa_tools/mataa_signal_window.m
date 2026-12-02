@@ -6,7 +6,7 @@ function s = mataa_signal_window (s0,window,par,len)
 % Multiplies the signal s0 by the window function with the name 'window', and returns the result in s.
 % Some window functions rely on a parameter, which can be specified by par (par can be omitted for those functions that don't rely on an extra parameter)
 %
-% The following window functions are available (see e.g. http://en.wikipedia.org/wiki/Window_function for a description of these functions):
+% The following window functions are available (see e.g. https://en.wikipedia.org/wiki/Window_function for a description of these functions):
 % 'rectangular', 'rect', 'nowindow', 'none' : rectangular window (i.e., signal is not changed at all)
 % 'gauss': gauss window, whith shape parameter sigma = par (par <= 0.5)
 % 'sin', 'cos','sine','cosine': sine / cosine window

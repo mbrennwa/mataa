@@ -4,7 +4,7 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 %
 % DESCRIPTION:
 % Calculate tone burst energy storage (TBES) data. The impulse response is convolved with shaped tone burst(s) to analyze the transient response and energy storage of the DUT at different frequencies. Tone burst signals used are 4 cycles of pure sine with a Blackman envelope.
-% The method is based on the ideas of Siegfried Linkwitz (see http://www.linkwitzlab.com/frontiers_2.htm#M ) and Jochen Fabricius.
+% The method is based on the ideas of Siegfried Linkwitz (see https://www.linkwitzlab.com/frontiers_2.htm#M ) and Jochen Fabricius.
 %
 % INPUT:
 % h: values impulse response (vector)

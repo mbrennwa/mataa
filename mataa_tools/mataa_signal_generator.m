@@ -55,8 +55,8 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 % 
 %
 % FURTHER READING:
-% - different kinds of noise: http://en.wikipedia.org/wiki/Colors_of_noise
-% - sine sweeps (chirp signals): http://en.wikipedia.org/wiki/Chirp
+% - different kinds of noise: https://en.wikipedia.org/wiki/Colors_of_noise
+% - sine sweeps (chirp signals): https://en.wikipedia.org/wiki/Chirp
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

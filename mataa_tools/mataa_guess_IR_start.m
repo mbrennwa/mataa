@@ -5,7 +5,7 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % DESCRIPTION:
 % Try to determine the start and and rise time of an impulse response signal.
 %
-% Note: this function calculates the analytic signal to determine the envelope function of h(t), and then analyses the envolope curve to find t_start and t_rise. See, for instance: http://en.wikipedia.org/wiki/Analytic_signal .
+% Note: this function calculates the analytic signal to determine the envelope function of h(t), and then analyses the envolope curve to find t_start and t_rise. See, for instance: https://en.wikipedia.org/wiki/Analytic_signal .
 %
 % INPUT:
 % h: impulse response

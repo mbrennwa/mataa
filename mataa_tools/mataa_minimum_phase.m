@@ -3,7 +3,7 @@ function min_phase = mataa_minimum_phase (mag,f)
 % function min_phase = mataa_minimum_phase (mag,f);
 %
 % DESCRIPTION:
-% Calculates minimum phase from magnitude frequency response using the Hilbert transform (see http://en.wikipedia.org/wiki/Minimum_phase#Relationship_of_magnitude_response_to_phase_response).
+% Calculates minimum phase from magnitude frequency response using the Hilbert transform (see https://en.wikipedia.org/wiki/Minimum_phase#Relationship_of_magnitude_response_to_phase_response).
 %
 %
 % INPUT:
@@ -36,7 +36,7 @@ function min_phase = mataa_minimum_phase (mag,f)
 
 %%%%    % calculate minimum phase using the Hilbert transform:
 %%%%    % see: http://www.fourelectronics.com/Hilbert-transform-to-calculate-Magnitude-from-Phase-10052397.html
-%%%%    % and: http://www.dsprelated.com/showmessage/29416/1.php
+%%%%    % and: https://web.archive.org/web/20051001043039/http://www.dsprelated.com:80/showmessage/29416/1.php
 %%%%    % this should use the NATURAL log, and 'abs(p)' rather than '10*abs(p)'!
 
 % convert mag from dB to natural units:

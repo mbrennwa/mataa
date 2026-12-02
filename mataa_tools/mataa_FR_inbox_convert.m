@@ -7,7 +7,7 @@ function mag = mataa_FR_inbox_convert (mag,f,Vb,r)
 % 
 % SEE ALSO:
 % - R.H. Small, “Simplified Loudspeaker Measurements at low Frequencies”, J. Audio Engineering Society, Vol. 20, pp. 28-33, 1972
-% - https://www.audioxpress.com/article/measuring-loudspeaker-low-frequency-response
+% - https://audioxpress.com/article/measuring-loudspeaker-low-frequency-response
 %
 % INPUT:
 % mag: SPL magnitude inside the box (in dB-SPL)

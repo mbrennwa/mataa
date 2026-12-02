@@ -65,7 +65,7 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 %
-% The program is based on code written by Peter Svensson (svensson[at]iet.ntnu.no) available at http://www.iet.ntnu.no/~svensson/readmls.m. Peter Svensson explicitly agreed to provide his work for inclusion in MATAA.
+% The program is based on code written by Peter Svensson (svensson[at]iet.ntnu.no) originally published at http://www.iet.ntnu.no/~svensson/readmls.m (no longer online). Peter Svensson explicitly agreed to provide his work for inclusion in MATAA.
 
 
 if nargin == 0,

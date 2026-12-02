@@ -5,7 +5,7 @@ function z = mataa_convolve(x,y)
 % DESCRIPTION:
 % This function convolves two data series x and y. The convolution is done using the fourier-transform method. x and y should have the same length (pad zeroes, if necessary). The result of the convolution (z) will also be of the same length as x and y.
 %
-% see also http://rkb.home.cern.ch/rkb/AN16pp/node38.html
+% see also https://web.archive.org/web/20080404083610/http://rkb.home.cern.ch/rkb/AN16pp/node38.html
 %
 % INPUT:
 % x, y: data series to be convolved (vectors of the same length)

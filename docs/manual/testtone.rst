@@ -19,7 +19,7 @@ A few notes:
 
 - The TestTone and TestDevices programs will always use the audio devices configured as default devices in the operting system.
 
-- The Windows versions of TestTone and TestDevices only work with ASIO drivers (WMME and DirectSound are not supported). If your soundcard did not come with an ASIO driver, check out ASIO4ALL (http://www.asio4all.com). The Windows binaries were compiled by Shu Sang (sangshu@hotmail.com) – thank you Shu! Please note that Shu used Microsoft Visual Studio to compile TestTone and TestDevices. Therefore, if you experience problems with sound input or output, you may need to install the Microsoft Visual C++ 2005 SP1 Redistributable Package (x86) to make TestTone and TestDevices work properly. You can download the package here: http://www.microsoft.com/downloads/details.aspx?familyid=200B2FD9-AE1A-4A14-984D-389C36F85647&displaylang=en (thanks to Gabe for this hint!).
+- The Windows versions of TestTone and TestDevices only work with ASIO drivers (WMME and DirectSound are not supported). If your soundcard did not come with an ASIO driver, check out ASIO4ALL (https://asio4all.org/). The Windows binaries were compiled by Shu Sang (sangshu@hotmail.com) – thank you Shu! Please note that Shu used Microsoft Visual Studio to compile TestTone and TestDevices. Therefore, if you experience problems with sound input or output, you may need to install the Microsoft Visual C++ 2005 SP1 Redistributable Package (x86) to make TestTone and TestDevices work properly. Microsoft no longer offers it for download (thanks to Gabe for this hint!).
 
 - The Mac OS X versions of TestTone and TestDevices rely on CoreAudio, Apples application programming interface for sound on Mac OS X. CoreAudio provides automatic sample-rate conversion. It is therefore possible to use sample rates with MATAA that are not directly supported by the hardware.
 
@@ -55,7 +55,7 @@ On Linux, I strongly recommend using ALSA (the Advanced Linux Sound Architecture
 
 - As an alternative, the following command displays information on the available ALSA devices: ``cat /proc/asound/devices``
 
-Also, reading the ALSA instructions on http://www.alsa-project.org or http://seehuhn.de/pages/alsa will be helpful. From reading these documents, I found that all I needed to do on my system was to create a file ``~/.asoundrc``, which specifices the default. As an illustration, this is how the file looks on one of my systems:
+Also, reading the ALSA instructions on https://www.alsa-project.org/ or https://www.seehuhn.de/pages/alsa.html will be helpful. From reading these documents, I found that all I needed to do on my system was to create a file ``~/.asoundrc``, which specifices the default. As an illustration, this is how the file looks on one of my systems:
 
 ::
 

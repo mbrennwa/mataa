@@ -142,7 +142,7 @@ Software interfaces for sound-card access
 
 The way your sound hardware (soundcard or audio interface) needs to be set up for use with MATAA will depend on the features of the sound card, on your computer platform, and on the type of measurement you want to make. Furthermore, additional devices (e.g. amplifiers, filters, microphones, etc.) may be needed for certain measurements. Hence, the hardware setup will depend on the type of measurement and the specifics of your equipment.
 
-There are two user-selectable methods for MATAA to talk to a sound card. Both rely on `PortAudio <http://www.portaudio.com>`_ to talk to the sound card, and the quality of the measurement data (sample rate, sample depth) is the same:
+There are two user-selectable methods for MATAA to talk to a sound card. Both rely on `PortAudio <https://portaudio.com>`_ to talk to the sound card, and the quality of the measurement data (sample rate, sample depth) is the same:
 
 - **PlayRec** (the default): an Octave utility (MEX file) that provides fast exchange of audio data with MATAA. PlayRec support in MATAA has been tested on Linux (ALSA). See :ref:`using-playrec`.
 
