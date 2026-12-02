@@ -1,4 +1,4 @@
-function platform = mataa_computer;
+function platform = mataa_computer
 
 % function platform = mataa_computer;
 %

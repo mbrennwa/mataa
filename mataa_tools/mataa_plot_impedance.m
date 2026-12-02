@@ -1,4 +1,4 @@
-function mataa_plot_impedance (mag,phase,f,annote);
+function mataa_plot_impedance (mag,phase,f,annote)
 
 % function mataa_plot_impedance (mag,phase,f,annote);
 %

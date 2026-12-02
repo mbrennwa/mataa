@@ -1,4 +1,4 @@
-function y = mataa_interp (xi,yi,x);
+function y = mataa_interp (xi,yi,x)
 
 % function y = mataa_interp (xi,yi,x);
 %

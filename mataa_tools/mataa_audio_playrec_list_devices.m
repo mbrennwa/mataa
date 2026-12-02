@@ -1,4 +1,4 @@
-function [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ();
+function [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ()
 
 % function [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ();
 %

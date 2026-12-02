@@ -1,4 +1,4 @@
-function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts);
+function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 
 % function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts);
 %

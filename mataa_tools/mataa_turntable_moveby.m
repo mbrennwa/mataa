@@ -1,4 +1,4 @@
-function mataa_turntable_moveby(tt, angle);
+function mataa_turntable_moveby(tt, angle)
 
 % function mataa_turntable_moveby(tt, angle);
 %

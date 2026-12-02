@@ -1,4 +1,4 @@
-function name = mataa_file_default_name (ask);
+function name = mataa_file_default_name (ask)
 
 % function name = mataa_file_default_name;
 % 

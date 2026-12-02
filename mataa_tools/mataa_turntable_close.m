@@ -1,4 +1,4 @@
-function mataa_turntable_close(tt);
+function mataa_turntable_close(tt)
 
 % function mataa_turntable_close(tt);
 %

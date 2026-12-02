@@ -1,4 +1,4 @@
-function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose);
+function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 
 % function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose);
 %

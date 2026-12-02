@@ -1,4 +1,4 @@
-function audioInfo = mataa_audio_info;
+function audioInfo = mataa_audio_info
 
 % function audioInfo = mataa_audio_info;
 %

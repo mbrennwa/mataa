@@ -1,4 +1,4 @@
-function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true);
+function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 
 % function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true);
 %

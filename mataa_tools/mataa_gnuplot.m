@@ -1,4 +1,4 @@
-function mataa_gnuplot (cmd);
+function mataa_gnuplot (cmd)
 
 % function mataa_gnuplot (cmd);
 %

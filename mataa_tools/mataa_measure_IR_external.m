@@ -1,4 +1,4 @@
-function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal);
+function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 
 % function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal);
 %

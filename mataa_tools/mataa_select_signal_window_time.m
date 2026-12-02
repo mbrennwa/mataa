@@ -1,4 +1,4 @@
-function [t_start,t_end] = mataa_select_signal_window_time;
+function [t_start,t_end] = mataa_select_signal_window_time
 
 % function [t_start,t_end] = mataa_select_signal_window_time;
 % 

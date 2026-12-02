@@ -1,4 +1,4 @@
-function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsample);
+function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsample)
 
 % function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, downsample);
 %

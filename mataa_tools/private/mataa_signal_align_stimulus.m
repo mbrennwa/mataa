@@ -1,4 +1,4 @@
-function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span);
+function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span)
 
 % function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span);
 %

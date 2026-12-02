@@ -1,4 +1,4 @@
-function t = mataa_f_to_t (f);
+function t = mataa_f_to_t (f)
 
 % function t = mataa_f_to_t (f);
 %

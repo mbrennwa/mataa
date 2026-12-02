@@ -1,4 +1,4 @@
-function [etc,t] = mataa_IR_to_ETC (h,t);
+function [etc,t] = mataa_IR_to_ETC (h,t)
 
 % function [etc,t] = mataa_IR_to_ETC (h,t);
 %

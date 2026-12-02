@@ -1,4 +1,4 @@
-function success = mataa_audio_playrec_init (fs, output_device, input_device, num_output_chan, num_input_chan);
+function success = mataa_audio_playrec_init (fs, output_device, input_device, num_output_chan, num_input_chan)
 
 % function success = mataa_audio_playrec_init (fs, output_device, input_device, num_output_chan, num_input_chan);
 %

@@ -1,4 +1,4 @@
-function c = RTX6001_AUTOSCALINGFUNCTION_DAC_SE(channel);
+function c = RTX6001_AUTOSCALINGFUNCTION_DAC_SE(channel)
 
 % function c = RTX6001_AUTOSCALINGFUNCTION_DAC_SE(channel);
 %

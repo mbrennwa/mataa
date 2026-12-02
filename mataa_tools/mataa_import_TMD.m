@@ -1,4 +1,4 @@
-function [t,s,comments] = mataa_import_TMD (file,timefix);
+function [t,s,comments] = mataa_import_TMD (file,timefix)
 
 % function [t,s,comments] = mataa_import_TMD (file,timefix)
 %

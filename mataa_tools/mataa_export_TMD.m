@@ -1,4 +1,4 @@
-function mataa_export_TMD (t,s,comment,file);
+function mataa_export_TMD (t,s,comment,file)
 
 % function mataa_export_TMD (t,s,comment,file);
 %

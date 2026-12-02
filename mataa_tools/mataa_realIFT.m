@@ -1,4 +1,4 @@
-function [s,t] = mataa_realIFT (S,f);
+function [s,t] = mataa_realIFT (S,f)
 
 % function [s,t] = mataa_realIFT (S,f);
 %

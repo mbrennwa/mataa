@@ -1,4 +1,4 @@
-function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote);
+function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 
 % function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote);
 %

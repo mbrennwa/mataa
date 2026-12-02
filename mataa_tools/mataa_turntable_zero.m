@@ -1,4 +1,4 @@
-function mataa_turntable_zero(tt);
+function mataa_turntable_zero(tt)
 
 % function mataa_turntable_zero(tt);
 %

@@ -1,4 +1,4 @@
-function h = mataa_plot_one (x,y,figNum,plottit,xtit,ytit);
+function h = mataa_plot_one (x,y,figNum,plottit,xtit,ytit)
 
 % function h = mataa_plot_one (x,y,figNum,plottit,xtit,ytit);
 %

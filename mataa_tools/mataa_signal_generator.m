@@ -1,4 +1,4 @@
-function [s,t,info] = mataa_signal_generator (kind,fs,T,param);
+function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 
 % function [s,t,info] = mataa_signal_generator (kind,fs,T,param);
 %

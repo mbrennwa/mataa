@@ -1,4 +1,4 @@
-function [s,t] = mataa_signal_removeHF (s,t,fc);
+function [s,t] = mataa_signal_removeHF (s,t,fc)
 
 % function [s,t] = mataa_signal_removeHF (s,t,fc);
 %

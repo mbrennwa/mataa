@@ -1,4 +1,4 @@
-function a = mataa_signal_analytic (s);
+function a = mataa_signal_analytic (s)
 
 % function a = mataa_signal_analytic (s);
 %

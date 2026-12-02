@@ -1,4 +1,4 @@
-function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail);
+function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 
 % function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail);
 %

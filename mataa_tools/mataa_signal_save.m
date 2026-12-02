@@ -1,4 +1,4 @@
-function mataa_signal_save (s,fs,file,description);
+function mataa_signal_save (s,fs,file,description)
 
 % function mataa_signal_save (s,fs,file,description);
 %

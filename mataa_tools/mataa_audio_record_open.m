@@ -1,4 +1,4 @@
-function mataa_audio_record_open (fs, channels);
+function mataa_audio_record_open (fs, channels)
 
 % function mataa_audio_record_open (fs, channels);
 %

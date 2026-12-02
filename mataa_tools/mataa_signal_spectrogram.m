@@ -1,4 +1,4 @@
-function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth);
+function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth)
 
 % function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth);
 %

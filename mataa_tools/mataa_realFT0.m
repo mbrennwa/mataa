@@ -1,4 +1,4 @@
-function [S,f] = mataa_realFT0 (s,t);
+function [S,f] = mataa_realFT0 (s,t)
 
 % function [S,f] = mataa_realFT0 (s,t);
 %

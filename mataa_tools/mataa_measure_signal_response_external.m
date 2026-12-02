@@ -1,4 +1,4 @@
-function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure_signal_response_external (file, fudge, cal);
+function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure_signal_response_external (file, fudge, cal)
 
 % function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure_signal_response_external (file, fudge, cal);
 %

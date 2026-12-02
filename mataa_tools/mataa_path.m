@@ -1,4 +1,4 @@
-function pth = mataa_path (whichPath);
+function pth = mataa_path (whichPath)
 
 % function pth = mataa_path (whichPath);
 %

@@ -1,4 +1,4 @@
-function n = mataa_signal_clipcheck (s,N);
+function n = mataa_signal_clipcheck (s,N)
 
 % function n = mataa_signal_clipcheck (s,N);
 %

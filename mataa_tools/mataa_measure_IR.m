@@ -1,4 +1,4 @@
-function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit);
+function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit)
 
 % function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit);
 %

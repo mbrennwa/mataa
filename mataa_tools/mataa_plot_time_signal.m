@@ -1,4 +1,4 @@
-function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow);
+function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 
 % function mataa_plot_time_signal (s,t,plottit,xtit,ytit,plotWindow);
 %

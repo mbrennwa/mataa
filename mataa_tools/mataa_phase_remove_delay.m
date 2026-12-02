@@ -1,4 +1,4 @@
-function phase = mataa_phase_remove_delay (phase,f,delay);
+function phase = mataa_phase_remove_delay (phase,f,delay)
 
 % function [phase,f] = mataa_phase_remove_delay (phase,f,delay);
 %

@@ -1,4 +1,4 @@
-function [s,t] = mataa_signal_pad_Zeros (s0,t0,T);
+function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 
 % function [s,t] = mataa_signal_pad_Zeros (s0,t0,T);
 %

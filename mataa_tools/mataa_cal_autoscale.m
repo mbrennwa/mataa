@@ -1,4 +1,4 @@
-function cal = mataa_cal_autoscale (c);
+function cal = mataa_cal_autoscale (c)
 
 % function cal = mataa_cal_autoscale (c);
 %

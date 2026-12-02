@@ -1,4 +1,4 @@
-function z = mataa_convolve(x,y);
+function z = mataa_convolve(x,y)
 
 % function z = mataa_convolve(x,y);
 %

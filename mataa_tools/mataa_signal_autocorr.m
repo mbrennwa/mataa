@@ -1,4 +1,4 @@
-function [c,T] = mataa_signal_autocorr (s,t);
+function [c,T] = mataa_signal_autocorr (s,t)
 
 % function [c,T] = mataa_signal_autocorr (s,t);
 %

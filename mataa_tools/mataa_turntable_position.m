@@ -1,4 +1,4 @@
-function angle = mataa_turntable_position(tt);
+function angle = mataa_turntable_position(tt)
 
 % function angle = mataa_turntable_position(tt);
 %

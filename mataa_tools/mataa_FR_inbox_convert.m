@@ -1,4 +1,4 @@
-function mag = mataa_FR_inbox_convert (mag,f,Vb,r);
+function mag = mataa_FR_inbox_convert (mag,f,Vb,r)
 
 % function mag = mataa_FR_inbox_convert (mag,f,Vb,r);
 %

@@ -1,4 +1,4 @@
-function h = mataa_plot_two_logX (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit);
+function h = mataa_plot_two_logX (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 
 % function h = mataa_plot_two_log (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit);
 %

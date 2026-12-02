@@ -1,4 +1,4 @@
-function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
+function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 
 % function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
 %

@@ -1,4 +1,4 @@
-function h = mataa_IR_deconvolve (dut, ref, rms);
+function h = mataa_IR_deconvolve (dut, ref, rms)
 
 % function h = mataa_IR_deconvolve (dut, ref, rms);
 %
