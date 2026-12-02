@@ -49,8 +49,10 @@ Elsewhere, use Octave's package manager, for example
 Getting MATAA
 -------------
 
-Get MATAA from https://github.com/mbrennwa/mataa, preferably with git, which
-makes updating easy::
+Get MATAA from https://github.com/mbrennwa/mataa, preferably with
+`git <https://git-scm.com>`_, which makes updating easy. Install git first if
+your system does not have it (on Debian and Ubuntu: ``sudo apt install git``;
+for other systems see https://git-scm.com/downloads). Then::
 
    git clone https://github.com/mbrennwa/mataa.git
 
