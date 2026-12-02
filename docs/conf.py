@@ -27,3 +27,8 @@ html_theme_options = {
     "dark_css_variables": {"color-highlight-on-target": "transparent"},
 }
 exclude_patterns = ["_build", "spike.rst"]
+
+# linkcheck: hosts that block automated requests (the links work in a browser).
+linkcheck_ignore = [
+    r"https://www\.analog\.com/.*",
+]
