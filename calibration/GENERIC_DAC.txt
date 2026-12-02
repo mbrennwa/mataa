@@ -1,1 +1,8 @@
-% Generic example for calibration data file (DAC / digital-to-analogue conversion)% General information:name = GENERIC DACtype = DACsensitivity = 2.5 V % 100% signal level at DAC input produces 2.5 V at DAC output% The DAC is assumed to have sufficiently flat frequency response, so no transfer function data is included here.
+% Generic example for calibration data file (DAC / digital-to-analogue conversion)
+
+% General information:
+name = GENERIC DAC
+type = DAC
+sensitivity = 2.5 V % 100% signal level at DAC input produces 2.5 V at DAC output
+
+% The DAC is assumed to have sufficiently flat frequency response, so no transfer function data is included here.
