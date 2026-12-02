@@ -42,7 +42,7 @@ to a fixed shift in time:
 .. math:: \boxed{f(t + \Delta t_n) = n f(t), \qquad \Delta t_n = L \ln n.}
 
 For example, a 10-second sweep from 20 Hz to 20 kHz has
-:math:`L = 10/\ln(1000) \approx 1.448` s.
+:math:`L = 10/\ln(1000)` ≈ 1.448 s.
 
 What happens in a nonlinear system?
 -----------------------------------

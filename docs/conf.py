@@ -35,3 +35,8 @@ linkcheck_ignore = [
 
 # Files served as they are, e.g. downloads/MATAA_aX_original.pdf at the site root.
 html_extra_path = ["extra"]
+
+# PDF (pdflatex): Unicode symbols used in running text.
+latex_elements = {
+    "preamble": r"\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}",
+}
