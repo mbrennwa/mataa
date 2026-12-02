@@ -81,7 +81,7 @@ disp (sprintf('Plot color col = %s',col))
 style = sprintf('%s-',col);
 
 % calibration file:
-calfile = 'MB_ELECTRONIC_CHAIN.txt';
+calfile = 'MB_ELECTRONIC_CHAIN_SEout.txt'; % RTX6001, single-ended output (autoscaling)
 disp (sprintf('Calibration file = %s',calfile))
 
 % Ready? Input ok?
