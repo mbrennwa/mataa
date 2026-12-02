@@ -32,16 +32,15 @@ must reflect the hardware you actually have in each of them:
 
 - **DAC** (upper dashed box): the sound card output plus everything between it
   and the DUT, such as a buffer or power amplifier (A). Its *sensitivity* is
-  the peak voltage at the DUT input for a digital full-scale signal (unit
-  ``V``).
+  the voltage at the DUT input for a digital value of 1.0 (unit ``V``).
 - **SENSOR** (B): whatever picks up the DUT output: a measurement microphone,
   an accelerometer, or simply a wire for electronic measurements. Its
   sensitivity is the output voltage per unit of the measured quantity (for
   example ``V/Pa`` for a microphone, ``V/V`` for a wire).
 - **ADC** (lower dashed box): the sound card input plus everything between the
   sensor and it, such as a microphone preamplifier (C) and an anti-aliasing
-  filter (D). Its sensitivity is the digital value (fraction of full scale)
-  for 1 V peak at the sensor output (unit ``1/V``).
+  filter (D). Its sensitivity is the digital value for 1 V at the sensor
+  output (unit ``1/V``).
 
 If you add, remove or change any of these elements, or change a gain setting
 (an amplifier volume knob, the sound card input gain, the operating system
@@ -142,10 +141,10 @@ File format
      - Meaning
    * - DAC
      - ``V``
-     - Peak output voltage for a digital full-scale signal (1.0).
+     - Voltage at the DUT input for a digital value of 1.0.
    * - ADC
      - ``1/V``
-     - Digital value (fraction of full scale) for 1 V peak at the input.
+     - Digital value for 1 V at the sensor output.
    * - SENSOR, MICROPHONE
      - ``V/Pa``, ``mV/Pa``, ``V/V``, ...
      - Output voltage per unit of the measured quantity. ``mV/Pa`` is
