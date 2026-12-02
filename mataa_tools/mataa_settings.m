@@ -10,6 +10,15 @@ function val = mataa_settings (field,value)
 % mataa_settings(field,val) sets the value of the setting 'field' to 'val'.
 % mataa_settings('reset') resets the settings to default values
 %
+% The settings are stored in the file .mataa_settings.mat in the directory given by mataa_path ('settings'). The file is created with the default settings if it does not exist.
+%
+% INPUT:
+% field (optional): name of the setting (string), or 'reset' to reset all settings to their default values
+% value (optional): new value of the setting
+%
+% OUTPUT:
+% val: all settings (struct, if no field is given), the value of the setting 'field', or the new value (if value is given). Empty if the field does not exist.
+%
 % EXAMPLES:
 % ** get the current settings (this also shows you the available fields):
 % > mataa_settings

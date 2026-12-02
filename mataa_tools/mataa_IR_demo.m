@@ -3,10 +3,10 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 % function [h,t,unit] = mataa_IR_demo (IRtype)
 % 
 % DESCRIPTION:
-% This function returns the an impulse response h(t), specified by 'IRtype'.
+% This function returns an impulse response h(t), specified by 'IRtype'.
 % 
 % INPUT:
-% type (optional): string describing the type of impulse response (see below). If not specified, type = 'DEFAULT' is used.
+% IRtype (optional): string describing the type of impulse response (see below). If not specified, IRtype = 'DEFAULT' is used.
 % 
 % valid choices for 'IRtype':
 % 

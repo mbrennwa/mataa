@@ -6,10 +6,13 @@ function mataa_signal_save (s,fs,file,description)
 % Saves the signal s(t) to an binary file (MAT-file version 6 format).
 %
 % INPUT:
-% ...
+% s: signal samples (vector, one channel only)
+% fs: sampling rate (Hz), or the time values of the samples (vector)
+% file (optional): name (and path) of the file (string). If not given, the user is asked for the path and file name, and '.mat' is added if missing.
+% description (optional): short description of the signal (string). If not given, the user is asked for it.
 %
 % OUTPUT:
-% ...
+% (none)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

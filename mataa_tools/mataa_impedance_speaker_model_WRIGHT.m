@@ -5,11 +5,11 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % DESCRIPTION:
 % Calculate speaker impedance (magnitude and phase) as a function of frequency f according to the "Wright model" (see "An Empirical Model for Loudspeaker Motor Impedance", J R Wright, AES Preprint, 2776 (S-2), 1989). This model essentially consists of a combination of three impedance elements connected in series (where w = 2*pi*f, w0 = 2*pi*f0):
 % (a) The DC resistance of the voice coil (Rdc)
-% (b) A parallel LCR circuit, reflecting the the low-frequency part of the impedance curve (resonance peak).
+% (b) A parallel LCR circuit, reflecting the low-frequency part of the impedance curve (resonance peak).
 % (c) an empirical term that describes the impedance rise above the resonance peak: Z = Kr w^Xr + i Ki w^Xi
 %
 % INPUT:
-% f: frequency values for which impedance will be calculatedq
+% f: frequency values for which impedance will be calculated
 % Rdc: DC resistance of the voice coil (Ohm)
 % f0: resonance frequency of the speaker (Hz)
 % Qe: electrical quality factor of the speaker (at resonance)
@@ -52,7 +52,7 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % Further information: http://www.audioroot.net/MATAA
 
 if any ([Rdc,f0,Qe,Qm] == 0)
-    error ('mataa_impedance_speaker_model: Rdc, f0, Qe and Qm must not be zero!')
+    error ('mataa_impedance_speaker_model_WRIGHT: Rdc, f0, Qe and Qm must not be zero!')
 end
 
 w0 = 2*pi*f0;

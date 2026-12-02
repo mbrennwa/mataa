@@ -8,6 +8,17 @@ function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 % ...s(t>max(t0) and t<T) = 0
 %
 % The new signal s(t) therefore has length T
+%
+% If s0 is already longer than T, a warning is shown and s0(t0) is returned unchanged.
+%
+% INPUT:
+% s0: signal samples (vector)
+% t0: time values of s0 (s, vector)
+% T: length of the padded signal (s)
+%
+% OUTPUT:
+% s: padded signal (column vector)
+% t: time values of s (s, column vector)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

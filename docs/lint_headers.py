@@ -30,7 +30,8 @@ VARLINE = re.compile(r"^%\s?([\w.]+(?:\s*,\s*[\w.]+)*)(?:\s*\([^)]*\))?:")
 
 
 def names(text):
-    return [n.strip() for n in (text or "").split(",") if n.strip()]
+    # Octave allows default values in the signature (rebase_time = true); keep the name only.
+    return [n.split("=")[0].strip() for n in (text or "").split(",") if n.strip()]
 
 
 def header_lines(lines):

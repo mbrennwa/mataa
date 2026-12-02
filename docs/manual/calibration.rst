@@ -21,7 +21,7 @@ The measurement chain is reflected by the DAC, the SENSOR, and the ADC:
 
 MATAA calibrates the test data by evaluating the test signals at the input and the output of the DUT:
 
-- Calibration of the test signal applied to the DUT input works by considering the gain and transfer function of the DAC. This is implemented in the the function :mat:func:`mataa_signal_calibrate_DUTin`.
+- Calibration of the test signal applied to the DUT input works by considering the gain and transfer function of the DAC. This is implemented in the function :mat:func:`mataa_signal_calibrate_DUTin`.
 
 - Calibration of the test signal output by the DUT works by considering the gains and transfer functions of the sensor and the ADC. This is implemented in the function :mat:func:`mataa_signal_calibrate_DUTout`.
 

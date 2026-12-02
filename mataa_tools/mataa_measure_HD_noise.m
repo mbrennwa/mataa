@@ -12,7 +12,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % N_h: number of harmonics to consider (including the fundamental)
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 % cal (optional): calibration data for data calibration (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details).
-% amplitude and unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
+% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
@@ -27,7 +27,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % fHD: frequency values of the fundamental and harmonics (Hz)
 % THD: total harmonic distortion ratio (THD = sqrt(sum(HD(2:end).^2))/HD(1), following the AD convention for normalisation
 % THDN: THD + noise (THD+N) ratio. THD+N ratio = RMS level of the measured distortion plus noise (with the fundamental removed) divided by the level of the fundamental (following the AD convention).
-% L and fL: full spectrum (see mataa_measure_sine_distortion)
+% L, f: full spectrum and its frequency values (see mataa_measure_sine_distortion)
 % unit: unit of data in HD and L.
 %
 % NOTE:

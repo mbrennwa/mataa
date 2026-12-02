@@ -59,7 +59,7 @@ end
 
 if exist('zeroTime','var')
     if ~exist('fs','var')
-        error('mataa_signal_to_TestToneFile: need fs to determine number of zeros to be padded the the signal')
+        error('mataa_signal_to_TestToneFile: need fs to determine number of zeros to be padded to the signal')
     end
     n = zeroTime*fs;
 

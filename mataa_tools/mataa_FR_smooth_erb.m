@@ -11,14 +11,14 @@ function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
 %   invErbRate  = (10^(erb/21.4)-1)/4.37e-3
 %
 % INPUT:
-% f           : frequency vector [Hz], arbitrary spacing, must be >0
-% mag         : magnitude in dB
-% phase       : phase in degrees
-% width_erb   : smoothing width in ERB-rate units (typical 0.3...3)
+% f: frequency vector (Hz), arbitrary spacing, must be > 0
+% mag: magnitude (dB)
+% phase: phase (degrees)
+% width_erb: smoothing width in ERB-rate units (typically 0.3...3)
 %
 % OUTPUT:
-% mag_s         : smoothed magnitude in dB, evaluated at original f
-% phase_s     : smoothed phase in degrees, evaluated at original f (wrapped to [-180,180])
+% mag_s: smoothed magnitude (dB), evaluated at the original f
+% phase_s: smoothed phase (degrees), evaluated at the original f (wrapped to [-180,180])
 %
 % DISCLAIMER:
 % This file is part of MATAA.

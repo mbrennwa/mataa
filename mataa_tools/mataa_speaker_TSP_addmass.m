@@ -17,7 +17,8 @@ function [Vas,Cms,Mms,Sd] = mataa_speaker_TSP_addmass (fs,fsM,M,D)
 % Mms: Mass of the diaphragm/coil, including acoustic load (g)
 % Sd: Projected area of the driver diaphragm (cm²)
 %
-% EXAMPLE (measured driver resonance at fs = 46.1 Hz, fsM = 21.9 Hz with added mass M = 166 g, cone diameter with 1/2 surround on both sides D = 25.0 cm):
+% EXAMPLE:
+% (measured driver resonance at fs = 46.1 Hz, fsM = 21.9 Hz with added mass M = 166 g, cone diameter with 1/2 surround on both sides D = 25.0 cm):
 % > [Vas,Cms,Mms,Sd] = mataa_speaker_TSP_addmass (46.1,21.9,166,25.0);
 %  
 % DISCLAIMER:

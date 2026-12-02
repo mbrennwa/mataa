@@ -11,11 +11,10 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 % Withir (optional): parameter, should be included and with the text 'Withir' if the impulse response (or transfer function) mlsvec should be included in the Output file.
 %
 % OUTPUT:
-%	mlsvec	       the impulse response (for .TIM files) or the transfer function (for .FRQ
-%		       files; containing nfft/2 + 1 complex values).
-%	mlsfs	       the sampling frequency
-%	stimulus_amp   the stimulus amplitude used during the measurement
-%	mlsdf	       the frequency increment (only for .FRQ files)
+% mlsvec: the impulse response (for .TIM files) or the transfer function (for .FRQ files; containing nfft/2 + 1 complex values)
+% mlsfs: the sampling frequency
+% stimulus_amp: the stimulus amplitude used during the measurement
+% mlsdf: the frequency increment (only for .FRQ files)
 %
 % Comment 1:    Note that an MLS file (.TIM or .FRQ) is half the size of the
 %		corresponding Octave data file (MLSSA uses single precision whereas Octave

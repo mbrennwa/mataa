@@ -12,7 +12,7 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 %
 % OUTPUT:
 % phase: phase with excess phase corresponding to delay removed (unwrapped, in degrees)
-% delay: time delay corresponding the the removed phase trend (in seconds)
+% delay: time delay corresponding to the removed phase trend (in seconds)
 %
 % EXAMPLE (remove excess phase and determine "flight time" of impulse response):
 % [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response

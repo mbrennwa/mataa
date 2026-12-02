@@ -11,7 +11,7 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % f: frequency coordinates of mag and phase (in Hz)
 % annote (optional): text note to be added to the plot title. If you don't want to add a note, but other optional arguments below are required, use annote = ''.
 % fNorm (optional): frequency to which the magnitude plot is normalised. If you don't want to normalise the plot, but other optional arguments below are required, use fNorm = [].
-% phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwraped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
+% phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
 %
 % EXAMPLE(S):
 % > [h,t] = mataa_IR_demo; 

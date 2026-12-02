@@ -6,10 +6,10 @@ function f = mataa_t_to_f (t)
 % Same as mataa_t_to_f0, but the component corresponding to f=0 is removed from the output.
 %
 % INPUT:
-% (see mataa_t_to_f0).
+% t: see mataa_t_to_f0
 % 
 % OUTPUT:
-% (see mataa_to_f0).
+% f: see mataa_t_to_f0
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

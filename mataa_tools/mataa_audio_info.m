@@ -7,6 +7,16 @@ function audioInfo = mataa_audio_info
 %
 % NOTE: some audio interfaces react in unwanted ways to the audio-info query. For instance, the RTX-6001 goes through a nasty cycle of relays clicking, which causes clicks in its audio output and may lead to excessive wear of the relays. To avoid such effects, the test query can be skipped by changing the value of the 'audioinfo_skipcheck' field in the MATAA settings to a non-zero value. mataa_audio_info will then return audioInfo corresponding to a "typical" generic audio interface.
 %
+% INPUT:
+% (none)
+%
+% OUTPUT:
+% audioInfo: struct with the fields 'input' and 'output', one for each default device. Each contains:
+% name: name of the device (string)
+% channels: number of channels
+% sampleRates: supported sample rates (Hz, vector)
+% API: audio API used by the device (string, for example 'ALSA' or 'Core Audio')
+%
 % EXAMPLE:
 % (get some information on the audio hardware):
 % > info = mataa_audio_info;

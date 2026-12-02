@@ -8,7 +8,8 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % INPUT:
 % f,tau,A: see description of output of mataa_IR_to_TBES
 % ARange: range of A axis
-% annote: annotations to the plot title (string, optional)
+% tauRange: range of the tau axis (data with tau > tauRange are not plotted)
+% annote (optional): annotations to the plot title (string)
 % 
 % EXAMPLE:
 % > [h,t] = mataa_IR_demo ('FE108');

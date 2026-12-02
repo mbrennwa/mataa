@@ -1,15 +1,15 @@
 function h = mataa_plot_two_logX (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 
-% function h = mataa_plot_two_log (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit);
+% function h = mataa_plot_two_logX (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit);
 %
 % DESCRIPTION:
 % Same as mataa_plot_two, but with logarithmic x axes.
 %
 % INPUT:
-% (see mataa_plot_two)
+% x, y1, y2, figNum, plottit, xtit, y1tit, y2tit: see mataa_plot_two
 %
 % OUTPUT:
-% (see mataa_plot_two)
+% h: see mataa_plot_two
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

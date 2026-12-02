@@ -9,6 +9,7 @@ function mataa_export_TMD (t,s,comment,file)
 % t: time values (seconds)
 % s: signal samples
 % comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file.
+% file: name (and path) of the TMD file (string)
 % 
 % OUTPUT:
 % (none)

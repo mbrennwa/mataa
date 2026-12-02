@@ -22,7 +22,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % s: signal samples (unit: dimensionless data as obtained by ADC / soundcard)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in samples per second)
 % cal: name of calibration file (e.g., 'Behringer_ECM8000_transfer.txt') or calibration data (struct object as obtained from mataa_load_calibration). cal data must contain ADC and SENSOR fields. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
-% NOTE: for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same
+% (for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same)
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
 % 
 % OUTPUT:
@@ -30,6 +30,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % t: time coordinates of samples in h
 % s_cal_unit: unit of h_cal (string), i.e. the unit of the calibrated DUT signal
 % 
+% EXAMPLE:
 % Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
 % > fs = 44100;
 % > [s,t] = mataa_signal_generator ('sine',fs,0.2,1000);

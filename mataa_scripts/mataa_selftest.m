@@ -154,7 +154,7 @@ try
     for k=1:size(in,2)
         disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',k,round(max(abs(in(:,k)))*100)))
     end
-    disp('   (these values will depend on the setup of your audio device(s) and the the connections to it.)')
+    disp('   (these values will depend on the setup of your audio device(s) and the connections to it.)')
     disp('...testing of sound input/output completed.')
 catch
     disp(sprintf('** ERROR: %s',lasterr));

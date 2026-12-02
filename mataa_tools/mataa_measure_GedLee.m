@@ -6,9 +6,9 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % Measure the GedLee distortion metric. This is achieved by measuring the distortion harmonics from a sine signal to construct the transfer function of the system, which is analysed according to the GedLee metric to obtain "Gm".
 %
 % INPUT:
-% (see mataa_measure_HD_noise)
-% 'amplitude' may be specified as a vector of different amplitude values.
-% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysiss. This is useful to check if the right number of harmonics (N_h) is used, or if the hardmonics are lost in the noise floor (default: do_plot = 15).
+% f0, T, fs, N_h, latency, cal, N_avg: see mataa_measure_HD_noise
+% amplitude, unit (optional): see mataa_measure_HD_noise. amplitude may be a vector of different amplitude values.
+% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysis. This is useful to check if the right number of harmonics (N_h) is used, or if the harmonics are lost in the noise floor (default: do_plot = true, which plots to figure 15).
 %
 % OUTPUT:
 % Gm: GedLee metric

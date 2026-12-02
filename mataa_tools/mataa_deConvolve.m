@@ -7,16 +7,17 @@ function [y] = mataa_deConvolve(z,x)
 %
 % see also http://rkb.home.cern.ch/rkb/AN16pp/node38.html
 %
-% Example (calculate impulse response of a loudspeaker or other DUT):
-%   x: the input signal sent to the speaker (known), length(x) = Lx
-%   y: the impulse response of the speaker (not known), length(y) = Ly
-%   z: the measured response of the speaker to signal x (known), length(z) = Lz
-%  then: z = x*y
-%  note: Lz = Lx + Ly -1
+% INPUT:
+% z: convolution of x and y, for example the measured response of a DUT to the test signal x (vector)
+% x: known data series, for example the test signal sent to the DUT (vector, same length as z)
 %
-% then: Z = XY (where the uppercase letters denote the complex fourier transforms of x, y, and z)
-% or: fft(z) = fft(x) fft(y), where x and y are padded with zeros to length Lz
-% hence fft(y) = fft(z) / fft(x), or y = ifft( fft(z) / fft(x) )
+% OUTPUT:
+% y: deconvolved data series, for example the impulse response of the DUT (column vector)
+%
+% NOTE:
+% Calculating the impulse response of a loudspeaker or other DUT: x is the input signal sent to the speaker (known, length Lx), y is the impulse response of the speaker (not known, length Ly), and z is the measured response of the speaker to x (known, length Lz). Then z = x*y and Lz = Lx + Ly - 1.
+%
+% In the frequency domain, Z = XY (where the uppercase letters denote the complex Fourier transforms of x, y and z), or fft(z) = fft(x) fft(y), where x and y are padded with zeros to length Lz. Hence fft(y) = fft(z) / fft(x), or y = ifft( fft(z) / fft(x) ).
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

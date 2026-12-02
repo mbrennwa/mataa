@@ -5,11 +5,11 @@ function [mag,phase] = mataa_impedance_speaker_model_LR2 (f,Rdc,f0,Qe,Qm,L1,L2,R
 % DESCRIPTION:
 % Calculate speaker impedance (magnitude and phase) as a function of frequency f according to the "LR-2 model" (see also Figure 7.16 in J. d'Appolito, "Testing Loudspeakers", Audio Amateur Press). This model essentially consists of a combination of three impedance elements connected in series (where w = 2*pi*f, w0 = 2*pi*f0):
 % (a) The DC resistance of the voice coil (Rdc)
-% (b) A parallel LCR circuit, reflecting the the low-frequency part of the impedance curve (resonance peak).
+% (b) A parallel LCR circuit, reflecting the low-frequency part of the impedance curve (resonance peak).
 % (c) L1 in series with a parallel combination of R2 and L2. L1, L2, and R2 reflect the high-frequency part of the impedance curve. For L2 = 0 and R2 = Inf, this model reduces to the simpler concept where the voice-coil inductance Le is constant with frequency (and L1 = Le).
 %
 % INPUT:
-% f: frequency values for which impedance will be calculatedq
+% f: frequency values for which impedance will be calculated
 % Rdc: DC resistance of the voice coil (Ohm)
 % f0: resonance frequency of the speaker (Hz)
 % Qe: electrical quality factor of the speaker (at resonance)
@@ -25,10 +25,11 @@ function [mag,phase] = mataa_impedance_speaker_model_LR2 (f,Rdc,f0,Qe,Qm,L1,L2,R
 %    - Qe reflects the width of the impedance peak (large Qe corresponds to a narrow peak)
 %
 % EXAMPLE:
-% The following gives a good approximation of the data shown in Fig. 7.18 in J. d'Appolito, "Testing oudspeaker" on page 122:
-% f = logspace(1,4,100);
-% [mag,phase] = mataa_impedance_speaker_model (f,7.66,33.22,0.45,3.4,0.4e-3,1.1e-3,13);
-% semilogx (f,mag,f,phase)
+% (a good approximation of the data shown in Fig. 7.18 in J. d'Appolito, "Testing Loudspeakers", page 122):
+% > f = logspace(1,4,100);
+% > [mag,phase] = mataa_impedance_speaker_model_LR2 (f,7.66,33.22,0.45,3.4,0.4e-3,1.1e-3,13);
+% > semilogx (f,mag,f,phase)
+%
 % DISCLAIMER:
 % This file is part of MATAA.
 % 
@@ -63,11 +64,11 @@ if nargin < 6;
 end
 
 if nargin < 5;
-    error ('mataa_impedance_speaker_model: not enough input arguments!')
+    error ('mataa_impedance_speaker_model_LR2: not enough input arguments!')
 end
 
 if any ([Rdc,f0,Qe,Qm,R2] == 0)
-    error ('mataa_impedance_speaker_model: Rdc, f0, Qe, Qm, and R2 must not be zero!')
+    error ('mataa_impedance_speaker_model_LR2: Rdc, f0, Qe, Qm, and R2 must not be zero!')
 end
 
 w0 = 2*pi*f0;

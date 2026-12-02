@@ -3,8 +3,10 @@ function mataa_plot_save (fileName)
 % function mataa_plot_save (fileName);
 %
 % DESCRIPTION:
-% Saves the last plot to an EPS (encapsulated post script) file.
-% 'fileName' is the name (and path) of the file. If it does not include a path, the file is saved to the current directory (type 'pwd' to see the current directory).
+% Saves the last plot to an EPS (encapsulated PostScript) file.
+%
+% INPUT:
+% fileName: name (and path) of the file (string). If it does not include a path, the file is saved to the current directory (type 'pwd' to see the current directory). The extension '.eps' is added if it is missing.
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

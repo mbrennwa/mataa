@@ -8,13 +8,18 @@ function platform = mataa_computer
 % INPUT:
 % (none)
 %
-% OUTPUT
-% platform: string indicating the computer platform:
-% MAC:      Mac OS X (Darwin)
-% PCWIN:    MS Windows
-% LINUX_X86-32:  Linux on x86 / 32 Bit platform
-% LINUX_X86-64:  Linux on AMD / 64 Bit platform
-% UNKNOWN:  unknown platform (unknown to MATAA)
+% OUTPUT:
+% platform: string indicating the computer platform, one of:
+% MAC: macOS (Darwin)
+% PCWIN: MS Windows
+% LINUX_X86-32: Linux on x86, 32 bit
+% LINUX_X86-64: Linux on x86, 64 bit
+% LINUX_PPC: Linux on PowerPC
+% LINUX_ARM_GNUEABIHF: Linux on 32-bit ARM (hard float)
+% LINUX_ARM_AARCH64: Linux on 64-bit ARM
+% LINUX_UNKNOWN: Linux on another processor
+% LINUX: a Unix system that could not be identified further
+% UNKNOWN: unknown platform (unknown to MATAA)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

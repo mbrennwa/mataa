@@ -6,10 +6,10 @@ function [S,f] = mataa_realFT (s,t)
 % Identical to mataa_realFT0, but without the component corresponding to f=0.
 %
 % INPUT:
-% (see mataa_realFT0)
+% s, t: see mataa_realFT0
 %
 % OUTPUT:
-% (see mataa_realFT0)
+% S, f: see mataa_realFT0
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

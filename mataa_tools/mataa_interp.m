@@ -3,8 +3,14 @@ function y = mataa_interp (xi,yi,x)
 % function y = mataa_interp (xi,yi,x);
 %
 % DESCRIPTION:
-% Linear interpolation of y(x) from yi(xi)
-% if x is outside the range of xi, mataa_interp returns a linear extrapolation of the yi
+% Linear interpolation of y(x) from yi(xi). If x is outside the range of xi, mataa_interp returns a linear extrapolation of the yi.
+%
+% INPUT:
+% xi, yi: known data points (vectors of the same length)
+% x: values at which y is to be calculated (vector)
+%
+% OUTPUT:
+% y: interpolated (or extrapolated) values at x
 %
 % Linear interpolation is available in Octave as interp1. This function dates from a time when interp1 was not available in plain Octave, so mataa_interp is obsolete and may be removed in the future.
 %

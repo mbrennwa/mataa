@@ -6,8 +6,7 @@ function mataa_plot_HD (kn,annote)
 % This function plots the harmonic distortion spectrum in kn.
 %
 % INPUT:
-% kn = [ k1 k2 k3 ... kn ] is the normalised distortion spectrum.
-% k1 corresponds to the fundamental frequency or first harmonic (k1 = 1, not plotted), k2 the component of second harmonic relative to the fundamental, k3 that of the third harmonic, etc.
+% kn: normalised distortion spectrum, kn = [ k1 k2 k3 ... kn ]. k1 corresponds to the fundamental frequency or first harmonic (k1 = 1, not plotted), k2 the component of second harmonic relative to the fundamental, k3 that of the third harmonic, etc.
 % annote (optional): optional annotation to be added to the plot title
 %
 % EXAMPLE:

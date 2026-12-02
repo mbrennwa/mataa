@@ -4,6 +4,12 @@ function cal = mataa_cal_autoscale (c)
 %
 % DESCRIPTION:
 % Execute the "autoscaling" function(s) for the ADC and DAC device(s) described by the calibration struct c, and return the ADC and DAC sensitivites in cal struct in the same format as with fixed/non-autoscaling calibration structs.
+%
+% INPUT:
+% c: calibration struct, name of a calibration file (string, loaded with mataa_load_calibration), or cell array of calibration structs
+%
+% OUTPUT:
+% cal: calibration struct like c, with the ADC and DAC fields replaced by the results of their autoscaling functions (a cell array if c is a cell array)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

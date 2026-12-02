@@ -1,10 +1,15 @@
 function mataa_plot_ETC_dB (etc,t,annote,dB_range)
 
-% function mataa_plot_ETC_log (etc,t,annote,dB_range);
+% function mataa_plot_ETC_dB (etc,t,annote,dB_range);
 %
 % DESCRIPTION:
 % Same as mataa_plot_ETC, but uses a dB scale for the vertical axis.
-% The 'dB_range' parameter (optional) can be given to specify the dB range to be plotted. If not specified, a default value of 60 dB is used
+%
+% INPUT:
+% etc: energy-time curve (vector)
+% t: time values (s)
+% annote (optional): annotation text for the plot title (string)
+% dB_range (optional): dB range to be plotted, below the maximum of the curve (default: dB_range = 60)
 % 
 % DISCLAIMER:
 % This file is part of MATAA.

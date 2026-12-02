@@ -5,23 +5,26 @@ function out = mataa_menu (title, varargin)
 % DESCRIPTION:
 % This function prints a menu and asks the user to choose a command from the menu.
 %
-% title: the tile of the menu (string)
-% varargin: a list of menu entries as described in the below example
-% out: the command chosen by the user
+% INPUT:
+% title: the title of the menu (string)
+% varargin: the menu entries, as pairs of key and description (strings), see the example below
+%
+% OUTPUT:
+% out: the key of the command chosen by the user (string)
 %
 % EXAMPLE:
+% (print a menu with the title 'Main menu' and the commands 'measure', 'plot', 'save' and 'exit'):
+% > choice = mataa_menu('Main menu','m','measure','p','plot','s','save','e','exit');
 %
-% To print a menu with the title 'Main menu' and the commands 'measure', 'plot', 'save' and 'exit':
-% choice = mataa_menu('Main menu','m','measure','p','plot','s','save','e','exit');
-% 
-% The result will look like this:
-% -----------
+% The result looks like this:
+%
 %     Main menu:
 %     [m] measure  --  [p] plot  --  [s] save  --  [e] exit
-%     
-%     Choose a command: 
-% -----------
-% The user then chooses one of the four commands by entering 'm', 'p', 's' or 'e'. If he/she enteres something else, an error message will be shown, and the menu is displayed again.
+%
+%     Choose a command:
+%
+% NOTE:
+% The user chooses one of the four commands by entering 'm', 'p', 's' or 'e'. If they enter something else, an error message is shown and the menu is displayed again.
 % 
 % DISCLAIMER:
 % This file is part of MATAA.
