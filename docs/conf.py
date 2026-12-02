@@ -32,3 +32,6 @@ exclude_patterns = ["_build", "spike.rst"]
 linkcheck_ignore = [
     r"https://www\.analog\.com/.*",
 ]
+
+# Files served as they are, e.g. downloads/MATAA_aX_original.pdf at the site root.
+html_extra_path = ["extra"]

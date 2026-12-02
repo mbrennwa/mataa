@@ -4,9 +4,6 @@ octave-workspace
 *~
 *.tmp
 
-# Texinfo / TeX build intermediates
-documentation/source/*.{aux,cp,cps,fn,fns,ky,log,pg,toc,tp,vr}
-
 # Generated test-signal cache (regenerated on demand)
 test_signals/*
 !test_signals/README.txt

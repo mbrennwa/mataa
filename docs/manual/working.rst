@@ -170,8 +170,8 @@ recommended sources:
 
 2. M.S. Brennwald: *MATAA: A Free Computer-Based Audio Analysis System*,
    audioXpress (7), 2007, with worked examples:
-   `original <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_original.pdf>`_,
-   `more readable version <https://mbrennwa.github.io/mataa/documentation/MATAA_aX_readable.pdf>`_.
+   `original <../downloads/MATAA_aX_original.pdf>`_,
+   `more readable version <../downloads/MATAA_aX_readable.pdf>`_.
 
 3. J. d’Appolito: *Testing Loudspeakers*, Audio Amateur Press, Peterborough,
    New Hampshire, USA, 1987.

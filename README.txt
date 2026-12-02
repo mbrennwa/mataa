@@ -68,7 +68,7 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
   the misspelled CT+TRUNSINGLE. MATAA tries TURNSINGLE first and falls back
   automatically. CT+GETFWV(); returns the firmware version.
 - The command list is in section 6.3 of the manufacturer's user guide. A copy
-  (English V1.5, 2025) is in documentation/hardware/. Copyright ComXim.
+  (English V1.5, 2025) is in docs/hardware/. Copyright ComXim.
 
 Contributing
 Bug reports and pull requests are welcome at https://github.com/mbrennwa/mataa.

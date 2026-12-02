@@ -6,7 +6,7 @@
 """Make the figures of the manual (docs/manual/figures/) in a light and a dark version.
 
 The line drawings are rendered from their vector sources in
-documentation/source/figures/ (needs pdftocairo, from poppler-utils). The dark
+docs/figures/sources/ (needs pdftocairo, from poppler-utils). The dark
 version maps white to the background and black to the text colour of the dark
 theme of the manual. Screenshots get their brightness inverted, but keep their
 hues. Needs Pillow.
@@ -22,7 +22,7 @@ import tempfile
 from PIL import Image, ImageChops
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC = os.path.join(ROOT, "documentation", "source", "figures")
+SRC = os.path.join(ROOT, "docs", "figures", "sources")
 OUT = os.path.join(ROOT, "docs", "manual", "figures")
 
 BG = (0x13, 0x14, 0x16)  # Furo dark theme: --color-background-primary
