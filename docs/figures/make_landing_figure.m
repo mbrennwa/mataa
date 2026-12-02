@@ -62,10 +62,27 @@ function freq_ticks (ax, f)
   set (ax, 'xtick', f, 'xticklabel', cellfun (@(x) names(x), num2cell (f), 'uniformoutput', false));
 end
 
+function [f, mag] = polar_spl (datadir, angle)
+  % SPL at 2.83 V rms from the impulse response measured at 'angle', processed as in
+  % CAFMEH (PROTOTYPE-2/measurements/polars/polarplots.m): 3.6 ms gate, scaled from the
+  % 0.1414 V rms test signal to 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms
+  % gives a fine frequency grid, so the smoothed curve has no straight segments.
+  [t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
+  [h, t] = mataa_signal_crop (h, t, 0, 3.6e-3);
+  h = h / (sqrt (2) / 10) * 2.83;
+  [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);
+  [mag, ph, f] = mataa_IR_to_FR (h, t, 0, 'Pa');
+  [mag, ~, f] = mataa_FR_smooth (mag, ph, f, 1/12);
+  fi = logspace (log10 (300), log10 (20000), 600);   % 1/100 octave, enough for a smooth line
+  mag = interp1 (f, mag, fi); f = fi;
+end
+
 function draw (T, outfile, datadir)
   bg = hex2rgb (T.bg); brand = hex2rgb (T.brand);
-  fig = figure ('visible', 'off', 'color', bg, 'inverthardcopy', 'off', ...
-                'paperunits', 'inches', 'papersize', [10 6.6], 'paperposition', [0 0 10 6.6]);
+  % same size on screen and on paper, otherwise the text is rendered for one shape and stretched to the other
+  sz = [10 6.6];
+  fig = figure ('visible', 'off', 'color', bg, 'inverthardcopy', 'off', 'units', 'inches', 'position', [0 0 sz], ...
+                'paperunits', 'inches', 'papersize', sz, 'paperposition', [0 0 sz]);
   W = 0.40; H = 0.355; X = [0.08 0.58]; Y = [0.595 0.105];
   set (groot, 'defaultlinelinewidth', 1.6);
 
@@ -83,7 +100,7 @@ function draw (T, outfile, datadir)
   ax = axes ('position', [X(2) Y(1) W H]);
   angles = [0 60]; colours = {brand, hex2rgb(T.red)};
   for k = 1:numel (angles)
-    [f, mag] = mataa_import_FRD (fullfile (datadir, sprintf ('spl_%ddeg.frd', angles(k))));
+    [f, mag] = polar_spl (datadir, angles(k));
     col = colours{k};
     semilogx (f, mag, 'color', col); hold on
     if angles(k) == 0  % label above the curve at 12 kHz
@@ -112,7 +129,7 @@ function draw (T, outfile, datadir)
   ax = axes ('position', [X(2) Y(2) W H]);
   deg = 0:10:90; fmin = 0; fmax = Inf;
   for k = 1:numel (deg)
-    [f, mag] = mataa_import_FRD (fullfile (datadir, sprintf ('spl_%ddeg.frd', deg(k))));
+    [f, mag] = polar_spl (datadir, deg(k));
     F{k} = f; M{k} = mag; fmin = max (fmin, min (f)); fmax = min (fmax, max (f));
   end
   fg = logspace (log10 (max (fmin, 500)), log10 (min (fmax, 16000)), 200);
