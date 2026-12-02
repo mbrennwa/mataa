@@ -5,7 +5,8 @@
 % response, SPL curves, impedance, directivity) from measurements of the CAFMEH
 % loudspeaker project (see data/README.txt). The figure is drawn twice, in the
 % colours of the light and the dark theme of the manual, and written to
-% docs/images/landing_light.png and docs/images/landing_dark.png.
+% docs/images/landing_light.png and docs/images/landing_dark.png. Needs rsvg-convert
+% (Debian: librsvg2-bin) and the Arial font (ttf-mscorefonts-installer).
 %
 % EXAMPLE:
 % Run this script with Octave from any directory:
@@ -84,7 +85,7 @@ function draw (T, outfile, datadir)
   fig = figure ('visible', 'off', 'color', bg, 'inverthardcopy', 'off', 'units', 'inches', 'position', [0 0 sz], ...
                 'paperunits', 'inches', 'papersize', sz, 'paperposition', [0 0 sz]);
   W = 0.40; H = 0.355; X = [0.08 0.58]; Y = [0.595 0.105];
-  set (groot, 'defaultlinelinewidth', 1.6);
+  set (groot, 'defaultlinelinewidth', 1.6, 'defaultlinelinejoin', 'round');
 
   % --- (1) impulse response ---------------------------------------------
   ax = axes ('position', [X(1) Y(1) W H]);
@@ -149,8 +150,26 @@ function draw (T, outfile, datadir)
   set (ax, 'ytick', -90:45:90, 'layer', 'top');
   label (ax, T, 'Frequency (Hz)', 'Angle (degrees)');
 
-  print (fig, outfile, '-dpng', '-r200');
+  % frame on top of the data: an empty, transparent axes over each panel
+  for ax = findobj (fig, 'type', 'axes')'
+    fr = axes ('position', get (ax, 'position'), 'color', 'none', 'box', 'on', 'xtick', [], 'ytick', [], ...
+               'xcolor', hex2rgb (T.fg), 'ycolor', hex2rgb (T.fg), 'linewidth', get (ax, 'linewidth'));
+  end
+
+  % Octave's PNG output draws thick lines in pieces (square ends, gaps at the
+  % joints); write SVG and render it with rsvg-convert, which honours round joins
+  svg = [tempname() '.svg'];
+  print (fig, svg, '-dsvg');
   close (fig);
+  txt = fileread (svg);
+  txt = regexprep (txt, 'stroke-linecap="[a-z]+"', 'stroke-linecap="round"');
+  txt = regexprep (txt, 'stroke-linejoin="[a-z]+"', 'stroke-linejoin="round"');
+  fid = fopen (svg, 'w'); fputs (fid, txt); fclose (fid);
+  [st, msg] = system (sprintf ('rsvg-convert -w 2000 -b "%s" -o "%s" "%s"', T.bg, outfile, svg));
+  delete (svg);
+  if st
+    error ('make_landing_figure: rsvg-convert failed (install librsvg2-bin): %s', msg);
+  end
 end
 
 here = fileparts (mfilename ('fullpath'));
