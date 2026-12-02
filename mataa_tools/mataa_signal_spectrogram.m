@@ -78,13 +78,11 @@ for i = 1:length(tt)-1
 	end
 	x = x(1:nt); % in case there's one too many
 
-	if exist ('smooth','var')
-		[M,u,f] = mataa_IR_to_FR (x,fs,smooth);
-
-	else
-		[M,u,f] = mataa_IR_to_FR (x,fs);
+	if ~exist ('smooth','var')
+		smooth = [];
 	end
-	m = [ m M ];
+	[M,u,f] = mataa_IR_to_FR (x,fs,smooth,'FS');
+	m = [ m M(:) ];
 end
 
 t = ( tt(1:end-1) + tt(2:end) ) / 2;

@@ -11,7 +11,7 @@ function y = mataa_running_mean (x,n,w)
 % w (optional): name of window type to be used. Default is 'rectangular', for other window types see mataa_signal_window
 %
 % OUTPUT:
-% y: running mean of y, length(ym) = length(y)
+% y: running mean of x, length(y) = length(x)
 %
 % EXAMPLE:
 % > N=1000; f0=500; fs=96000; t=[0:N-1]/fs; s = sin(2*pi*f0*t); % prepare a 500-Hz sine
@@ -73,6 +73,6 @@ x = [ repmat(x(1),n,1) ; x ; repmat(x(end),n,1) ];
 y=conv(x,w);
 
 % remove padded 'ends'
-y = y(n+(n-1)/2:end-(n+(n+1)/2));
+y = y(n+(n+1)/2:end-(n+(n-1)/2));
 
 y = reshape(y,rows,cols); % make sure y is of the same format as the input vector

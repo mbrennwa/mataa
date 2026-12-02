@@ -35,7 +35,7 @@ function [s,t] = mataa_realIFT0 (S,f)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~any (size (S) == 1)
-	error ('mataa_realFT0: the input signal s must be of dimension 1xN or Nx1 !')
+	error ('mataa_realIFT0: the spectrum S must be of dimension 1xN or Nx1 !')
 end
 
 S = S(:); f = f(:); % make sure these are column vectors
@@ -51,7 +51,7 @@ f0 = min (f (find(f~=0)));
 
 % construct full complex spectrum with negative frequencies
 
-if imag (S(end)) == 0   % S can be expressed by a signal with an even number of samples
+if abs (imag (S(end))) <= sqrt (eps) * max (abs (S))   % S can be expressed by a signal with an even number of samples (the imaginary part at the highest frequency is zero, up to rounding errors)
 	S = [ S ; flipud(conj(S(2:end-1))) ];
 	L = 2 * (N-1);
 
