@@ -3,7 +3,7 @@ function mataa_test_plots
 % function mataa_test_plots
 %
 % DESCRIPTION:
-% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, the EPS output of mataa_plot_save, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures.
+% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, that mataa_plot_save asks for EPS output, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures.
 %
 % EXAMPLE:
 % > addpath /path/to/mataa/tests
@@ -54,15 +54,26 @@ unwind_protect
 	h = mataa_plot_two (1:3, 1:3, [], [], 'title', 'x label', 'y label', '');
 	__check (strcmp (get (get (h(1), 'xlabel'), 'string'), 'x label'), 'plot_two: x label of a single plot');
 
-	% --- EPS output (#66):
-	file = [tempname() '.eps'];
-	evalc ('mataa_plot_save (file);');
-	__check (exist (file, 'file') == 2, 'plot_save: file written');
-	fid = fopen (file, 'r'); head = fread (fid, 1024, 'uchar=>char')'; fclose (fid);
-	delete (file);
-	% EPS: 'EPSF' in the PostScript header (which may follow a binary preview header); plain PostScript (-dpsc) has no 'EPSF':
-	head_txt = head; head_txt(head_txt < 32 | head_txt > 126) = '.';
-	__check (~isempty (strfind (head, 'EPSF')), sprintf ('plot_save: EPS file (file starts with: %s)', head_txt(1:min(80,end))));
+	% --- EPS output (#66): mataa_plot_save must ask print for EPS (-depsc), not PostScript (-dpsc). print is replaced by a test function that records its arguments (the content of the file written by print depends on the installed Ghostscript version).
+	global __print_args
+	stubs = tempname ();
+	mkdir (stubs);
+	fid = fopen (fullfile (stubs, 'print.m'), 'wt');
+	fprintf (fid, 'function print (varargin)\nglobal __print_args\n__print_args = varargin;\n');
+	fclose (fid);
+	addpath (stubs);
+	w = warning ('off', 'Octave:shadowed-function');
+	unwind_protect
+		mataa_plot_save (fullfile (tempdir (), 'mataa_test_plot'));
+	unwind_protect_cleanup
+		rmpath (stubs);
+		warning (w);
+		confirm_recursive_rmdir (false, 'local');
+		rmdir (stubs, 's');
+	end
+	__check (any (strcmp (__print_args, '-depsc')), 'plot_save: EPS device (-depsc)');
+	__check (any (cellfun (@(x) ~isempty (regexp (x, '\.eps$', 'once')), __print_args)), 'plot_save: .eps extension');
+	clear -global __print_args
 
 	% --- plot_HD leaves the root default axes position unchanged (#66):
 	p0 = get (0, 'defaultaxesposition');
