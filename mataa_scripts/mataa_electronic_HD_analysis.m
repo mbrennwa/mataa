@@ -1,6 +1,8 @@
+% DESCRIPTION:
 % Use this script for analysis of harmonic distortion of an amplifier or similar DUT.
 % Measure harmonic distortion spectra and THD as a function (i) of output voltage and (ii) of the frequency of the fundamental.
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify

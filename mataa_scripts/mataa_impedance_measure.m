@@ -1,5 +1,7 @@
+% DESCRIPTION:
 % Use this script for impedance measurements.
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify

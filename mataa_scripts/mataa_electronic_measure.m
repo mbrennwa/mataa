@@ -1,6 +1,8 @@
+% DESCRIPTION:
 % Use this script for electronic measurements of impulse response and transfer functions
 % (step response and gain/frequency response are calculated and plotted on screen, but not saved to disk).
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify

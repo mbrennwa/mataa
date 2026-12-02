@@ -1,5 +1,7 @@
+% DESCRIPTION:
 % This script runs various tests to check the set up of MATAA
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify

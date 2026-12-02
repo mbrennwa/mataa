@@ -1,6 +1,8 @@
+% DESCRIPTION:
 % Use this script to process impulse response measurements from mataa_acoustic_measure.m
 % (Calculate step response and SPL response, and save data to TMD and FRD files).
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
