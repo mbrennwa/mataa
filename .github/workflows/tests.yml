@@ -1,0 +1,25 @@
+# Run the Octave tests that need no audio hardware (tests/mataa_run_tests.m),
+# including the example scripts that the manual includes.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  octave:
+    name: Octave tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Octave
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends octave octave-signal gnuplot-nox
+      - name: Run the tests
+        working-directory: tests
+        run: octave-cli --no-gui --eval "graphics_toolkit ('gnuplot'); exit (~mataa_run_tests ())"

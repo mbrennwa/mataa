@@ -22,7 +22,7 @@ loudspeaker, measured on axis at 1 m in a normal room, with a test signal of
 
 Load the impulse response and plot it:
 
-.. literalinclude:: ../../tests/mataa_test_getting_started.m
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
    :start-after: % [load]
    :end-before: % [load-end]
@@ -33,7 +33,7 @@ after the direct sound. Keep only the part before it (*gating*), and fade out
 the end with a half window so the cut does not cause ripple in the frequency
 response:
 
-.. literalinclude:: ../../tests/mataa_test_getting_started.m
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
    :start-after: % [gate]
    :end-before: % [gate-end]
@@ -41,7 +41,7 @@ response:
 Calculate the frequency response, smoothed to 1/12 octave, and plot it. Because
 the data are in pascals, the magnitude is in dB-SPL:
 
-.. literalinclude:: ../../tests/mataa_test_getting_started.m
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
    :start-after: % [response]
    :end-before: % [response-end]
@@ -49,10 +49,13 @@ the data are in pascals, the magnitude is in dB-SPL:
 Other views of the same data, for example the step response and the
 energy-time curve:
 
-.. literalinclude:: ../../tests/mataa_test_getting_started.m
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
    :start-after: % [more]
    :end-before: % [more-end]
+
+All these commands are in the script ``mataa_example_getting_started``; run it
+to see the plots.
 
 The 3.5 ms gate limits the frequency resolution: below about 300 Hz
 (1/3.5 ms) the result is not reliable. The script ``mataa_demo_loudspeaker``
