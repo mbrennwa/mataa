@@ -49,20 +49,20 @@ function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2026 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -134,9 +134,6 @@ end
 
 y_crop = y(i0:end);
 x_ref = [ x ; zeros(length(y_crop) - length(x), 1) ];
-
-end
-
 
 function [y_crop, x_ref, rho] = __align_file (y, x, fs)
 
@@ -234,6 +231,4 @@ rho = abs(dot(slice, x_sig)) / (nx * ns);
 disp(sprintf('mataa_signal_align_stimulus: correlation with aligned stimulus = %.3f', rho));
 if length(x_sig) / fs >= 0.1 && rho < 0.2
 	error(sprintf('mataa_signal_align_stimulus: correlation %.3f is below 0.2. The recording does not contain this stimulus.', rho));
-end
-
 end

@@ -17,19 +17,19 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 %    (dimensionless)      (dim.less -> V)      (V -> Pa)         (Pa -> V)      (V -> dim.less)      (dimensionless)
 %
 %       ===> unit of DUT output / sensor input signal (h_cal) is Pa
-% 
+%
 % INPUT:
 % s: signal samples (unit: dimensionless data as obtained by ADC / soundcard)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in samples per second)
 % cal: name of calibration file (e.g., 'Behringer_ECM8000_transfer.txt') or calibration data (struct object as obtained from mataa_load_calibration). cal data must contain ADC and SENSOR fields. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
 % (for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same)
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
-% 
+%
 % OUTPUT:
 % s_cal: calibrated signal
 % t: time coordinates of samples in h
 % s_cal_unit: unit of h_cal (string), i.e. the unit of the calibrated DUT signal
-% 
+%
 % EXAMPLE:
 % Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
 % > fs = 44100;
@@ -43,254 +43,175 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008, 2015 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-
-
-% helper function for calibration of various units
-function [h,t] = __calib (h,t,subcal,type,verbose)
-    h = h(:);
-    
-    if verbose
-	    disp (sprintf("Calibrating for %s '%s':",type,subcal.name))
-    end
-    if ~isfield (subcal,'sensitivity') % don't know the sensitivity...
-    	switch toupper(type) % guess sensitivity value and unit
-    		case {'SENSOR'} % assume "loopback" / wire with sensitivity = 1 V / V (sensor output is the same as input)
-    			sv = 1;
-    			su = 'V/V';
-    		case 'ADC' % assume sensitivity = 1 per V
-    			sv = 1;
-    			su = '1/V';
-    		otherwise
-    			error (sprintf("mataa_signal_calibrate_DUTout: device type '%s' unknown.",type))
-    	end
-		if verbose
-			disp (sprintf("     sensitivity unknown! Assuming sensitivity = %g %s",sv,su))
-		end
-    else
-    	sv = subcal.sensitivity;
-    	su = subcal.sensitivity_unit;
-    	if verbose
-	    	disp (sprintf("     sensitivity = %g %s.",sv,su))
-	end
-    end
-
-    % compensate for sensitivity:
-    h = h / sv;
-
-    % check if units are as expected:	
-    if strcmp(toupper(type),'ADC') % ADC sensitivity should be 1/V
-        if ~strcmp (subcal.sensitivity_unit,'1/V')
-   	    error (sprintf("mataa_signal_calibrate_DUTout: ADC sensitivity must be given in 1/V, not '%s'.",subcal.sensitivity_unit))
-    	end
-    end
-
-%   		case 'SENSOR' % currently, only V/Pa and V/V are supported as unit for SENSOR sensitivity 
-%   			if ~any(strcmp (subcal.sensitivity_unit,{'V/Pa' 'V/V'}))
-%   				error (sprintf("mataa_signal_calibrate_DUTout: SENSOR sensitivity must be given in V/Pa or V/V, not '%s'.",subcal.sensitivity_unit))
-%    		end
-%
-%   	otherwise
-%    		error (sprintf("mataa_signal_calibrate_DUTout: device type '%s' unknown.",type))
-%    end
-    	
-    % compensate for transfer function (frequency response of SENSOR or ADC/aliasing filter):
-    if ~isfield (subcal,'transfer')
-        if verbose
-	    	disp ("     transfer function unknown, assuming constant unity gain.")
-	end
-    else
-        if verbose
-	    	disp (sprintf("     compensating for transfer function (%i data points).",length(subcal.transfer.f)))
-        end
-        	
-        % Make sure length of h is even:
-        signal_cropped = 0;
-    	if mod(length(h),2)
-    	   h = h(1:end-1);
-    	   t = t(1:end-1);
-    	   signal_cropped = 1;
-    	end
-
-    	T = max(t)-min(t); % length of h
-    	f = [1/T:1/T:length(t)/2*1/T]'; % frequency values corresponding to Fourier transform of h
-    	clear T
-    	    
-    	% Interpolate device frequency response to frequency values f:
-        gain = interp1 (subcal.transfer.f,subcal.transfer.gain,f);
-        if isfield (subcal.transfer,'phase') % phase given explicitly
-	        phase = interp1 (subcal.transfer.f,subcal.transfer.phase,f);
-    	end
-    	
-    	% make sure gain (and phase) does not contain any NA or NaN values (data out of frequency range of calibration file will be dealt with later):
-    	if any( f < subcal.transfer.f(1) )
-    	    gain( f < subcal.transfer.f(1) ) = subcal.transfer.gain(1);
-    	    if exist ('phase','var')
-    	    	phase( f < subcal.transfer.f(1) ) = subcal.transfer.phase(1);
-    	    end
-    	end
-    	if any( f > subcal.transfer.f(end) )
-    	    gain( f > subcal.transfer.f(end) ) = subcal.transfer.gain(end);
-    	    if exist ('phase','var')
-    	    	phase( f > subcal.transfer.f(end) ) = subcal.transfer.phase(end);
-    	    end
-    	end
-		
-    	% calculate minimum phase of device if necessary:    	
-    	if ~exist ('phase','var')
-	    	i = sqrt(-1); % make sure we don't have something else assigned to 'i'
-    		%%% phase = -mataa_hilbert(gain/20); % phase in radians THIS SEEMS WRONG DUE TO MIXUP BETWEEN LOG-10 (from dB scale) vs. LOG-NAT (as needed for Hilbert transform)
-    		phase = mataa_minimum_phase (gain)/180*pi; % phase in radians
-    	end
-    	
-    	% complex fourier spectrum of sensor transfer function:
-    	pp = 10.^(gain/20) .* exp(i*phase); 
-    	    	
-    	% make up second half of fourier spectrum:
-    	% first entry: DC component ( set this to NaN )
-    	% first half = pp
-    	% middle point belongs to both halves
-    	% second half = conj(fliplr(pp)), because the impulse response of the sensor is real
-    	
-    	pp = pp(:)';
-    	P = [ NaN pp conj(fliplr(pp(1:end-1))) ];
-    	
-    	H = mataa_realFT(h,t); % get the 'real' half of the fourier spectrum of h
-
-	%%% DON'T DO THIS, IT SCREWS UP THE DATA / SPECTRUM!
-    	%%% % remove data outside of sensor transfer function range:
-    	%%% H(find(f>subcal.transfer.f(end))) = 0; % remove components with f > subcal.transfer.f(end)
-    	%%% H(find(f<subcal.transfer.f(1)))   = 0; % remove components with f < subcal.transfer.f(1)
-    	
-    	% deconvolve H from P
-    	H = H(:)';
-    	H = [ 0 H conj(fliplr(H(1:end-1))) ]; % make up full fourier spectrum of h
-    	
-    	% normalise H by P (deconvolve h from impulse response of sensor):
-		H0 = H;
-
-    	H = H ./ P;
-    	
-    	H(1) = 0; % 'repair' the NaN DC-value, remember: P(1)=NaN )
-		
-	h0 = h;
-    	h = ifft(H);
-    	h = abs(h) .* sign(real(h)); % turn it back to the real-axis (complex part is much smaller than real part, so this works fine)
-    	
-    	h = flipud (h(:));
-    	t = t(:);
-		
-    	if signal_cropped
-    	    h = [ h ; h(end) ];
-    	    t = [ t ; t(end) + t(end)-t(end-1) ];
-    	end
-        if verbose
-	    	disp('...done.');
-	end
-    end % isfield (subcal,'transfer')
-
-end % __calib function
-
-
-
-
-
-
-%%%%%%%%%%%%%%%%%%%%%%%%
-% Main function
-%%%%%%%%%%%%%%%%%%%%%%%%
-
-if ~exist('verbose','var')
+if ~exist ('verbose', 'var')
 	verbose = false;
 end
 
-if isscalar(t)
-    t = [0:1/t:(length(s)-1)/t];
+if isscalar (t)
+	t = [0:1/t:(length(s)-1)/t];
 end
 
-if ischar(cal) % name of calibration file instead of cal struct
+if ischar (cal) % name of calibration file instead of cal struct
 	cal = mataa_load_calibration (cal);
 end
 
-if size(s,2) > 1 % s has more than one data channel
+if size (s,2) > 1 % s has more than one data channel
 	s_cal = [];
 	s_cal_unit = {};
-	if ~iscell(cal) % convert to cell array for the loop below
-		u{1} = cal;
-		cal = u;
-		clear u;
+	same_cal = ~iscell (cal); % use the same cal data for all channels
+	if same_cal
+		cal = {cal};
 	end
-	nCal = length(cal);
+	nCal = length (cal);
 	for k = 1:size(s,2)
 		if verbose
-			disp (sprintf("Calibrating channel %i...",k))
+			disp (sprintf ("Calibrating channel %i...", k))
 		end
-		
+
 		% check if cal data available for k-th channel:
 		if nCal < k
-			warning (sprintf("mataa_calibrate_DUTout: no calibration data available for channel %i. Will use calibration data given for channel %i!",k,nCal));
+			if ~same_cal
+				warning (sprintf ("mataa_signal_calibrate_DUTout: no calibration data available for channel %i. Will use calibration data given for channel %i!", k, nCal));
+			end
 			kk = nCal;
 		else
 			kk = k;
 		end
-		[x,t,u] = mataa_signal_calibrate_DUTout (s(:,k),t,cal{kk},out_amplitude(k));
+		[x,tt,u] = mataa_signal_calibrate_DUTout (s(:,k), t, cal{kk}, verbose);
 		s_cal = [ s_cal x ];
 		s_cal_unit{k} = u;
 	end
-	
+	t = tt;
+
 else
+	if iscell (cal)
+		cal = cal{1};
+	end
 	s_cal = s;
 
-	if ~isfield (cal,'SENSOR')
+	if ~isfield (cal, 'SENSOR')
 		if verbose
-			disp ("No SENSOR calibation data available!")
+			disp ("No SENSOR calibration data available!")
 		end
 		unit_SENSOR_sensitivity = '???';
 	else
-		[s_cal,t] = __calib (s_cal,t,cal.SENSOR,'SENSOR',verbose);
-		unit_SENSOR_sensitivity = cal.SENSOR.sensitivity_unit;
+		[s_cal,t,unit_SENSOR_sensitivity] = __calib (s_cal, t, cal.SENSOR, 'SENSOR', verbose);
 	end
-	
-	if ~isfield (cal,'ADC')
+
+	if ~isfield (cal, 'ADC')
 		if verbose
-			disp ("No ADC calibation data available!")
+			disp ("No ADC calibration data available!")
 		end
 		unit_ADC_sensitivity = '1/V';
 	else
-		[s_cal,t] = __calib (s_cal,t,cal.ADC,'ADC',verbose);
-		unit_ADC_sensitivity = cal.ADC.sensitivity_unit;
+		[s_cal,t,unit_ADC_sensitivity] = __calib (s_cal, t, cal.ADC, 'ADC', verbose);
 	end
 
 	% determine unit of DUT output signal:
 	% DUT-unit = 1 / SENSOR-unit / ADC-unit
-	u_SENS = strsplit (unit_SENSOR_sensitivity,"/");
-	u_ADC = strsplit (unit_ADC_sensitivity,"/");
-	if ~strcmp(u_SENS{1},u_ADC{2})
+	u_SENS = strsplit (unit_SENSOR_sensitivity, "/");
+	u_ADC = strsplit (unit_ADC_sensitivity, "/");
+	if numel (u_SENS) < 2 || ~strcmp (u_SENS{1}, u_ADC{2})
 		warning ('mataa_signal_calibrate_DUTout: units of SENSOR and ADC do not match! Cannot determine unit of DUT output...');
 		s_cal_unit = '???';
 	else
 		s_cal_unit = u_SENS{2};
 	end
-
-	
 end
 
-end % main function
+% helper function for calibration of various units
+function [h,t,su] = __calib (h,t,subcal,type,verbose)
+h = h(:);
+
+if verbose
+	disp (sprintf ("Calibrating for %s '%s':", type, subcal.name))
+end
+if ~isfield (subcal, 'sensitivity') % don't know the sensitivity...
+	switch toupper (type) % guess sensitivity value and unit
+		case {'SENSOR'} % assume "loopback" / wire with sensitivity = 1 V / V (sensor output is the same as input)
+			sv = 1;
+			su = 'V/V';
+		case 'ADC' % assume sensitivity = 1 per V
+			sv = 1;
+			su = '1/V';
+		otherwise
+			error (sprintf ("mataa_signal_calibrate_DUTout: device type '%s' unknown.", type))
+	end
+	if verbose
+		disp (sprintf ("     sensitivity unknown! Assuming sensitivity = %g %s", sv, su))
+	end
+else
+	sv = subcal.sensitivity;
+	su = subcal.sensitivity_unit;
+	if verbose
+		disp (sprintf ("     sensitivity = %g %s.", sv, su))
+	end
+end
+
+% compensate for sensitivity:
+h = h / sv;
+
+% check if units are as expected:
+if strcmp (toupper (type), 'ADC') && ~strcmp (su, '1/V') % ADC sensitivity should be 1/V
+	error (sprintf ("mataa_signal_calibrate_DUTout: ADC sensitivity must be given in 1/V, not '%s'.", su))
+end
+
+% compensate for transfer function (frequency response of SENSOR or ADC/aliasing filter):
+if ~isfield (subcal, 'transfer')
+	if verbose
+		disp ("     transfer function unknown, assuming constant unity gain.")
+	end
+else
+	if verbose
+		disp (sprintf ("     compensating for transfer function (%i data points).", length (subcal.transfer.f)))
+	end
+
+	% positive frequencies of the DFT of h (without f = 0):
+	N = length (h);
+	dt = (t(end)-t(1)) / (N-1);
+	M = floor (N/2);
+	f = (1:M)' / (N*dt);
+
+	% interpolate device frequency response to frequency values f (keep end values outside the range of the cal data):
+	fc = subcal.transfer.f(:);
+	fi = min (max (f, fc(1)), fc(end));
+	gain = interp1 (fc, subcal.transfer.gain(:), fi);
+	if isfield (subcal.transfer, 'phase') % phase given explicitly
+		phase = interp1 (fc, subcal.transfer.phase(:), fi);
+	else % calculate minimum phase of device
+		phase = mataa_minimum_phase (gain)/180*pi; % phase in radians
+	end
+
+	% full complex spectrum of the device transfer function (DC set to 1, the DC component of h is removed below):
+	pp = 10.^(gain/20) .* exp(1i*phase);
+	P = [ 1 ; pp ; conj(flipud(pp(1:ceil(N/2)-1))) ];
+
+	% deconvolve h from the transfer function:
+	H = fft (h) ./ P;
+	H(1) = 0; % remove DC
+	h = real (ifft (H)); % h is real; the imaginary part is numerical noise (and the Nyquist component for even N)
+	t = t(:);
+
+	if verbose
+		disp ('...done.');
+	end
+end

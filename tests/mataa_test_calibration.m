@@ -1,0 +1,158 @@
+function mataa_test_calibration
+
+% function mataa_test_calibration
+%
+% DESCRIPTION:
+% Tests the calibration functions without audio hardware (issue #61): calibration of signals with more than one channel (mataa_signal_calibrate_DUTin, mataa_signal_calibrate_DUTout), compensation of a transfer function without time shift, cal data without a sensitivity value, autoscaling of ADC and DAC data (mataa_cal_autoscale, using test autoscale functions), and that mataa_load_calibration closes the file after a parse error.
+%
+% EXAMPLE:
+% > addpath /path/to/mataa/tests
+% > mataa_test_calibration
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 3 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
+
+script_dir = fileparts (mfilename ('fullpath'));
+if isempty (script_dir)
+	script_dir = pwd;
+end
+addpath (fullfile (fileparts (script_dir), 'mataa_tools'));
+more ('off');
+
+fs = 48000;
+N = 4800;
+s = zeros (N,1); s(100) = 1;
+s2 = zeros (N,1); s2(300) = 0.5;
+
+% --- DUTin, two channels, one cal for both:
+cal = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+[x,t,u] = mataa_signal_calibrate_DUTin ([s s2], fs, cal);
+__check (isequal (size (x), [N 2]), 'DUTin: two channels in, two channels out');
+__check (iscell (u) && numel (u) == 2, 'DUTin: one unit per channel');
+__check (max (abs (x(:,2) - s2*cal.DAC.sensitivity)) < 1e-12, 'DUTin: second channel calibrated');
+
+% --- DUTout, two channels, different cal for each:
+cal2 = cal;
+cal2.ADC.sensitivity = 2 * cal.ADC.sensitivity;
+[y,t,u] = mataa_signal_calibrate_DUTout ([s s2], fs, {cal cal2});
+__check (isequal (size (y), [N 2]), 'DUTout: two channels in, two channels out');
+__check (iscell (u) && numel (u) == 2, 'DUTout: one unit per channel');
+yy = mataa_signal_calibrate_DUTout (s2, fs, cal2);
+__check (max (abs (y(:,2) - yy)) < 1e-12, 'DUTout: second channel uses the second cal');
+
+% --- DUTout with a transfer function: no time shift, correct gain (#52, DUTout part):
+c.ADC.name = 'test ADC'; c.ADC.sensitivity = 1; c.ADC.sensitivity_unit = '1/V';
+c.SENSOR.name = 'test sensor'; c.SENSOR.sensitivity = 1; c.SENSOR.sensitivity_unit = 'V/V';
+c.SENSOR.transfer.f = [10 ; 1000 ; 20000];
+c.SENSOR.transfer.gain = 20*log10 (2) * [1 ; 1 ; 1];
+c.SENSOR.transfer.phase = [0 ; 0 ; 0];
+for n = [N N+1] % even and odd length
+	x = zeros (n,1); x(100) = 1; x(300) = 1;
+	[y,ty] = mataa_signal_calibrate_DUTout (x, fs, c);
+	__check (numel (y) == n && numel (ty) == n, sprintf ('DUTout transfer: length kept (N = %i)', n));
+	[~,k] = sort (y, 'descend');
+	__check (isequal (sort (k(1:2)), [100 ; 300]), sprintf ('DUTout transfer: no time shift (N = %i)', n));
+	__check (abs (y(100) - (0.5 - 1/n)) < 1e-9, sprintf ('DUTout transfer: gain compensated (N = %i)', n));
+end
+
+% --- DUTout with a pure delay in the transfer function (phase in radians): output is advanced by the delay:
+d = 10/fs;
+c.SENSOR.transfer.f = linspace (0, fs/2, 1000)';
+c.SENSOR.transfer.gain = zeros (1000,1);
+c.SENSOR.transfer.phase = -2*pi*c.SENSOR.transfer.f*d;
+x = zeros (N,1); x(110) = 1;
+y = mataa_signal_calibrate_DUTout (x, fs, c);
+[~,k] = max (y);
+__check (k == 100, 'DUTout transfer: delay removed');
+
+% --- DUTout: ADC data without sensitivity value:
+c = struct ();
+c.ADC.name = 'test ADC';
+c.SENSOR.name = 'test sensor'; c.SENSOR.sensitivity = 2; c.SENSOR.sensitivity_unit = 'V/Pa';
+[y,~,u] = mataa_signal_calibrate_DUTout (s, fs, c);
+__check (strcmp (u, 'Pa') && abs (y(100) - 0.5) < 1e-12, 'DUTout: ADC without sensitivity');
+
+% --- mataa_cal_autoscale with test autoscale functions:
+tmp = tempname ();
+mkdir (tmp);
+addpath (tmp);
+unwind_protect
+	__write (fullfile (tmp, 'TEST_AUTOSCALE_ADC.m'), {
+		'function c = TEST_AUTOSCALE_ADC (ch)'
+		'c.ADC.name = [''ADC '' ch]; c.ADC.sensitivity = 3; c.ADC.sensitivity_unit = ''1/V'';'});
+	__write (fullfile (tmp, 'TEST_AUTOSCALE_DAC.m'), {
+		'function c = TEST_AUTOSCALE_DAC (ch)'
+		'c.DAC.name = [''DAC '' ch]; c.DAC.sensitivity = 5; c.DAC.sensitivity_unit = ''V'';'});
+
+	c = struct ();
+	c.DAC.sensitivity_autoscalefunction = 'TEST_AUTOSCALE_DAC(''LEFT'')';
+	a = mataa_cal_autoscale (c);
+	__check (a.DAC.sensitivity == 5 && strcmp (a.DAC.name, 'DAC LEFT'), 'autoscale: DAC only');
+
+	c.ADC.sensitivity_autoscalefunction = 'TEST_AUTOSCALE_ADC ("RIGHT")';
+	c.SENSOR.name = 'keep me';
+	a = mataa_cal_autoscale (c);
+	__check (a.ADC.sensitivity == 3 && a.DAC.sensitivity == 5 && strcmp (a.SENSOR.name, 'keep me'), 'autoscale: ADC and DAC');
+
+	a = mataa_cal_autoscale ({c});
+	__check (iscell (a) && a{1}.ADC.sensitivity == 3, 'autoscale: one-element cell array');
+
+	c = struct ();
+	c.ADC.sensitivity_autoscalefunction = 'TEST_AUTOSCALE_ADC(''LEFT''); error(''code from cal file executed'')';
+	try
+		mataa_cal_autoscale (c);
+		ok = false;
+	catch err
+		ok = strncmp (err.message, 'mataa_cal_autoscale:', 20);
+	end
+	__check (ok, 'autoscale: other code in the cal file is rejected');
+
+	% --- mataa_load_calibration closes the file after a parse error:
+	calname = ['mataa_test_' num2str(getpid ()) '.txt'];
+	calfile = fullfile (mataa_path ('calibration'), calname);
+	__write (calfile, {'NAME = test', 'TYPE = SENSOR', 'SENSITIVITY = 1 V/Pa', '100 0', '1k 0'});
+	n_open = numel (fopen ('all'));
+	try
+		mataa_load_calibration (calname);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'line 5'));
+	end
+	delete (calfile);
+	__check (ok, 'load_calibration: error with line number for bad data');
+	__check (numel (fopen ('all')) == n_open, 'load_calibration: file closed after an error');
+unwind_protect_cleanup
+	rmpath (tmp);
+	confirm_recursive_rmdir (false, 'local');
+	rmdir (tmp, 's');
+end
+
+disp ('mataa_test_calibration: all checks passed.');
+
+function __write (file, lines)
+fid = fopen (file, 'wt');
+fprintf (fid, '%s\n', lines{:});
+fclose (fid);
+
+function __check (cond, msg)
+if ~cond
+	error (sprintf ('mataa_test_calibration: %s.', msg));
+end

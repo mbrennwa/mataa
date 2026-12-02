@@ -156,8 +156,6 @@ end
 
 disp('mataa_test_IR_HD: ok');
 
-end
-
 function [h, t] = __record(fs, tN)
 N = length(tN);
 t = ((-round(fs*(tN(end) + 0.05))):round(fs*0.05))' / fs;
@@ -166,7 +164,6 @@ pulse = __pulse();
 half = floor(length(pulse)/2);
 for k = 1:N
 	h = __add_at(h, t, -tN(k), pulse, half);
-end
 end
 
 function h = __add_at(h, t, t_at, pulse, half)
@@ -177,22 +174,18 @@ if i1 < 1 || i2 > length(h)
 	error('mataa_test_IR_HD: pulse does not fit in the record.');
 end
 h(i1:i2) = h(i1:i2) + pulse;
-end
 
 function pulse = __pulse()
 pulse = __pulse_n(32);
-end
 
 function pulse = __pulse_n(nlen)
 n = (0:nlen-1)';
 pulse = sin(pi * n / (nlen-1));
 pulse = pulse / max(pulse);
-end
 
 function __check(cond, msg)
 if ~cond
 	error(sprintf('mataa_test_IR_HD: %s.', msg));
-end
 end
 
 function __grid(pieces, tN, what)
@@ -201,5 +194,4 @@ for k = 1:length(tN)
 	if abs(got - tN(k)) > 1e-12
 		error(sprintf('mataa_test_IR_HD: harmonic %d left the Farina grid after %s.', k, what));
 	end
-end
 end

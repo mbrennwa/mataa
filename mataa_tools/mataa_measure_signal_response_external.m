@@ -35,20 +35,20 @@ function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2026 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -154,17 +154,13 @@ if length(x_ref) < 1 || ~isfinite(rho)
 	error('mataa_measure_signal_response_external: alignment did not return a reference.');
 end
 
-end
-
-
 function ans = __retry_audio_IO()
-	ans = [];
-	while isempty(ans)
-		ans = upper([input('Repeat the measurement? (Y/N)', 's') 'x'])(1);
-	end
-	if upper(ans) == 'Y'
-		ans = true;
-	else
-		ans = false;
-	end
+ans = [];
+while isempty(ans)
+	ans = upper([input('Repeat the measurement? (Y/N)', 's') 'x'])(1);
+end
+if upper(ans) == 'Y'
+	ans = true;
+else
+	ans = false;
 end

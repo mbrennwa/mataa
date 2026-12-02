@@ -1,7 +1,7 @@
 function [t_start,t_end] = mataa_select_signal_window_time
 
 % function [t_start,t_end] = mataa_select_signal_window_time;
-% 
+%
 % DESCRIPTION:
 % Interactively select start and end times of a signal.
 %
@@ -14,20 +14,20 @@ function [t_start,t_end] = mataa_select_signal_window_time
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa

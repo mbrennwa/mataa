@@ -36,4 +36,3 @@ function angle = mataa_turntable_position(tt)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 angle = tt.command('CT+GETOFFSETANGLE();', 'position');
-end

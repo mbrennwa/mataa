@@ -16,14 +16,14 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % unit: unit of level, passed to mataa_measure_signal_response ('digital', 'V', ...).
 % latency (optional): see mataa_measure_signal_response. Default [].
 % cal_DUT (optional): calibration of the device channel. A file name or a cal struct. Default [].
-% cal_REF (optional): calibration of the reference channel. Empty skips that channel, warns, and returns an empty ref. A single device calibration is not copied onto the reference.
+% cal_REF (optional): calibration of the reference channel. Empty skips that channel, warns, and returns a ref struct without fields. A single device calibration is not copied onto the reference.
 % param (optional): struct of generator and acquisition overrides. For setup 'user' it is required. Fields:
 %   spacing ('octave' or 'phi12r'), tones_per_octave, shaping ('equal', 'eia426b', or an Hz/dB matrix), phases ('iec' or a vector),
 %   N (samples per period; default fs, so the period is 1 s), n_settle (default 1), n_analyse (default 8), f_analyse_high (default min(fs/2, 2*f2)).
 %   'eia426b' is the ARTA import used to match published loudspeaker tests, not the normative EIA-426-B table.
 %
 % OUTPUT:
-% dut, ref: one struct per channel. ref is empty when cal_REF is empty. Fields:
+% dut, ref: one struct per channel. ref is a struct without fields (struct()) when cal_REF is empty. Fields:
 %   f, P_mean, P_coh: frequency (Hz) and one-sided mean-square spectra. The sum of each spectrum equals the mean square of its waveform.
 %   excited: indices into f of the stimulus bins inside the analysis band.
 %   band_f, band_P_mean, band_P_coh: 1/6-octave centres and the unexcited power in each band.
@@ -158,211 +158,199 @@ else
 	ref = struct();
 end
 
-end
-
 function present = __cal_present(cal)
-	present = true;
-	if isempty(cal)
-		present = false;
-	elseif ischar(cal) && isempty(cal)
-		present = false;
-	end
+present = true;
+if isempty(cal)
+	present = false;
+elseif ischar(cal) && isempty(cal)
+	present = false;
 end
 
 function cal = __load_cal(cal)
-	if ischar(cal) && ~isempty(cal)
-		cal = mataa_load_calibration(cal);
-	end
+if ischar(cal) && ~isempty(cal)
+	cal = mataa_load_calibration(cal);
 end
 
 function u = __unit_of(y_unit, k)
-	if iscell(y_unit)
-		u = y_unit{k};
-	else
-		u = y_unit;
-	end
-	if isempty(u)
-		u = '';
-	end
+if iscell(y_unit)
+	u = y_unit{k};
+else
+	u = y_unit;
+end
+if isempty(u)
+	u = '';
 end
 
 function r = __analyse_channel(y, played, period, info, fs, f_high, unit, n_settle, n_analyse, name)
 
-	y = y(:);
-	N = length(period);
-	i0 = __xcorr_onset(y, played);
-	if n_settle > 0
-		i_after = i0 + n_settle * N;
-		if i_after > length(y)
-			error('mataa_measure_multitone: the settling period ends past the recording.');
-		end
-		i_rel = __xcorr_onset(y(i_after:end), repmat(period, n_analyse, 1));
-		i1 = i_after - 1 + i_rel;
-	else
-		i1 = i0;
+y = y(:);
+N = length(period);
+i0 = __xcorr_onset(y, played);
+if n_settle > 0
+	i_after = i0 + n_settle * N;
+	if i_after > length(y)
+		error('mataa_measure_multitone: the settling period ends past the recording.');
 	end
-	i2 = i1 + n_analyse * N - 1;
-	if i1 < 1 || i2 > length(y)
-		error('mataa_measure_multitone: the analysed periods do not lie inside the recording.');
-	end
-	block = y(i1:i2);
-	periods = reshape(block, N, n_analyse);
-
-	lag = zeros(1, n_analyse);
-	rho = zeros(1, n_analyse);
-	lag(1) = 0;
-	rho(1) = 1;
-	for m = 2:n_analyse
-		[lag(m), rho(m)] = __period_lag(periods(:, 1), periods(:, m));
-	end
-	if any(lag ~= 0)
-		warning(sprintf('mataa_measure_multitone: a %s period is shifted relative to the first (lags %s). The samples were left as recorded.', name, mat2str(lag)));
-	end
-
-	P = zeros(floor(N/2) + 1, n_analyse);
-	for m = 1:n_analyse
-		[P(:, m), f] = __ms_spectrum(periods(:, m), fs);
-	end
-	P_mean = mean(P, 2);
-	[P_coh, ~] = __ms_spectrum(mean(periods, 2), fs);
-
-	in_band = f > 0 & f <= f_high;
-	excited = false(size(f));
-	for i = 1:length(info.bin)
-		idx = info.bin(i) + 1;
-		if idx >= 1 && idx <= length(f)
-			excited(idx) = true;
-		end
-	end
-	excited_band = excited & in_band;
-	unexcited_band = in_band & ~excited;
-	if ~any(excited_band)
-		error('mataa_measure_multitone: no stimulus tones lie inside the analysis band.');
-	end
-	D_mtn_mean = sqrt(sum(P_mean(unexcited_band)) / sum(P_mean(excited_band)));
-	D_mtn_coh = sqrt(sum(P_coh(unexcited_band)) / sum(P_coh(excited_band)));
-
-	[band_f, band_P_mean] = __sixth_octave(f, P_mean, unexcited_band, f_high);
-	[~, band_P_coh] = __sixth_octave(f, P_coh, unexcited_band, f_high);
-
-	leakage = __beside_tone_leakage(block, info.bin, n_analyse);
-
-	r = struct();
-	r.f = f;
-	r.P_mean = P_mean;
-	r.P_coh = P_coh;
-	r.excited = find(excited_band);
-	r.band_f = band_f;
-	r.band_P_mean = band_P_mean;
-	r.band_P_coh = band_P_coh;
-	r.D_mtn_mean = D_mtn_mean;
-	r.D_mtn_coh = D_mtn_coh;
-	r.unit = unit;
-	r.rms = sqrt(mean(block .^ 2));
-	r.peak = max(abs(block));
-	r.f_analyse_high = f_high;
-	r.stimulus = info;
-	r.lag = lag;
-	r.rho = rho;
-	r.leakage = leakage;
-
+	i_rel = __xcorr_onset(y(i_after:end), repmat(period, n_analyse, 1));
+	i1 = i_after - 1 + i_rel;
+else
+	i1 = i0;
 end
+i2 = i1 + n_analyse * N - 1;
+if i1 < 1 || i2 > length(y)
+	error('mataa_measure_multitone: the analysed periods do not lie inside the recording.');
+end
+block = y(i1:i2);
+periods = reshape(block, N, n_analyse);
+
+lag = zeros(1, n_analyse);
+rho = zeros(1, n_analyse);
+lag(1) = 0;
+rho(1) = 1;
+for m = 2:n_analyse
+	[lag(m), rho(m)] = __period_lag(periods(:, 1), periods(:, m));
+end
+if any(lag ~= 0)
+	warning(sprintf('mataa_measure_multitone: a %s period is shifted relative to the first (lags %s). The samples were left as recorded.', name, mat2str(lag)));
+end
+
+P = zeros(floor(N/2) + 1, n_analyse);
+for m = 1:n_analyse
+	[P(:, m), f] = __ms_spectrum(periods(:, m), fs);
+end
+P_mean = mean(P, 2);
+[P_coh, ~] = __ms_spectrum(mean(periods, 2), fs);
+
+in_band = f > 0 & f <= f_high;
+excited = false(size(f));
+for i = 1:length(info.bin)
+	idx = info.bin(i) + 1;
+	if idx >= 1 && idx <= length(f)
+		excited(idx) = true;
+	end
+end
+excited_band = excited & in_band;
+unexcited_band = in_band & ~excited;
+if ~any(excited_band)
+	error('mataa_measure_multitone: no stimulus tones lie inside the analysis band.');
+end
+D_mtn_mean = sqrt(sum(P_mean(unexcited_band)) / sum(P_mean(excited_band)));
+D_mtn_coh = sqrt(sum(P_coh(unexcited_band)) / sum(P_coh(excited_band)));
+
+[band_f, band_P_mean] = __sixth_octave(f, P_mean, unexcited_band, f_high);
+[~, band_P_coh] = __sixth_octave(f, P_coh, unexcited_band, f_high);
+
+leakage = __beside_tone_leakage(block, info.bin, n_analyse);
+
+r = struct();
+r.f = f;
+r.P_mean = P_mean;
+r.P_coh = P_coh;
+r.excited = find(excited_band);
+r.band_f = band_f;
+r.band_P_mean = band_P_mean;
+r.band_P_coh = band_P_coh;
+r.D_mtn_mean = D_mtn_mean;
+r.D_mtn_coh = D_mtn_coh;
+r.unit = unit;
+r.rms = sqrt(mean(block .^ 2));
+r.peak = max(abs(block));
+r.f_analyse_high = f_high;
+r.stimulus = info;
+r.lag = lag;
+r.rho = rho;
+r.leakage = leakage;
 
 function i0 = __xcorr_onset(y, x)
-	if exist('xcorr', 'file') ~= 2
-		pkg load signal;
-	end
-	if exist('xcorr', 'file') ~= 2
-		error('mataa_measure_multitone: xcorr is not available. Install the Octave signal package.');
-	end
-	[c, lags] = xcorr(y(:), x(:));
-	[~, k] = max(abs(c));
-	i0 = lags(k) + 1;
+if exist('xcorr', 'file') ~= 2
+	pkg load signal;
 end
+if exist('xcorr', 'file') ~= 2
+	error('mataa_measure_multitone: xcorr is not available. Install the Octave signal package.');
+end
+[c, lags] = xcorr(y(:), x(:));
+[~, k] = max(abs(c));
+i0 = lags(k) + 1;
 
 function [lag, rho] = __period_lag(a, b)
-	[c, lags] = xcorr(b(:), a(:));
-	[~, k] = max(abs(c));
-	lag = lags(k);
-	if lag >= 0
-		bb = b(1+lag:end);
-		aa = a(1:length(bb));
-	else
-		aa = a(1-lag:end);
-		bb = b(1:length(aa));
-	end
-	na = norm(aa);
-	nb = norm(bb);
-	if na == 0 || nb == 0
-		rho = 0;
-	else
-		rho = abs(dot(aa, bb)) / (na * nb);
-	end
+[c, lags] = xcorr(b(:), a(:));
+[~, k] = max(abs(c));
+lag = lags(k);
+if lag >= 0
+	bb = b(1+lag:end);
+	aa = a(1:length(bb));
+else
+	aa = a(1-lag:end);
+	bb = b(1:length(aa));
+end
+na = norm(aa);
+nb = norm(bb);
+if na == 0 || nb == 0
+	rho = 0;
+else
+	rho = abs(dot(aa, bb)) / (na * nb);
 end
 
 function [P, f] = __ms_spectrum(y, fs)
-	y = y(:);
-	N = length(y);
-	S = fft(y);
-	npos = floor(N/2) + 1;
-	P = zeros(npos, 1);
-	P(1) = abs(S(1))^2 / N^2;
-	if npos > 2
-		P(2:npos-1) = 2 * abs(S(2:npos-1)).^2 / N^2;
-	end
-	if mod(N, 2) == 0
-		P(npos) = abs(S(npos))^2 / N^2;
-	elseif npos > 1
-		P(npos) = 2 * abs(S(npos))^2 / N^2;
-	end
-	f = (0:npos-1)' * (fs / N);
+y = y(:);
+N = length(y);
+S = fft(y);
+npos = floor(N/2) + 1;
+P = zeros(npos, 1);
+P(1) = abs(S(1))^2 / N^2;
+if npos > 2
+	P(2:npos-1) = 2 * abs(S(2:npos-1)).^2 / N^2;
 end
+if mod(N, 2) == 0
+	P(npos) = abs(S(npos))^2 / N^2;
+elseif npos > 1
+	P(npos) = 2 * abs(S(npos))^2 / N^2;
+end
+f = (0:npos-1)' * (fs / N);
 
 function [band_f, band_P] = __sixth_octave(f, P, unexcited, f_high)
-	f_lo = min(f(f > 0));
-	if isempty(f_lo)
-		band_f = [];
-		band_P = [];
-		return
-	end
-	kmin = floor(6 * log2(f_lo / 1000)) - 1;
-	kmax = ceil(6 * log2(f_high / 1000)) + 1;
+f_lo = min(f(f > 0));
+if isempty(f_lo)
 	band_f = [];
 	band_P = [];
-	for k = kmin:kmax
-		fc = 1000 * 2^(k / 6);
-		lo = fc * 2^(-1/12);
-		hi = fc * 2^(1/12);
-		sel = unexcited & f >= lo & f < hi & f <= f_high;
-		if any(f >= lo & f < hi & f > 0 & f <= f_high)
-			band_f(end+1, 1) = fc; %#ok<AGROW>
-			band_P(end+1, 1) = sum(P(sel)); %#ok<AGROW>
-		end
+	return
+end
+kmin = floor(6 * log2(f_lo / 1000)) - 1;
+kmax = ceil(6 * log2(f_high / 1000)) + 1;
+band_f = [];
+band_P = [];
+for k = kmin:kmax
+	fc = 1000 * 2^(k / 6);
+	lo = fc * 2^(-1/12);
+	hi = fc * 2^(1/12);
+	sel = unexcited & f >= lo & f < hi & f <= f_high;
+	if any(f >= lo & f < hi & f > 0 & f <= f_high)
+		band_f(end+1, 1) = fc; %#ok<AGROW>
+		band_P(end+1, 1) = sum(P(sel)); %#ok<AGROW>
 	end
 end
 
 function leakage = __beside_tone_leakage(block, bins, n_analyse)
-	S = fft(block);
-	M = length(block);
-	tone = 0;
-	side = 0;
-	for i = 1:length(bins)
-		b = n_analyse * bins(i);
-		idx = b + 1;
-		if idx < 1 || idx > M
-			continue
-		end
-		tone = tone + abs(S(idx))^2;
-		if idx > 1
-			side = side + abs(S(idx-1))^2;
-		end
-		if idx < M
-			side = side + abs(S(idx+1))^2;
-		end
+S = fft(block);
+M = length(block);
+tone = 0;
+side = 0;
+for i = 1:length(bins)
+	b = n_analyse * bins(i);
+	idx = b + 1;
+	if idx < 1 || idx > M
+		continue
 	end
-	if tone == 0
-		leakage = NaN;
-	else
-		leakage = side / tone;
+	tone = tone + abs(S(idx))^2;
+	if idx > 1
+		side = side + abs(S(idx-1))^2;
 	end
+	if idx < M
+		side = side + abs(S(idx+1))^2;
+	end
+end
+if tone == 0
+	leakage = NaN;
+else
+	leakage = side / tone;
 end

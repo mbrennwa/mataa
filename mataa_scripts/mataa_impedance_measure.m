@@ -3,21 +3,21 @@
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% 
+%
 % Copyright (C) 2018 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -36,24 +36,24 @@ disp (sprintf('Sampling rate fs = %g Hz',fs))
 
 % sine sweep:
 if ~exist('fL','var')
-	fL = input ('Sine sweep start frequency (Hz): ')
+	fL = input ('Sine sweep start frequency (Hz): ');
 end
 disp (sprintf('Sine sweep start frequency fL = %g Hz',fL))
 
 if ~exist('fH','var')
-	fH = input ('Sine sweep end frequency (Hz): ')
+	fH = input ('Sine sweep end frequency (Hz): ');
 end
 fH = min([fs/2,fH]);
 disp (sprintf('Sine sweep end frequency fH = %g Hz',fH))
 
 if ~exist('U0rms','var')
-	U0rms = input ('Sine sweep amplitude (V-RMS): ')
+	U0rms = input ('Sine sweep amplitude (V-RMS): ');
 end
 disp (sprintf('Sine sweep amplitude U0rms = %g V-RMS',U0rms))
 
 % reference resistor:
 if ~exist('R0','var')
-	R0 = input ('Enter reference resistor value (Ohm): ')
+	R0 = input ('Enter reference resistor value (Ohm): ');
 end
 disp (sprintf('Reference resistor R0 = %g Ohm',R0))
 
@@ -61,11 +61,9 @@ disp (sprintf('Reference resistor R0 = %g Ohm',R0))
 if ~exist('res','var')
 	res = input ('Impedance curve smoothing (octave-fraction, leave empty for no smoothing): ');
 end
-if res <= 0
-	res = [];
-end
-if isempty(res)
+if isempty(res) || res <= 0
 	disp ('No smoothing')
+	res = 0; % mataa_measure_impedance: resolution = 0 turns smoothing off
 else
 	disp (sprintf('Impedance curve smoothing 1/res = 1/%i octave',res))
 	res = 1/res;
@@ -75,7 +73,7 @@ end
 if ~exist('col','var')
 	col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
 end
-if isempty ('col')
+if isempty (col)
 	col = 'r';
 end
 col = tolower(col);
@@ -83,11 +81,11 @@ disp (sprintf('Plot color col = %s',col))
 style = sprintf('%s-',col);
 
 % calibration file:
-calfile = 'MB_ELECTRONIC_CHAIN.txt';
+calfile = 'MB_ELECTRONIC_CHAIN_SEout.txt'; % RTX6001, single-ended output (autoscaling)
 disp (sprintf('Calibration file = %s',calfile))
 
 % Ready? Input ok?
-input ('Ready to start? Press ENTER...')
+input ('Ready to start? Press ENTER...');
 
 % impedance measurement:
 [Zmag,Zphase,f] = mataa_measure_impedance (fL,fH,R0,fs,res,calfile,U0rms*sqrt(2),'V');
@@ -105,9 +103,10 @@ if isempty(x)
 	x = 'N';
 end
 if upper(x) == 'Y'
-	fn = uiputfile('*.mat','Choose file to save raw data...');
+	[fn,fp] = uiputfile('*.mat','Choose file to save raw data...');
 	if ischar(fn)
-		info = input ('Enter data description: ','s')
+		fn = fullfile (fp,fn);
+		info = input ('Enter data description: ','s');
 		save ('-V7',fn,'f','Zmag','Zphase','fL','fH','R0','fs','res','calfile','U0rms','info');
 		disp (sprintf('Saved impedance data to file %s.',fn));
 	else

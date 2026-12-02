@@ -12,23 +12,23 @@ function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2)
 %
 % OUTPUT:
 % mag, phase, f: magnitude (dB), phase (deg, unwrapped) and frequency (Hz) of the combined frequency response. The data with f > f2 are identical to (mh,ph,fh), those with f < f1 correspond to (ml,pl,fl) with the magnitude and phase offsets removed. The data in the range [f1,f2] corresponds to the combination of the data of both data sets.
-%  
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2009 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -38,22 +38,22 @@ ph = unwrap (ph/180*pi)/pi*180; % make sure ph and pl are unwrapped
 pl = unwrap (pl/180*pi)/pi*180;
 
 if min(fh) > max(fl)
-    error ("mataa_FR_extend_LF: the frequency ranges of the two data sets do not overlap.")
+	error ("mataa_FR_extend_LF: the frequency ranges of the two data sets do not overlap.")
 end
 
 if f2 <= f1
-    warning ("mataa_FR_extend_LF: f1 should be lower than f2. Exchanging the two values...");
-    x = f1; f1 = f2; f2 = x; clear x;
+	warning ("mataa_FR_extend_LF: f1 should be lower than f2. Exchanging the two values...");
+	x = f1; f1 = f2; f2 = x; clear x;
 end
 
 if f1 < min(fh)
-    warning ("mataa_FR_extend_LF: f1 is lower than the lowest frequency of the high-frequency data set. Adjusting f1 accordingly.")
-    f1 = min(fh);
+	warning ("mataa_FR_extend_LF: f1 is lower than the lowest frequency of the high-frequency data set. Adjusting f1 accordingly.")
+	f1 = min(fh);
 end
 
 if f2 > max(fl)
-    warning ("mataa_FR_extend_LF: f2 is higher than the highest frequency of the low-frequency data set. Adjusting f2 accordingly.")
-    f2 = max(fl);
+	warning ("mataa_FR_extend_LF: f2 is higher than the highest frequency of the low-frequency data set. Adjusting f2 accordingly.")
+	f2 = max(fl);
 end
 
 % determine and subtract offset in (ml,pl) relative to (mh,ph) in [f1,f2]:

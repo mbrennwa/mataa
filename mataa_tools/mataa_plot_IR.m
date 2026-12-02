@@ -13,34 +13,34 @@ function mataa_plot_IR (h,t,annote)
 % EXAMPLE:
 % > [h,t] = mataa_IR_demo;
 % > mataa_plot_IR(h,t,'demo impulse response');
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('annote','var')
-    annote = '';
+	annote = '';
 end
 
 if length (annote) > 0
-    annote = sprintf (' (%s)',annote);
+	annote = sprintf (' (%s)',annote);
 end
 
 annote = sprintf ('MATAA: Impulse response%s',annote);

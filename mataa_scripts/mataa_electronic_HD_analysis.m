@@ -4,21 +4,21 @@
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% 
+%
 % Copyright (C) 2020 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -149,7 +149,7 @@ end
 
 % frequency bandwidth of analysis:
 if ~exist('fLow','var')
-	fLow = max([0, input('Low-frequency limit of HD analysis (Hz, default = 0): ')]);
+	fLow = input('Low-frequency limit of HD analysis (Hz, default = 0): ');
 end
 if isempty(fLow)
 	fLow = 0;
@@ -158,7 +158,7 @@ if fLow < 0
 	fLow = 0;
 end
 if ~exist('fHigh','var')
-	fHigh = input(sprintf('High-frequency limit of HD analysis (Hz, default = %g): ',fmin));
+	fHigh = input(sprintf('High-frequency limit of HD analysis (Hz, default = fs/2 = %g): ',fs/2));
 end
 if isempty(fHigh)
 	fHigh = fs/2;
@@ -177,9 +177,9 @@ end
 
 % number of averages:
 if ~exist('N_avg','var')
-	N_avg = max([1, input('Number of averages per measurement step (default = 1): ')]);
+	N_avg = input('Number of averages per measurement step (default = 1): ');
 end
-if isempty(N_avg)
+if isempty(N_avg) || N_avg < 1
 	N_avg = 1;
 end
 
@@ -204,7 +204,7 @@ end
 
 % frequency limits on plots:
 if ~exist('f_axis_Low','var')
-	f_axis_Low = max([0, input('Low-frequency limit in plots (Hz, default = 0): ')]);
+	f_axis_Low = input('Low-frequency limit in plots (Hz, default = 0, negative = use the low-frequency limit of the HD analysis): ');
 end
 if isempty(f_axis_Low)
 	f_axis_Low = 0;
@@ -213,9 +213,9 @@ if f_axis_Low < 0
 	f_axis_Low = fLow;
 end
 if ~exist('f_axis_High','var')
-	f_axis_High = max([0, input('High-frequency limit in plots (Hz, default = 20000): ')]);
+	f_axis_High = input('High-frequency limit in plots (Hz, default = 20000, negative = use the high-frequency limit of the HD analysis): ');
 end
-if f_axis_High == 0
+if isempty(f_axis_High) || f_axis_High == 0
 	f_axis_High = 20000;
 end
 if f_axis_High < 0
@@ -258,12 +258,12 @@ end
 
 % set audio I/O things:
 latency = 0.1 * max([1 fs/44100]); % latency for audio I/O
-unit    = 'V';
+unit_in = 'V'; % unit of the DUT input signal (the measurement functions return the unit of the DUT output in 'unit')
 window  = 'hann';
 
 % adjust f0 values to match FFT bins
 t = [0:round(T*fs)-1]/fs;
-for i = 1:length(f0)	
+for i = 1:length(f0)
 	ff = mataa_t_to_f(t(:));
 	[v,k] = min(abs(ff-f0(i)));
 	if v > 1E-10
@@ -285,7 +285,7 @@ disp(sprintf('- Number of averages per measurement: %i', N_avg))
 disp(sprintf('- DUT label: %s',DUT_label))
 disp(sprintf('- DUT voltage gain (approx. initial value) gain = %g (%g dB)',gain_ini,20*log10(gain_ini)))
 if do_save_data
-	disp (sprintf('- Saving measurement data in %s.',pwd))	
+	disp (sprintf('- Saving measurement data in %s.',pwd))
 	filename = sprintf("%s_SETTINGS.mat",DUT_label);
 	save ("-V7",filename,"DUT_label", "N_OUTLEVELS", "N_avg", "N_f0", "N_h", "OUTrms_end", "OUTrms_start", "P_or_V", "R_load", "T", "V_out_RMS", "calfile", "do_save_data", "do_save_plots", "f0", "ff", "fmin", "fs", "gain_ini", "latency", "t", "tgt", "tgt_unit", "window");
 else
@@ -307,14 +307,14 @@ if ~exist('fig_spectrum','var')
 	fig_spectrum = figure(); clf;
 end
 figure(fig_spectrum)
-			
+
 % determine DUT voltage gain:
 disp('')
 fg = f0(round(length(f0)/2));
 disp(sprintf('Measuring DUT voltage gain at %g Hz...',fg))
 Vx_RMS = median(V_out_RMS); % target DUT output voltage to determine the gain
 Vx_out_pk = Vx_RMS*sqrt(2) / gain_ini; % DUT input voltage
-[L,f,fi,L0,unit] = mataa_measure_sine_distortion (fg,T,fs,latency,cal,Vx_out_pk,unit,window);
+[L,f,fi,L0,unit] = mataa_measure_sine_distortion (fg,T,fs,latency,cal,Vx_out_pk,unit_in,window);
 gain = L0 / Vx_out_pk;
 disp(sprintf('DUT voltage gain = %g (%g dB)', gain, 20*log10(gain)))
 
@@ -323,15 +323,15 @@ THD = repmat(NA,length(V_out_RMS),length(f0));
 for i = 1:length(V_out_RMS)
 	u = [];
 	for j = 1:length(f0)
-		
+
 		DAC_out_VRMS = V_out_RMS(i) / gain;
-		
+
 		disp('')
 		disp (sprintf('Testing: DAC output = %g Hz at %g VRMS...', f0(j), DAC_out_VRMS))
-		
+
 		try
-			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit,window,fLow,fHigh,N_avg );
-						
+			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit_in,window,fLow,fHigh,N_avg );
+
 			if do_save_data
 				filename = sprintf("%s_%gVRMS_%gHz_DATA.mat",DUT_label,V_out_RMS(i),f0(j));
 				f_fundamental = f0(j);
@@ -340,7 +340,7 @@ for i = 1:length(V_out_RMS)
 
 			% store THD result:
 			THD(i,j) = thd;
-			
+
 			% plot spectrum:
 			y = L(:,1) / sqrt(2); % RMS voltage values
 			semilogy (f, y, 'r', 'linewidth', lw );
@@ -362,7 +362,7 @@ for i = 1:length(V_out_RMS)
 		catch
 			disp('mataa_electronic_HD_analysis: measurement failed.')
 		end
-	end	
+	end
 end
 
 % plot THD vs F0 and VOLT:

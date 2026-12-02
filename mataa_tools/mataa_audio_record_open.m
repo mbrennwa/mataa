@@ -22,20 +22,20 @@ function mataa_audio_record_open (fs, channels)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2026 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -92,9 +92,6 @@ if playrec('getRecMaxChannel') < max(channels)
 	error(sprintf('mataa_audio_record_open: capture device does not provide channel %d.', max(channels)));
 end
 
-end
-
-
 function ready = __capture_already_open (fs, channels);
 
 ready = false;
@@ -118,9 +115,6 @@ if isempty(play_id) || play_id ~= -1
 	return
 end
 ready = true;
-
-end
-
 
 function input_id = __playrec_input_id (input_device);
 
@@ -163,5 +157,3 @@ elseif length(match) > 1
 	warning(sprintf('mataa_audio_record_open: several Playrec capture devices match <%s>. Using the first.', input_device_label));
 end
 input_id = devices(match(1)).deviceID;
-
-end

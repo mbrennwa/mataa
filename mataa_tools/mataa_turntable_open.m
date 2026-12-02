@@ -46,28 +46,27 @@ function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if isstring(port) && isscalar(port)
-    port = char(port);
+	port = char(port);
 end
 validateattributes(port, {'char'}, {'row','nonempty'});
 if nargin < 2 || isempty(timeout)
-    timeout = 60;
+	timeout = 60;
 end
 if nargin < 3 || isempty(settlingTime)
-    settlingTime = 0;
+	settlingTime = 0;
 end
 if nargin < 4 || isempty(speedLevel)
-    speedLevel = 40;
+	speedLevel = 40;
 end
 validateattributes(speedLevel, {'numeric'}, {'real','scalar','integer','>=',0,'<=',127});
 validateattributes(timeout, {'numeric'}, {'real','scalar','finite','positive'});
 validateattributes(settlingTime, {'numeric'}, {'real','scalar','finite','nonnegative'});
 
 try
-    pkg('load', 'instrument-control');
+	pkg('load', 'instrument-control');
 catch err
-    error('MATAA:TurntableDependency', ...
-        'ComXim support requires Octave instrument-control: %s', err.message);
+	error('MATAA:TurntableDependency', ...
+		'ComXim support requires Octave instrument-control: %s', err.message);
 end
 
 tt = mataa_comxim_turntable(port, double(timeout), double(settlingTime), double(speedLevel));
-end

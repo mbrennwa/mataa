@@ -33,4 +33,3 @@ function mataa_turntable_zero(tt)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 tt.command('CT+SETZERO();');
-end

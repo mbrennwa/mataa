@@ -8,27 +8,27 @@ function [c,T] = mataa_signal_autocorr (s,t)
 % INPUT:
 % s: vector containing the samples values of the signal.
 % t: time values of the signal samples (vector, in seconds, with evenly spaced values) or sample rate (scalar, in Hz).
-% 
+%
 % OUTPUT:
 % c: vector containing the autocorrelation of s.
 % T: time lag (vector).
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa

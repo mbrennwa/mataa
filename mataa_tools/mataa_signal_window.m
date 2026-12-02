@@ -27,10 +27,10 @@ function s = mataa_signal_window (s0,window,par,len)
 % window: name of the window type to be used (string, see above).
 % par: parameter(s) to further specify the window function. Depending on the window type, par may not be required (and will be ignored in these cases).
 % len: fractional length of full-amplitude range inserted between rise / fall of window slopes (optional, default: len = 0)
-% 
+%
 % OUTPUT:
 % s: vector containing the sample value of the windowed signal.
-% 
+%
 % EXAMPLES:
 %
 % > s = mataa_signal_window(s,'hamming'); % replaces s by a hamming-windowed version of itself
@@ -44,20 +44,20 @@ function s = mataa_signal_window (s0,window,par,len)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -69,11 +69,11 @@ n = [0:N-1];
 window = lower(window);
 ishalf = false;
 if length(window) > 5
-    if strcmp(window(end-4:end),'_half')
-    	window = window(1:end-5);
-    	n = n/2 + (N-1)/2;
-    	ishalf = true;
-    end
+	if strcmp(window(end-4:end),'_half')
+		window = window(1:end-5);
+		n = n/2 + (N-1)/2;
+		ishalf = true;
+	end
 end
 
 if ~exist ('len','var')
@@ -87,27 +87,27 @@ if len > 0 % fade-in and fade-out with unchanged part in between
 		if NF > 0
 			u = mataa_signal_window (s0([1:NF N-NF+1:N]),window,par,0); % apply window at fade-in and fade-out ranges of s0
 			s = [	u(1:NF) ; ... 			% fade-in part
-					s0(NF+1:N-NF) ; ... 	% middle part (no change)
-					u(NF+1:length(u)) ...	% fade-out part
+				s0(NF+1:N-NF) ; ... 	% middle part (no change)
+				u(NF+1:length(u)) ...	% fade-out part
 				];
-		end % if NF > 0	
+		end % if NF > 0
 	else % half window -- no fade-in
 		NF = round (N*(1-len)); % number of samples in fade-in range
 		if NF > 0
 			u = mataa_signal_window (s0(N-NF+1:N),sprintf('%s_half',window),par,0); % apply window at fade-out range of s0
 			s = [ s0(1:N-NF) ; u ]; % combine unchanged part before fade-out with fade-out part at end
-		end % if NF > 0	
+		end % if NF > 0
 	end % ishalf?
 
 else % full window
-		
+
 	w = [];
-	
+
 	switch window
 		case {'rect', 'rectangular', 'nowindow', 'none'}
 			% leave the cropped signal as it is
 			s = s0;
-		case {'gauss'}        
+		case {'gauss'}
 			w = exp( -0.5 * ( (n-(N-1)/2) ./ (par*(N-1)/2) ).^2 );
 		case {'sin','cos','sine','cosine'}
 			w = sin(pi*n/(N-1));
@@ -149,13 +149,13 @@ else % full window
 		otherwise
 			error('Unknown window function!');
 	end
-	
-	
+
+
 	if isempty(w)
 		s = s0; % rectangular window, 'no window'
 	else
 		w = reshape(w,size(s0));
 		s = s0 .* w;
 	end
-	
+
 end

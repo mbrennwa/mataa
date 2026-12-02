@@ -23,45 +23,45 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % > [t_start,t_rise] = mataa_guess_IR_start(h,t,20)
 %
 % This gives t_start = 0.288 ms and t_rise = 0.0694 ms. In this example might therefore safely discard all data with t < t_start. In real-world use (with noise and Murphy's law against us), however, it might be worthwhile to add some safety margin, e.g. using t_rise: discard all data with t < t_start - t_rise.
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if ~exist('verbose','var')
-    verbose=1;
+	verbose=1;
 end
 
 if ~exist('fc','var')
-    fc=[];
+	fc=[];
 end
 
 if isscalar(t) % t is the sampling frequency
 	fs = t;
-    t = [0 : 1/t : (length(h)-1)/t];
+	t = [0 : 1/t : (length(h)-1)/t];
 else
 	fs = 1 / mean (diff(t));
 end
 
 if ~isempty (fc) % apply high-pass filter to remove low-frequency noise
-	fn = fs/2; % Nyquist frequency	
+	fn = fs/2; % Nyquist frequency
 	[b,a] = butter (4,fc/fn,'high'); % 4th order high-pass Butterworth filter
 	h = filter(b,a,h);
 end
@@ -69,13 +69,13 @@ end
 badShape = 'mataa_guess_IR_start: the signal does not look like a well-shaped impulse response.';
 
 if (max(abs(h))-mean(h))/std(h) < 7
-    if verbose
-    	beep
-    	disp('The signal has a low crest factor and does not look like a typical impulse response (is it masked by noise?). If you continue, you should not rely on the result...');
-    	input('If you want to continue, press ENTER. To abort, press CTRL-C.');
-    else
-        error(badShape)
-    end
+	if verbose
+		beep
+		disp('The signal has a low crest factor and does not look like a typical impulse response (is it masked by noise?). If you continue, you should not rely on the result...');
+		input('If you want to continue, press ENTER. To abort, press CTRL-C.');
+	else
+		error(badShape)
+	end
 end
 
 % amplitude envelope of h:

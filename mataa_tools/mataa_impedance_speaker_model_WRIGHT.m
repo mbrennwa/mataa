@@ -14,7 +14,7 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 % f0: resonance frequency of the speaker (Hz)
 % Qe: electrical quality factor of the speaker (at resonance)
 % Qm: mechanical quality factor of the speaker (at resonance)
-% Kr,Xr,Ki,Xi (optional): see above
+% Kr,Xr,Ki,Xi (optional): see above. If not given, the empirical term (c) is left out (Kr = Ki = 0).
 %
 % OUTPUT:
 % mag: magnitude of impedance (Ohm)
@@ -32,27 +32,31 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if nargin < 9 % no empirical high-frequency term
+	Kr = 0; Xr = 1; Ki = 0; Xi = 1;
+end
+
 if any ([Rdc,f0,Qe,Qm] == 0)
-    error ('mataa_impedance_speaker_model_WRIGHT: Rdc, f0, Qe and Qm must not be zero!')
+	error ('mataa_impedance_speaker_model_WRIGHT: Rdc, f0, Qe and Qm must not be zero!')
 end
 
 w0 = 2*pi*f0;

@@ -4,7 +4,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 %
 % DESCRIPTION:
 % Measure harmonic distortion and total harmonic distortion plus noise (THD+N). If necessary, the fundamental frequency (f0) is adjusted to match the centre of the closest FFT bin to avoid smearing of the spectrum.
-% 
+%
 % INPUT:
 % f0: fundamental frequency (Hz).
 % T: length of sine signal in seconds.
@@ -16,7 +16,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
-% 	window.len  = 'len' input argument of mataa_signal_window(...) 
+% 	window.len  = 'len' input argument of mataa_signal_window(...)
 % fLow,fHigh (optional): frequency bandwidth of analysis (default: fLow = [], fHigh = []):
 %	- If fLow is not empty, only spectral data at frequencies larger or equal to fLow are used for the analysis.
 %	- If fHIgh is not empty, only spectral data at frequencies lower or equal to fHigh are used for the analysis.
@@ -49,29 +49,29 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % > xlim([0,fHD(end)])
 % > ylabel ('Phase (deg.)')
 % > xlabel ('Frequency (Hz)');
-% 
+%
 % (like the first example, but with calibrated 0.3 V test signal amplitude, Hann window, bandwidth-limit 100 to 10500 Hz, 5 averages):
 % > [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'GENERIC_CHAIN_DIRECT.txt',0.3,'V','hann',100,10500,5 );
 % > semilogy ( fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' )
 % > ylabel (sprintf('Amplitude (%s-RMS)',unit))
 % > xlabel ('Frequency (Hz)');
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2018 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -88,7 +88,7 @@ if ~exist('latency','var')
 	latency = []; % use default value (best guess)
 end
 if ~exist('cal','var')
-    cal=[];
+	cal=[];
 end
 if ~exist('amplitude','var')
 	amplitude = 1; % use default value
@@ -149,8 +149,8 @@ while i <= N_h
 	if i*f0 <= max(f)
 		fHD(i) = i*f0;
 		[u,j] = min(abs(f-fHD(i)));
-		HD(:,i) = L(j,:);	
-		i = i+1;	
+		HD(:,i) = L(j,:);
+		i = i+1;
 	else
 		i = N_h + 1;
 	end

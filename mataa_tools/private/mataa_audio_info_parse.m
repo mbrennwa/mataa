@@ -82,5 +82,3 @@ else % half-duplex operation
 	audioInfo.input.sampleRates = input_sampleRates_halfDuplex;
 	audioInfo.output.sampleRates = output_sampleRates_halfDuplex;
 end
-
-end

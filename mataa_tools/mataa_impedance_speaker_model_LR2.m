@@ -32,43 +32,43 @@ function [mag,phase] = mataa_impedance_speaker_model_LR2 (f,Rdc,f0,Qe,Qm,L1,L2,R
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if nargin < 8;
-    R2 = Inf;
+	R2 = Inf;
 end
 
 if nargin < 7;
-    L2 = 0;
+	L2 = 0;
 end
 
 if nargin < 6;
-    L1 = 0;
+	L1 = 0;
 end
 
 if nargin < 5;
-    error ('mataa_impedance_speaker_model_LR2: not enough input arguments!')
+	error ('mataa_impedance_speaker_model_LR2: not enough input arguments!')
 end
 
 if any ([Rdc,f0,Qe,Qm,R2] == 0)
-    error ('mataa_impedance_speaker_model_LR2: Rdc, f0, Qe, Qm, and R2 must not be zero!')
+	error ('mataa_impedance_speaker_model_LR2: Rdc, f0, Qe, Qm, and R2 must not be zero!')
 end
 
 w0 = 2*pi*f0;

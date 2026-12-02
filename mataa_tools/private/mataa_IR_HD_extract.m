@@ -117,8 +117,6 @@ for k = N:-1:1
 end
 pieces = [pieces{:}];
 
-end
-
 function [t_start, t_rise, found] = hd_fit_grid(h, t, tN, tL, dt)
 % Slide the rigid grid across h. The score at a fundamental time is the sum
 % of the envelopes at every harmonic, so the spacing stays exactly tN. The
@@ -216,7 +214,6 @@ if lead + t_rise > tL
 end
 t_start = (t_peak - lead) - tN;
 found = true;
-end
 
 function w = hd_window(t_abs, t_unity_begin, t_unity_end)
 n = length(t_abs);
@@ -240,7 +237,6 @@ if ~isempty(i_out)
 end
 w(1) = 0;
 w(end) = 0;
-end
 
 function w = hd_sine_fall(n)
 if n < 2
@@ -250,8 +246,6 @@ end
 w = mataa_signal_window(ones(n, 1), 'sine_half');
 w(1) = 1;
 w(end) = 0;
-end
 
 function w = hd_sine_rise(n)
 w = flipud(hd_sine_fall(n));
-end

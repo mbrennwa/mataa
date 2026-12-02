@@ -92,10 +92,7 @@ __check(rejected, 'NID spacing was accepted');
 
 disp('mataa_test_multitone: ok');
 
-end
-
 function __check(cond, msg)
-	if ~cond
-		error(sprintf('mataa_test_multitone: %s.', msg));
-	end
+if ~cond
+	error(sprintf('mataa_test_multitone: %s.', msg));
 end

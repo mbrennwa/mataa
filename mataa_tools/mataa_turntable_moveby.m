@@ -38,4 +38,3 @@ function mataa_turntable_moveby(tt, angle)
 
 validateattributes(angle, {'numeric'}, {'real','scalar','finite'});
 tt.moveBy(double(angle));
-end

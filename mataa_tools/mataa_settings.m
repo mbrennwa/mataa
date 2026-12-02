@@ -31,97 +31,83 @@ function val = mataa_settings (field,value)
 %
 % ** In principle, you can store anything in the MATAA settings file. For instance, you can store the birthday of your grandmother, so you'll never forget that:
 % > mataa_settings('BirthdayOfMyGrandmother','1st of April 1925');
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-path = mataa_path ('settings');
-path = sprintf('%s.mataa_settings.mat',path);
+file = sprintf ('%s.mataa_settings.mat', mataa_path ('settings'));
 
-reset_to_def = ~exist(path,'file');
-
-if (~reset_to_def && exist('field','var'))
-	reset_to_def = strcmp(field,'reset');
+reset_to_def = ~exist (file, 'file');
+if ~reset_to_def && nargin > 0
+	reset_to_def = strcmp (field, 'reset');
 end
 
 if reset_to_def
 	% create / reset to default settings:
-	mataa_settings.plotColor = 'b';
-	%% DEPRECATED: mataa_settings.microphone = 'unknown_microphone';
-	mataa_settings.plotWindow_IR = 1;
-	mataa_settings.plotWindow_SR = 2;
-	mataa_settings.plotWindow_FR = 3;
-	mataa_settings.plotWindow_CSD = 4;
-	mataa_settings.plotWindow_ETC = 5;
-	mataa_settings.plotWindow_HD = 6;
-	mataa_settings.plotWindow_impedance = 7;
-	mataa_settings.plotWindow_TBES = 8;
-	%% DEPRECATED: mataa_settings.openPlotAfterSave = 1;
-	
-	mataa_settings.channel_DUT = 1;
-	mataa_settings.channel_REF = 2;
+	settings.plotColor = 'b';
+	settings.plotWindow_IR = 1;
+	settings.plotWindow_SR = 2;
+	settings.plotWindow_FR = 3;
+	settings.plotWindow_CSD = 4;
+	settings.plotWindow_ETC = 5;
+	settings.plotWindow_HD = 6;
+	settings.plotWindow_impedance = 7;
+	settings.plotWindow_TBES = 8;
 
-	mataa_settings.audio_IO_method = 'PlayRec';
-	
-	mataa_settings.audio_PlayRec_InputDeviceName  = 'unknown';
-	mataa_settings.audio_PlayRec_OutputDeviceName = 'unknown';
-	
-	mataa_settings.interchannel_delay = 0;
-	
-	mataa_settings.audioinfo_skipcheck = 0; % don't run the TestDevices check and return generic audio info instead (suitable for a typical audio interface, stereo, full duplex). This is useful to skip the query to audio interfaces which do nasty things when TestDevices asks them for their properties (such as the RTX-6001 which goes crazy with relays clicking)
-	
-	cc = [ 'save -mat ' path ' mataa_settings ; ' ];
-	disp(sprintf('Creating / resetting to MATAA default settings (command: %s)...',cc));
-	eval( cc );
-	val = mataa_settings;
-	disp(mataa_settings);
-	disp('...done.');
-end
+	settings.channel_DUT = 1;
+	settings.channel_REF = 2;
 
-% load settings from disk:
-load(path);
+	settings.audio_IO_method = 'PlayRec';
 
-if nargin==0 % return all settings
-	val = mataa_settings;	
-	return
+	settings.audio_PlayRec_InputDeviceName  = 'unknown';
+	settings.audio_PlayRec_OutputDeviceName = 'unknown';
+
+	settings.interchannel_delay = 0;
+
+	settings.audioinfo_skipcheck = 0; % don't run the TestDevices check and return generic audio info instead (suitable for a typical audio interface, stereo, full duplex). This is useful to skip the query to audio interfaces which do nasty things when TestDevices asks them for their properties (such as the RTX-6001 which goes crazy with relays clicking)
+
+	disp (sprintf ('Creating / resetting to MATAA default settings (file: %s)...', file));
+	__save (file, settings);
+	val = settings;
+	disp (settings);
+	disp ('...done.');
 else
-	if nargin == 1 % read and return the value of the specified field
-		if isfield(mataa_settings,field)
-			eval( ['val = mataa_settings.' field ';' ] );
-		else
-			if ~strcmp(field,'reset')
-				warning(sprintf('mataa_settings: Unknown field value in mataa_settings: %s.',field));
-				val = [];
-			end
-		end		
-	elseif nargin == 2 % set the field to the specified value and save the settings file	
-		eval( [ 'mataa_settings.' field ' = value ; ' ] );
-		eval( [ 'save -mat ' path ' mataa_settings ; ' ] );
-		val = value;
-	
-	else
-		warning('Too many input arguments for mataa_settings.');
-	end
-
+	settings = load (file).mataa_settings;
 end
 
-	
-	
+if nargin == 0 % return all settings
+	val = settings;
+elseif nargin == 1 % read and return the value of the specified field
+	if isfield (settings, field)
+		val = settings.(field);
+	elseif ~strcmp (field, 'reset')
+		warning (sprintf ('mataa_settings: Unknown field value in mataa_settings: %s.', field));
+		val = [];
+	end
+else % set the field to the specified value and save the settings file
+	settings.(field) = value;
+	__save (file, settings);
+	val = value;
+end
+
+function __save (file, mataa_settings)
+% the variable in the file is called mataa_settings, as in existing settings files
+save ('-mat', file, 'mataa_settings');

@@ -34,4 +34,3 @@ function mataa_turntable_close(tt)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 tt.close();
-end

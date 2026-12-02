@@ -1,0 +1,87 @@
+function mataa_test_settings
+
+% function mataa_test_settings
+%
+% DESCRIPTION:
+% Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
+%
+% EXAMPLE:
+% > addpath /path/to/mataa/tests
+% > mataa_test_settings
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 3 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
+
+script_dir = fileparts (mfilename ('fullpath'));
+if isempty (script_dir)
+	script_dir = pwd;
+end
+addpath (fullfile (fileparts (script_dir), 'mataa_tools'));
+more ('off');
+
+if strcmp (mataa_computer, 'PCWIN')
+	disp ('mataa_test_settings: skipped on Windows.');
+	return
+end
+
+home0 = getenv ('HOME');
+home = [tempname() ' with space'];
+mkdir (home);
+setenv ('HOME', home);
+unwind_protect
+	file = fullfile (home, '.mataa_settings.mat');
+
+	% the first call creates the settings file with the defaults:
+	evalc ('s = mataa_settings ();');
+	__check (exist (file, 'file') == 2, 'settings file created in a path with a space');
+	__check (strcmp (s.audio_IO_method, 'PlayRec'), 'default audio_IO_method');
+
+	% write and read back a value:
+	mataa_settings ('plotColor', 'r');
+	__check (strcmp (mataa_settings ('plotColor'), 'r'), 'value written and read back');
+	__check (strcmp (load (file).mataa_settings.plotColor, 'r'), 'value saved in the file');
+
+	% unknown field:
+	warning ('off', 'all', 'local');
+	__check (isempty (mataa_settings ('no_such_field')), 'unknown field gives []');
+
+	% reset:
+	evalc ('mataa_settings (''reset'');');
+	__check (strcmp (mataa_settings ('plotColor'), 'b'), 'reset to the defaults');
+
+	% mataa_audio_info with PlayRec must not change audioinfo_skipcheck (#60):
+	mataa_settings ('audio_IO_method', 'PlayRec');
+	mataa_settings ('audioinfo_skipcheck', 0);
+	info = mataa_audio_info ();
+	__check (mataa_settings ('audioinfo_skipcheck') == 0, 'audioinfo_skipcheck unchanged by mataa_audio_info');
+	__check (~isempty (strfind (info.input.name, 'PLAYREC')), 'PlayRec audio info returned');
+unwind_protect_cleanup
+	setenv ('HOME', home0);
+	confirm_recursive_rmdir (false, 'local');
+	rmdir (home, 's');
+end
+
+disp ('mataa_test_settings: all checks passed.');
+
+function __check (cond, msg)
+if ~cond
+	error (sprintf ('mataa_test_settings: %s.', msg));
+end

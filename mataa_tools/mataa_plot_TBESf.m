@@ -10,7 +10,7 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % ARange: range of A axis
 % tauRange: range of the tau axis (data with tau > tauRange are not plotted)
 % annote (optional): annotations to the plot title (string)
-% 
+%
 % EXAMPLE:
 % > [h,t] = mataa_IR_demo ('FE108');
 % > f = logspace (2,4,50);
@@ -19,20 +19,20 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2015 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -40,13 +40,12 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_TBES'));
-mataa_plot_defaults;
 
 if ~exist('annote')
-    annote = '';
+	annote = '';
 end
 if length(annote) > 0
-    if ~strcmp(annote,''), annote = [' (' annote ')' ]; end;
+	if ~strcmp(annote,''), annote = [' (' annote ')' ]; end;
 end
 
 
@@ -66,27 +65,27 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
 		xi = f(i);
 		yi = tau(i);
 		zi = A(i);
-		
+
 		k = find (yi <= tauRange);
 		xi = xi(k);
 		yi = yi(k);
 		zi = zi(k);
-		
+
 		% append values make closed patch / path
 		xi = [ xi(1) ; xi(:) ; xi(end) ];
 		yi = [ yi(1) ; yi(:) ; yi(end) ];
 		z0 = min ([-ARange;zi(:)]);
 		zi = [ z0 ; zi(:) ; z0 ];
-		
+
 		% construct vertices matrix (list of vertices; x/y/z coordinates):
 		V = [ xi(:) yi(:) zi(:) ];
 
 		% construct faces matrix (list of vertices defining triangles that make up the patch, values in list correspond to line in V matrix):
 		F = [ 1:length(xi) ];
-		
-	    % plot slice
+
+		% plot slice
 		p = patch ('Vertices',V, 'Faces',F, 'Edgecolor','k', 'Facecolor',[1 1 1] , 'Linestyle','-' ); hold on; % fill slice
-		
+
 	end % plotting slices
 
 	hold off
@@ -95,21 +94,21 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
 	grid on
 	set(gca,'Box','off'); % should be off anyway, but...
 	view(12,30)
-	
+
 	r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
 	axis ( r );
-	
+
 	% plot 'frame in the back':
 	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
 	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
 	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
 	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
-	
+
 else
 	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
 	error ('mataa_plot_TBESf: TBES plotting using Octave without FLTK graphics backend is not available. Ask a guru to implement this.')
-		
+
 end % Octave plotting
 
 

@@ -15,23 +15,23 @@ function h = mataa_plot_two (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 %
 % OUTPUT:
 % h: a 2-vector containing the handles to the axes of the two plots. If the second plot is omitted h(2) will be set to NaN,
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -43,38 +43,39 @@ x = x(:);
 y1 = y1(:);
 y2 = y2(:);
 
-if size (x) ~= size (y1)
-    error ('mataa_plot_two: size of x and y1 data does not agree.')
+if numel (x) ~= numel (y1)
+	error ('mataa_plot_two: size of x and y1 data does not agree.')
 end
 
-if size (x) ~= size (y2)
-    error ('mataa_plot_two: size of x and y2 data does not agree.')
+if ~isempty (y2) && numel (x) ~= numel (y2)
+	error ('mataa_plot_two: size of x and y2 data does not agree.')
 end
 
 color = mataa_settings ('plotColor');
 if ~isempty(figNum)
-    figure (figNum);
+	figure (figNum);
 end
-mataa_plot_defaults;
 
 if length (y2) > 0
-    subplot(2,1,1);
-    % no xlabel on upper subplot
+	subplot(2,1,1);
+	% no xlabel on upper subplot
 else
-    subplot(1,1,1) % make sure there's only one (sub)plot, e.g. if there was as previous figure with more than one subplots
-    xlabel (xtit);
+	subplot(1,1,1) % make sure there's only one (sub)plot, e.g. if there was as previous figure with more than one subplots
 end
 
 plot (x,y1,color)
 title (plottit);
 ylabel (y1tit);
+if isempty (y2)
+	xlabel (xtit); % after plot, which resets the axes labels
+end
 
 h(1) = gca;
 
 if length (y2) > 0
-    subplot (2,1,2)
-    plot (x,y2,color);
-    ylabel (y2tit);
-    xlabel (xtit);
-    h(2) = gca;
+	subplot (2,1,2)
+	plot (x,y2,color);
+	ylabel (y2tit);
+	xlabel (xtit);
+	h(2) = gca;
 end

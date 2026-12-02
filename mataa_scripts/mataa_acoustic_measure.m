@@ -4,21 +4,21 @@
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% 
+%
 % Copyright (C) 2018 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -52,22 +52,22 @@ disp (sprintf('Test signal sig = %s',sig))
 
 switch (sig)
 
-	% MLS
+		% MLS
 	case 'MLS'
 		if ~exist('nMLS','var')
-			nMLS = input ('Number of MLS taps n (MLS length = 2^(n-1) samples): ');
+			nMLS = input ('Number of MLS taps n (MLS length = 2^n-1 samples): ');
 		end
 		disp (sprintf('Number of MLS taps n = %i',nMLS))
-		s0 = mataa_signal_generator ('MLS',fs,0,nMLS); % MLS of length 2^(n-1)
+		s0 = mataa_signal_generator ('MLS',fs,0,nMLS); % MLS of length 2^n-1
 		fH = fL = [];
-		T = 2^(nMLS-1) / fs; % length of signal
+		T = length(s0) / fs; % length of signal
 
-	% sine sweep:
+		% sine sweep:
 	otherwise
 		if ~exist('T','var')
 			T = input ('Test signal length (s): ');
 		end
-		
+
 		switch sig
 
 			case 'sweep'
@@ -78,7 +78,7 @@ switch (sig)
 				disp (sprintf('Sine sweep start frequency fL = %g Hz',fL))
 
 				if ~exist('fH','var')
-					fH = input ('Sine sweep end frequency (Hz): ')
+					fH = input ('Sine sweep end frequency (Hz): ');
 				end
 				fH = min([fs/2,fH]);
 				disp (sprintf('Sine sweep end frequency fH = %g Hz',fH))
@@ -87,15 +87,15 @@ switch (sig)
 
 
 
-			% Pink noise:
+				% Pink noise:
 			case 'pinknoise'
 				s0 = mataa_signal_generator ('pink',fs,T); % pink noise sequence of length T
 
-			% White noise:
+				% White noise:
 			case 'whitenoise'
 				s0 = mataa_signal_generator ('white',fs,T); % white noise sequence of length T
-		
-		end		
+
+		end
 end
 
 if ~strcmp(sig,'sweep')
@@ -121,7 +121,7 @@ if isempty (Nrepeat)
 end
 Nrepeat = round(Nrepeat);
 if Nrepeat == 1
-	disp ('Singe measurement / no averaging, Nrepeat = 1.');
+	disp ('Single measurement / no averaging, Nrepeat = 1.');
 else
 	disp (sprintf('Number of repeated measurements for averaging Nrepeat = %i',Nrepeat))
 end
@@ -140,7 +140,7 @@ end
 if loopback
 	kDUT = mataa_settings('channel_DUT');
 	kREF = mataa_settings('channel_REF');
-	
+
 	calfile = {};
 	calfile{kDUT} = 'MB_ACOUSTIC_CHAIN_DUT.txt';
 	calfile{kREF} = 'MB_ACOUSTIC_CHAIN_REF.txt';
@@ -152,7 +152,7 @@ else
 	calfile = 'MB_ACOUSTIC_CHAIN_DUT.txt';
 	disp (sprintf('DUT --> channel %i',mataa_settings('channel_DUT')));
 	disp (sprintf('Calibration file = %s',calfile))
-end		
+end
 
 % cut-off / time gate:
 if ~exist('fc','var')
@@ -228,7 +228,7 @@ title ('SPL response')
 hold on
 
 % always save to "LastMeasurement.mat":
-save ('-V7','LastMeasurementIMUPLSERESPONSE.mat','h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat');
+save ('-V7','LastMeasurementIMPULSERESPONSE.mat','h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat');
 
 % Ask to save file:
 x = input ('Do you want to save raw data (impulse response) to a file (y/N)?','s');
@@ -238,7 +238,7 @@ end
 if upper(x) == 'Y'
 	[fn,fp] = uiputfile('*.mat','Choose file to save raw data...');
 	if ischar(fn)
-		info = input ('Enter data description: ','s')
+		info = input ('Enter data description: ','s');
 		save ('-V7',[fp fn],'h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat','info');
 		disp (sprintf('Saved impulse response data to file %s.',[fp fn]));
 	else

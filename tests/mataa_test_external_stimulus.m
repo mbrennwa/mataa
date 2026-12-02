@@ -18,20 +18,20 @@ function mataa_test_external_stimulus
 %
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2026 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -185,15 +185,11 @@ unwind_protect_cleanup
 	if exist(wav, 'file')
 		delete(wav);
 	end
-end_unwind_protect
+end
 
 disp('mataa_test_external_stimulus: all checks passed.');
 
-end
-
-
 function __check (cond, msg)
-	if ~cond
-		error(sprintf('mataa_test_external_stimulus: %s', msg));
-	end
+if ~cond
+	error(sprintf('mataa_test_external_stimulus: %s', msg));
 end

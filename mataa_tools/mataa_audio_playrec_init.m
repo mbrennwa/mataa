@@ -12,26 +12,26 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 %
 % OUTPUT:
 % success: flag indicating of PlayRec is initialised properly according to the INPUTs (bool)
-% 
+%
 % EXAMPLE:
 % > mataa_audio_playrec_init (44100, 'RTX6001', 'RTX6001', 2, 2)
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2020 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
@@ -40,8 +40,8 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 success = true;
 
 if ~exist('playrec')
-	success = false
-	error ('mataa_audio_init_playrec: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
+	success = false;
+	error ('mataa_audio_playrec_init: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
 end
 
 [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ();
@@ -54,9 +54,9 @@ if ischar(output_device)
 		end
 	end
 	if isempty(v)
-		error(sprintf('mataa_audio_init_playrec: found no PlayRec device that matches the <%s> string.',output_device))
+		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',output_device))
 	elseif length(v) > 1
-		warning(sprintf('mataa_audio_init_playrec: found multiple PlayRec devices that match <%s> string. Using the first one...',output_device))
+		warning(sprintf('mataa_audio_playrec_init: found multiple PlayRec devices that match <%s> string. Using the first one...',output_device))
 	end
 	output_device = dev_IDs(v(1));
 end
@@ -69,9 +69,9 @@ if ischar(input_device)
 		end
 	end
 	if isempty(v)
-		error(sprintf('mataa_audio_init_playrec: found no PlayRec device that matches the <%s> string.',input_device))
+		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',input_device))
 	elseif length(v) > 1
-		warning(sprintf('mataa_audio_init_playrec: found multiple PlayRec devices that match <%s> string. Using the first one...',input_device))
+		warning(sprintf('mataa_audio_playrec_init: found multiple PlayRec devices that match <%s> string. Using the first one...',input_device))
 	end
 	input_device = dev_IDs(v(1));
 end
@@ -98,13 +98,13 @@ if ~playrec('isInitialised')
 end
 
 if ~playrec('isInitialised')
-	warning ('mataa_audio_init_playrec: unable to initialise playrec correctly');
+	warning ('mataa_audio_playrec_init: unable to initialise playrec correctly');
 	success = false;
 elseif playrec('getPlayMaxChannel') < num_output_chan
-	warning ('mataa_audio_init_playrec: selected output device does not support %d channels\n', num_output_chan);
+	warning ('mataa_audio_playrec_init: selected output device does not support %d channels\n', num_output_chan);
 	success = false;
 elseif playrec('getRecMaxChannel') < num_input_chan
-	warning ('mataa_audio_init_playrec: selected input device does not support %d channels\n', num_input_chan);
+	warning ('mataa_audio_playrec_init: selected input device does not support %d channels\n', num_input_chan);
 	success = false;
 end
 

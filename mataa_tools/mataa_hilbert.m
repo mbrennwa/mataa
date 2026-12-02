@@ -6,58 +6,58 @@ function y = mataa_hilbert (x)
 % Calculates the Hilbert transform of x.
 %
 % This code was modelled after the Hilbert transform function 'hilbert.m' available from Octave-Forge
-% 
+%
 % INPUT:
 % x: input signal (column vector). If x contains complex values, only the real part of these values will be used.
 %
 % OUTPUT:
 % y: hilbert transform of x
-% 
+%
 % DISCLAIMER:
 % This file is part of MATAA.
-% 
+%
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
 % the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
-% 
+%
 % MATAA is distributed in the hope that it will be useful,
 % but WITHOUT ANY WARRANTY; without even the implied warranty of
 % MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 % GNU General Public License for more details.
-% 
+%
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
-% 
+%
 % Copyright (C) 2006, 2007, 2008 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if any(imag(x))
-    warning('mataa_hilbert: complex components of input will be ignored!')
+	warning('mataa_hilbert: complex components of input will be ignored!')
 end
 
 x = real(x); % discard any complex components from input
 
 transpose = size(x,1)==1;
 if transpose
-    x = x';
+	x = x';
 end
 r = length(x);
 n=2^nextpow2(r);
 if r < n
-    x = [ x ; zeros(n-r, 1) ];
+	x = [ x ; zeros(n-r, 1) ];
 end
 y = fft(x);
 
 y = ifft([y(1,:) ; 2*y(2:n/2,:) ; y(n/2+1,:) ; zeros(n/2-1,1)]);
 if r < n
-    y(r+1:n,:) = [];
+	y(r+1:n,:) = [];
 end
 
 y = imag(y);
 
 if transpose
-    y = y';
+	y = y';
 end
