@@ -13,7 +13,8 @@ import re
 # Section headings recognised in the headers (anything else stays body text,
 # so parameters called 'T' or 'S' in an INPUT block are not mistaken for one).
 SECTIONS = {
-    "DESCRIPTION", "INPUT", "OUTPUT", "EXAMPLE", "EXAMPLES", "NOTE", "NOTES",
+    "DESCRIPTION", "INPUT", "OUTPUT", "EXAMPLE", "EXAMPLES", "EXAMPLE(S)", "NOTE",
+    "NOTES", "NOTE(S)",
     "WARNING", "WARNING NOTE", "REFERENCES", "HISTORY", "FORMAT", "SEE ALSO",
     "DISCLAIMER",
 }
@@ -35,7 +36,7 @@ CATEGORIES = [
 OTHER = "Utilities"
 
 _name = re.compile(r"mataa_\w*\w")
-_section = re.compile(r"^([A-Z][A-Z ]*[A-Z]):\s*(.*)$")
+_section = re.compile(r"^([A-Z][A-Z ]*[A-Z](?:\(S\))?):\s*(.*)$")
 
 
 def _slug(title):
@@ -121,6 +122,29 @@ def _link(text, known, self_name):
     return _name.sub(sub, text)
 
 
+_var = re.compile(r"^(\s*)([\w.]+(?:\s*,\s*[\w.]+)*)(\s*\([^)]*\))?:(\s|$)")
+
+
+def _vars(line, known, self_name):
+    """'name (optional): text' -> '``name`` (optional): text' (monospace)."""
+    m = _var.match(line)
+    if not m:
+        return _link(_esc(line), known, self_name)
+    lead, names, extra, sp = m.groups()
+    rest = line[m.end():]
+    names = ", ".join(f"``{n.strip()}``" for n in names.split(","))
+    return (names + _esc(extra or "") + ":" + sp
+            + _link(_esc(rest), known, self_name))
+
+
+def process_signature(app, what, name, obj, options, signature, return_annotation):
+    """Show the return values after the arguments: name(args) -> [outputs]."""
+    retv = getattr(obj, "retv", None)
+    if retv:
+        return signature, ", ".join(retv)
+    return None
+
+
 def process_docstring(app, what, name, obj, options, lines):
     known = getattr(app.env, "mataa_known", {})
     self_name = name.split(".")[-1]
@@ -131,11 +155,16 @@ def process_docstring(app, what, name, obj, options, lines):
         if mode is not None:
             while body and not body[-1].strip():
                 body.pop()
-            if mode in ("EXAMPLE", "EXAMPLES"):
+            if mode.startswith("EXAMPLE"):
                 out.extend(["::", ""] + ["   " + l for l in body] + [""])
             else:
-                out.extend(("| " + _link(_esc(l), known, self_name))
-                           if l.strip() else "" for l in body)
+                for l in body:
+                    if not l.strip():
+                        out.append("")
+                    elif mode in ("INPUT", "OUTPUT"):
+                        out.append("| " + _vars(l, known, self_name))
+                    else:
+                        out.append("| " + _link(_esc(l), known, self_name))
                 out.append("")
         body = []
 
@@ -152,8 +181,7 @@ def process_docstring(app, what, name, obj, options, lines):
                 body.append(m.group(2))
         elif mode is None:
             if line.startswith("function"):
-                sig = line[len("function"):].strip().rstrip(";").strip()
-                out.extend([f"``{sig}``", ""])
+                continue   # the heading already shows the signature
             elif line.strip():
                 out.append(line)
         else:
@@ -166,4 +194,5 @@ def process_docstring(app, what, name, obj, options, lines):
 def setup(app):
     app.connect("builder-inited", generate_reference)
     app.connect("autodoc-process-docstring", process_docstring)
+    app.connect("autodoc-process-signature", process_signature)
     return {"parallel_read_safe": False}

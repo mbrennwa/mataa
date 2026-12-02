@@ -34,7 +34,7 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 % t: vector containing the sample times (in seconds)
 % info: additional information about the signal (empty in for most signal types; see 'kind' input above).
 %
-% Examples:
+% EXAMPLES:
 % 1. Create a 1-second pink-noise signal 96kHz sample rate:
 % > [pink,t] = mataa_signal_generator('pink',96000,1);
 % > plot(t,pink)
