@@ -25,7 +25,7 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 % R: resistance of the reference resistor (Ohm)
 % fs (optional): sampling frequency to be used for sound I/O. If not value is given, the lowest possible sampling frequency will be used.
 % resolution (optional): frequency resolution in octaves (example: resolution = 1/24 will give 1/24 octave smoothing). Default is resolution = 1/48. If you want no smoothing at all, use resolution = 0.
-% cal (optional): calibration data (see mataa_signal_calibrate for details). This is required only if the signal amplitude used for the measurement needs to be set to a specific level.
+% cal (optional): calibration data (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details). This is required only if the signal amplitude used for the measurement needs to be set to a specific level.
 % amplitude and unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). These parameters are used only if 'cal' is specified. Note that the 'unit' controls the amplitude of the analog signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 % 
