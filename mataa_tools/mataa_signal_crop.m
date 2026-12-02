@@ -20,7 +20,7 @@ function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -29,12 +29,12 @@ function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006, 2007 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 
 if isscalar(t) % t is the sampling frequency
     t = [0 : 1/t : (length(s)-1)/t];

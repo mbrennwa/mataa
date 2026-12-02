@@ -10,7 +10,7 @@ function mataa_plot_defaults
 % 
 % MATAA is free software; you can redistribute it and/or modify
 % it under the terms of the GNU General Public License as published by
-% the Free Software Foundation; either version 2 of the License, or
+% the Free Software Foundation; either version 3 of the License, or
 % (at your option) any later version.
 % 
 % MATAA is distributed in the hope that it will be useful,
@@ -19,12 +19,12 @@ function mataa_plot_defaults
 % GNU General Public License for more details.
 % 
 % You should have received a copy of the GNU General Public License
-% along with MATAA; if not, write to the Free Software
-% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 % 
 % Copyright (C) 2006 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
 %
 % HISTORY:
 % 26. December 2007 (Matthias Brennwald): commented out all commands so they have no effect anymore. Leave setting of plotting options to the user.

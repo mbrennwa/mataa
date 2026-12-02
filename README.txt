@@ -70,7 +70,7 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 - The command list is in section 6.3 of the manufacturer's user guide. A copy
   (English V1.5, 2025) is in documentation/hardware/. Copyright ComXim.
 
-MATAA is distributed as free software under the GNU General Public License (see LICENSE.txt).
+MATAA is free software under the GNU General Public License, version 3 or (at your option) any later version (see LICENSE.txt).
 
 Copyright (C) 2006-2016 Matthias S. Brennwald.
 Contact: mbrennwa@gmail.com

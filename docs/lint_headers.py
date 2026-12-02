@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# This file is part of MATAA.
+# Copyright (C) 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Check the m-file headers against the MATAA header standard.
 
     python3 docs/lint_headers.py            # warn only

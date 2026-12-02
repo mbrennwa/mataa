@@ -1,3 +1,7 @@
+# This file is part of MATAA.
+# Copyright (C) 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Sphinx extension for the plain-text MATAA m-file headers.
 
 * Converts the plain-text header sections (DESCRIPTION:, INPUT:, ...) to RST on

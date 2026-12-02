@@ -1,3 +1,7 @@
+# This file is part of MATAA.
+# Copyright (C) 2026 Matthias S. Brennwald.
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 import os
 import sys
 
