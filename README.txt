@@ -70,6 +70,14 @@ appears as /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0):
 - The command list is in section 6.3 of the manufacturer's user guide. A copy
   (English V1.5, 2025) is in documentation/hardware/. Copyright ComXim.
 
+Contributing
+Bug reports and pull requests are welcome at https://github.com/mbrennwa/mataa.
+Every function is documented in the comment header of its m-file. This header
+is what 'help mataa_xxx' shows, and the online manual is generated from it, so
+a new or changed function needs its header updated in the same commit. The
+header format and the checks to run before a pull request are described in
+docs/contributing/headers.rst (also in the manual, under Contributing).
+
 MATAA is free software under the GNU General Public License, version 3 or (at your option) any later version (see LICENSE.txt).
 
 Copyright (C) 2006-2016 Matthias S. Brennwald.
