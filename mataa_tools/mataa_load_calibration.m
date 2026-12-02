@@ -42,106 +42,113 @@ calfile = sprintf ("%s%s",calpath,calfile);
 
 [fid,msg] = fopen (calfile,"rt");
 if fid < 0
-	error (sprintf("mataa_load_calibration: could no open calilbration file '%s' (%s).",calfile,msg));
+	error (sprintf("mataa_load_calibration: could not open calibration file '%s' (%s).",calfile,msg));
 end
 
 f = gain = phase = [];
 lineNo = 0;
 
-% read file and parse data:
-while (! feof (fid) )
+unwind_protect
+	% read file and parse data:
+	while (! feof (fid) )
 
-	l = fgetl(fid);
-	lineNo = lineNo + 1;
+		l = fgetl(fid);
+		lineNo = lineNo + 1;
 
-	%%% disp (sprintf("Line %i: %s",lineNo,l));
+		%%% disp (sprintf("Line %i: %s",lineNo,l));
 
-	% check comments:
-	k = strfind (l,"%");
-	if any(k)
-		if k(1) == 1
-			l = "";
-		else
-			l = l(1:k(1)-1);
-		end
-	end
-
-	% remove trailing / leading white space:
-	l = deblank (l);
-	l = fliplr (deblank(fliplr(l)));
-
-	% parse l
-	if ~isempty(l)
-		if strfind (l,"=") % parse keyword / value
-			u = strsplit (l,"=");
-			key = deblank(fliplr(deblank(fliplr(u{1}))));
-			val = deblank(fliplr(deblank(fliplr(u{2}))));
-
-			switch toupper(key)
-
-				case "NAME"
-					cal.name = val;
-
-				case "TYPE"
-					switch toupper(val)
-						case "SENSOR"
-							cal.type = "SENSOR";
-						case "MICROPHONE"
-							cal.type = "MICROPHONE";
-						case "DAC"
-							cal.type = "DAC";
-						case "ADC"
-							cal.type = "ADC";
-						case {"CHAIN","FULLCHAIN"}
-							cal.type = "CHAIN";
-						otherwise
-							warning (sprintf("mataa_load_calibration: unknown device type '%s.'",val))
-							cal.type = "UNKNOWN";
-					end % switch val
-
-				case "SENSITIVITY"
-					X = strsplit (val," ");
-					if length (X) < 2
-						error ("mataa_load_calibration: cannot determine value / unit of sensitivity");
-					end
-					cal.sensitivity = str2num (X{1});
-					cal.sensitivity_unit = deblank(fliplr(deblank(fliplr(X{2}))));
-					% check unit / value consistency later
-
-				case "SENSITIVITY_AUTOSCALEFUNCTION"
-					cal.sensitivity_autoscalefunction =  strtrim (val);
-
-				case "FILE" % load data from another file
-					u = mataa_load_calibration (val);
-					switch toupper(u.type)
-						case "DAC"
-							cal.DAC = u.DAC;
-						case "ADC"
-							cal.ADC = u.ADC;
-						case {"SENSOR","MICROPHONE"}
-							cal.SENSOR = u.SENSOR;
-						otherwise
-							warning (sprintf("mataa_load_calibration: unknown device type '%s.'",val))
-					end
-					cal.type = "CHAIN";
-					clear u
-
-				otherwise
-					error (sprintf("mataa_load_calibration: cannot parse unknown keyword '%s.'",key))
-
-			end % switch key
-
-		else % transfer function / gain in dB relative to absolute sensitivity value
-			u = strsplit (untabify(l)," ");
-			f     = [ f    ; str2num(u{1}) ];
-			gain  = [ gain ; str2num(u{2}) ];
-			if length(u) > 2
-				phase = [ phase ; str2num(u{3}) ];
+		% check comments:
+		k = strfind (l,"%");
+		if any(k)
+			if k(1) == 1
+				l = "";
+			else
+				l = l(1:k(1)-1);
 			end
 		end
-	end % isempty(l)
 
-end % while feof(fid)
+		% remove trailing / leading white space:
+		l = deblank (l);
+		l = fliplr (deblank(fliplr(l)));
+
+		% parse l
+		if ~isempty(l)
+			if strfind (l,"=") % parse keyword / value
+				u = strsplit (l,"=");
+				key = deblank(fliplr(deblank(fliplr(u{1}))));
+				val = deblank(fliplr(deblank(fliplr(u{2}))));
+
+				switch toupper(key)
+
+					case "NAME"
+						cal.name = val;
+
+					case "TYPE"
+						switch toupper(val)
+							case "SENSOR"
+								cal.type = "SENSOR";
+							case "MICROPHONE"
+								cal.type = "MICROPHONE";
+							case "DAC"
+								cal.type = "DAC";
+							case "ADC"
+								cal.type = "ADC";
+							case {"CHAIN","FULLCHAIN"}
+								cal.type = "CHAIN";
+							otherwise
+								warning (sprintf("mataa_load_calibration: unknown device type '%s.'",val))
+								cal.type = "UNKNOWN";
+						end % switch val
+
+					case "SENSITIVITY"
+						X = regexp (strtrim (val), '\s+', 'split');
+						if length (X) < 2 || isnan (str2double (X{1}))
+							error (sprintf ("mataa_load_calibration: cannot determine value / unit of sensitivity in line %i of %s.", lineNo, calfile));
+						end
+						cal.sensitivity = str2double (X{1});
+						cal.sensitivity_unit = X{2};
+						% check unit / value consistency later
+
+					case "SENSITIVITY_AUTOSCALEFUNCTION"
+						cal.sensitivity_autoscalefunction =  strtrim (val);
+
+					case "FILE" % load data from another file
+						u = mataa_load_calibration (val);
+						switch toupper(u.type)
+							case "DAC"
+								cal.DAC = u.DAC;
+							case "ADC"
+								cal.ADC = u.ADC;
+							case {"SENSOR","MICROPHONE"}
+								cal.SENSOR = u.SENSOR;
+							otherwise
+								warning (sprintf("mataa_load_calibration: unknown device type '%s' in %s.",u.type,val))
+						end
+						cal.type = "CHAIN";
+						clear u
+
+					otherwise
+						error (sprintf("mataa_load_calibration: cannot parse unknown keyword '%s.'",key))
+
+				end % switch key
+
+			else % transfer function / gain in dB relative to absolute sensitivity value
+				u = str2double (regexp (l, '\s+', 'split'));
+				if length (u) < 2 || any (isnan (u))
+					error (sprintf ("mataa_load_calibration: cannot parse transfer function data in line %i of %s.", lineNo, calfile));
+				end
+				f     = [ f    ; u(1) ];
+				gain  = [ gain ; u(2) ];
+				if length(u) > 2
+					phase = [ phase ; u(3) ];
+				end
+			end
+		end % isempty(l)
+
+	end % while feof(fid)
+unwind_protect_cleanup
+	fclose (fid);
+end
 
 if ~isempty (f)
 	cal.transfer.f    = f;
@@ -156,7 +163,9 @@ if ~isempty (f)
 	end
 end
 
-fclose (fid);
+if ~exist ('cal', 'var') || ~isfield (cal, 'type')
+	error (sprintf ("mataa_load_calibration: no TYPE given in %s.", calfile));
+end
 
 % check sensitivity value / unit:
 if isfield (cal,'sensitivity')
@@ -172,12 +181,12 @@ if isfield (cal,'sensitivity')
 
 		case "DAC"
 			if ~strcmp(cal.sensitivity_unit,"V")
-				error ("mataa_load_calibraton: DAC sensitivity unit '%s' not supported (unit must ve V).",cal.sensitivity_unit);
+				error ("mataa_load_calibration: DAC sensitivity unit '%s' not supported (unit must be V).",cal.sensitivity_unit);
 			end
 
 		case "ADC"
 			if ~strcmp(cal.sensitivity_unit,"1/V")
-				error ("mataa_load_calibraton: ADC sensitivity unit '%s' not supported (unit must ve V).",cal.sensitivity_unit);
+				error ("mataa_load_calibration: ADC sensitivity unit '%s' not supported (unit must be 1/V).",cal.sensitivity_unit);
 			end
 
 		otherwise

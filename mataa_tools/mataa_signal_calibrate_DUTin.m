@@ -74,10 +74,9 @@ end
 if size(s,2) > 1 % s has more than one data channel
 	s_cal = [];
 	s_cal_unit = {};
-	if ~iscell(cal) % convert to cell array for the loop below
-		u{1} = cal;
-		cal = u;
-		clear u;
+	same_cal = ~iscell(cal); % use the same cal data for all channels
+	if same_cal
+		cal = {cal};
 	end
 	nCal = length(cal);
 	for k = 1:size(s,2)
@@ -87,20 +86,26 @@ if size(s,2) > 1 % s has more than one data channel
 
 		% check if cal data available for k-th channel:
 		if nCal < k
-			warning (sprintf("mataa_calibrate_DUTin: no calibration data available for channel %i. Will use calibration data given for channel %i!",k,nCal));
+			if ~same_cal
+				warning (sprintf("mataa_signal_calibrate_DUTin: no calibration data available for channel %i. Will use calibration data given for channel %i!",k,nCal));
+			end
 			kk = nCal;
 		else
 			kk = k;
 		end
-		[x,t,u] = mataa_signal_calibrate_DUTin (h(:,k),t,cal{kk});
+		[x,tt,u] = mataa_signal_calibrate_DUTin (s(:,k),t,cal{kk},verbose);
 		s_cal = [ s_cal x ];
 		s_cal_unit{k} = u;
 	end
+	t = tt;
 
 else
+	if iscell(cal)
+		cal = cal{1};
+	end
 
 	if ~isfield(cal,'DAC')
-		error (sprintf("mataa_calibrate_DUTin: cal data for '%s' has no DAC data!",cal.name));
+		error ("mataa_signal_calibrate_DUTin: the cal data has no DAC data!");
 	end
 
 	% determine DUT input voltage
@@ -112,7 +117,7 @@ else
 	s_cal_unit = cal.DAC.sensitivity_unit;
 
 	if isfield (cal.DAC,'transfer')
-		warning (sprintf("mataa_calibrate_DUTin: compensation for frequency-dependent transfer function of DAC is not implemented. Ignoring transfer function of DAC '%s'!",cal.DAC.name));
+		warning (sprintf("mataa_signal_calibrate_DUTin: compensation for frequency-dependent transfer function of DAC is not implemented. Ignoring transfer function of DAC '%s'!",cal.DAC.name));
 	end
 
 end
