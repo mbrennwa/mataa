@@ -32,15 +32,15 @@ must reflect the hardware you actually have in each of them:
 
 - **DAC** (upper dashed box): the sound card output plus everything between it
   and the DUT, such as a buffer or power amplifier (A). Its *sensitivity* is
-  the voltage at the DUT input for a digital value of 1.0 (unit ``V``).
+  the voltage at the DUT input for a digital value of 1.0 (unit V).
 - **SENSOR** (B): whatever picks up the DUT output: a measurement microphone,
   an accelerometer, or simply a wire for electronic measurements. Its
   sensitivity is the output voltage per unit of the measured quantity (for
-  example ``V/Pa`` for a microphone, ``V/V`` for a wire).
+  example V/Pa for a microphone, V/V for a wire).
 - **ADC** (lower dashed box): the sound card input plus everything between the
   sensor and it, such as a microphone preamplifier (C) and an anti-aliasing
   filter (D). Its sensitivity is the digital value for 1 V at the sensor
-  output (unit ``1/V``).
+  output (unit 1/V).
 
 If you add, remove or change any of these elements, or change a gain setting
 (an amplifier volume knob, the sound card input gain, the operating system
@@ -68,7 +68,7 @@ The signal at the DUT output is calculated by
    DUT output = recorded signal / ADC sensitivity / SENSOR sensitivity
 
 The unit of the DUT output follows from the units of the SENSOR and ADC:
-a ``V/Pa`` microphone with a ``1/V`` ADC gives pascals, and a ``V/V`` wire
+a V/Pa microphone with a 1/V ADC gives pascals, and a V/V wire
 gives volts. If the SENSOR or ADC has a transfer function, the recorded signal
 is divided by it in the frequency domain. If the transfer function is
 given as magnitude only, MATAA calculates its phase assuming a minimum-phase
@@ -131,6 +131,8 @@ File format
    * - ``FILE``
      - Chain files only: name of a device file to include. Use one ``FILE`` line
        each for the DAC, SENSOR and ADC.
+
+Write the unit in the file exactly as shown in the table:
 
 .. list-table:: Sensitivity units
    :header-rows: 1
@@ -318,7 +320,7 @@ a sine signal, peak = RMS × √2.
       >> s = mataa_signal_generator ('sine', fs, 10, 1000);
       >> mataa_measure_signal_response (s, fs, 0.2, 1, 1);
 
-   The DAC sensitivity is the measured RMS voltage × √2, in ``V``.
+   The DAC sensitivity is the measured RMS voltage × √2, in V.
 
 3. **ADC.** Feed a 1 kHz sine with a known voltage into the point where the
    sensor connects (in front of the preamplifier C, if you use one) and record
@@ -328,10 +330,10 @@ a sine signal, peak = RMS × √2.
       >> A = sqrt(2) * sqrt(mean(out(:,1).^2))   % digital peak amplitude
 
    The ADC sensitivity is ``A`` divided by the peak input voltage, in
-   ``1/V``. Use a level well below clipping. A loopback cable from the
+   1/V. Use a level well below clipping. A loopback cable from the
    calibrated DAC output to the input works as a voltage source.
 
-4. **SENSOR.** For a microphone, take the sensitivity (usually in ``mV/Pa``)
+4. **SENSOR.** For a microphone, take the sensitivity (usually in mV/Pa)
    and the frequency response from its calibration certificate. For
    electronic measurements, use ``LOOPBACK_SENSOR.txt``.
 
