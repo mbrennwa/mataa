@@ -147,8 +147,8 @@ function draw (T, outfile, datadir)
   set (ax, 'xscale', 'log'); caxis ([levels(1) levels(end)]);
   axis ([min(fg) max(fg) -90 90]);
   style_axes (ax, T); grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000]);
-  set (ax, 'ytick', -90:45:90, 'layer', 'top');
-  label (ax, T, 'Frequency (Hz)', 'Angle (degrees)');
+  set (ax, 'ytick', -90:45:90, 'yticklabel', arrayfun (@(a) sprintf ('%d°', a), -90:45:90, 'uniformoutput', false), 'layer', 'top');
+  label (ax, T, 'Frequency (Hz)', 'Angle');
 
   % frame on top of the data: an empty, transparent axes over each panel
   for ax = findobj (fig, 'type', 'axes')'
