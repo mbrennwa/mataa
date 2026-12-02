@@ -74,24 +74,6 @@ function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_sign
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-
-1;
-
-
-function ans = __retry_audio_IO()
-	ans = [];
-	while isempty(ans)
-		ans = upper([input('Repeat the measurement? (Y/N)','s') 'x'])(1);
-	end
-	if upper(ans) == 'Y'
-		ans = true;
-	else
-		ans = false;
-	end
-end
-
-
-
 % check input
 if ~exist ('channels','var')
 	channels = [];
@@ -245,10 +227,10 @@ while do_try_audio_IO
 				else
 					if max(X0(:,k)) > cal{k}.DAC.sensitivity
 						disp (sprintf("mataa_measure_signal_response: max. value of X0 (%g Volts) is higher than analog output limit of DAC '%s' (%g %s)",max(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
-						do_try_audio_IO = __retry_audio_IO();
+						do_try_audio_IO = retry_audio_IO ();
 					elseif min(X0(:,k)) < -cal{k}.DAC.sensitivity
 						disp (sprintf("mataa_measure_signal_response: min. value of X0 (%g Volts) is lower than analog output limit of DAC '%s' (%g %s)",min(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
-						do_try_audio_IO = __retry_audio_IO();
+						do_try_audio_IO = retry_audio_IO ();
 					else
 						X0(:,k) = X0(:,k) / cal{k}.DAC.sensitivity; % scale to digital domain
 						cal_dac_out_ok = true;
@@ -435,7 +417,7 @@ while do_try_audio_IO
 					beep
 					disp(sprintf('Signal in channel %i may be clipped (%0.3g%% of all samples)!',channels(chan),length(k)/length(dut_out(:,1))*100));
 					%%% input('If you want to continue, press ENTER. To abort, press CTRL-C.');
-					do_try_audio_IO = __retry_audio_IO();
+					do_try_audio_IO = retry_audio_IO ();
 				else
 					u = '';
 					if channels(chan) == mataa_settings ('channel_DUT')
@@ -504,4 +486,11 @@ if ~exist('dut_out','var')
 	error ('mataa_measure_signal_response: measurement failed.')
 end
 
+
+function retry = retry_audio_IO ()
+% ask the user whether to repeat the measurement
+answer = '';
+while isempty(answer)
+	answer = upper([input('Repeat the measurement? (Y/N)','s') 'x'])(1);
 end
+retry = answer == 'Y';

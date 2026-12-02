@@ -43,7 +43,6 @@ if length(annote) > 0
 end
 
 figure(mataa_settings('plotWindow_HD'));
-mataa_plot_defaults;
 
 set (0,'defaultaxesposition', [0.05, 0.1, 0.9, 0.85])
 

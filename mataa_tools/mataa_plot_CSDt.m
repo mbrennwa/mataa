@@ -55,7 +55,6 @@ end
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_CSD'));
-mataa_plot_defaults;
 
 % make sure we've got column vectors:
 f = f(:);
@@ -128,7 +127,7 @@ else
 
 	for n = 1:length(T);
 		i = find(t==T(n));
-		Z(n,:) = mataa_interp(f(i),spl(i),F)';
+		Z(n,:) = interp1(f(i),spl(i),F,'linear','extrap');
 		Z(n, F < min(f(i)) ) = -spl_range;
 	end
 

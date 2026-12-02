@@ -54,7 +54,7 @@ if ~exist('fNorm','var')
 end
 
 if ~isempty(fNorm)
-	mag = mag - mataa_interp (f,mag,fNorm);
+	mag = mag - interp1 (f,mag,fNorm,'linear','extrap');
 	y1lab = sprintf('Magnitude (dB, rel. %i Hz)',fNorm);
 else
 	y1lab = 'Magnitude (dB)';

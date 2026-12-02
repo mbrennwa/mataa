@@ -60,20 +60,12 @@ end
 
 
 % check f spacing, resample if necessary:
-function [mag, phase, f] = __resample(mag, phase, f, df)
-	warning('mataa_FR_to_IR: irregular f grid! Resampling data to regular frequency values...');
-	ff = [0:df:f(end)]';
-	u = mag;
-	mag = interp1 (f, mag, ff, 'extrap');
-	phase = interp1 (f, phase, ff, 'extrap');
-	f = ff;
-end
 df = mean(diff(f)); % mean f step
 sf = std(f); % standard deviation of f steps
 if abs(df/f(2)-1) > 0.0001
-	[mag, phase, f] = __resample(mag, phase, f, df);
+	[mag, phase, f] = resample_grid(mag, phase, f, df);
 elseif sf/df > 0.0001
-	[mag, phase, f] = __resample(mag, phase, f, df);
+	[mag, phase, f] = resample_grid(mag, phase, f, df);
 end
 
 
@@ -120,4 +112,11 @@ H = mag .* exp(-i*phase);
 [h,t] = mataa_realIFT0 (H,f);
 h = flipud(h(:));
 
-end
+
+function [mag, phase, f] = resample_grid (mag, phase, f, df)
+% resample mag and phase to a regular frequency grid with step df
+warning('mataa_FR_to_IR: irregular f grid! Resampling data to regular frequency values...');
+ff = [0:df:f(end)]';
+mag = interp1 (f, mag, ff, 'extrap');
+phase = interp1 (f, phase, ff, 'extrap');
+f = ff;

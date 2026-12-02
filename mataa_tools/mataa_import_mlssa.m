@@ -142,7 +142,7 @@ if correcttype == 1,
 		mlsfs = 1/delta_time*1000;
 		data_length = fread(fid,1,'ulong');
 		mlsvec = fread(fid,[data_length,1],'float');
-		title = setstr(fread(fid,80,'uchar')).';
+		title = char(fread(fid,80,'uchar')).';
 		mlsdf = NaN;
 	elseif filext == 'FRQ',
 		delta_frequency = fread(fid,1,'float');
@@ -155,7 +155,7 @@ if correcttype == 1,
 		mlsfs = nfft*mlsdf;
 	end
 
-	comment = setstr(fread(fid,60,'uchar')).';
+	comment = char(fread(fid,60,'uchar')).';
 
 	% Now, read the long struct containing all the auxiliary parameters.
 
@@ -180,10 +180,10 @@ if correcttype == 1,
 	dc_couple = fread(fid,1,'short');
 	autorange_on = fread(fid,1,'short');
 	units_factor = fread(fid,1,'float');
-	units_label = setstr(fread(fid,11,'uchar'));
+	units_label = char(fread(fid,11,'uchar'));
 	db_reference = fread(fid,1,'float');
 	stim_units_factor = fread(fid,1,'float');
-	stim_units_label = setstr(fread(fid,11,'uchar'));
+	stim_units_label = char(fread(fid,11,'uchar'));
 	ratio_mode = fread(fid,1,'short');
 	phase_units = fread(fid,1,'short');
 	equalize_on = fread(fid,1,'short');

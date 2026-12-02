@@ -40,7 +40,6 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_TBES'));
-mataa_plot_defaults;
 
 if ~exist('annote')
 	annote = '';

@@ -16,7 +16,8 @@ Octave
 MATAA runs under `GNU Octave <https://octave.org>`_. It is developed and
 tested on Linux with a current version of Octave (at the time of writing,
 Octave 11.3 on Debian). Support for macOS and Windows has been contributed by
-other users and is less well tested.
+other users and is less well tested. MATAA uses Octave-specific language
+features and does not run under MATLAB.
 
 Install Octave with the package manager of your system or as described on the
 Octave web site. On Debian and Ubuntu::

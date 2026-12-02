@@ -45,6 +45,7 @@ Contents
 - :doc:`theory/farina`
 - :doc:`reference/index`
 - :doc:`contributing/headers`
+- :doc:`contributing/code_style`
 
 .. note::
 
@@ -92,4 +93,5 @@ Contents
    :caption: Contributing
 
    contributing/headers
+   contributing/code_style
    license
