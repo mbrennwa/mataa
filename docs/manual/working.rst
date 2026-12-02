@@ -15,8 +15,10 @@ a loudspeaker measurement.
 A first analysis (no hardware needed)
 -------------------------------------
 
-MATAA includes the impulse response of a small full-range driver (Fostex
-FE108), so you can try the analysis tools straight away.
+MATAA includes a measured impulse response, so you can try the analysis tools
+straight away: the tweeter of the `CAFMEH <https://github.com/mbrennwa/cafmeh>`_
+loudspeaker, measured on axis at 1 m in a normal room, with a test signal of
+0.1414 V RMS. The data are calibrated in pascals.
 
 Load the impulse response and plot it:
 
@@ -25,8 +27,10 @@ Load the impulse response and plot it:
    :start-after: % [load]
    :end-before: % [load-end]
 
-Find the start of the impulse, cut away the data before it, and fade out the
-end with a half window, so the end does not cause ripple in the frequency
+The plot shows the direct sound from the tweeter, followed by reflections from
+the floor, walls and objects in the room; the first one arrives about 3.5 ms
+after the direct sound. Keep only the part before it (*gating*), and fade out
+the end with a half window so the cut does not cause ripple in the frequency
 response:
 
 .. literalinclude:: ../../tests/mataa_test_getting_started.m
@@ -34,8 +38,8 @@ response:
    :start-after: % [gate]
    :end-before: % [gate-end]
 
-Calculate the frequency response (magnitude in dB and phase), smoothed to
-1/12 octave, and plot it:
+Calculate the frequency response, smoothed to 1/12 octave, and plot it. Because
+the data are in pascals, the magnitude is in dB-SPL:
 
 .. literalinclude:: ../../tests/mataa_test_getting_started.m
    :language: octave
@@ -50,8 +54,10 @@ energy-time curve:
    :start-after: % [more]
    :end-before: % [more-end]
 
-The script ``mataa_demo_loudspeaker`` runs a similar analysis step by step and
-adds a cumulative spectral decay (waterfall) plot.
+The 3.5 ms gate limits the frequency resolution: below about 300 Hz
+(1/3.5 ms) the result is not reliable. The script ``mataa_demo_loudspeaker``
+runs a similar analysis step by step and adds a cumulative spectral decay
+(waterfall) plot.
 
 A first measurement: loopback
 -----------------------------
@@ -101,9 +107,9 @@ and the frequency response in dB-SPL:
    >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
    >> [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % 1 V at the speaker
 
-The measured impulse response also contains reflections from the floor, walls
-and objects in the room. Cut it off before the first reflection arrives, as in
-the first analysis, and then calculate the frequency response:
+Gate the impulse response before the first reflection, as in the first
+analysis (look at the plot to find where it arrives), and calculate the
+frequency response:
 
 .. code-block:: octave
 
@@ -113,10 +119,8 @@ the first analysis, and then calculate the frequency response:
    >> [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
    >> mataa_plot_FR (mag, phase, f, 'on axis, 1 m');
 
-The length of the gate limits the lowest frequency that is resolved
-correctly: a 4 ms gate gives reliable data above about 250 Hz (1/4 ms). For
-the background, see *How Loudspeaker Impulse Responses Become Sound Pressure
-Level (SPL) Plots* in the reading list below.
+For the background on gating and its limits, see *How Loudspeaker Impulse
+Responses Become Sound Pressure Level (SPL) Plots* in the reading list below.
 
 With a second sound card channel, MATAA can also record the signal at the
 loudspeaker terminals as a reference and remove the response of the amplifier
