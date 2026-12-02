@@ -7,30 +7,22 @@ card to the device under test (DUT), records the response at the same time, and
 analyses it. The DUT can be a loudspeaker, an amplifier, a filter, or anything
 else that takes an audio signal.
 
-.. image:: images/impulse_response.png
-   :alt: Impulse response of a tweeter
+.. image:: images/landing_light.png
+   :alt: Impulse response, SPL, impedance and directivity of a loudspeaker
+   :class: only-light
    :width: 100%
 
-.. list-table::
-   :widths: 50 50
-   :class: borderless
+.. only:: html
 
-   * - .. image:: images/spl.png
-          :alt: SPL curves of a loudspeaker
-          :width: 100%
-     - .. image:: images/distortion.png
-          :alt: Harmonic distortion of a loudspeaker driver
-          :width: 100%
-   * - .. image:: images/impedance.png
-          :alt: Impedance of a loudspeaker driver
-          :width: 100%
-     - .. image:: images/directivity.png
-          :alt: Horizontal directivity map of a loudspeaker
-          :width: 100%
+   .. image:: images/landing_dark.png
+      :alt: Impulse response, SPL, impedance and directivity of a loudspeaker
+      :class: only-dark
+      :width: 100%
 
-Impulse response, SPL, harmonic distortion, impedance and directivity of a
-loudspeaker, measured and analysed with MATAA (examples from the `CAFMEH
-project <https://github.com/mbrennwa/cafmeh>`_).
+Impulse response, SPL, impedance and directivity of a loudspeaker, measured and
+analysed with MATAA (data from the `CAFMEH project
+<https://github.com/mbrennwa/cafmeh>`_; the script that draws the figure is
+``docs/figures/make_landing_figure.m``).
 
 MATAA can:
 
