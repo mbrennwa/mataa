@@ -13,7 +13,7 @@ function latency = mataa_audio_guess_latency (fs,maxLatency)
 % Then: latency = t1 + t2 + t3
 %
 % INPUT:
-% fs: sampling frequency to be used for audio I/O (in seconds)
+% fs: sampling frequency to be used for audio I/O (in Hz)
 % maxLatency (optional): the expected maximum of the latency (in seconds). If not specified, the user will be asked to supply a value.
 %
 % OUTPUT:

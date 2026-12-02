@@ -477,7 +477,6 @@ if (nargin == 1)
 	flag = 0;
 end
 
-tic()
 if flag == 1
 	abuff = ones(1,n);
 else
