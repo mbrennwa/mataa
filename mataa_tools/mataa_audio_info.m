@@ -125,7 +125,7 @@ else
 				delete(infoFile);
 
 			otherwise
-				error(sprintf('mataa_audio_info: Sorry, this computer platform is not (yet) supported by the TestDevices program.',plat));
+				error(sprintf('mataa_audio_info: Sorry, this computer platform %s is not (yet) supported by the TestDevices program.',plat));
 		end % switch
 
 	elseif strcmp(upper(audio_IO_method),'PLAYREC')
@@ -134,7 +134,7 @@ else
 
 		u = mataa_settings ('audioinfo_skipcheck');
 		u = mataa_settings ('audioinfo_skipcheck', 1);
-		audioInfo = mataa_audio_info()
+		audioInfo = mataa_audio_info ();
 		u = mataa_settings ('audioinfo_skipcheck', u);
 		audioInfo.input.name = '***PLAYREC -- GENERIC-UNTESTED***';
 		audioInfo.output.name = '***PLAYREC -- GENERIC-UNTESTED***';
