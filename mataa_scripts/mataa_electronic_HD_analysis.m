@@ -149,7 +149,7 @@ end
 
 % frequency bandwidth of analysis:
 if ~exist('fLow','var')
-	fLow = max([0, input('Low-frequency limit of HD analysis (Hz, default = 0): ')]);
+	fLow = input('Low-frequency limit of HD analysis (Hz, default = 0): ');
 end
 if isempty(fLow)
 	fLow = 0;
@@ -158,7 +158,7 @@ if fLow < 0
 	fLow = 0;
 end
 if ~exist('fHigh','var')
-	fHigh = input(sprintf('High-frequency limit of HD analysis (Hz, default = %g): ',fmin));
+	fHigh = input(sprintf('High-frequency limit of HD analysis (Hz, default = fs/2 = %g): ',fs/2));
 end
 if isempty(fHigh)
 	fHigh = fs/2;
@@ -177,9 +177,9 @@ end
 
 % number of averages:
 if ~exist('N_avg','var')
-	N_avg = max([1, input('Number of averages per measurement step (default = 1): ')]);
+	N_avg = input('Number of averages per measurement step (default = 1): ');
 end
-if isempty(N_avg)
+if isempty(N_avg) || N_avg < 1
 	N_avg = 1;
 end
 
@@ -204,7 +204,7 @@ end
 
 % frequency limits on plots:
 if ~exist('f_axis_Low','var')
-	f_axis_Low = max([0, input('Low-frequency limit in plots (Hz, default = 0): ')]);
+	f_axis_Low = input('Low-frequency limit in plots (Hz, default = 0, negative = use the low-frequency limit of the HD analysis): ');
 end
 if isempty(f_axis_Low)
 	f_axis_Low = 0;
@@ -213,9 +213,9 @@ if f_axis_Low < 0
 	f_axis_Low = fLow;
 end
 if ~exist('f_axis_High','var')
-	f_axis_High = max([0, input('High-frequency limit in plots (Hz, default = 20000): ')]);
+	f_axis_High = input('High-frequency limit in plots (Hz, default = 20000, negative = use the high-frequency limit of the HD analysis): ');
 end
-if f_axis_High == 0
+if isempty(f_axis_High) || f_axis_High == 0
 	f_axis_High = 20000;
 end
 if f_axis_High < 0
@@ -258,7 +258,7 @@ end
 
 % set audio I/O things:
 latency = 0.1 * max([1 fs/44100]); % latency for audio I/O
-unit    = 'V';
+unit_in = 'V'; % unit of the DUT input signal (the measurement functions return the unit of the DUT output in 'unit')
 window  = 'hann';
 
 % adjust f0 values to match FFT bins
@@ -314,7 +314,7 @@ fg = f0(round(length(f0)/2));
 disp(sprintf('Measuring DUT voltage gain at %g Hz...',fg))
 Vx_RMS = median(V_out_RMS); % target DUT output voltage to determine the gain
 Vx_out_pk = Vx_RMS*sqrt(2) / gain_ini; % DUT input voltage
-[L,f,fi,L0,unit] = mataa_measure_sine_distortion (fg,T,fs,latency,cal,Vx_out_pk,unit,window);
+[L,f,fi,L0,unit] = mataa_measure_sine_distortion (fg,T,fs,latency,cal,Vx_out_pk,unit_in,window);
 gain = L0 / Vx_out_pk;
 disp(sprintf('DUT voltage gain = %g (%g dB)', gain, 20*log10(gain)))
 
@@ -330,7 +330,7 @@ for i = 1:length(V_out_RMS)
 		disp (sprintf('Testing: DAC output = %g Hz at %g VRMS...', f0(j), DAC_out_VRMS))
 
 		try
-			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit,window,fLow,fHigh,N_avg );
+			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit_in,window,fLow,fHigh,N_avg );
 
 			if do_save_data
 				filename = sprintf("%s_%gVRMS_%gHz_DATA.mat",DUT_label,V_out_RMS(i),f0(j));

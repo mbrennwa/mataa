@@ -55,12 +55,12 @@ switch (sig)
 		% MLS
 	case 'MLS'
 		if ~exist('nMLS','var')
-			nMLS = input ('Number of MLS taps n (MLS length = 2^(n-1) samples): ');
+			nMLS = input ('Number of MLS taps n (MLS length = 2^n-1 samples): ');
 		end
 		disp (sprintf('Number of MLS taps n = %i',nMLS))
-		s0 = mataa_signal_generator ('MLS',fs,0,nMLS); % MLS of length 2^(n-1)
+		s0 = mataa_signal_generator ('MLS',fs,0,nMLS); % MLS of length 2^n-1
 		fH = fL = [];
-		T = 2^(nMLS-1) / fs; % length of signal
+		T = length(s0) / fs; % length of signal
 
 		% sine sweep:
 	otherwise
@@ -78,7 +78,7 @@ switch (sig)
 				disp (sprintf('Sine sweep start frequency fL = %g Hz',fL))
 
 				if ~exist('fH','var')
-					fH = input ('Sine sweep end frequency (Hz): ')
+					fH = input ('Sine sweep end frequency (Hz): ');
 				end
 				fH = min([fs/2,fH]);
 				disp (sprintf('Sine sweep end frequency fH = %g Hz',fH))
@@ -121,7 +121,7 @@ if isempty (Nrepeat)
 end
 Nrepeat = round(Nrepeat);
 if Nrepeat == 1
-	disp ('Singe measurement / no averaging, Nrepeat = 1.');
+	disp ('Single measurement / no averaging, Nrepeat = 1.');
 else
 	disp (sprintf('Number of repeated measurements for averaging Nrepeat = %i',Nrepeat))
 end
@@ -228,7 +228,7 @@ title ('SPL response')
 hold on
 
 % always save to "LastMeasurement.mat":
-save ('-V7','LastMeasurementIMUPLSERESPONSE.mat','h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat');
+save ('-V7','LastMeasurementIMPULSERESPONSE.mat','h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat');
 
 % Ask to save file:
 x = input ('Do you want to save raw data (impulse response) to a file (y/N)?','s');
@@ -238,7 +238,7 @@ end
 if upper(x) == 'Y'
 	[fn,fp] = uiputfile('*.mat','Choose file to save raw data...');
 	if ischar(fn)
-		info = input ('Enter data description: ','s')
+		info = input ('Enter data description: ','s');
 		save ('-V7',[fp fn],'h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat','info');
 		disp (sprintf('Saved impulse response data to file %s.',[fp fn]));
 	else

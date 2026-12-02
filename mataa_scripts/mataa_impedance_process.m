@@ -25,7 +25,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 % load data:
-[fname,fpath] = uigetfile ('*.mat', 'Select MAT file with raw impedancee data');
+[fname,fpath] = uigetfile ('*.mat', 'Select MAT file with raw impedance data');
 X = load ([fpath fname]);
 disp (sprintf('Loaded file %s%s.',fpath,fname))
 if ~isfield(X,'info');
@@ -35,7 +35,7 @@ end
 % cut-off frequencies (upper / lower):
 f1 = input ('Lower cut-off frequency for impedance curve (Hz): ');
 if isempty (f1)
-	f1 = min(X.f);;
+	f1 = min(X.f);
 end
 disp (sprintf('Lower cut-off frequency f1 = %g Hz',f1))
 
@@ -43,7 +43,7 @@ f2 = input ('Upper cut-off frequency for impedance curve (Hz): ');
 if isempty (f2)
 	f2 = max(X.f);
 end
-disp (sprintf('Lower cut-off frequency f2 = %g Hz',f2))
+disp (sprintf('Upper cut-off frequency f2 = %g Hz',f2))
 
 % crop frequency band:
 k     = find (X.f >= f1 & X.f <= f2);
@@ -113,8 +113,9 @@ if isempty(x)
 	x = 'N';
 end
 if upper(x) == 'Y'
-	fn = uiputfile('*.FRD','Choose file to save impedance curve data...');
+	[fn,fp] = uiputfile('*.FRD','Choose file to save impedance curve data...');
 	if ischar(fn)
+		fn = fullfile (fp,fn);
 		info = input ('Enter impedance data description: ','s');
 		mataa_export_FRD (f,mag,phase,info,fn);
 		disp (sprintf('Exported impedance data to file %s.',fn));

@@ -85,13 +85,11 @@ input ('Ready? Press ENTER...');
 % time gating, detrend:
 if isempty(fc)
 	[t_start,t_rise] = mataa_guess_IR_start (X.h,X.t);
-	[h,t] = mataa_signal_crop (X.h,X.fs,t_start-t_rise,X.t(end));
-	t = t + t_start;
+	[h,t] = mataa_signal_crop (X.h,X.t,t_start-t_rise,X.t(end),false); % keep the time values of the measurement
 	T = t(end)-t(1);
 else
 	[t_start,t_rise] = mataa_guess_IR_start (X.h,X.t);
-	[h,t] = mataa_signal_crop (X.h,X.fs,t_start-t_rise,t_start + 1/fc);
-	t = t + t_start;
+	[h,t] = mataa_signal_crop (X.h,X.t,t_start-t_rise,t_start + 1/fc,false); % keep the time values of the measurement
 	T = 1/fc;
 end
 h = detrend (h);
@@ -141,9 +139,10 @@ if isempty(x)
 	x = 'N';
 end
 if upper(x) == 'Y'
-	fn = uiputfile('*.TMD','Choose file to save impulse response data...');
+	[fn,fp] = uiputfile('*.TMD','Choose file to save impulse response data...');
 	if ischar(fn)
-		info = input ('Enter impulse response data description: ','s')
+		fn = fullfile (fp,fn);
+		info = input ('Enter impulse response data description: ','s');
 		mataa_export_TMD (t,h,info,fn);
 		disp (sprintf('Exported impulse response data to file %s.',fn));
 	else
@@ -158,10 +157,11 @@ if isempty(x)
 	x = 'N';
 end
 if upper(x) == 'Y'
-	fn = uiputfile('*.TMD','Choose file to save step response data...');
+	[fn,fp] = uiputfile('*.TMD','Choose file to save step response data...');
 	if ischar(fn)
-		info = input ('Enter step response data description: ','s')
-		mataa_export_TMD (t,h,info,fn);
+		fn = fullfile (fp,fn);
+		info = input ('Enter step response data description: ','s');
+		mataa_export_TMD (ts,s,info,fn);
 		disp (sprintf('Exported step response data to file %s.',fn));
 	else
 		disp ('File not saved.')
@@ -175,8 +175,9 @@ if isempty(x)
 	x = 'N';
 end
 if upper(x) == 'Y'
-	fn = uiputfile('*.FRD','Choose file to save SPL response data...');
+	[fn,fp] = uiputfile('*.FRD','Choose file to save SPL response data...');
 	if ischar(fn)
+		fn = fullfile (fp,fn);
 		info = input ('Enter SPL response data description: ','s');
 		mataa_export_FRD (f,mag,phase,info,fn);
 		disp (sprintf('Exported SPL response data to file %s.',fn));
