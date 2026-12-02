@@ -19,25 +19,19 @@ else that takes an audio signal.
       :class: only-dark
       :width: 100%
 
-Impulse response, SPL, impedance and directivity of a loudspeaker, measured and
-analysed with MATAA (data from the `CAFMEH project
-<https://github.com/mbrennwa/cafmeh>`_; the script that draws the figure is
-``docs/figures/make_landing_figure.m``).
-
 MATAA can:
 
-- measure the impulse, step and frequency response of loudspeakers and
-  electronics (scripts for typical measurements are included, see
-  :doc:`reference/scripts`),
-- measure harmonic distortion and electrical impedance,
-- calibrate the data in physical units, from files that describe the sound card,
-  the microphone and the rest of the measurement chain (see
-  :doc:`manual/calibration`),
-- control a ComXim programmable turntable for polar measurements.
+- Measure the impulse, step and frequency response of loudspeakers and
+  electronics
+- Measure electrical impedance
+- Measure harmonic distortion
+- Calibrate the data in physical units, from files that describe the measurement chain (soundcard, microphone, sensors, ...)
+- Control programmable turntables for polar measurements
 
 MATAA is made of small Octave functions that you can combine in your own
-scripts, and you have the whole of Octave for processing, plotting and exporting
-data. MATAA is developed on Linux.
+scripts, and you have the whole of Octave for processing, plotting and exporting data.
+
+MATAA is developed on Linux.
 
 Contents
 --------
