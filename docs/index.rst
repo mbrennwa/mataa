@@ -1,7 +1,7 @@
 MATAA
 =====
 
-Mat's Audio Analyzer: audio measurement and analysis with Octave / Matlab.
+Mat's Audio Analyzer: audio measurement and analysis with GNU Octave.
 
 .. toctree::
    :maxdepth: 2
@@ -18,6 +18,12 @@ Mat's Audio Analyzer: audio measurement and analysis with Octave / Matlab.
    :caption: Reference
 
    reference/index
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Appendix
+
+   manual/testtone
 
 .. toctree::
    :maxdepth: 2

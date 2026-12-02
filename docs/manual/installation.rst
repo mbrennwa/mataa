@@ -14,12 +14,12 @@ MATAA is a collection of functions for GNU Octave. Installing it therefore means
 
 Installing MATAA and Octave may be difficult for those who are not experienced computer buffs. If you need help, ask a wizard. If you don't have a wizard at hand, open an issue at https://github.com/mbrennwa/mataa/issues.
 
-.. _installing-matlab-octave:
+.. _installing-octave:
 
 Octave
 ------
 
-MATAA runs under `GNU Octave <https://octave.org>`_, which is free software. It is developed and tested on Linux with a current version of Octave (at the time of writing, Octave 11.3 on Debian). MATAA was originally written for both Octave and MATLAB, and much of the code is plain MATLAB-compatible code, but only Octave is tested.
+MATAA runs under `GNU Octave <https://octave.org>`_, which is free software. It is developed and tested on Linux with a current version of Octave (at the time of writing, Octave 11.3 on Debian). Support for macOS and Windows has been contributed by other users and is less well tested.
 
 Install Octave as described on the Octave web site or with the package manager of your system. On Debian and Ubuntu::
 
@@ -69,7 +69,7 @@ You should now have a directory ``mataa`` containing several sub-directories. Fo
 
 - ``~/Octave/mataa/tests/``: test scripts.
 
-- ``~/Octave/mataa/TestTone/``: the TestTone and TestDevices programs (binaries for several platforms, and the source code if you want to compile for other platforms).
+- ``~/Octave/mataa/TestTone/``: the TestTone and TestDevices programs (see :doc:`testtone`).
 
 - ``~/Octave/mataa/test_signals/``: a cache for test signals that MATAA generates and re-uses (you can safely delete the files in there).
 
@@ -136,9 +136,9 @@ The way your sound hardware (soundcard or audio interface) needs to be set up fo
 
 There are two user-selectable methods for MATAA to talk to a sound card. Both rely on `PortAudio <http://www.portaudio.com>`_ to talk to the sound card, and the quality of the measurement data (sample rate, sample depth) is the same:
 
-- **PlayRec** (the default): a Matlab and Octave utility (MEX file) that provides fast exchange of audio data with MATAA. PlayRec support in MATAA has been tested on Linux (ALSA). See :ref:`using-playrec`.
+- **PlayRec** (the default): an Octave utility (MEX file) that provides fast exchange of audio data with MATAA. PlayRec support in MATAA has been tested on Linux (ALSA). See :ref:`using-playrec`.
 
-- **TestTone and TestDevices**: stand-alone programs that are part of the MATAA package. They exchange the data with MATAA through ASCII files, which is slow, but works reliably on many different platforms. See :ref:`using-testtone`.
+- **TestTone and TestDevices**: the original interface, stand-alone programs that are part of the MATAA package. They exchange the data with MATAA through ASCII files, which is slow. Kept for systems where PlayRec is not available, see :doc:`testtone`.
 
 The method is selected with the following settings:
 
@@ -186,67 +186,6 @@ You also need to tell MATAA which audio devices should be used for audio output 
 ::
 
    pasuspender octave
-
-.. _using-testtone:
-
-Using MATAA with TestTone and TestDevices
------------------------------------------
-
-The TestTone and TestDevices programs are part of the MATAA package, see :ref:`Installing MATAA <installing-mataa>`. The TestTone program is used for output and input of audio data via the sound card. The TestDevices program is used to obtain information about the sound card. If your computer has more than one device for sound input or output, MATAA uses the default device set for your computer. The TestTone and TestDevices programs were developed specifically for MATAA. The data exchange between MATAA and TestTone or TestDevices is handled by writing / reading data to / from ASCII files. This form of data exchange is slow, but works very reliably on all kinds of different platforms.
-
-A few notes:
-
-- The TestTone and TestDevices programs will always use the audio devices configured as default devices in the operting system.
-
-- The Windows versions of TestTone and TestDevices only work with ASIO drivers (WMME and DirectSound are not supported). If your soundcard did not come with an ASIO driver, check out ASIO4ALL (http://www.asio4all.com). The Windows binaries were compiled by Shu Sang (sangshu@hotmail.com) – thank you Shu! Please note that Shu used Microsoft Visual Studio to compile TestTone and TestDevices. Therefore, if you experience problems with sound input or output, you may need to install the Microsoft Visual C++ 2005 SP1 Redistributable Package (x86) to make TestTone and TestDevices work properly. You can download the package here: http://www.microsoft.com/downloads/details.aspx?familyid=200B2FD9-AE1A-4A14-984D-389C36F85647&displaylang=en (thanks to Gabe for this hint!).
-
-- The Mac OS X versions of TestTone and TestDevices rely on CoreAudio, Apples application programming interface for sound on Mac OS X. CoreAudio provides automatic sample-rate conversion. It is therefore possible to use sample rates with MATAA that are not directly supported by the hardware.
-
-- The Linux versions of TestTone and TestDevices are available for Linux running on Intel and PowerPC machines. If you need to compile your own binaries using the source code included in the MATAA distribution, see :ref:`Compiling TestTone and TestDevices on Linux <compiling-testtone-and-testdevices-on-linux>`.
-
-Configuration on Mac OS X
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-.. figure:: figures/mac_os_x_audio_settings.png
-
-To set up the audio hardware in Mac OS X, choose ‘System Preferences’ in the Apple menu. Then, click on ‘Sound’, and follow the instructions in the figure below.
-
-Linux
-~~~~~
-
-On Linux, I strongly recommend using ALSA (the Advanced Linux Sound Architecture). Choosing the right sound architecure and sound devices as the default devices (i.e. the devices that will be used by MATAA) depends on the Linux distribution used. Read the documentation for your system. Apart from that, the following terminal commands may be useful to find the relevant information on the sound devices available on your system:
-
-- To display a list of the ALSA sound cards for sound output, including the current default device that will be used by MATAA: ``aplay -L``
-
-- To display a list of the ALSA sound cards for sound input, including the current default device that will be used by MATAA: ``arecord -L``
-
-- To display a list of the ALSA sound output devices: ``aplay -l``
-
-- To display a list of the ALSA sound input devices: ``arecord -l``
-
-- As an alternative, the following command displays information on the available ALSA devices: ``cat /proc/asound/devices``
-
-Also, reading the ALSA instructions on http://www.alsa-project.org or http://seehuhn.de/pages/alsa will be helpful. From reading these documents, I found that all I needed to do on my system was to create a file ``~/.asoundrc``, which specifices the default. As an illustration, this is how the file looks on one of my systems:
-
-::
-
-   pcm.!default {
-       type hw
-       card 0
-   }
-   ctl.!default {
-       type hw
-       card 0
-   }
-
-Without this file, the default device on this system is set to something that thinks that there are 128 sound channels, both for input and output. MATAA therefore produces data for all 128 channels, both for input and output. Because my hardware only has two channels, the remaining 126 channels are somehow merged into two real channels, which takes a lot of CPU power. Sound input and output is therefore very time consuming, and I believe merging 128 data channels into the two sound channels of the hardware is not good for the data integrity. I therefore always double check if MATAA uses the right sound device using the ``mataa_audio_info`` command. On most systems, the number of sound channels should be 2, and probably not 128.
-
-.. _compiling-testtone-and-testdevices-on-linux:
-
-Compiling TestTone and TestDevices on Linux
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Note that the precompiled binaries will run on most computers and Linux distributions. However, if you need to compile TestTone and TestDevices on Linux, please follow the instructions in the README that comes with the source code of TestTone and TestDevices.
 
 Specific sound cards
 --------------------
