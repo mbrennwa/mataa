@@ -8,7 +8,7 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag)
 % INPUT:
 % mag: magnitude (in dB-SPL, dB-V, dB-FS)
 % phase: phase (in deg.)
-% f: time coordinates of mag and phase data (vector, in Hz)
+% f: frequency coordinates of mag and phase data (vector, in Hz)
 % unit_mag (optional): unit of mag. If no unit is given, unit = 'dB-FS' is assumed.
 %	Known units:
 %	unit_mag = 'dB-V' (voltage)
@@ -54,14 +54,14 @@ f = f(:); mag = mag(:); phase = phase(:);
 if f(1) > 0
 	warning ('mataa_FR_to_IR: DC component is missing. Assuming mag = -Inf dB at DC...');
 	f = [ 0 ; f ];
-	mag = [ -1/eps ; mag ]; % use proper numeric value so the code below does explode
+	mag = [ -1/eps ; mag ]; % use proper numeric value so the code below does not explode
 	phase = [ 0 ; phase ];
 end
 
 
 % check f spacing, resample if necessary:
 df = mean(diff(f)); % mean f step
-sf = std(f); % standard deviation of f steps
+sf = std(diff(f)); % standard deviation of f steps
 if abs(df/f(2)-1) > 0.0001
 	[mag, phase, f] = resample_grid(mag, phase, f, df);
 elseif sf/df > 0.0001
@@ -104,13 +104,12 @@ end
 mag = mag_ref * mag; % [mag] = unit
 
 
-% complex spectrum (positive half, including f=0 / DC):
-H = mag .* exp(-i*phase);
+% complex spectrum (positive half, including f=0 / DC), same phase convention as mataa_IR_to_FR:
+H = mag .* exp(1i*phase);
 
 
 % convert S(f) from frequency domain to time domain h(t):
 [h,t] = mataa_realIFT0 (H,f);
-h = flipud(h(:));
 
 
 function [mag, phase, f] = resample_grid (mag, phase, f, df)

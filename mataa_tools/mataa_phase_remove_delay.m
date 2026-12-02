@@ -1,6 +1,6 @@
 function phase = mataa_phase_remove_delay (phase,f,delay)
 
-% function [phase,f] = mataa_phase_remove_delay (phase,f,delay);
+% function phase = mataa_phase_remove_delay (phase,f,delay);
 %
 % DESCRIPTION:
 % This function removes excess phase due to time delay.
@@ -34,5 +34,5 @@ function phase = mataa_phase_remove_delay (phase,f,delay)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-exPhase = -2*pi*f*delay; % see D'Appolito, J.: Testing Loudspeakers, page 111
+exPhase = -360*f*delay; % excess phase in degrees, see D'Appolito, J.: Testing Loudspeakers, page 111
 phase = phase - exPhase;

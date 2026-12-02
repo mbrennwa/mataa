@@ -34,7 +34,8 @@ function [s,t] = mataa_realIFT (S,f)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-if f(1) ~= 0
+S = S(:); f = f(:);
+if f(1) ~= 0 % add f = 0 (mataa_realIFT0 would warn about the missing f = 0)
 	f = [0 ; f];
 	S = [0 ; S];
 end
