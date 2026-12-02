@@ -34,13 +34,13 @@ function T = theme (name)
   % colours of the Furo theme used by the manual
   switch name
     case 'light'
-      T.bg = '#ffffff'; T.fg = '#000000'; T.fg2 = '#5a5c63'; T.border = '#eeebee'; T.brand = '#0a4bff'; T.red = '#b30000';
+      T.bg = '#ffffff'; T.fg = '#000000'; T.fg2 = '#5a5c63'; T.border = '#eeebee'; T.brand = '#0a4bff'; T.red = '#b30000'; T.green = '#00873c'; T.pink = '#d6336c';
     case 'dark'
-      T.bg = '#131416'; T.fg = '#cfd0d0'; T.fg2 = '#9ca0a5'; T.border = '#303335'; T.brand = '#3d94ff'; T.red = '#ee5151';
+      T.bg = '#131416'; T.fg = '#cfd0d0'; T.fg2 = '#9ca0a5'; T.border = '#303335'; T.brand = '#3d94ff'; T.red = '#ee5151'; T.green = '#4cc38a'; T.pink = '#f06595';
   end
   T.name = name;
   T.font = 'Arial'; % Liberation Sans is used where Arial is not installed
-  T.size = 12;
+  T.size = 13;
 end
 
 function style_axes (ax, T)
@@ -66,7 +66,7 @@ function draw (T, outfile, datadir)
   bg = hex2rgb (T.bg); brand = hex2rgb (T.brand);
   fig = figure ('visible', 'off', 'color', bg, 'inverthardcopy', 'off', ...
                 'paperunits', 'inches', 'papersize', [10 6.6], 'paperposition', [0 0 10 6.6]);
-  W = 0.405; H = 0.37; X = [0.075 0.575]; Y = [0.57 0.095];
+  W = 0.40; H = 0.355; X = [0.08 0.58]; Y = [0.595 0.105];
   set (groot, 'defaultlinelinewidth', 1.6);
 
   % --- (1) impulse response ---------------------------------------------
@@ -74,7 +74,7 @@ function draw (T, outfile, datadir)
   [t, h] = mataa_import_TMD (fullfile (datadir, 'impulse_response.tmd'), 10);
   t_start = mataa_guess_IR_start (h, t, [], 0);
   t0 = t_start - 0.1e-3;
-  plot ((t - t0) * 1e3, h, 'color', brand);
+  plot ((t - t0) * 1e3, h, 'color', hex2rgb (T.green));
   axis ([0 1.5 -0.25 0.4]);
   set (ax, 'xtick', 0:0.5:1.5, 'ytick', -0.2:0.2:0.4);
   style_axes (ax, T); label (ax, T, 'Time (ms)', 'Pressure (Pa)');
@@ -97,7 +97,7 @@ function draw (T, outfile, datadir)
   % --- (3) impedance ----------------------------------------------------
   ax = axes ('position', [X(1) Y(2) W H]);
   [f, mag] = mataa_import_FRD (fullfile (datadir, 'impedance.frd'));
-  semilogx (f, mag, 'color', brand);
+  semilogx (f, mag, 'color', hex2rgb (T.pink));
   axis ([100 20000 0 45]);
   style_axes (ax, T); freq_ticks (ax, [100 200 500 1000 2000 5000 10000 20000]);
   set (ax, 'ytick', 0:10:40);
