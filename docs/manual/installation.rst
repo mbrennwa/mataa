@@ -34,8 +34,8 @@ packages:
 - **signal**: used by :mat:func:`mataa_measure_multitone` and when measured
   signals are aligned with the stimulus. MATAA loads it when needed, but it
   must be installed.
-- **instrument-control**: needed to control a ComXim turntable (see
-  :mat:func:`mataa_turntable_open`).
+- **instrument-control**: needed to control a programmable turntable over its
+  serial (USB) interface (see :mat:func:`mataa_turntable_open`).
 
 On Debian and Ubuntu::
 
