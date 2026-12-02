@@ -1,4 +1,4 @@
-function [y, t] = mataa_audio_record (fs, T, channels);
+function [y, t] = mataa_audio_record (fs, T, channels)
 
 % function [y, t] = mataa_audio_record (fs, T, channels);
 %

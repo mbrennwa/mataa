@@ -1,6 +1,8 @@
+% DESCRIPTION:
 % Use this script to process impedance measurements from mataa_impedance_measure.m
 % (Reduce number of points, plot curves, and save data to FRD file).
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify

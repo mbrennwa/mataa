@@ -20,7 +20,7 @@ classdef mataa_comxim_turntable < handle
         end
 
         function close(tt)
-            % Release the last reference to the serial port in both runtimes.
+            % Release the last reference to the serial port.
             tt.port = [];
         end
 

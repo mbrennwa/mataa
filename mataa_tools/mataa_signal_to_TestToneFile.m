@@ -1,4 +1,4 @@
-function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs);
+function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs)
 
 % function pathToFile = mataa_signal_to_TestToneFile (s,pathToFile,zeroTime,fs);
 %

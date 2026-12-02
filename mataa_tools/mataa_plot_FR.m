@@ -1,4 +1,4 @@
-function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap);
+function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 
 % function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap);
 %

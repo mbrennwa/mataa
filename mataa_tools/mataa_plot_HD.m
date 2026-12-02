@@ -1,4 +1,4 @@
-function mataa_plot_HD (kn,annote);
+function mataa_plot_HD (kn,annote)
 
 % function mataa_plot_HD (kn, annote);
 %

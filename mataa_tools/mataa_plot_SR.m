@@ -1,4 +1,4 @@
-function mataa_plot_SR (h,t,annote);
+function mataa_plot_SR (h,t,annote)
 
 % function mataa_plot_SR (h,t,annote);
 %

@@ -1,4 +1,4 @@
-function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit);
+function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit)
 
 % function [dut_out,dut_in,t,dut_out_unit,dut_in_unit] = mataa_measure_signal_response (X0,fs,latency,verbose,channels,cal,X0_unit);
 %
@@ -290,9 +290,7 @@ while do_try_audio_IO
 			deleteInputFileAfterIO = 1;
 			out_path = mataa_tempfile;
 
-			if exist('OCTAVE_VERSION','builtin')
-				more('off'),
-			end
+			more('off'),
 			if verbose
 				disp('Sound input / output started...');
 				disp(sprintf('Sound output device: %s',audioInfo.output.name));

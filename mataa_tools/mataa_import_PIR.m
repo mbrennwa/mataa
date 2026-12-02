@@ -1,4 +1,4 @@
-function [t,s,info] = mataa_import_PIR (file);
+function [t,s,info] = mataa_import_PIR (file)
 
 % function [t,s,info] = mataa_import_PIR (file);
 %

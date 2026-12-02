@@ -2,10 +2,43 @@ function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 
 % function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 %
-% Real-time spectrum analyser (PlayRec only). THIS IS WORK IN PROGRESS!!!
-% 
+% DESCRIPTION:
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels, applies a Hann window (hanning), and shows the time signal (top) and the magnitude spectrum (bottom) in a figure that updates continuously. Close the figure window to stop. THIS IS WORK IN PROGRESS!
+%
+% INPUT:
+% chan_out: row vector of the PlayRec output channels to initialize
+% chan_in: row vector of the PlayRec input channels to analyse
+% fx: (currently not used)
+% fs: sampling frequency (Hz)
+% N_len: number of samples per recorded block (rounded to the nearest power of 2). The FFT length is 2*N_len.
+% N_avg: (currently not used)
+%
+% OUTPUT:
+% (none)
+%
 % EXAMPLE:
 % > mataa_spectrum_analyser( 1, 1, 1000.0, 44100, 1024, 5 )
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+% 
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 2 of the License, or
+% (at your option) any later version.
+% 
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+% 
+% You should have received a copy of the GNU General Public License
+% along with MATAA; if not, write to the Free Software
+% Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
+% 
+% Copyright (C) 2020 Matthias S. Brennwald.
+% Contact: info@audioroot.net
+% Further information: http://www.audioroot.net/MATAA
 
 N_len = 2^(round(log2(N_len)));
 

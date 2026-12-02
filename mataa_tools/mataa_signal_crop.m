@@ -1,4 +1,4 @@
-function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true);
+function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 
 % function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true);
 %
@@ -9,7 +9,7 @@ function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true);
 % s: signal samples
 % t: time coordinates of impulse response samples (vector, in seconds), or, alternatively, the sampling frequency of s(t) (scalar, in Hz)
 %
-% OUPTUT:
+% OUTPUT:
 % s: signal samples of cropped signal
 % t: time coordinates of cropped signal (in seconds)
 %

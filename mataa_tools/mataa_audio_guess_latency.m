@@ -1,4 +1,4 @@
-function latency = mataa_audio_guess_latency (fs,maxLatency);
+function latency = mataa_audio_guess_latency (fs,maxLatency)
 
 % function latency = mataa_audio_guess_latency (fs,maxLatency);
 %

@@ -1,4 +1,4 @@
-function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit);
+function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit)
 
 % function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit);
 %
@@ -83,9 +83,7 @@ for i = 1:N
 	end
 
 	% deconvolve in and out signals to yield h:
-	if exist ('OCTAVE_VERSION','builtin')
-		more ('off');
-	end
+	more ('off');
 		
 	l = length (in);
 	uu = flipud ([1:l]'/l);

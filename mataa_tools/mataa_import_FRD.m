@@ -1,4 +1,4 @@
-function [f,mag,phase,comments] = mataa_import_FRD (file);
+function [f,mag,phase,comments] = mataa_import_FRD (file)
 
 % function [f,mag,phase,comments] = mataa_import_FRD (file);
 %

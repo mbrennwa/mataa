@@ -44,10 +44,8 @@ function out = mataa_menu (title, varargin)
 % Contact: info@audioroot.net
 % Further information: http://www.audioroot.net/MATAA
 
-if exist('OCTAVE_VERSION','builtin')
 % Force pending output to appear before the menu.
-    fflush (stdout);
-end
+fflush (stdout);
 
 N = nargin-1;
 if mod(N,2)

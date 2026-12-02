@@ -270,9 +270,7 @@ end
 
 function i0 = __xcorr_onset(y, x)
 	if exist('xcorr', 'file') ~= 2
-		if exist('OCTAVE_VERSION', 'builtin')
-			pkg load signal;
-		end
+		pkg load signal;
 	end
 	if exist('xcorr', 'file') ~= 2
 		error('mataa_measure_multitone: xcorr is not available. Install the Octave signal package.');

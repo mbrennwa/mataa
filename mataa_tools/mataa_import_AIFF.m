@@ -1,4 +1,4 @@
-function [t,s] = mataa_import_AIFF (file);
+function [t,s] = mataa_import_AIFF (file)
 
 % function [t,s] = mataa_import_AIFF (file)
 %

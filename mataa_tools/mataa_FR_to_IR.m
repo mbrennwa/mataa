@@ -1,4 +1,4 @@
-function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag);
+function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag)
 
 % function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag);
 %

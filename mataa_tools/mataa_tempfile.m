@@ -1,4 +1,4 @@
-function filepath = mataa_tempfile;
+function filepath = mataa_tempfile
 
 % function filepath = mataa_tempfile;
 %

@@ -1,4 +1,4 @@
-function [S,f] = mataa_realFT0 (s,t);
+function [S,f] = mataa_realFT0 (s,t)
 
 % function [S,f] = mataa_realFT0 (s,t);
 %
@@ -48,7 +48,7 @@ s=s(:); t=t(:);
 L = length(t);
 
 % calculate fourier transform(s)
-S = fft(s); % matlab checks for real or complex input signals, so we don not need to do it on our own to save CPU-time
+S = fft(s); % fft checks for real or complex input signals, so we don not need to do it on our own to save CPU-time
 
 % determine N (number of positive frequencies, including f=0):
 if mod(L,2) % L is odd

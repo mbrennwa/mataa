@@ -1,4 +1,4 @@
-function [c,T] = mataa_signal_autocorr (s,t);
+function [c,T] = mataa_signal_autocorr (s,t)
 
 % function [c,T] = mataa_signal_autocorr (s,t);
 %
@@ -38,12 +38,7 @@ if isscalar(t) % sample rate given instead of time values
 	t = [0:1/t:(length(s)-1)/t];
 end
 
-if exist('OCTAVE_VERSION','builtin')
-    c = autocov(s);
-    c = c/c(1);
-else
-    c = xcorr(s,'coeff');
-    c = c(length(s):end);
-end
+c = autocov(s);
+c = c/c(1);
 
 T = t-t(1);

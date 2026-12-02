@@ -1,9 +1,9 @@
-function pth = mataa_path (whichPath);
+function pth = mataa_path (whichPath)
 
 % function pth = mataa_path (whichPath);
 %
 % DESCRIPTION:
-% This function returns the Matlab / MATAA paths as specified by 'whichPath'
+% This function returns the MATAA paths as specified by 'whichPath'
 %
 % INPUT:
 % whichPath (optional): a string specifying which path should be retrieved.
@@ -80,9 +80,9 @@ switch whichPath
 %    case 'data',            pth = [main 'mataa_data' filesep];
     case 'settings',        
         if strcmp (mataa_computer,'PCWIN')
-        	if exist ('userpath'); % userpath seems to be Matlab only
+        	if exist ('userpath'); % use userpath if it is available
 	            pth = userpath;
-	        else % get first entry on the searchpath, as documented on the Matlab website
+	        else % otherwise use the first entry of the search path
 	        	pth = strsplit (path,pathsep);
 	        	pth = pth{1};
 	        end

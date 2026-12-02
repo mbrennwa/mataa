@@ -1,4 +1,4 @@
-function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end);
+function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end)
 
 % function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end);
 %

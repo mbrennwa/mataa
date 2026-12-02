@@ -1,4 +1,4 @@
-function mataa_plot_ETC_lin (etc,t,annote);
+function mataa_plot_ETC_lin (etc,t,annote)
 
 % function mataa_plot_ETC_lin (etc,t,annote);
 %

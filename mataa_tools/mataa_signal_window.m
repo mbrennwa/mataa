@@ -1,4 +1,4 @@
-function s = mataa_signal_window (s0,window,par,len);
+function s = mataa_signal_window (s0,window,par,len)
 
 % function s = mataa_signal_window (s0,window,par,len);
 %

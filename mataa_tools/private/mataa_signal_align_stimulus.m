@@ -1,4 +1,4 @@
-function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span);
+function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span)
 
 % function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span);
 %
@@ -94,9 +94,7 @@ if length(x) == 1
 	[~, i0] = max(abs(y) * abs(x));
 else
 	if exist('xcorr') ~= 2
-		if exist('OCTAVE_VERSION', 'builtin')
-			pkg load signal;
-		end
+		pkg load signal;
 	end
 	if exist('xcorr') ~= 2
 		error('mataa_signal_align_stimulus: xcorr is not available. Install the Octave signal package.');
@@ -156,9 +154,7 @@ if length(x) == 1
 	[~, i0] = max(abs(y) * abs(x));
 else
 	if exist('xcorr') ~= 2
-		if exist('OCTAVE_VERSION', 'builtin')
-			pkg load signal;
-		end
+		pkg load signal;
 	end
 	if exist('xcorr') ~= 2
 		error('mataa_signal_align_stimulus: xcorr is not available. Install the Octave signal package.');

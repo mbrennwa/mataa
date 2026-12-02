@@ -1,4 +1,4 @@
-function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2);
+function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 
 % function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2);
 %

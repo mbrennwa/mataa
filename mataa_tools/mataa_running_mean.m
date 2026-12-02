@@ -1,4 +1,4 @@
-function y = mataa_running_mean (x,n,w);
+function y = mataa_running_mean (x,n,w)
 
 % function y = mataa_running_mean (x,n,w);
 %

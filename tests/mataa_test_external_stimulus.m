@@ -45,9 +45,7 @@ tools_dir = fullfile(fileparts(script_dir), 'mataa_tools');
 priv_dir = fullfile(tools_dir, 'private');
 addpath(tools_dir);
 
-if exist('OCTAVE_VERSION', 'builtin')
-	more('off');
-end
+more('off');
 
 fs = 48000;
 n = round(0.2 * fs);

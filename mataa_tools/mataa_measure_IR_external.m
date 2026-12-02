@@ -1,4 +1,4 @@
-function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal);
+function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 
 % function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal);
 %
@@ -67,9 +67,7 @@ if ~exist('cal', 'var')
 	cal = [];
 end
 
-if exist('OCTAVE_VERSION', 'builtin')
-	more('off');
-end
+more('off');
 
 takes = {};
 times = {};

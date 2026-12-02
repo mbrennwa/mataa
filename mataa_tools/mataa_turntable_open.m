@@ -1,4 +1,4 @@
-function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
+function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 
 % function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel);
 %
@@ -62,13 +62,11 @@ validateattributes(speedLevel, {'numeric'}, {'real','scalar','integer','>=',0,'<
 validateattributes(timeout, {'numeric'}, {'real','scalar','finite','positive'});
 validateattributes(settlingTime, {'numeric'}, {'real','scalar','finite','nonnegative'});
 
-if exist('OCTAVE_VERSION', 'builtin')
-    try
-        pkg('load', 'instrument-control');
-    catch err
-        error('MATAA:TurntableDependency', ...
-            'ComXim support requires Octave instrument-control: %s', err.message);
-    end
+try
+    pkg('load', 'instrument-control');
+catch err
+    error('MATAA:TurntableDependency', ...
+        'ComXim support requires Octave instrument-control: %s', err.message);
 end
 
 tt = mataa_comxim_turntable(port, double(timeout), double(settlingTime), double(speedLevel));

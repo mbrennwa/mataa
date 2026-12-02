@@ -1,4 +1,4 @@
-function [s, fs, T_lead, T_trail] = mataa_stimulus_wav_read (file);
+function [s, fs, T_lead, T_trail] = mataa_stimulus_wav_read (file)
 
 % function [s, fs, T_lead, T_trail] = mataa_stimulus_wav_read (file);
 %

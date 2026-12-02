@@ -1,4 +1,4 @@
-function mataa_plot_IR (h,t,annote);
+function mataa_plot_IR (h,t,annote)
 
 % function mataa_plot_IR (h,t,annote);
 %

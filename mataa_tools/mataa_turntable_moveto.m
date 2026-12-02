@@ -1,4 +1,4 @@
-function mataa_turntable_moveto(tt, angle, tolerance);
+function mataa_turntable_moveto(tt, angle, tolerance)
 
 % function mataa_turntable_moveto(tt, angle, tolerance);
 %

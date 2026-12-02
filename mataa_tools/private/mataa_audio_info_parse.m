@@ -1,4 +1,4 @@
-function audioInfo = mataa_audio_info_parse (fid, audioInfo);
+function audioInfo = mataa_audio_info_parse (fid, audioInfo)
 
 % function audioInfo = mataa_audio_info_parse (fid, audioInfo);
 %

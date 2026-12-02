@@ -1,4 +1,4 @@
-function min_phase = mataa_minimum_phase (mag,f);
+function min_phase = mataa_minimum_phase (mag,f)
 
 % function min_phase = mataa_minimum_phase (mag,f);
 %

@@ -1,4 +1,4 @@
-function mataa_plot_save (fileName);
+function mataa_plot_save (fileName)
 
 % function mataa_plot_save (fileName);
 %

@@ -1,4 +1,4 @@
-function [A,tau,f] = mataa_IR_to_TBES (h,t,f);
+function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 
 % function [A,tau,f] = mataa_IR_to_TBES (h,t,f);
 %

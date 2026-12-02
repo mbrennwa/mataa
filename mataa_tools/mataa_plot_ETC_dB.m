@@ -1,4 +1,4 @@
-function mataa_plot_ETC_dB (etc,t,annote,dB_range);
+function mataa_plot_ETC_dB (etc,t,annote,dB_range)
 
 % function mataa_plot_ETC_log (etc,t,annote,dB_range);
 %

@@ -36,9 +36,7 @@ if isempty(script_dir)
 end
 addpath(fullfile(fileparts(script_dir), 'mataa_tools'));
 
-if exist('OCTAVE_VERSION', 'builtin')
-	more('off');
-end
+more('off');
 
 fs = 48000;
 p = struct('f1', 20, 'f2', 20000, 'spacing', 'octave', 'tones_per_octave', 6, 'shaping', 'equal', 'phases', 'iec');

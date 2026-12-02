@@ -1,4 +1,4 @@
-function [s,t] = mataa_IR_to_SR (h,t);
+function [s,t] = mataa_IR_to_SR (h,t)
 
 % function [s,t] = mataa_IR_to_SR (h,t);
 %

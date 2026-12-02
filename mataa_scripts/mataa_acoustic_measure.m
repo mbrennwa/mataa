@@ -1,6 +1,8 @@
+% DESCRIPTION:
 % Use this script for acoustic measurements of impulse response
 % (step response and SPL response are also calculated and plotted on screen, but not saved to disk).
 %
+% DISCLAIMER:
 % This file is part of MATAA.
 % 
 % MATAA is free software; you can redistribute it and/or modify
