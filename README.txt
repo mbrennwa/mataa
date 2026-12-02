@@ -4,7 +4,7 @@ MATAA is an extremely flexible and versatile audio analysis system. Similarly to
 
 MATAA runs on all sorts of computer platforms because it uses GNU Octave (a powerful number crunching program which provides a huge toolbox of routines for data analysis and processing). For this reason, MATAA is extremely flexible and easily extendible with custom test signals, data analysis methods, plotting procedures, and scripts to automate measurements.
 
-Further instructions on how to install and use MATAA are available in the manual provided with MATAA.
+The manual (installation, measurements, calibration, theory, and the reference of all functions) is at https://mataa.readthedocs.io.
 
 ComXim programmable turntables can be controlled over USB serial on Linux.
 You need the optional instrument-control package of GNU Octave (on Debian
