@@ -49,7 +49,6 @@ audioInfo.input.name = '(UNKNOWN)';
 audioInfo.input.channels = [];
 audioInfo.input.sampleRates = [];
 audioInfo.input.API = 'UNKNOWN';
-audioInfo.output.API = 'UNKNOWN';
 audioInfo.output = audioInfo.input;
 
 % determine computer OS platform:
@@ -132,10 +131,13 @@ else
 
 		warning ('mataa_audio_info: audio I/O using PlayRec is not yet implemented. Using generic audio device parameters...')
 
-		u = mataa_settings ('audioinfo_skipcheck');
-		u = mataa_settings ('audioinfo_skipcheck', 1);
-		audioInfo = mataa_audio_info ();
-		u = mataa_settings ('audioinfo_skipcheck', u);
+		% get the generic info by temporarily setting audioinfo_skipcheck, then restore the user's value:
+		mataa_settings ('audioinfo_skipcheck', 1);
+		unwind_protect
+			audioInfo = mataa_audio_info ();
+		unwind_protect_cleanup
+			mataa_settings ('audioinfo_skipcheck', u);
+		end
 		audioInfo.input.name = '***PLAYREC -- GENERIC-UNTESTED***';
 		audioInfo.output.name = '***PLAYREC -- GENERIC-UNTESTED***';
 
