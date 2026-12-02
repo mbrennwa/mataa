@@ -57,9 +57,12 @@ unwind_protect
 	% --- EPS output (#66):
 	file = [tempname() '.eps'];
 	evalc ('mataa_plot_save (file);');
-	fid = fopen (file, 'r'); l = fgetl (fid); fclose (fid);
+	__check (exist (file, 'file') == 2, 'plot_save: file written');
+	fid = fopen (file, 'r'); head = fread (fid, 1024, 'uchar=>char')'; fclose (fid);
 	delete (file);
-	__check (~isempty (strfind (l, 'EPSF')), 'plot_save: EPS file');
+	% EPS: 'EPSF' in the PostScript header (which may follow a binary preview header); plain PostScript (-dpsc) has no 'EPSF':
+	head_txt = head; head_txt(head_txt < 32 | head_txt > 126) = '.';
+	__check (~isempty (strfind (head, 'EPSF')), sprintf ('plot_save: EPS file (file starts with: %s)', head_txt(1:min(80,end))));
 
 	% --- plot_HD leaves the root default axes position unchanged (#66):
 	p0 = get (0, 'defaultaxesposition');
