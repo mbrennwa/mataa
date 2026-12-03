@@ -15,7 +15,7 @@ function ok = mataa_install (varargin)
 %   'packages': check the Octave packages (signal is needed, instrument-control is optional)
 %   'playrec':  get PlayRec (git clone, or git pull if it is there), and compile it if needed (Linux only; the PortAudio source is downloaded to playrec/lib/ if it is not there). A PlayRec that was compiled without the installer is kept if it works.
 %   'octaverc': add the MATAA folders and PlayRec to the Octave search path in ~/.octaverc (in a block between the lines '## MATAA installer begin' and '## MATAA installer end', which is replaced if it is already there). Lines outside the block that add MATAA or PlayRec folders are shown; interactive mode offers to comment them out.
-%   'devices':  select the audio input and output devices (mataa_settings audio_InputDeviceName and audio_OutputDeviceName)
+%   'devices':  select the audio input and output devices (mataa_settings audio_InputDeviceName and audio_OutputDeviceName). The direct ALSA devices (hw:) are listed first; with PipeWire, their sound cards are reserved for the listing (see mataa_audio_reserve).
 %   'selftest': run mataa_selftest (needs a loopback cable from the audio output to the audio input)
 %
 % Interactive mode (default) asks for the PlayRec folder, before changing ~/.octaverc, for the audio devices, and whether to run the self-test. Non-interactive mode ('noninteractive') asks nothing and uses the defaults or the given options; it does not run the self-test unless 'selftest' is in the steps option.
@@ -35,13 +35,13 @@ function ok = mataa_install (varargin)
 %
 % EXAMPLES:
 % * Interactive installation, from the shell:
-%   > octave --eval "addpath ('~/mataa'); mataa_install"
+%   octave --eval "addpath ('~/mataa'); mataa_install"
 %
 % * Non-interactive installation with the RTX6001 audio interface:
-%   > mataa_install ('noninteractive', 'input_device', 'RTX6001', 'output_device', 'RTX6001')
+%   mataa_install ('noninteractive', 'input_device', 'RTX6001', 'output_device', 'RTX6001')
 %
 % * Select the audio devices again:
-%   > mataa_install ('steps', {'devices'})
+%   mataa_install ('steps', {'devices'})
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -415,12 +415,24 @@ if ~strcmpi (method, 'PlayRec')
 	end
 end
 
-d = playrec ('getDevices');
-for k = 1:numel (d)
-	d(k).name = undo_string_escapes (d(k).name);
-end
+d = __devices ();
 if isempty (d)
 	error ('PlayRec finds no audio devices. Devices in use by another program (e.g. the sound server) may be missing.');
+end
+% direct ALSA devices (hw:) are listed without channels while PipeWire uses their sound card: reserve the cards for the listing (released at the end of this step):
+hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
+if any (hw) && ~isempty (mataa_audio_reserve ({d(hw).name}{:}))
+	d = __devices ();
+	hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
+	release = onCleanup (@() evalc ('mataa_audio_reserve (''release'');'));
+end
+d = [d(hw) d(~hw)]; % direct ALSA devices first
+hw = [true(1, sum (hw)) false(1, sum (~hw))];
+server = __sound_server ();
+if strcmp (server, 'PipeWire') && any (hw)
+	printf ('Direct ALSA devices (hw:) bypass PipeWire: MATAA takes the sound card from PipeWire when it opens the devices, until Octave exits (other programs cannot use the card then). The other devices go through PipeWire: playing and recording at the same time may hang there, and the signals are resampled and mixed.\n');
+elseif strcmp (server, 'PulseAudio') && any (hw)
+	printf ('Direct ALSA devices (hw:) bypass PulseAudio, but PulseAudio must release the sound card: start Octave with ''pasuspender octave''. The other devices go through PulseAudio: the signals are resampled and mixed.\n');
 end
 
 kinds  = {'input', 'output'};
@@ -428,12 +440,15 @@ fields = {'audio_InputDeviceName', 'audio_OutputDeviceName'};
 given  = {input_device, output_device};
 for j = 1:2
 	if strcmp (kinds{j}, 'input')
-		c = d([d.inputChans] > 0);
+		sel = [d.inputChans] > 0;
+		c = d(sel);
 		nch = [c.inputChans];
 	else
-		c = d([d.outputChans] > 0);
+		sel = [d.outputChans] > 0;
+		c = d(sel);
 		nch = [c.outputChans];
 	end
+	chw = hw(sel);
 	if isempty (c)
 		error ('PlayRec finds no audio %s devices.', kinds{j});
 	end
@@ -451,7 +466,15 @@ for j = 1:2
 			if k == ic
 				mark = '*';
 			end
-			printf (' %s %2d: %s (%s, %d channels)\n', mark, k, c(k).name, c(k).hostAPI, nch(k));
+			note = '';
+			if ~chw(k)
+				if ~isempty (server) && any (strcmp (c(k).name, {'default', 'sysdefault', 'pipewire', 'pulse'}))
+					note = sprintf (' -- through %s', server);
+				else
+					note = ' -- ALSA plugin, not a direct device';
+				end
+			end
+			printf (' %s %2d: %s (%s, %d channels)%s\n', mark, k, c(k).name, c(k).hostAPI, nch(k), note);
 		end
 		if isempty (ic)
 			prompt = sprintf ('Number of the %s device (Enter: none)', kinds{j});
@@ -484,6 +507,30 @@ for j = 1:2
 		mataa_settings (fields{j}, name);
 	end
 	printf ('Audio %s device: %s (setting %s = ''%s'')\n', kinds{j}, c(i).name, fields{j}, name);
+	if ~chw(i) && any (hw)
+		printf ('Note: this is not a direct ALSA device. If measurements hang or are unreliable, select a direct device (hw:).\n');
+	end
+end
+
+
+function d = __devices ()
+% PlayRec devices, with the names without string escapes
+d = playrec ('getDevices');
+for k = 1:numel (d)
+	d(k).name = undo_string_escapes (d(k).name);
+end
+
+
+function s = __sound_server ()
+% name of the sound server that is running ('' if none)
+s = '';
+if ~isunix () || ismac ()
+	return
+end
+if system ('pgrep -x pipewire >/dev/null 2>&1') == 0
+	s = 'PipeWire';
+elseif system ('pgrep -x pulseaudio >/dev/null 2>&1') == 0
+	s = 'PulseAudio';
 end
 
 
@@ -581,14 +628,18 @@ end
 function hint = __sound_server_hint ()
 % advice for the sound server that is running
 % (from the running processes; pactl is not always installed)
-hint = '';
-if ~isunix () || ismac ()
-	return
-end
-if system ('pgrep -x pipewire >/dev/null 2>&1') == 0
-	hint = 'PipeWire is running: a sound card that PipeWire uses may be busy or missing as a direct (hw:) device. Select the ''pipewire'' or ''default'' device, or switch the card''s profile to ''Off'' (e.g. in pavucontrol) while measuring.';
-elseif system ('pgrep -x pulseaudio >/dev/null 2>&1') == 0
-	hint = 'PulseAudio is running and may block the sound card: start Octave with ''pasuspender octave'' and try again.';
+direct = all (~cellfun (@isempty, regexp ({num2str(mataa_settings ('audio_InputDeviceName')), num2str(mataa_settings ('audio_OutputDeviceName'))}, '\(hw:\d+,\d+\)', 'once')));
+switch __sound_server ()
+	case 'PipeWire'
+		if direct % direct ALSA devices are selected already
+			hint = 'Many built-in sound cards support 48000 Hz only, and their headset jacks may need a TRRS adapter for a loopback cable.';
+			return
+		end
+		hint = 'PipeWire is running: select direct ALSA devices (hw:, mataa_install (''steps'', {''devices''})); MATAA takes their sound card from PipeWire. Playing and recording at the same time through the PipeWire devices (''default'', ''pipewire'') may hang. Also check that the sample rate is supported (many built-in sound cards support 48000 Hz only).';
+	case 'PulseAudio'
+		hint = 'PulseAudio is running and may block the sound card: start Octave with ''pasuspender octave'' and try again.';
+	otherwise
+		hint = '';
 end
 
 
