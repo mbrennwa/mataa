@@ -1,8 +1,8 @@
 Code style
 ==========
 
-MATAA is written for GNU Octave. It uses Octave-specific language features and
-does not aim to run under MATLAB.
+MATAA is developed with GNU Octave. Octave-specific language features
+are fine to use; MATLAB is not supported.
 
 - **Indentation**: one tab per level. The body of a function is not indented;
   ``case`` and ``otherwise`` are indented one level inside ``switch``, and a

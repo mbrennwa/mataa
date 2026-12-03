@@ -202,6 +202,10 @@ def serial_build(app):
 
 
 def setup(app):
+    # Search results label objects as "<domain label> <type>", e.g.
+    # "MATLAB function". MATAA targets Octave, so relabel the domain.
+    from sphinxcontrib.matlab import MATLABDomain
+    MATLABDomain.label = "Octave"
     app.connect("builder-inited", serial_build)
     app.connect("builder-inited", generate_reference)
     app.connect("autodoc-process-docstring", process_docstring)
