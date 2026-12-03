@@ -3,9 +3,9 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 % function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 %
 % DESCRIPTION:
-% Measures the impulse response and the harmonic distortion products using the "Farina method". This uses an exponential sine sweep (chirp) as a test signal. The sweep of length T contains an integer number of octaves down from the Nyquist frequency. The impulse responses of the fundamental and harmonic distortion products are determined by convolving the DUT response with the inverse filter corresponding to the chirp signal. The magnitude spectrum ripple in the high-frequency extreme is minimised due to the sweep beginning and ending in phase zero. A Hanning fade-in is applied over the first octave and a Hanning fade-out over the last 1/24 octave. Fundamental and harmonic results are accurate only between these fades, from fs/2^P to (fs/2)*2^(-1/24). For harmonic k the upper limit is that frequency divided by k.
+% Measures the impulse response and the harmonic distortion products using the "Farina method". This uses an exponential sine sweep (chirp) as a test signal. The sweep contains an integer number of octaves P and ends at the Nyquist frequency. Its length is close to T: it is adjusted so that the sweep starts and ends at phase zero and ends exactly at fs/2. The actual length is printed. The impulse responses of the fundamental and harmonic distortion products are determined by convolving the DUT response with the inverse filter corresponding to the chirp signal. The magnitude spectrum ripple in the high-frequency extreme is minimised due to the sweep beginning and ending in phase zero. A Hanning fade-in is applied over the first octave and a Hanning fade-out over the last 1/24 octave. Fundamental and harmonic results are accurate only between these fades, from fs/2^P to (fs/2)*2^(-1/24). For harmonic k the upper limit is that frequency divided by k.
 % The REF input channel is not used. The impulse response is scaled to the RMS level of a sine whose peak is A, matching mataa_measure_IR.
-% The Farina times fix the spacing of the harmonics. That grid is slid across the impulse response to the position that best matches every harmonic together. Each harmonic is then cut out around its beginning and kept for tL, unless the next harmonic arrives sooner. A half-sine fade brings both ends of that piece to zero before the spectrum is calculated.
+% The Farina times fix the spacing of the harmonics. That grid is slid across the impulse response to the position that best matches every harmonic together. Each harmonic is then cut out around its beginning: 4/fLo before it (fLo = fs/2^P), which keeps the ringing before the peak, and tL after it, unless the next harmonic arrives sooner. The part after the earlier harmonic has priority; if less than 4/fLo is left before a harmonic, a warning is shown and that harmonic is less accurate near fLo. A half-sine fade brings both ends of that piece to zero before the spectrum is calculated.
 %
 % REFERENCES:
 % A. Farina, “Simultaneous Measurement of Impulse Response and Distortion with a Swept-Sine Technique”, presented at 108th AES Convention, Paris, France, Feb. 19-22, 2000. Paper 5093.
@@ -18,7 +18,7 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 %
 % INPUT:
 % P: integer number of octaves in the sweep
-% T: desired sweep duration
+% T: desired sweep duration (seconds). The actual duration is slightly different (see DESCRIPTION).
 % fs: sampling frequency
 % N: number of harmonics included in the analysis
 % tL: length kept after the beginning of each harmonic, including the fundamental (seconds). This is the arrival of the first reflection, counted from that beginning.
@@ -40,6 +40,7 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 %	hi(k).t_ref: time from the first sample of the piece to t_start. The phase refers to t_start.
 %	hi(k).onset_found: false when the Farina grid could not be fitted and the calculated times were kept. Every harmonic carries the same value.
 %	hi(k).tL_fit: false when the next harmonic arrived before tL
+%	hi(k).t_pre_fit: false when less than 4/fLo was kept before the beginning
 %
 % EXAMPLE:
 %   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 1 V (peak-to-zero) drive voltage:
@@ -105,8 +106,18 @@ if ~exist ('cal','var')
 	cal = [];
 end
 
+% Sweep length: M (integer) sets the start and end phase to zero. Ns follows from M, so the sweep ends exactly at fs/2:
+% end frequency = M*P*ln(2)*2^P*fs/Ns = fs/2.
+M = round(fs * T / (log(2 ^ P) * 2 ^ (P + 1)));
+if M < 1
+	error(sprintf('mataa_measure_IR_HD: T is too short for P = %d octaves at fs = %g Hz. Need T >= %g s.', P, fs, 0.5 * log(2 ^ P) * 2 ^ (P + 1) / fs));
+end
+Ns = round(M * log(2 ^ P) * 2 ^ (P + 1));
+disp(sprintf('mataa_measure_IR_HD: sweep length %g s (requested %g s).', Ns / fs, T));
+
 % Harmonic arrival times. tN(1) = 0 is the fundamental. Harmonic k is at time -tN(k).
-tN = round(fs * T) .* log(1:N) ./ (fs * log(2 ^ P));
+tN = Ns .* log(1:N) ./ (fs * log(2 ^ P));
+t_next = Ns * log(N+1) / (fs * log(2 ^ P)); % harmonic N+1, not analysed
 if N > 1
 	for k = N:-1:2
 		gap = tN(k) - tN(k-1);
@@ -130,10 +141,8 @@ for k = 2:N
 	end
 end
 
-% Sweep Parameters
-Ns = round(fs * T);
+% Sweep samples:
 n = [0:Ns]';
-M = round(Ns / (log(2 ^ P) * (2 ^ (P + 1))));
 
 % Generate test signal (sweep):
 x = sin(2 .* pi .* M .* exp(n .* log(2 ^ P) ./ Ns));
@@ -157,7 +166,7 @@ if iscell (unit)
 end
 
 % Inverse filter
-invfilter = flipud(x) .* ((2 ^ (P / Ns)) .^ (-n)) .* (P * log(2)) ./ (1 - (2 ^ (-P)));
+invfilter = flipud(x) .* ((2 ^ (P / Ns)) .^ (-n)) .* (P * log(2));
 L = length (responseSignal);
 invfilter = [ invfilter ; zeros(L-Ns-1,1) ]; % pad x with zeros to match the true length of the test signal (zero padding for latency)
 
@@ -176,7 +185,8 @@ t0 = mataa_guess_IR_start(h(k:end),t(k:end));
 t = t-t0; % set pulse of fundamental to t = 0
 
 % separate the fundamental and harmonics, convert to frequency domain:
-pieces = mataa_IR_HD_extract(h, t, tN, tL);
+% Keep 4/fLo before each beginning: the band-limited impulse rings before its peak, down to fLo.
+pieces = mataa_IR_HD_extract(h, t, tN, tL, 4 / fLo, t_next);
 hi = [];
 for k = 1:N
 	u.h = pieces(k).h;
@@ -186,9 +196,12 @@ for k = 1:N
 	u.t_ref = pieces(k).t_ref;
 	u.onset_found = pieces(k).onset_found;
 	u.tL_fit = pieces(k).tL_fit;
+	u.t_pre_fit = pieces(k).t_pre_fit;
 
 	[u.mag,u.phase,u.f,u.mag_unit] = mataa_IR_to_FR (u.h,u.t,[],u.h_unit); % convert to frequency domain
-	u.phase = u.phase - 360 * u.f * pieces(k).t_ref; % first sample is t_ref before the beginning
+	u.phase = u.phase + 360 * u.f * pieces(k).t_ref; % first sample is t_ref before the beginning; refer the phase to the beginning
+	% Unwrap again: before the correction the phase can turn by more than 180 degrees per bin (t_ref longer than half the piece), so the first unwrap may be wrong. The corrected phase is smooth.
+	u.phase = unwrap((mod(u.phase + 180, 360) - 180) / 180 * pi) / pi * 180;
 	u.f = u.f / k;
 	kNyq = find (u.f < fs/2);
 	u.mag = u.mag(kNyq);
