@@ -137,6 +137,9 @@ try
 
 	% find an appropriate sample rate:
 	fs = intersect (a.input.sampleRates,a.output.sampleRates);
+	if isempty (fs)
+		error ('no sample rate works with both the audio input device <%s> and the output device <%s>. Check the audio_InputDeviceName and audio_OutputDeviceName settings (mataa_settings, mataa_audio_list_devices), and that the devices are not in use by another program.', a.input.name, a.output.name);
+	end
 	[dummy,kk] = min(abs(fs-44100)); fs = fs(kk);
 
 	f0 = 1000;
