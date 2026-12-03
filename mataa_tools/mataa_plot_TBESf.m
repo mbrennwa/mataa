@@ -55,6 +55,7 @@ tau = tau(:);
 A = A(:);
 
 ARange = abs(ARange);
+A_floor = max(A) - ARange; % floor of the plot
 
 
 if strcmp (tolower(graphics_toolkit),'gnuplot')
@@ -77,11 +78,13 @@ for n = 1:length(ff) % loop to plot each slice
 	yi = yi(k);
 	zi = zi(k);
 
+	% clamp to the floor of the plot (as in mataa_plot_CSDt): the slices must not reach outside the axes, otherwise print (gl2ps) has to clip them, which takes very long
+	zi = max (zi, A_floor);
+
 	% append values make closed patch / path
 	xi = [ xi(1) ; xi(:) ; xi(end) ];
 	yi = [ yi(1) ; yi(:) ; yi(end) ];
-	z0 = min ([-ARange;zi(:)]);
-	zi = [ z0 ; zi(:) ; z0 ];
+	zi = [ A_floor ; zi(:) ; A_floor ];
 
 	% construct vertices matrix (list of vertices; x/y/z coordinates):
 	V = [ xi(:) yi(:) zi(:) ];
