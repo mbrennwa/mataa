@@ -35,7 +35,7 @@ function c = RTX6001_NEUROCHROME286_AUTOSCALINGFUNCTION_DAC_BALANCED(channel)
 % Determine RTX6001 DAC cal/settings:
 c = RTX6001_AUTOSCALINGFUNCTION_DAC_BALANCED(channel);
 
-% Add voltage gain of NEUROCHMOME MODULUS 286:
+% Add voltage gain of NEUROCHROME MODULUS 286:
 c.DAC.sensitivity = c.DAC.sensitivity * 19.9; % add measured gain of Neurochrome M286 amplifier
 
 % Add to DAC name:
