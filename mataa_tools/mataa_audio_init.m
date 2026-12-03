@@ -45,7 +45,9 @@ if ~exist('playrec')
 end
 
 % direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, its devices may be listed without channels):
-mataa_audio_reserve (output_device, input_device);
+% (device IDs can change if PlayRec is reloaded for this, so take the updated ones):
+[~, devs] = mataa_audio_reserve (output_device, input_device);
+[output_device, input_device] = devs{:};
 
 if ischar(output_device)
 	dev = mataa_audio_find_device (output_device, 'output');

@@ -31,7 +31,9 @@ It works through these steps and says what it is doing:
 2. Gets MATAA with ``git clone`` (default folder ``~/mataa``), or updates it
    with ``git pull``.
 3. Gets PlayRec (default folder ``~/playrec``) and the PortAudio source, and
-   compiles PlayRec.
+   compiles PlayRec. The compiler output (with many harmless PortAudio
+   warnings) goes to ``playrec.mex.mataa_build.log`` in the PlayRec folder; the
+   installer shows it only if the build fails.
 4. Adds the MATAA folders and PlayRec to the Octave search path in
    ``~/.octaverc`` (see :ref:`octave-path`). It shows the lines and asks first,
    and keeps a backup copy of the file.
@@ -42,7 +44,10 @@ It works through these steps and says what it is doing:
 If a step fails, the installer says which one, and points to the section below
 that describes it. Running the installer again updates the installation: it
 updates MATAA and PlayRec, recompiles PlayRec when needed (for example after an
-Octave update), and changes only its own lines in ``~/.octaverc``.
+Octave update), and changes only its own lines in ``~/.octaverc``. A PlayRec
+that you compiled yourself is kept if it works; if the update brings new
+PlayRec changes, the installer asks whether to compile it again, so that it
+includes them.
 
 ``bash install.sh --help`` lists the options. For example, ``--yes`` runs
 without questions and uses the defaults, and ``--input-device`` and
@@ -65,7 +70,8 @@ audio devices again:
 
 Compiling PlayRec automatically works on Linux only. On macOS and Windows,
 compile PlayRec as described in its repository, then run ``mataa_install``
-for the other steps.
+for the other steps (support for more platforms:
+`#101 <https://github.com/mbrennwa/mataa/issues/101>`_).
 
 .. _installing-octave:
 

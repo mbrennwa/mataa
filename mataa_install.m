@@ -13,7 +13,7 @@ function ok = mataa_install (varargin)
 %
 % The steps are:
 %   'packages': check the Octave packages (signal is needed, instrument-control is optional)
-%   'playrec':  get PlayRec (git clone, or git pull if it is there), and compile it if needed (Linux only; the PortAudio source is downloaded to playrec/lib/ if it is not there). A PlayRec that was compiled without the installer is kept if it works.
+%   'playrec':  get PlayRec (git clone, or git pull if it is there), and compile it if needed (Linux only; the PortAudio source is downloaded to playrec/lib/ if it is not there). A PlayRec that was compiled without the installer is kept if it works; if git pull brings new PlayRec commits, interactive mode asks whether to compile it again (non-interactive mode keeps it).
 %   'octaverc': add the MATAA folders and PlayRec to the Octave search path in ~/.octaverc (in a block between the lines '## MATAA installer begin' and '## MATAA installer end', which is replaced if it is already there). Lines outside the block that add MATAA or PlayRec folders are shown; interactive mode offers to comment them out.
 %   'devices':  select the audio input and output devices (mataa_settings audio_InputDeviceName and audio_OutputDeviceName). The direct ALSA devices (hw:) are listed first; with PipeWire, their sound cards are reserved for the listing (see mataa_audio_reserve).
 %   'selftest': run mataa_selftest (needs a loopback cable from the audio output to the audio input)
@@ -137,7 +137,7 @@ for k = 1:numel (steps)
 				__step_packages ();
 			case 'playrec'
 				playrec_failed = true;
-				__step_playrec (playrec_path, opt.update);
+				__step_playrec (playrec_path, opt.update, interactive);
 				playrec_failed = false;
 			case 'octaverc'
 				__step_octaverc (tilde_expand (opt.octaverc_file), mataa_dirs, playrec_path, interactive);
@@ -197,7 +197,7 @@ else
 end
 
 
-function __step_playrec (pr, update)
+function __step_playrec (pr, update, interactive)
 % get, update and compile PlayRec
 
 playrec_url = 'https://github.com/mbrennwa/playrec';
@@ -206,6 +206,7 @@ pa_url      = ['https://files.portaudio.com/archives/' pa_file];
 pa_sha256   = '47efbf42c77c19a05d22e627d42873e991ec0c1357219c0d74ce6a2948cb2def';
 
 % get or update PlayRec:
+head_before = __git_head (pr);
 if ~exist (pr, 'dir')
 	if ~update
 		error ('PlayRec folder %s does not exist (and update is off, so it is not cloned).', pr);
@@ -240,6 +241,16 @@ if ~exist (fullfile (pr, 'playrec.mex'), 'file')
 elseif ~exist (stamp_file, 'file') % compiled without the installer: keep it if it works
 	if ~__playrec_works (pr)
 		reason = 'PlayRec does not work (compiled for another Octave version?)';
+	elseif ~isempty (head_before) && ~strcmp (head_before, __git_head (pr))
+		% git pull brought new commits, but the PlayRec in use was compiled from the old source:
+		printf (['PlayRec was compiled without the installer, and git pull just brought new PlayRec commits. ' ...
+		         'The compiled PlayRec still works, but it does not contain these changes (e.g. bug fixes) until it is compiled again. ' ...
+		         'The installer compiles it with debug and verbose output off, and then recompiles it automatically after future PlayRec or Octave updates.\n']);
+		if interactive && __ask_yes_no ('Compile PlayRec now', true)
+			reason = 'new PlayRec commits since the last build';
+		else
+			printf ('Keeping the compiled PlayRec. To compile it later, delete %s and run: mataa_install (''steps'', {''playrec''})\n', fullfile (pr, 'playrec.mex'));
+		end
 	end
 elseif ~strcmp (__read_file (stamp_file), stamp)
 	reason = 'the Octave or PlayRec version is different from the last build';
@@ -281,17 +292,30 @@ if ~exist (fullfile (lib, 'portaudio', 'src', 'common'), 'dir')
 		error ('the checksum of the downloaded %s is wrong (file deleted).', pa_file);
 	end
 	printf ('Extracting %s to %s...\n', pa_file, lib);
-	untar (tgz, lib);
+	% system tar (this step runs on Linux only), without restoring the file owners of the archive (Octave's untar does that when run as root, and fails where it cannot):
+	__system (sprintf ('tar -xzf %s --no-same-owner -C %s', __sq (tgz), __sq (lib)), sprintf ('extracting %s failed', pa_file));
 	delete (tgz);
 end
 
 printf ('Compiling PlayRec (%s)...\n', reason);
 clear ('-f', 'playrec'); % unload an old PlayRec
-try
-	compile_playrec_octave_linux_mataa ('noninteractive');
-catch err
-	error ('compiling PlayRec failed: %s. Check that the build dependencies are installed (Debian/Ubuntu: sudo apt install octave-dev libasound2-dev).', err.message);
+% The compiler prints many (harmless) PortAudio warnings, on stderr, which Octave cannot capture with system() or evalc.
+% So compile in a separate Octave process of this Octave installation (same version), keep its output in a log file, and show the output only if the build fails:
+log_file = fullfile (pr, 'playrec.mex.mataa_build.log'); % matches *.mex* in PlayRec's .gitignore
+code = sprintf ('addpath (%s); compile_playrec_octave_linux_mataa (''noninteractive'');', __sq_octave (pr));
+[s, compile_log] = system (sprintf ('%s --no-init-file --quiet --eval %s 2>&1', __sq (__octave_cli ()), __sq (code)));
+fid = fopen (log_file, 'w');
+if fid >= 0
+	fputs (fid, compile_log);
+	fclose (fid);
 end
+if s ~= 0
+	lines = strsplit (strtrim (compile_log), "\n");
+	printf ('Compiler output (last lines; all in %s):\n%s\n', log_file, strjoin (lines(max (1, end-29):end), "\n"));
+	error ('compiling PlayRec failed. Check that the build dependencies are installed (Debian/Ubuntu: sudo apt install octave-dev libasound2-dev).');
+end
+rehash (); % playrec.mex was made by another process: update the load path cache
+printf ('PlayRec compiled (%d compiler warnings, harmless; compiler output in %s).\n', numel (regexp (compile_log, 'warning:', 'start')), log_file);
 if ~__playrec_works (pr)
 	error ('PlayRec was compiled, but playrec(''about'') does not work.');
 end
@@ -625,10 +649,30 @@ if n == 1
 end
 
 
+function direct = __direct_devices_selected ()
+% true if the input and output device settings select direct ALSA devices (hw:)
+% The settings may be short names without the hw: part (e.g. 'RTX6001', see __device_setting), so look up the full device names first.
+names = {mataa_settings('audio_InputDeviceName'), mataa_settings('audio_OutputDeviceName')};
+if exist ('playrec') == 3
+	try
+		d = __devices ();
+		for k = 1:2
+			i = __match_device (d, names{k});
+			if ~isempty (i)
+				names{k} = d(i).name;
+			end
+		end
+	catch
+		% keep the settings as they are
+	end
+end
+direct = all (~cellfun (@isempty, regexp (cellfun (@num2str, names, 'UniformOutput', false), '\(hw:\d+,\d+\)', 'once')));
+
+
 function hint = __sound_server_hint ()
 % advice for the sound server that is running
 % (from the running processes; pactl is not always installed)
-direct = all (~cellfun (@isempty, regexp ({num2str(mataa_settings ('audio_InputDeviceName')), num2str(mataa_settings ('audio_OutputDeviceName'))}, '\(hw:\d+,\d+\)', 'once')));
+direct = __direct_devices_selected ();
 switch __sound_server ()
 	case 'PipeWire'
 		if direct % direct ALSA devices are selected already
@@ -670,6 +714,17 @@ if exist (fullfile (pr, '.git'), 'dir')
 	if s == 0
 		h = strtrim (out);
 	end
+end
+
+
+function f = __octave_cli ()
+% command-line Octave of the running Octave installation
+f = fullfile (OCTAVE_HOME, 'bin', 'octave-cli');
+if ~exist (f, 'file')
+	f = fullfile (OCTAVE_HOME, 'bin', 'octave-cli.exe');
+end
+if ~exist (f, 'file')
+	error ('octave-cli not found in %s.', fullfile (OCTAVE_HOME, 'bin'));
 end
 
 

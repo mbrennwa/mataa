@@ -193,6 +193,11 @@ if command -v apt-get >/dev/null 2>&1 && command -v dpkg-query >/dev/null 2>&1; 
 	fi
 	if [ -n "$MISSING" ] && [ "$UPDATE" = 1 ]; then
 		$SUDO apt-get update || die "apt-get update failed." "#octave"
+		# the package lists may have been empty or old when OCTAVE_DEV was chosen above: check again
+		if [ "$OCTAVE_DEV" = octave-dev ] && ! apt-cache show octave-dev >/dev/null 2>&1 && apt-cache show liboctave-dev >/dev/null 2>&1; then
+			MISSING="${MISSING/octave-dev/liboctave-dev}"
+			info "This release has liboctave-dev instead of octave-dev."
+		fi
 		# shellcheck disable=SC2086
 		$SUDO apt-get install -y $MISSING || die "apt-get install failed." "#octave"
 	fi
