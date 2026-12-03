@@ -96,9 +96,9 @@ for i = 1:length(amplitude)
 	% measure harmonic distortion spectrum:
 	[HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude(i),unit0,'hann',[],[],N_avg );
 
-	% amplitudes and phase angles (normalised to fundamental):
+	% amplitudes and phase angles (normalised to fundamental; mataa_measure_HD_noise returns the phases relative to the fundamental):
 	ampli = HD(1,:) / HD(1,1);
-	phase = HD(2,:) - HD(2,1);
+	phase = HD(2,:);
 	k = find (~isna(ampli));
 	if length(k) < N_h
 		N_h = length(k);
