@@ -31,7 +31,7 @@ Template
    % t: time values (s)
    %
    % EXAMPLE:
-   % > [y, t] = mataa_xxx (x, 44100);
+   %   [y, t] = mataa_xxx (x, 44100);
    %
    % DISCLAIMER:
    % This file is part of MATAA.
@@ -70,7 +70,9 @@ as one long line and do not wrap it by hand. Use a blank comment line (``%``)
 between paragraphs.
 
 **Examples.** Lines under ``EXAMPLE`` are shown unchanged in a code block.
-Start commands with ``>``. For several examples, use one ``EXAMPLES:``
+Indent commands by three spaces after the ``%`` (``%   x = 1;``), without
+a prompt such as ``>`` or ``>>``, so they can be copied straight into Octave.
+Text that explains the example is not indented. For several examples, use one ``EXAMPLES:``
 section and introduce each example with a caption line in parentheses, for
 example ``% (calibrated, 0.5 V test signal):``. Numbered headings such as
 ``EXAMPLE-1:`` or ``EXAMPLE 2 (...):`` are not recognised, and the lint

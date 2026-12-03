@@ -36,8 +36,8 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % A non-zero lag produces a warning. Samples are not shifted or resampled.
 %
 % EXAMPLE:
-% > [dut, ref] = mataa_measure_multitone ('acoustic', 1000, 20000, 48000, 0.1, 'digital');
-% > [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
+%   [dut, ref] = mataa_measure_multitone ('acoustic', 1000, 20000, 48000, 0.1, 'digital');
+%   [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

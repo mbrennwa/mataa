@@ -12,7 +12,7 @@ function angle = mataa_turntable_position(tt)
 % angle: angle in degrees. Positive angles are clockwise.
 %
 % EXAMPLE:
-% > angle = mataa_turntable_position (tt)
+%   angle = mataa_turntable_position (tt)
 %
 % DISCLAIMER:
 % This file is part of MATAA.

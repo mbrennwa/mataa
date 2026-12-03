@@ -9,8 +9,8 @@ function ok = mataa_run_tests
 % ok: true if all tests passed
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_run_tests
+%   addpath /path/to/mataa/tests
+%   mataa_run_tests
 %
 % DISCLAIMER:
 % This file is part of MATAA.

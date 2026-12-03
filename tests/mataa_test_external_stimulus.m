@@ -13,8 +13,8 @@ function mataa_test_external_stimulus
 % with FLAT_MICROPHONE.txt. The calibrated impulse must stay at the start.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_external_stimulus
+%   addpath /path/to/mataa/tests
+%   mataa_test_external_stimulus
 %
 % DISCLAIMER:
 % This file is part of MATAA.

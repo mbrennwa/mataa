@@ -6,8 +6,8 @@ function mataa_test_distortion
 % Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_distortion
+%   addpath /path/to/mataa/tests
+%   mataa_test_distortion
 %
 % DISCLAIMER:
 % This file is part of MATAA.

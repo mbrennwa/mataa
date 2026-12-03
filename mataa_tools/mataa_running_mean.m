@@ -14,10 +14,10 @@ function y = mataa_running_mean (x,n,w)
 % y: running mean of x, length(y) = length(x)
 %
 % EXAMPLE:
-% > N=1000; f0=500; fs=96000; t=[0:N-1]/fs; s = sin(2*pi*f0*t); % prepare a 500-Hz sine
-% > x = s+randn(size(s))/10;                % create a noisy version of s
-% > y = mataa_running_mean(x,41,'hamm');      % remove the noise using a 41 samples wide Hamming window
-% > plot(t,x,'k',t,s,'g',t,y,'r')           % plot the different versions of s
+%   N=1000; f0=500; fs=96000; t=[0:N-1]/fs; s = sin(2*pi*f0*t); % prepare a 500-Hz sine
+%   x = s+randn(size(s))/10;                % create a noisy version of s
+%   y = mataa_running_mean(x,41,'hamm');      % remove the noise using a 41 samples wide Hamming window
+%   plot(t,x,'k',t,s,'g',t,y,'r')           % plot the different versions of s
 %
 % DISCLAIMER:
 % This file is part of MATAA.

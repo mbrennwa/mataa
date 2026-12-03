@@ -18,10 +18,10 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % f: frequency values of smoothed frequency response data
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo;
-% > [mag,phase,f] = mataa_IR_to_FR(h,t); % calculates magnitude(f) and phase(f)
-% > [magS,phaseS,fS] = mataa_FR_smooth(mag,phase,f,1/4); % smooth to 1/4 octave resolution
-% > semilogx ( f,mag , fS,magS ); % plot raw and smoothed data
+%   [h,t] = mataa_IR_demo;
+%   [mag,phase,f] = mataa_IR_to_FR(h,t); % calculates magnitude(f) and phase(f)
+%   [magS,phaseS,fS] = mataa_FR_smooth(mag,phase,f,1/4); % smooth to 1/4 octave resolution
+%   semilogx ( f,mag , fS,magS ); % plot raw and smoothed data
 %
 % DISCLAIMER:
 % This file is part of MATAA.

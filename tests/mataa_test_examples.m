@@ -6,8 +6,8 @@ function mataa_test_examples
 % Runs the example scripts that the manual includes (mataa_scripts/mataa_example_*.m) and checks their results. Plots are drawn into invisible figures. No audio hardware is needed.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_examples
+%   addpath /path/to/mataa/tests
+%   mataa_test_examples
 %
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -14,8 +14,8 @@ function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
 %
 % EXAMPLE:
 % 72 steps of 5 degrees at speed level 40 on a 60 cm platter:
-% > addpath /path/to/mataa/mataa_tools /path/to/mataa/tests
-% > mataa_test_turntable_slip ('/dev/ttyUSB0', 40, 5, 72, 300)
+%   addpath /path/to/mataa/mataa_tools /path/to/mataa/tests
+%   mataa_test_turntable_slip ('/dev/ttyUSB0', 40, 5, 72, 300)
 %
 % DISCLAIMER:
 % This file is part of MATAA.

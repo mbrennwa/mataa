@@ -29,8 +29,8 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL)
 %	pieces(k).tL_fit: false when the next harmonic arrived before tL
 %
 % EXAMPLE:
-% > dt = 1/48000; t = (0:1000)'*dt; h = zeros(size(t)); h(500) = 1;
-% > p = mataa_IR_HD_extract(h, t, 0, 0.005);
+%   dt = 1/48000; t = (0:1000)'*dt; h = zeros(size(t)); h(500) = 1;
+%   p = mataa_IR_HD_extract(h, t, 0, 0.005);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

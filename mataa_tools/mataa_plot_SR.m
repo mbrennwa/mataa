@@ -11,9 +11,9 @@ function mataa_plot_SR (h,t,annote)
 % annote (optional): text note to be added to the plot title.
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo;
-% > [h,t] = mataa_IR_to_SR(h,t);
-% > mataa_plot_SR(h,t,'demo step response');
+%   [h,t] = mataa_IR_demo;
+%   [h,t] = mataa_IR_to_SR(h,t);
+%   mataa_plot_SR(h,t,'demo step response');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

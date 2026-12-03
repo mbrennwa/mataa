@@ -17,16 +17,16 @@ function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth)
 % f: frequency values
 %
 % EXAMPLE:
-% fs = 44100; L = 3;
-% [s1,t] = mataa_signal_generator ("sweep_lin",fs,L,[1000 20000]);
-% s2     = mataa_signal_generator ("sweep_log",fs,L,[1000 20000]);
-% s3     = s1+s2;
-% [M1,T1,F1] = mataa_signal_spectrogram (s1,t,0.05);
-% [M2,T2,F2] = mataa_signal_spectrogram (s2,t,0.05);
-% [M3,T3,F3] = mataa_signal_spectrogram (s3,t,0.05);
-% subplot (3,1,1); surf (T1,F1/1000,M1); shading interp; view (0,90); ylabel ('Frequency (kHz)');
-% subplot (3,1,2); surf (T2,F2/1000,M2); shading interp; view (0,90); ylabel ('Frequency (kHz)');
-% subplot (3,1,3); surf (T3,F3/1000,M3); shading interp; view (0,90); xlabel ('Time (s)'); ylabel ('Frequency (kHz)');
+%   fs = 44100; L = 3;
+%   [s1,t] = mataa_signal_generator ("sweep_lin",fs,L,[1000 20000]);
+%   s2     = mataa_signal_generator ("sweep_log",fs,L,[1000 20000]);
+%   s3     = s1+s2;
+%   [M1,T1,F1] = mataa_signal_spectrogram (s1,t,0.05);
+%   [M2,T2,F2] = mataa_signal_spectrogram (s2,t,0.05);
+%   [M3,T3,F3] = mataa_signal_spectrogram (s3,t,0.05);
+%   subplot (3,1,1); surf (T1,F1/1000,M1); shading interp; view (0,90); ylabel ('Frequency (kHz)');
+%   subplot (3,1,2); surf (T2,F2/1000,M2); shading interp; view (0,90); ylabel ('Frequency (kHz)');
+%   subplot (3,1,3); surf (T3,F3/1000,M3); shading interp; view (0,90); xlabel ('Time (s)'); ylabel ('Frequency (kHz)');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

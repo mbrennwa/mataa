@@ -19,10 +19,10 @@ function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 %
 % EXAMPLE:
 % ** show the spectrum of input channel 1 at 48 kHz, average of 5 spectra:
-% > mataa_spectrum_analyser (1, 48000, 4096, 5)
+%   mataa_spectrum_analyser (1, 48000, 4096, 5)
 %
 % ** same, calibrated for a microphone (dB re 1 Pa):
-% > mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_CHAIN_ACOUSTIC.txt')
+%   mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_CHAIN_ACOUSTIC.txt')
 %
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -9,8 +9,8 @@ function mataa_turntable_close(tt)
 % tt: turntable connection handle (see mataa_turntable_open).
 %
 % EXAMPLE:
-% > tt = mataa_turntable_open ('/dev/ttyUSB0');
-% > mataa_turntable_close (tt);
+%   tt = mataa_turntable_open ('/dev/ttyUSB0');
+%   mataa_turntable_close (tt);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

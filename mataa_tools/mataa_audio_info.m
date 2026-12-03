@@ -19,9 +19,9 @@ function audioInfo = mataa_audio_info
 %
 % EXAMPLE:
 % (get some information on the audio hardware):
-% > info = mataa_audio_info;
-% > info.input      % shows information about the input device
-% > info.output     % shows information about the output device
+%   info = mataa_audio_info;
+%   info.input      % shows information about the input device
+%   info.output     % shows information about the output device
 %
 % DISCLAIMER:
 % This file is part of MATAA.

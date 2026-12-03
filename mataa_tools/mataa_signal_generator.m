@@ -36,22 +36,22 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 %
 % EXAMPLES:
 % 1. Create a 1-second pink-noise signal 96kHz sample rate:
-% > [pink,t] = mataa_signal_generator('pink',96000,1);
-% > plot(t,pink)
+%   [pink,t] = mataa_signal_generator('pink',96000,1);
+%   plot(t,pink)
 %
 % 2. Create a 0.1-second 1-kHz square-wave signal with 10 kHz sample rate:
-% > [sq,t] = mataa_signal_generator('square',10000,0.1,1000);
-% > plot(t,sq)
+%   [sq,t] = mataa_signal_generator('square',10000,0.1,1000);
+%   plot(t,sq)
 %
 % 3. Create a 1-kHz sine burst windowed by a Hanning window:
-% > [burst,t]=mataa_signal_generator('sin',96000,0.01,1000);
-% > burst = mataa_signal_window(burst,'hann');
-% > plot(t,burst)
+%   [burst,t]=mataa_signal_generator('sin',96000,0.01,1000);
+%   burst = mataa_signal_window(burst,'hann');
+%   plot(t,burst)
 %
 % 4. Create a 1-second sparse multitone, 6 tones/octave from 20 Hz to 20 kHz, at 48 kHz:
-% > p.f1 = 20; p.f2 = 20000; p.spacing = 'octave'; p.tones_per_octave = 6;
-% > [s,t,info] = mataa_signal_generator('multitone',48000,1,p);
-% > plot(t,s)
+%   p.f1 = 20; p.f2 = 20000; p.spacing = 'octave'; p.tones_per_octave = 6;
+%   [s,t,info] = mataa_signal_generator('multitone',48000,1,p);
+%   plot(t,s)
 %
 %
 % FURTHER READING:

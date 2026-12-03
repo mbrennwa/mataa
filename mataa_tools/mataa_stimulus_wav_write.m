@@ -21,8 +21,8 @@ function mataa_stimulus_wav_write (s, fs, file, T_lead, T_trail)
 % (none)
 %
 % EXAMPLE:
-% > [s,t] = mataa_signal_generator('sweep',48000,1,[50 20000]);
-% > mataa_stimulus_wav_write(s,48000,'stimulus.wav',2,0.5);
+%   [s,t] = mataa_signal_generator('sweep',48000,1,[50 20000]);
+%   mataa_stimulus_wav_write(s,48000,'stimulus.wav',2,0.5);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

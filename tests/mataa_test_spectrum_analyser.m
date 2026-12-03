@@ -6,8 +6,8 @@ function mataa_test_spectrum_analyser
 % Tests mataa_spectrum_analyser without audio hardware (issue #57). PlayRec and its initialisation are replaced by test functions: the "audio interface" delivers a continuous sine in two input channels and closes the figure after a number of blocks. Checks the amplitude of the sine in the returned spectrum, with and without cal data (sensitivities and a transfer function), and with averaging. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Plots are drawn into invisible figures.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_spectrum_analyser
+%   addpath /path/to/mataa/tests
+%   mataa_test_spectrum_analyser
 %
 % DISCLAIMER:
 % This file is part of MATAA.

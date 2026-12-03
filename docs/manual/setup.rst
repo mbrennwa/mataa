@@ -94,7 +94,7 @@ for example for 17 µs:
 
 .. code-block:: octave
 
-   >> mataa_settings ('interchannel_delay', 17E-6);
+   mataa_settings ('interchannel_delay', 17E-6);
 
 To find the delay, measure the impedance of a plain resistor: the result
 should be flat. If it is not, adjust the setting until it is.

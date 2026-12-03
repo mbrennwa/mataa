@@ -15,9 +15,9 @@ function [etc,t] = mataa_IR_to_ETC (h,t)
 % t: time coordinates of etc (in seconds)
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo;
-% > [etc,t] = mataa_IR_to_ETC(h,t);
-% > mataa_plot_ETC_lin(etc,t)
+%   [h,t] = mataa_IR_demo;
+%   [etc,t] = mataa_IR_to_ETC(h,t);
+%   mataa_plot_ETC_lin(etc,t)
 % DISCLAIMER:
 % This file is part of MATAA.
 %

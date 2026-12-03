@@ -9,7 +9,7 @@ function mataa_turntable_zero(tt)
 % tt: turntable connection handle (see mataa_turntable_open).
 %
 % EXAMPLE:
-% > mataa_turntable_zero (tt);
+%   mataa_turntable_zero (tt);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

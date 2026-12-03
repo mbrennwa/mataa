@@ -12,8 +12,8 @@ function mataa_test_audio_info
 % are parsed many times. A legacy-function warning is an error.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_audio_info
+%   addpath /path/to/mataa/tests
+%   mataa_test_audio_info
 %
 % DISCLAIMER:
 % This file is part of MATAA.

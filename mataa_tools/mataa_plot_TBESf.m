@@ -12,10 +12,10 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % annote (optional): annotations to the plot title (string)
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo ('FE108');
-% > f = logspace (2,4,50);
-% > [A,tau,f] = mataa_IR_to_TBES (h,t,f);
-% > mataa_plot_TBESf (f,tau,A,40,8,'FE108');
+%   [h,t] = mataa_IR_demo ('FE108');
+%   f = logspace (2,4,50);
+%   [A,tau,f] = mataa_IR_to_TBES (h,t,f);
+%   mataa_plot_TBESf (f,tau,A,40,8,'FE108');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

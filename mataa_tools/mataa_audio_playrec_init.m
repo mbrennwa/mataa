@@ -14,7 +14,7 @@ function success = mataa_audio_playrec_init (fs, output_device, input_device, nu
 % success: flag indicating of PlayRec is initialised properly according to the INPUTs (bool)
 %
 % EXAMPLE:
-% > mataa_audio_playrec_init (44100, 'RTX6001', 'RTX6001', 2, 2)
+%   mataa_audio_playrec_init (44100, 'RTX6001', 'RTX6001', 2, 2)
 %
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -6,8 +6,8 @@ function mataa_test_IR_HD
 % Checks harmonic cutting and windowing. Does not open a sound device and does not change MATAA settings.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_IR_HD
+%   addpath /path/to/mataa/tests
+%   mataa_test_IR_HD
 %
 % DISCLAIMER:
 % This file is part of MATAA.

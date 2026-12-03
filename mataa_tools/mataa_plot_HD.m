@@ -10,8 +10,8 @@ function mataa_plot_HD (kn,annote)
 % annote (optional): optional annotation to be added to the plot title
 %
 % EXAMPLE:
-% > HD = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 ); % measure harmonic distortion spectrum
-% > mataa_plot_HD(HD(1,:),'f0: 1kHz'); % plot the distortion spectrum
+%   HD = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 ); % measure harmonic distortion spectrum
+%   mataa_plot_HD(HD(1,:),'f0: 1kHz'); % plot the distortion spectrum
 %
 % DISCLAIMER:
 % This file is part of MATAA.

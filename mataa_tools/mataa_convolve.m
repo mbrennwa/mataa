@@ -14,13 +14,13 @@ function z = mataa_convolve(x,y)
 % z: convolution of x and y (same length as x and y)
 %
 % EXAMPLE:
-% > T = 1; fs = 44100; f0 = 10;
-% > t = [1/fs:1/fs:T];
-% > x = sin(2*pi*f0*t);
-% > y = zeros (size(x));
-% > y(1000) = -1.5;
-% > z = mataa_convolve (x,y);
-% > plot (t,x,'r',t,y,'k',t,z,'b')
+%   T = 1; fs = 44100; f0 = 10;
+%   t = [1/fs:1/fs:T];
+%   x = sin(2*pi*f0*t);
+%   y = zeros (size(x));
+%   y(1000) = -1.5;
+%   z = mataa_convolve (x,y);
+%   plot (t,x,'r',t,y,'k',t,z,'b')
 %
 % DISCLAIMER:
 % This file is part of MATAA.

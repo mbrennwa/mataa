@@ -26,9 +26,9 @@ function [mag,phase] = mataa_impedance_speaker_model_LR2 (f,Rdc,f0,Qe,Qm,L1,L2,R
 %
 % EXAMPLE:
 % (a good approximation of the data shown in Fig. 7.18 in J. d'Appolito, "Testing Loudspeakers", page 122):
-% > f = logspace(1,4,100);
-% > [mag,phase] = mataa_impedance_speaker_model_LR2 (f,7.66,33.22,0.45,3.4,0.4e-3,1.1e-3,13);
-% > semilogx (f,mag,f,phase)
+%   f = logspace(1,4,100);
+%   [mag,phase] = mataa_impedance_speaker_model_LR2 (f,7.66,33.22,0.45,3.4,0.4e-3,1.1e-3,13);
+%   semilogx (f,mag,f,phase)
 %
 % DISCLAIMER:
 % This file is part of MATAA.

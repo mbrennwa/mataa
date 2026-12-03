@@ -6,8 +6,8 @@ function mataa_test_measure_signal_response
 % Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_measure_signal_response
+%   addpath /path/to/mataa/tests
+%   mataa_test_measure_signal_response
 %
 % DISCLAIMER:
 % This file is part of MATAA.

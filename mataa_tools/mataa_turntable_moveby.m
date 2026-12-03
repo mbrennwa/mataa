@@ -12,8 +12,8 @@ function mataa_turntable_moveby(tt, angle)
 % angle: rotation angle in degrees. Positive angles are clockwise.
 %
 % EXAMPLE:
-% > mataa_turntable_moveby (tt, 10);   % 10 degrees clockwise
-% > mataa_turntable_moveby (tt, -10);  % 10 degrees counterclockwise
+%   mataa_turntable_moveby (tt, 10);   % 10 degrees clockwise
+%   mataa_turntable_moveby (tt, -10);  % 10 degrees counterclockwise
 %
 % DISCLAIMER:
 % This file is part of MATAA.
