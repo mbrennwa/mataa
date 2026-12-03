@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #63, #64): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, and mataa_FR_inbox_convert with Vb but without r.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
 %
 % EXAMPLE:
 % > addpath /path/to/mataa/tests
@@ -79,6 +79,18 @@ __check (isequal (size (m), [numel(fm) numel(tm)]), 'spectrogram: size with smoo
 f = (10:10:200)';
 mag = 100 - 40*log10 (f/10);
 __check (isequal (mataa_FR_inbox_convert (mag, f, 50), mataa_FR_inbox_convert (mag, f, 50, 1)), 'FR_inbox_convert: r defaults to 1 m');
+
+% --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
+randn ('state', 1);
+s = randn (500,1) + 0.3;
+[c,T] = mataa_signal_autocorr (s, fs);
+x = s - mean (s);
+c_ref = arrayfun (@(k) sum (x(1:end-k) .* x(1+k:end)), (0:numel(x)-1)') / sum (x.^2);
+__check (numel (c) == numel (s) && max (abs (c - c_ref)) < 1e-12 && abs (T(2) - 1/fs) < 1e-15, 'signal_autocorr: equal to the direct sum');
+s = sin (2*pi*(0:999)'/50); % period 50 samples
+c = mataa_signal_autocorr (s', (0:999)/fs); % row vectors
+[~,k] = max (c(26:75)); % first maximum after T = 0
+__check (c(1) == 1 && k+25 == 51, 'signal_autocorr: sine period');
 
 disp ('mataa_test_signal_processing: all checks passed.');
 

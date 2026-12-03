@@ -3,15 +3,15 @@ function [c,T] = mataa_signal_autocorr (s,t)
 % function [c,T] = mataa_signal_autocorr (s,t);
 %
 % DESCRIPTION:
-% Autocorrelation c(T) of signal s(t), for positive delays (T>=0).
+% Autocorrelation c(T) of signal s(t), for positive delays (T>=0). The mean of s is removed, and c is normalised to c(0) = 1 (autocorrelation coefficient, biased estimate: the sum over all overlapping samples is divided by the same number for all T).
 %
 % INPUT:
 % s: vector containing the samples values of the signal.
 % t: time values of the signal samples (vector, in seconds, with evenly spaced values) or sample rate (scalar, in Hz).
 %
 % OUTPUT:
-% c: vector containing the autocorrelation of s.
-% T: time lag (vector).
+% c: vector containing the autocorrelation of s (column vector, same length as s).
+% T: time lag (column vector, in seconds).
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -38,7 +38,20 @@ if isscalar(t) % sample rate given instead of time values
 	t = [0:1/t:(length(s)-1)/t];
 end
 
-c = autocov(s);
-c = c/c(1);
+if ~any (size (s) == 1)
+	error ('mataa_signal_autocorr: s must be a vector.');
+end
+s = s(:); t = t(:);
+N = length (s);
+
+% autocovariance via FFT: remove the mean, zero-pad to avoid circular wrap-around, inverse FFT of the power spectrum:
+x = s - mean (s);
+X = fft (x, 2^nextpow2 (2*N-1));
+r = real (ifft (abs (X).^2));
+c = r(1:N); % lags 0 ... N-1
+if c(1) == 0
+	error ('mataa_signal_autocorr: the signal is constant, its autocorrelation is not defined.');
+end
+c = c/c(1); % normalise to c(T=0) = 1
 
 T = t-t(1);
