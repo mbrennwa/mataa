@@ -163,7 +163,7 @@ info "MATAA installer"
 step "System packages"
 
 if command -v apt-get >/dev/null 2>&1 && command -v dpkg-query >/dev/null 2>&1; then
-	# development package of Octave (octave-dev since Octave 8, liboctave-dev before):
+	# development package of Octave (octave-dev on current releases, e.g. Ubuntu 22.04 already has it; liboctave-dev on older ones):
 	OCTAVE_DEV=octave-dev
 	if ! apt-cache show octave-dev >/dev/null 2>&1 && apt-cache show liboctave-dev >/dev/null 2>&1; then
 		OCTAVE_DEV=liboctave-dev

@@ -80,7 +80,10 @@ Octave
 
 MATAA runs under `GNU Octave <https://octave.org>`_. It is developed and
 tested on Linux with a current version of Octave (at the time of writing,
-Octave 11.3 on Debian). Support for macOS and Windows has been contributed by
+Octave 11.3 on Debian). The MATAA tests also pass with Octave 8.4 (Ubuntu
+24.04, checked automatically on GitHub) and Octave 9.4 (Debian 13), so the
+Octave versions of current Linux distributions work. Older versions may work,
+but are not tested. Support for macOS and Windows has been contributed by
 other users and is less well tested. MATAA is developed with Octave; MATLAB
 is not supported.
 
