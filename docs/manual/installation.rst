@@ -142,6 +142,12 @@ Then tell MATAA which audio devices to use.
    mataa_settings ('audio_PlayRec_OutputDeviceName', 'RTX6001');
    mataa_settings ('audio_PlayRec_InputDeviceName', 'RTX6001');
 
+:mat:func:`mataa_audio_info` shows the selected devices with their channel
+numbers and the sample rates that work. It tests the rates by opening the
+devices at each rate; on interfaces that click their relays when the rate
+changes, such as the RTX-6001, set
+``mataa_settings ('audioinfo_skipcheck', 1)`` to skip this test.
+
 **PulseAudio.** On Linux systems with PulseAudio, PulseAudio may block the
 direct ALSA access that PlayRec needs. Start Octave with ``pasuspender octave``
 to suspend PulseAudio while Octave runs.

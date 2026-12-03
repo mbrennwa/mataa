@@ -53,7 +53,7 @@ mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
 	'global __delays __n_rec'
-	'persistent page_data'
+	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
 	'		page_data = varargin{1}(:, 1:numel (varargin{4}));'
@@ -69,6 +69,14 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		randn (''state'', __n_rec);'
 	'		y = y + 1e-6*randn (size (y));'
 	'		out = [zeros(di, columns (y)) ; y(1:end-di,:)];'
+	'	case ''getDevices'''
+	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
+	'	case ''init'''
+	'		is_init = true; out = [];'
+	'	case ''isInitialised'''
+	'		out = ~isempty (is_init) && is_init;'
+	'	case ''reset'''
+	'		is_init = false; out = [];'
 	'	otherwise'
 	'		out = [];'
 	'end'});
@@ -79,6 +87,8 @@ w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
 	evalc ('mataa_settings (''reset'');');
+	mataa_settings ('audio_PlayRec_InputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'TEST DEVICE');
 
 	fs = 48000; T = 0.2; f0 = 1000; A = 0.5; N_h = 3;
 	% expected: fundamental A + 3/4*a3*A^3; 2nd harmonic a2*A^2/2 at phase -pi/2; 3rd harmonic a3*A^3/4 at phase pi
