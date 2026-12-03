@@ -154,6 +154,31 @@ for k = 1:3
 	__check(abs(decoy(k).h(ip) - 1) < 1e-9, sprintf('harmonic %d peak moved toward the click', k));
 end
 
+% t_pre keeps the part before each beginning (ringing before the peak, #104).
+% The first half of it is faded in, the second half stays at unity gain.
+t_pre = 0.01;
+pre = mataa_IR_HD_extract(h, t, tN, tL, t_pre);
+for k = 1:N
+	__check(pre(k).t_pre_fit, sprintf('harmonic %d did not keep t_pre', k));
+	__check(abs(pre(k).t_ref - t_pre) < 1.5/fs, sprintf('harmonic %d piece does not start t_pre before its beginning', k));
+	t_abs = pre(k).t + pre(k).t_piece_start;
+	i_flat = find(t_abs >= pre(k).t_start - 0.45*t_pre & t_abs <= pre(k).t_start);
+	i_fade = find(t_abs < pre(k).t_start - 0.55*t_pre);
+	__check(all(pre(k).h(i_flat) == h(round((t_abs(i_flat) - t(1))*fs) + 1)), sprintf('harmonic %d: second half before the beginning is not at unity gain', k));
+	__check(pre(k).h(1) == 0 && all(abs(pre(k).h(i_fade)) <= 1e-12 + abs(h(round((t_abs(i_fade) - t(1))*fs) + 1))), sprintf('harmonic %d: fade-in is not a fade', k));
+end
+
+% Without room before a harmonic, t_pre is cut and t_pre_fit is false. tL after the earlier harmonic has priority.
+t_pre_long = (tN(3) - tN(2)) - 0.5*tL; % harmonic 3 keeps tL, so only gap - tL is left before harmonic 2
+cut = mataa_IR_HD_extract(h, t, tN, tL, t_pre_long);
+__check(cut(1).t_pre_fit && ~cut(2).t_pre_fit, 't_pre_fit does not show the cut part before harmonic 2');
+__check(cut(3).tL_fit && cut(2).t_piece_start >= cut(3).t_piece_end - 1/fs, 'harmonic 2 runs into the tL of harmonic 3');
+
+% t_next keeps the first piece clear of harmonic N+1 and its tL.
+t_next = tN(end) + 0.02;
+nxt = mataa_IR_HD_extract(h, t, tN, tL, 0.03, t_next);
+__check(~nxt(N).t_pre_fit && nxt(N).t_piece_start >= nxt(1).t_start - t_next + tL - 1/fs, 'harmonic N piece starts before harmonic N+1 has ended');
+
 disp('mataa_test_IR_HD: ok');
 
 function [h, t] = __record(fs, tN)

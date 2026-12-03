@@ -1,6 +1,6 @@
-function pieces = mataa_IR_HD_extract (h, t, tN, tL)
+function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
 
-% function pieces = mataa_IR_HD_extract (h, t, tN, tL)
+% function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
 %
 % DESCRIPTION:
 % Private helper for mataa_measure_IR_HD. It is not on the user path.
@@ -8,15 +8,21 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL)
 % obtained with the Farina inverse filter. The Farina times fix the spacing:
 % harmonic k lies tN(k) before the fundamental. That grid is slid across the
 % impulse response to the position that best matches every harmonic together.
-% Each piece ends tL after its beginning, unless the next harmonic arrives
-% sooner. A half-sine fade brings both ends of the piece to zero. The middle,
-% including the beginning of the impulse, stays at unity gain.
+% Each piece starts t_pre before the beginning of its impulse, so the ringing
+% before the peak is kept. It ends tL after the beginning, unless the next
+% harmonic arrives sooner. A half-sine fade over the first half of the part
+% before the beginning, and one at the end, bring both ends of the piece to
+% zero. The middle, including the beginning of the impulse, stays at unity gain.
+% Where two harmonics are close, the part after the earlier harmonic (tL) is
+% kept first, and the part before the later one (t_pre) gets what is left.
 %
 % INPUT:
 % h: impulse response, column vector
 % t: time of each sample in h (seconds, column vector)
 % tN: expected time of harmonic k before the fundamental. tN(1) is 0. Length N.
 % tL: length kept after the beginning of each harmonic (seconds)
+% t_pre (optional): length kept before the beginning of each harmonic (seconds). Scalar, or one value per harmonic. Default: 0 (only the rise of the impulse, 2*t_rise).
+% t_next (optional): expected time of the first harmonic that is not extracted (harmonic N+1) before the fundamental. The first piece starts no earlier than tL after that harmonic. Default: no limit other than the record.
 %
 % OUTPUT:
 % pieces: struct array, one element per harmonic.
@@ -24,6 +30,7 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL)
 %	pieces(k).t_start: beginning of this impulse (seconds, same clock as t)
 %	pieces(k).t_rise: rise time used for the fades (seconds)
 %	pieces(k).t_ref: time from the first sample of the piece to t_start
+%	pieces(k).t_pre_fit: false when less than t_pre was kept before the beginning
 %	pieces(k).onset_found: false when the grid could not be fitted. Every harmonic
 %	  carries the same value. The beginnings are then the Farina times.
 %	pieces(k).tL_fit: false when the next harmonic arrived before tL
@@ -56,6 +63,15 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL)
 if tL <= 0
 	error('mataa_IR_HD_extract: tL must be greater than 0');
 end
+if ~exist('t_pre', 'var') || isempty(t_pre)
+	t_pre = 0;
+end
+if ~exist('t_next', 'var')
+	t_next = [];
+end
+if any(t_pre < 0)
+	error('mataa_IR_HD_extract: t_pre must not be negative');
+end
 
 h = h(:);
 t = t(:);
@@ -67,6 +83,13 @@ end
 if N < 1
 	error('mataa_IR_HD_extract: tN must contain one time per harmonic');
 end
+if isscalar(t_pre)
+	t_pre = repmat(t_pre, N, 1);
+end
+t_pre = t_pre(:);
+if length(t_pre) ~= N
+	error('mataa_IR_HD_extract: t_pre must be a scalar or have one value per harmonic');
+end
 
 dt = median(diff(t));
 [t_start, t_rise, found] = hd_fit_grid(h, t, tN, tL, dt);
@@ -75,16 +98,22 @@ onset_found = repmat(found, N, 1);
 
 % Earlier harmonics are placed first, so a later piece can stop at the one before it.
 t_block = t(1);
+if ~isempty(t_next)
+	t_block = max(t_block, t_start(1) - t_next + tL);
+end
 pieces = cell(N, 1);
 for k = N:-1:1
 	u.t_start = t_start(k);
 	u.t_rise = t_rise(k);
 	u.onset_found = onset_found(k);
 
-	t_ps = t_start(k) - 2*t_rise(k);
+	t_lead = max(t_pre(k), 2*t_rise(k));
+	t_ps = t_start(k) - t_lead;
+	u.t_pre_fit = true;
 	if t_ps < t_block
 		t_ps = t_block;
-		warning(sprintf('mataa_IR_HD_extract: harmonic %d fade-in shortened to keep clear of the previous harmonic.', k));
+		u.t_pre_fit = false;
+		warning(sprintf('mataa_IR_HD_extract: harmonic %d keeps %g s before its beginning instead of %g s, to keep clear of the previous harmonic. Its low-frequency end is less accurate. Use a longer T or a shorter tL.', k, t_start(k) - t_ps, t_lead));
 	end
 
 	t_pe = t_start(k) + tL;
@@ -107,7 +136,8 @@ for k = N:-1:1
 		error(sprintf('mataa_IR_HD_extract: harmonic %d piece (%g s .. %g s) contains no samples.', k, t_ps, t_pe));
 	end
 	t_abs = t(i);
-	w = hd_window(t_abs, t_start(k) - t_rise(k), t_pe - t_rise(k));
+	% Unity gain from the middle of the part before the beginning. With t_pre = 0 this is t_start - t_rise.
+	w = hd_window(t_abs, min(t_start(k) - t_rise(k), 0.5 * (t_ps + t_start(k))), t_pe - t_rise(k));
 	u.h = h(i) .* w;
 	u.t = t_abs - t_abs(1);
 	u.t_ref = t_start(k) - t_abs(1);

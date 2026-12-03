@@ -217,12 +217,20 @@ In MATAA
 --------
 
 :mat:func:`mataa_measure_IR_HD` plays an exponential sweep that spans an
-integer number of octaves down from the Nyquist frequency, deconvolves the
-response with the inverse filter, and cuts out the impulse responses of the
-fundamental and the harmonics at their offsets :math:`L\ln n`. Each piece is
-kept for a time ``tL`` after its beginning (the arrival of the first
-reflection), unless the next harmonic arrives sooner, and both ends of each
-piece are faded with a half-sine before its spectrum is calculated. The result contains the frequency response of the
+integer number of octaves :math:`P` and ends exactly at the Nyquist frequency.
+The sweep starts and ends at phase zero, so its length is adjusted slightly from
+the requested ``T`` (the actual length is printed). The function deconvolves the
+response with the inverse filter and cuts out the impulse responses of the
+fundamental and the harmonics at their offsets :math:`L\ln n`. The recovered
+impulses are band-limited, so they ring before their peak as well as after it,
+down to the lowest accurate frequency :math:`f_\mathrm{Lo} = f_s/2^P`. Each
+piece therefore starts :math:`4/f_\mathrm{Lo}` before the beginning of its
+impulse and is kept for a time ``tL`` after it (the arrival of the first
+reflection), unless the next harmonic arrives sooner. Both ends of each piece
+are faded with a half-sine before its spectrum is calculated. If the harmonics
+are too close for the full part before an impulse, a warning is shown; a longer
+sweep or a shorter ``tL`` helps. The phase of each piece refers to the
+beginning of its impulse. The result contains the frequency response of the
 fundamental and of each harmonic, and the harmonic levels relative to the
 fundamental.
 
