@@ -84,8 +84,8 @@ for you when you give them calibration data (see
 Calibration files
 -----------------
 
-Calibration data are plain text files in the ``calibration/`` folder of MATAA.
-They are read by :mat:func:`mataa_load_calibration`. There are two kinds:
+Calibration data are plain text files. MATAA ships its files in the
+``calibration/`` folder, and your own files can be anywhere. They are read by :mat:func:`mataa_load_calibration`. There are two kinds:
 
 - **Device files** describe one block: a DAC, an ADC, or a SENSOR (or
   MICROPHONE).
@@ -95,11 +95,32 @@ They are read by :mat:func:`mataa_load_calibration`. There are two kinds:
 Where the files are found
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-File names are always relative to the ``calibration/`` folder, both when you
-pass a name to a MATAA function and in the ``FILE`` lines of a chain file. Put
-your own files into that folder, or into a subfolder and give the relative
-path (for example ``'extras/MB_RTX_AUTOSCALING_LEFT.txt'``). Absolute paths
-do not work.
+When you pass a file name to a MATAA function, the file is searched for in
+this order:
+
+1. the name itself, if it is an absolute path (``~`` stands for your home
+   folder), for example ``'~/mycal/MY_CHAIN.txt'``
+2. relative to the current folder
+3. relative to MATAA's ``calibration/`` folder, for example
+   ``'GENERIC_CHAIN_DIRECT.txt'`` or ``'extras/MB_RTX_AUTOSCALING_LEFT.txt'``
+4. on the Octave search path (folders added with ``addpath``)
+
+The ``FILE`` lines of a chain file are searched for relative to the folder of
+the chain file first, then in steps 1, 3 and 4. A chain file in your own folder
+can therefore name device files in the same folder as well as files shipped
+with MATAA:
+
+.. code-block:: text
+
+   % ~/mycal/MY_CHAIN.txt
+   TYPE = CHAIN
+   FILE = MY_DAC.txt              % ~/mycal/MY_DAC.txt
+   FILE = GENERIC_EXAMPLE_MICROPHONE.txt   % from MATAA's calibration/ folder
+   FILE = MY_ADC.txt              % ~/mycal/MY_ADC.txt
+
+Keeping your own files outside the MATAA folder means they are not touched
+when you update MATAA. If a file name exists in more than one place, the first
+match in the order above is used.
 
 File format
 ~~~~~~~~~~~
@@ -108,7 +129,8 @@ File format
 - Settings are written as ``keyword = value``. Keywords are not
   case-sensitive.
 - Any other non-empty line is a row of the transfer function table:
-  frequency (Hz), gain (dB, relative to the sensitivity), and optionally phase.
+  frequency (Hz), gain (dB, relative to the sensitivity), and optionally phase
+  (degrees).
   Columns are separated by spaces or tabs, and the rows may be in any order.
 
 .. list-table:: Keywords
@@ -156,7 +178,10 @@ Write the unit in the file exactly as shown in the table:
 Notes on the transfer function:
 
 - The phase column is optional, and none of the files shipped with MATAA
-  uses it. Without it, the phase is calculated assuming minimum phase,
+  uses it. The phase is in degrees, like everywhere else in MATAA. It may be
+  wrapped to ±180° (as on many calibration certificates); MATAA unwraps it
+  before interpolating. Give the phase in every row or in none.
+  Without it, the phase is calculated assuming minimum phase,
   which is right for typical microphones.
 - A transfer function is used for SENSOR and ADC files. A DAC transfer
   function is ignored (with a warning), and a chain file should not contain
@@ -289,8 +314,9 @@ measurements that you can use as a starting point.
 
 **Other hardware.** Write a function that returns a struct with a ``DAC`` or
 ``ADC`` field containing ``name``, ``sensitivity`` and ``sensitivity_unit``,
-put it in the ``calibration/`` folder (which is on the search path), and name
-it in the device file. ``RTX6001_NEUROCHROME286_AUTOSCALINGFUNCTION_DAC_BALANCED.m``
+put it in the ``calibration/`` folder (which is on the search path) or in a
+folder of your own that you add with ``addpath``, and name it in the device
+file. ``RTX6001_NEUROCHROME286_AUTOSCALINGFUNCTION_DAC_BALANCED.m``
 shows how to build on an existing function, here by adding the gain of a power
 amplifier after the RTX6001 output:
 

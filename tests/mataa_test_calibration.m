@@ -73,15 +73,20 @@ for n = [N N+1] % even and odd length
 	__check (abs (y(100) - (0.5 - 1/n)) < 1e-9, sprintf ('DUTout transfer: gain compensated (N = %i)', n));
 end
 
-% --- DUTout with a pure delay in the transfer function (phase in radians): output is advanced by the delay:
+% --- DUTout with a pure delay in the transfer function (phase in degrees): output is advanced by the delay:
 d = 10/fs;
 c.SENSOR.transfer.f = linspace (0, fs/2, 1000)';
 c.SENSOR.transfer.gain = zeros (1000,1);
-c.SENSOR.transfer.phase = -2*pi*c.SENSOR.transfer.f*d;
+c.SENSOR.transfer.phase = -360*c.SENSOR.transfer.f*d;
 x = zeros (N,1); x(110) = 1;
 y = mataa_signal_calibrate_DUTout (x, fs, c);
 [~,k] = max (y);
 __check (k == 100, 'DUTout transfer: delay removed');
+
+% --- same with the phase wrapped to -180...+180 degrees (#49):
+c.SENSOR.transfer.phase = mod (c.SENSOR.transfer.phase + 180, 360) - 180;
+yw = mataa_signal_calibrate_DUTout (x, fs, c);
+__check (max (abs (yw - y)) < 1e-9, 'DUTout transfer: wrapped phase');
 
 % --- DUTout: ADC data without sensitivity value:
 c = struct ();
@@ -139,6 +144,42 @@ unwind_protect
 	delete (calfile);
 	__check (ok, 'load_calibration: error with line number for bad data');
 	__check (numel (fopen ('all')) == n_open, 'load_calibration: file closed after an error');
+
+	% --- mataa_load_calibration with files outside calibration/ (#49):
+	mycal = fullfile (tmp, 'mycal'); % not on the search path
+	mkdir (mycal);
+	__write (fullfile (mycal, 'MY_SENSOR.txt'), {'NAME = my sensor', 'TYPE = SENSOR', 'SENSITIVITY = 20 mV/Pa', '100 1 -10', '1000 0 0'});
+	__write (fullfile (mycal, 'MY_CHAIN.txt'), {'TYPE = CHAIN', 'FILE = GENERIC_DAC.txt', 'FILE = MY_SENSOR.txt', 'FILE = GENERIC_ADC.txt'});
+	__write (fullfile (tmp, 'MY_PATH_SENSOR.txt'), {'NAME = path sensor', 'TYPE = SENSOR', 'SENSITIVITY = 1 V/Pa'});
+	cs = mataa_load_calibration (fullfile (mycal, 'MY_SENSOR.txt'));
+	__check (abs (cs.SENSOR.sensitivity - 0.02) < 1e-12 && isequal (cs.SENSOR.transfer.phase, [-10 ; 0]), 'load_calibration: absolute path');
+	cc = mataa_load_calibration (fullfile (mycal, 'MY_CHAIN.txt'));
+	__check (strcmp (cc.SENSOR.name, 'my sensor') && isfield (cc, 'DAC') && isfield (cc, 'ADC'), 'load_calibration: chain file outside calibration/ with FILE lines to its own folder and to calibration/');
+	d0 = pwd ();
+	unwind_protect
+		cd (mycal);
+		cr = mataa_load_calibration ('MY_SENSOR.txt');
+	unwind_protect_cleanup
+		cd (d0);
+	end
+	__check (strcmp (cr.SENSOR.name, 'my sensor'), 'load_calibration: relative to current directory');
+	cp = mataa_load_calibration ('MY_PATH_SENSOR.txt');
+	__check (strcmp (cp.SENSOR.name, 'path sensor'), 'load_calibration: file on the search path');
+	try
+		mataa_load_calibration ('NO_SUCH_CALIBRATION_FILE.txt');
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'could not find'));
+	end
+	__check (ok, 'load_calibration: error for missing file');
+	__write (fullfile (mycal, 'MIXED_PHASE.txt'), {'TYPE = SENSOR', 'SENSITIVITY = 1 V/Pa', '100 0 -10', '1000 0'});
+	try
+		mataa_load_calibration (fullfile (mycal, 'MIXED_PHASE.txt'));
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'all or none'));
+	end
+	__check (ok, 'load_calibration: error for phase in only some rows');
 unwind_protect_cleanup
 	rmpath (tmp);
 	confirm_recursive_rmdir (false, 'local');

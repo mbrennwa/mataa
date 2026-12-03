@@ -5,15 +5,26 @@ function cal = mataa_load_calibration (calfile)
 % DESCRIPTION:
 % Load calibration data for test devices from calibration file.
 %
+% Rows of the transfer function table contain frequency (Hz), gain (dB, relative to the sensitivity), and optionally phase (degrees).
+%
+% The calibration file is searched for in this order:
+%   1. calfile itself, if it is an absolute path (a leading ~ is expanded to the home directory)
+%   2. relative to the current directory
+%   3. relative to the MATAA calibration/ folder
+%   4. on the Octave search path (see file_in_loadpath)
+% Files named in FILE lines of a chain file are searched for relative to the folder of the chain file first, then as above (without the current directory). A chain file in your own folder can therefore link to device files in the same folder and to files shipped with MATAA.
+%
 % INPUT:
-% calfile: name of calibration file (e.g., "Behringer_ECM8000.txt")
+% calfile: name of calibration file (e.g., "Behringer_ECM8000.txt", "extras/MB_RTX_AUTOSCALING_LEFT.txt", or "/home/me/mycal/MY_CHAIN.txt")
 %
 % OUTPUT:
-% cal: struct with calibration data.
+% cal: struct with calibration data. Transfer function data are in the 'transfer' field (f in Hz, gain in dB, phase in degrees).
 %
 % EXAMPLE:
 % To load the (generic) calibration data for a Behringer ECM8000 microphone:
 %   c = mataa_load_calibration ('BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt');
+% To load your own chain file from another folder:
+%   c = mataa_load_calibration ('~/mycal/MY_CHAIN.txt');
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -37,13 +48,13 @@ function cal = mataa_load_calibration (calfile)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 
-calpath = mataa_path ("calibration");
-calfile = sprintf ("%s%s",calpath,calfile);
+calfile = __find_calfile (calfile, pwd ());
 
 [fid,msg] = fopen (calfile,"rt");
 if fid < 0
 	error (sprintf("mataa_load_calibration: could not open calibration file '%s' (%s).",calfile,msg));
 end
+caldir = fileparts (calfile);
 
 f = gain = phase = [];
 lineNo = 0;
@@ -113,7 +124,7 @@ unwind_protect
 						cal.sensitivity_autoscalefunction =  strtrim (val);
 
 					case "FILE" % load data from another file
-						u = mataa_load_calibration (val);
+						u = mataa_load_calibration (__find_calfile (val, caldir));
 						switch toupper(u.type)
 							case "DAC"
 								cal.DAC = u.DAC;
@@ -150,6 +161,10 @@ unwind_protect_cleanup
 	fclose (fid);
 end
 
+if ~isempty (phase) && numel (phase) ~= numel (f)
+	error (sprintf ("mataa_load_calibration: phase must be given in all or none of the transfer function rows in %s.", calfile));
+end
+
 if ~isempty (f)
 	cal.transfer.f    = f;
 	cal.transfer.gain = gain;
@@ -176,7 +191,7 @@ if isfield (cal,'sensitivity')
 				cal.sensitivity = cal.sensitivity / 1000;
 			end
 			%    		if ~strcmp(cal.sensitivity_unit,"V/Pa")
-			%    			error ("mataa_load_calibraton: sensitivity unit '%s' for SENSOR or MICROPHONE not supported (unit must be V/Pa).",cal.sensitivity_unit,cal.sensitivity_unit);
+			%    			error ("mataa_load_calibration: sensitivity unit '%s' for SENSOR or MICROPHONE not supported (unit must be V/Pa).",cal.sensitivity_unit,cal.sensitivity_unit);
 			%    		end
 
 		case "DAC"
@@ -217,4 +232,24 @@ switch toupper(cal.type)
 		end
 	otherwise
 		error (sprintf("mataa_load_calibration: unknown device type '%s.'",cal.type))
+end
+
+
+function f = __find_calfile (name, basedir)
+% find calibration file: absolute path, relative to basedir, relative to the MATAA calibration/ folder, or on the search path. Returns the full path of the file.
+name = tilde_expand (name);
+if is_absolute_filename (name)
+	f = name;
+	return
+end
+candidates = { fullfile(basedir,name) , fullfile(mataa_path("calibration"),name) };
+for k = 1:numel (candidates)
+	if exist (candidates{k}, "file") == 2
+		f = candidates{k};
+		return
+	end
+end
+f = file_in_loadpath (name);
+if isempty (f)
+	error (sprintf ("mataa_load_calibration: could not find calibration file '%s' (searched in %s, in %s, and on the search path).", name, basedir, mataa_path("calibration")));
 end
