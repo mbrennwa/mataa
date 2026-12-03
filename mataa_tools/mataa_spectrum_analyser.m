@@ -1,9 +1,9 @@
-function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
+function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 
-% function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
+% function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB-FS (0 dB-FS = full-scale sine). Close the figure window to stop. PlayRec is initialised for audio input only (input device from mataa_settings). If the input device delivers no samples, the analyser stops with an error.
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows RMS levels in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its RMS value). Without cal data, the levels are in dB-FS (AES17: 0 dB-FS = RMS value of a full-scale sine, so a full-scale sine shows 0 dB-FS). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB-V (0 dB-V = 1 V RMS) or dB-SPL (0 dB-SPL = 20 uPa RMS), depending on the unit of the cal data (other units: dB re 1 unit RMS). The analyser runs until the figure window is closed, or for the measuring time T (if given; the figure then stays open and shows the final spectrum). Use T to get a spectrum that is not disturbed by closing the window (e.g. the mouse click picked up by a microphone). The first spectrum is calculated once 2*N_len samples are recorded, so the averages contain no partly empty buffers. PlayRec is initialised for audio input only (input device from mataa_settings). If the input device delivers no samples, the analyser stops with an error.
 %
 % INPUT:
 % chan_in: row vector of the PlayRec input channels to analyse
@@ -11,18 +11,22 @@ function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 % N_len (optional): number of samples per recorded block, rounded to the nearest power of 2 (default: N_len = 4096). The spectrum is calculated from the last 2*N_len samples.
 % N_avg (optional): number of spectra to average (power average of the last N_avg spectra; default: N_avg = 1)
 % cal (optional): calibration data (struct or name of calibration file, see mataa_load_calibration), used for all channels, or a cell array with one cal struct per channel. Only the ADC and SENSOR data are used. Default: no calibration.
+% T (optional): measuring time (seconds of recorded audio data). The analyser stops after the first block that completes T. Spectra are calculated every N_len/fs seconds (50% overlap), so an average of N_avg spectra needs T >= (N_avg+1)*N_len/fs. Default: T = [], i.e. run until the figure window is closed.
 %
 % OUTPUT:
-% f: frequency values of the last spectrum shown (Hz)
-% A: last spectrum shown (zero-to-peak amplitudes, one column per channel, in the unit given by 'unit')
-% unit: unit of A (string, 'FS' without cal data)
+% A: last spectrum shown (RMS amplitudes, one column per channel, in the unit given by 'unit'; not in dB)
+% f: frequency values of A (Hz)
+% unit: unit of A (string, 'FS' without cal data, e.g. 'V' or 'Pa' with cal data)
 %
 % EXAMPLE:
 % ** show the spectrum of input channel 1 at 48 kHz, average of 5 spectra:
 %   mataa_spectrum_analyser (1, 48000, 4096, 5)
 %
-% ** same, calibrated for a microphone (dB re 1 Pa):
+% ** same, calibrated for a microphone (in dB-SPL):
 %   mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_CHAIN_ACOUSTIC.txt')
+%
+% ** average of 100 spectra, stop after 10 seconds and return the final spectrum (no cal data):
+%   [A,f,unit] = mataa_spectrum_analyser (1, 48000, 4096, 100, [], 10);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -53,6 +57,12 @@ if ~exist ('N_avg','var') || isempty (N_avg)
 end
 if ~exist ('cal','var')
 	cal = [];
+end
+if ~exist ('T','var')
+	T = [];
+end
+if ~isempty (T) && ~(isscalar (T) && T > 0)
+	error ('mataa_spectrum_analyser: T must be a positive number (seconds) or empty.');
 end
 if (ndims(chan_in) ~= 2) || (size(chan_in,1) ~= 1)
 	error ('mataa_spectrum_analyser: chan_in must be a row vector.');
@@ -112,11 +122,22 @@ ylabel (timeAxes, sprintf ('Signal (%s)',unit));
 fftAxes = subplot (2,1,2);
 set (fftAxes, 'box', 'on', 'xscale', 'log', 'xlim', [max(10,f(1)) fs/2], 'ylim', [-160 20]);
 xlabel (fftAxes, 'Frequency (Hz)');
-if strcmp (unit,'FS')
-	ylabel (fftAxes, 'Amplitude (dB-FS)'); % 0 dB-FS = full-scale sine (zero-to-peak amplitude 1 FS)
-else
-	ylabel (fftAxes, sprintf ('Amplitude (dB re 1 %s)',unit)); % zero-to-peak; not dB-V or dB-SPL, which refer to RMS values
+% dB reference (RMS) and label, same units as mataa_IR_to_FR:
+switch unit
+	case 'FS'
+		A_ref = 1/sqrt(2); % AES17: 0 dB-FS = RMS value of a full-scale sine
+		dB_unit = 'dB-FS';
+	case 'V'
+		A_ref = 1;
+		dB_unit = 'dB-V';
+	case 'Pa'
+		A_ref = 20E-6;
+		dB_unit = 'dB-SPL';
+	otherwise
+		A_ref = 1;
+		dB_unit = sprintf ('dB re 1 %s RMS',unit);
 end
+ylabel (fftAxes, sprintf ('Level (%s)',dB_unit));
 grid (fftAxes, 'on');
 for i = 1:N_chan
 	timeLine(i) = line (timeAxes, 'XData', (0:N_len-1)/fs*1000, 'YData', zeros(1,N_len));
@@ -129,11 +150,16 @@ P_hist = zeros (fftSize/2,N_chan,0); % power spectra for averaging
 pageNumList = repmat (-1,[1 pageBufCount]); % FIFO for page numbers
 firstTimeThrough = true;
 A = repmat (NaN,fftSize/2,N_chan);
+N_recorded = 0; % number of samples recorded so far (per channel)
 
-disp ('SPECTRUM ANALYSER IS RUNNING -- CLOSE PLOT WINDOW TO STOP!')
+if isempty (T)
+	disp ('SPECTRUM ANALYSER IS RUNNING -- CLOSE PLOT WINDOW TO STOP!')
+else
+	printf ('SPECTRUM ANALYSER IS RUNNING FOR %g SECONDS -- CLOSE PLOT WINDOW TO STOP EARLIER!\n', T)
+end
 
 unwind_protect
-	while ishandle (fig)
+	while ishandle (fig) && (isempty (T) || N_recorded < T*fs)
 		pageNumList = [pageNumList playrec('rec', N_len, chan_in)];
 
 		if firstTimeThrough
@@ -165,11 +191,14 @@ unwind_protect
 		if ~isempty (lastRecording)
 			% rolling buffer with the last fftSize samples:
 			recSampleBuffer = [recSampleBuffer(rows(lastRecording)+1:end,:) ; lastRecording];
+			N_recorded = N_recorded + rows (lastRecording);
+		end
 
-			% amplitude spectrum of a windowed copy of the buffer:
+		if ~isempty (lastRecording) && N_recorded >= fftSize % no spectra from a partly empty buffer
+			% RMS amplitude spectrum of a windowed copy of the buffer:
 			x = detrend (recSampleBuffer) .* w;
 			X = fft (x);
-			Ak = abs (X(2:fftSize/2+1,:)) * 2 / sum(w) ./ cal_factor;
+			Ak = abs (X(2:fftSize/2+1,:)) * sqrt(2) / sum(w) ./ cal_factor; % zero-to-peak = 2*|X|/sum(w), RMS = peak/sqrt(2)
 
 			% average the power of the last N_avg spectra:
 			P_hist = cat (3,P_hist,Ak.^2);
@@ -181,7 +210,7 @@ unwind_protect
 			if ishandle (fig)
 				for i = 1:N_chan
 					set (timeLine(i), 'YData', lastRecording(:,i) / sens_factor(i)); % sensitivities only, no transfer function
-					set (fftLine(i), 'YData', 20*log10 (A(:,i) + eps));
+					set (fftLine(i), 'YData', 20*log10 (A(:,i)/A_ref + eps));
 				end
 			end
 		end
