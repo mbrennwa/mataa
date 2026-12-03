@@ -88,6 +88,45 @@ c.SENSOR.transfer.phase = mod (c.SENSOR.transfer.phase + 180, 360) - 180;
 yw = mataa_signal_calibrate_DUTout (x, fs, c);
 __check (max (abs (yw - y)) < 1e-9, 'DUTout transfer: wrapped phase');
 
+% --- mataa_minimum_phase against an analytic minimum-phase filter (#102):
+% 2nd-order high-pass, Butterworth poles at 200 Hz, double zero at z = 0.9 (inside the unit circle)
+rp = exp (-2*pi*200/fs/sqrt(2)); th = 2*pi*200/fs/sqrt(2);
+bmp = [1 -1.8 0.81]; amp = [1 -2*rp*cos(th) rp^2];
+Hmp = @(f) polyval (fliplr (bmp), exp(-2i*pi*f/fs)) ./ polyval (fliplr (amp), exp(-2i*pi*f/fs));
+for n = [N N+1] % even and odd DFT length
+	f = (0:floor(n/2))' * fs/n;
+	H = Hmp (f);
+	m = 20*log10 (abs (H));
+	p = mataa_minimum_phase (m, f, fs);
+	__check (max (abs (p - unwrap (angle (H))/pi*180)) < 0.01, sprintf ('minimum_phase: analytic filter (N = %i)', n));
+	__check (max (abs (mataa_minimum_phase (m+30, f, fs) - p)) < 1e-9, sprintf ('minimum_phase: independent of level (N = %i)', n));
+	m(1) = m(2); % without DC, mag(1) is used at DC
+	p1 = mataa_minimum_phase (m, f, fs);
+	__check (max (abs (mataa_minimum_phase (m(2:end)', f(2:end)', fs) - p1(2:end)')) < 1e-9, sprintf ('minimum_phase: grid without DC, row vectors (N = %i)', n));
+end
+__check (abs (mataa_minimum_phase ([0 -3 -6], [0 1 2]*1000) - mataa_minimum_phase ([0 -3 -6], [0 1 2]*1000, 4000)) < 1e-12, 'minimum_phase: default fs = 2*f(end)');
+for bad = {{[0 1 3]*100, []}, {[0 1 2]*100, 1000}}
+	try
+		mataa_minimum_phase ([0 -1 -2], bad{1}{:});
+		ok = false;
+	catch err
+		ok = strncmp (err.message, 'mataa_minimum_phase:', 20);
+	end
+	__check (ok, 'minimum_phase: error for a grid that is not a DFT grid up to Nyquist');
+end
+
+% --- DUTout with a magnitude-only transfer function: minimum phase removes the sensor response (#102):
+c = struct ();
+c.ADC.name = 'test ADC'; c.ADC.sensitivity = 1; c.ADC.sensitivity_unit = '1/V';
+c.SENSOR.name = 'test sensor'; c.SENSOR.sensitivity = 1; c.SENSOR.sensitivity_unit = 'V/V';
+c.SENSOR.transfer.f = linspace (0, fs/2, 2001)';
+c.SENSOR.transfer.gain = 20*log10 (abs (Hmp (c.SENSOR.transfer.f)));
+for n = [N N+1]
+	x = zeros (n,1); x(100) = 1;
+	y = mataa_signal_calibrate_DUTout (filter (bmp, amp, x), fs, c);
+	__check (max (abs (y - (x - 1/n))) < 1e-3, sprintf ('DUTout transfer: minimum phase from magnitude (N = %i)', n));
+end
+
 % --- DUTout: ADC data without sensitivity value:
 c = struct ();
 c.ADC.name = 'test ADC';
