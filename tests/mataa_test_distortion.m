@@ -80,15 +80,15 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	otherwise'
 	'		out = [];'
 	'end'});
-__write (fullfile (stubs, 'mataa_audio_playrec_init.m'), {
-	'function ok = mataa_audio_playrec_init (varargin)'
+__write (fullfile (stubs, 'mataa_audio_init.m'), {
+	'function ok = mataa_audio_init (varargin)'
 	'ok = true;'});
 w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
 	evalc ('mataa_settings (''reset'');');
-	mataa_settings ('audio_PlayRec_InputDeviceName', 'TEST DEVICE');
-	mataa_settings ('audio_PlayRec_OutputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_InputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_OutputDeviceName', 'TEST DEVICE');
 
 	fs = 48000; T = 0.2; f0 = 1000; A = 0.5; N_h = 3;
 	% expected: fundamental A + 3/4*a3*A^3; 2nd harmonic a2*A^2/2 at phase -pi/2; 3rd harmonic a3*A^3/4 at phase pi

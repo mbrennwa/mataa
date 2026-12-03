@@ -11,8 +11,7 @@ function pth = mataa_path (whichPath)
 % 'main' (default)   the main MATAA path
 % 'signals'          the path where the test signal data is stored
 % 'tools'            the path where the MATAA 'tools' routines are stored (the MATAA toolbox)
-% 'TestTone'         the path to the TestTone program
-% 'TestDevices'      the path to the TestDevices program
+% 'TestTone'         the path to the TestTone and TestDevices programs
 % 'mataa_scripts'    the path to the MATAA scripts
 % 'microphone'       the path to the microphone-data files - THIS IS DEPRECATED! The 'microphone' identifier is now mapped to the 'calibration' identifier.
 % 'settings'	     the path where the MATAA settings are stored
@@ -67,7 +66,6 @@ switch whichPath
 	case 'main',            pth = main;
 	case 'signals',         pth = [main 'test_signals' filesep];
 	case 'tools',           pth = [main 'mataa_tools' filesep];
-	case 'TestDevices',		pth = mataa_path('TestTone');
 	case 'TestTone',
 		plat = mataa_computer;
 		pth  = [main 'TestTone' filesep plat filesep];

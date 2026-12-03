@@ -4,8 +4,8 @@ function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure
 %
 % DESCRIPTION:
 % One capture of a stimulus that is played outside MATAA. Reads the whole WAV
-% (see mataa_stimulus_wav_read), opens Playrec, then asks for playback to be
-% started. After ENTER it records at once. Playrec is already open,
+% (see mataa_stimulus_wav_read), opens PlayRec, then asks for playback to be
+% started. After ENTER it records at once. PlayRec is already open,
 % so that wait is not spent initialising PortAudio. Recording starts when
 % ENTER is pressed. Its length is fudge, then the whole stimulus file, then
 % fudge again, so playback can be early or late and the file still lands

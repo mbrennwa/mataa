@@ -77,8 +77,8 @@ if reset_to_def
 
 	settings.audio_IO_method = 'PlayRec';
 
-	settings.audio_PlayRec_InputDeviceName  = 'unknown';
-	settings.audio_PlayRec_OutputDeviceName = 'unknown';
+	settings.audio_InputDeviceName  = 'unknown';
+	settings.audio_OutputDeviceName = 'unknown';
 
 	settings.interchannel_delay = 0;
 

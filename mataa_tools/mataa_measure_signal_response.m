@@ -374,15 +374,15 @@ while do_try_audio_IO
 		elseif strcmp(upper(audio_IO_method),'PLAYREC')
 
 			% make sure PlayRec is initialised as needed:
-			ID_out = mataa_settings ('audio_PlayRec_OutputDeviceName');
+			ID_out = mataa_settings ('audio_OutputDeviceName');
 			if isempty (ID_out)
 				ID_out = 0;
 			end
-			ID_in  = mataa_settings ('audio_PlayRec_InputDeviceName');
+			ID_in  = mataa_settings ('audio_InputDeviceName');
 			if isempty (ID_in)
 				ID_in = 0;
 			end
-			if ~mataa_audio_playrec_init(fs, ID_out, ID_in, max(channels), max(channels))
+			if ~mataa_audio_init(fs, ID_out, ID_in, max(channels), max(channels))
 				error('mataa_measure_signal_response: could not configure PlayRec as needed.')
 			end
 

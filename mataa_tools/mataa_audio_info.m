@@ -5,7 +5,7 @@ function audioInfo = mataa_audio_info (refresh)
 % DESCRIPTION:
 % This function returns a struct (audioInfo) containing information on the audio devices for input and output, depending on the audio I/O method in the MATAA settings (audio_IO_method).
 %
-% With PlayRec (the default method), the devices are those selected in the MATAA settings by audio_PlayRec_InputDeviceName and audio_PlayRec_OutputDeviceName (see mataa_audio_playrec_list_devices). Name, host API and number of channels are taken from PlayRec. The supported sample rates are tested on the devices: PlayRec is opened at each of the rates 8000, 9600, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 176400, 192000, 352800 and 384000 Hz with both devices together (full duplex), and the rates that work are returned. If PlayRec was initialised before, it is initialised again with the same settings after the test, but any audio pages that were queued are lost. The test results are kept for the rest of the Octave session and reused as long as the same devices are selected (use the refresh input to test again, e.g. after changing the audio interface settings). If a device setting matches no PlayRec device, or PlayRec is not available, the corresponding device is returned as '(UNKNOWN)' and a warning is shown.
+% With PlayRec (the default method), the devices are those selected in the MATAA settings by audio_InputDeviceName and audio_OutputDeviceName (see mataa_audio_list_devices). Name, host API and number of channels are taken from PlayRec. The supported sample rates are tested on the devices: PlayRec is opened at each of the rates 8000, 9600, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000, 88200, 96000, 176400, 192000, 352800 and 384000 Hz with both devices together (full duplex), and the rates that work are returned. If PlayRec was initialised before, it is initialised again with the same settings after the test, but any audio pages that were queued are lost. The test results are kept for the rest of the Octave session and reused as long as the same devices are selected (use the refresh input to test again, e.g. after changing the audio interface settings). If a device setting matches no PlayRec device, or PlayRec is not available, the corresponding device is returned as '(UNKNOWN)' and a warning is shown.
 %
 % With TestTone, the default devices of the operating system are checked with the TestDevices program. This checks for full and half duplex operation (i.e. if the input and output devices are the same), and returns the list of supported sample rates depending on full or half duplex operation (they may be different, e.g. if a high sampling rate is only available with half duplex due to limits in the data transfer rates).
 %
@@ -116,7 +116,7 @@ elseif strcmp(upper(audio_IO_method),'TESTTONE')
 				extension = '';
 			end
 
-			TestDevices = sprintf('%s%s%s',mataa_path('TestDevices'),'TestDevicesPA19',extension);
+			TestDevices = sprintf('%s%s%s',mataa_path('TestTone'),'TestDevicesPA19',extension);
 
 			infoFile = mataa_tempfile;
 
@@ -127,7 +127,7 @@ elseif strcmp(upper(audio_IO_method),'TESTTONE')
 			end
 
 			fid=fopen(infoFile,'rt');
-			audioInfo = mataa_audio_info_parse(fid, audioInfo);
+			audioInfo = mataa_TestDevices_parse(fid, audioInfo);
 			fclose(fid);
 			delete(infoFile);
 
@@ -151,8 +151,8 @@ if ~exist ('playrec')
 	return
 end
 
-dev_in  = __playrec_device ('audio_PlayRec_InputDeviceName', 'input');
-dev_out = __playrec_device ('audio_PlayRec_OutputDeviceName', 'output');
+dev_in  = __playrec_device ('audio_InputDeviceName', 'input');
+dev_out = __playrec_device ('audio_OutputDeviceName', 'output');
 
 if isempty (dev_in) && isempty (dev_out)
 	return
@@ -200,12 +200,12 @@ function dev = __playrec_device (field, kind)
 % PlayRec device selected by the MATAA settings field (empty with a warning if there is no such device)
 
 device = mataa_settings (field);
-dev = mataa_audio_playrec_find_device (device);
+dev = mataa_audio_find_device (device);
 if isempty (dev)
 	if ~ischar (device)
 		device = num2str (device);
 	end
-	warning (sprintf ('mataa_audio_info: no PlayRec %s device matches the %s setting <%s>. See mataa_audio_playrec_list_devices for the available devices, and use mataa_settings to select one. Note that devices in use by another program may be missing from the list.', kind, field, device))
+	warning (sprintf ('mataa_audio_info: no PlayRec %s device matches the %s setting <%s>. See mataa_audio_list_devices for the available devices, and use mataa_settings to select one. Note that devices in use by another program may be missing from the list.', kind, field, device))
 	return
 end
 if strcmp (kind, 'input') && dev.inputChans < 1

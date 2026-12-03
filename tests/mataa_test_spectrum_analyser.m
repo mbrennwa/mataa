@@ -70,8 +70,8 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		__n_rec = __n_rec + 1;'
 	'		if __n_rec >= __n_stop, close all, end'
 	'end'});
-__write (fullfile (stubs, 'mataa_audio_playrec_init.m'), {
-	'function ok = mataa_audio_playrec_init (varargin)'
+__write (fullfile (stubs, 'mataa_audio_init.m'), {
+	'function ok = mataa_audio_init (varargin)'
 	'ok = true;'});
 w = warning ('off', 'all');
 vis = get (0, 'defaultfigurevisible');

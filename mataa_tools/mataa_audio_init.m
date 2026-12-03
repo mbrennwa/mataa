@@ -1,20 +1,20 @@
-function success = mataa_audio_playrec_init (fs, output_device, input_device, num_output_chan, num_input_chan)
+function success = mataa_audio_init (fs, output_device, input_device, num_output_chan, num_input_chan)
 
-% function success = mataa_audio_playrec_init (fs, output_device, input_device, num_output_chan, num_input_chan);
+% function success = mataa_audio_init (fs, output_device, input_device, num_output_chan, num_input_chan);
 %
 % DESCRIPTION:
 % Check if PlayRec is initialised with the given sample rate and audio input / output devices, and reset/init PlayRec accordingly if needed.
 %
 % INPUT:
 % fs: sample rate (samples per second)
-% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) string label or PlayRec ID numbers (string or integer)
-% num_output_chan, num_input_chan: number of input channels needed for audio output and input
+% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) device name or a PlayRec device ID (string or integer, see mataa_audio_list_devices). A name selects the device with this full name, or with this name followed by ':'; if there is none, the first device whose name contains the string.
+% num_output_chan, num_input_chan: number of channels needed for audio output and input
 %
 % OUTPUT:
-% success: flag indicating of PlayRec is initialised properly according to the INPUTs (bool)
+% success: flag indicating if PlayRec is initialised properly according to the INPUTs (bool)
 %
 % EXAMPLE:
-%   mataa_audio_playrec_init (44100, 'RTX6001', 'RTX6001', 2, 2)
+%   mataa_audio_init (44100, 'RTX6001', 'RTX6001', 2, 2)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -41,21 +41,21 @@ success = true;
 
 if ~exist('playrec')
 	success = false;
-	error ('mataa_audio_playrec_init: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
+	error ('mataa_audio_init: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
 end
 
 if ischar(output_device)
-	dev = mataa_audio_playrec_find_device (output_device);
+	dev = mataa_audio_find_device (output_device, 'output');
 	if isempty(dev)
-		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',output_device))
+		error(sprintf('mataa_audio_init: found no PlayRec device that matches the <%s> string.',output_device))
 	end
 	output_device = dev.deviceID;
 end
 
 if ischar(input_device)
-	dev = mataa_audio_playrec_find_device (input_device);
+	dev = mataa_audio_find_device (input_device, 'input');
 	if isempty(dev)
-		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',input_device))
+		error(sprintf('mataa_audio_init: found no PlayRec device that matches the <%s> string.',input_device))
 	end
 	input_device = dev.deviceID;
 end
@@ -77,18 +77,17 @@ end
 
 % Initialise if necessary
 if ~playrec('isInitialised')
-	### warning ('mataa_audio_playrec_init: audio I/O using PlayRec in MATAA is still experimental!')
 	playrec('init', fs, output_device, input_device);
 end
 
 if ~playrec('isInitialised')
-	warning ('mataa_audio_playrec_init: unable to initialise playrec correctly');
+	warning ('mataa_audio_init: unable to initialise playrec correctly');
 	success = false;
 elseif playrec('getPlayMaxChannel') < num_output_chan
-	warning ('mataa_audio_playrec_init: selected output device does not support %d channels\n', num_output_chan);
+	warning ('mataa_audio_init: selected output device does not support %d channels\n', num_output_chan);
 	success = false;
 elseif playrec('getRecMaxChannel') < num_input_chan
-	warning ('mataa_audio_playrec_init: selected input device does not support %d channels\n', num_input_chan);
+	warning ('mataa_audio_init: selected input device does not support %d channels\n', num_input_chan);
 	success = false;
 end
 
@@ -101,5 +100,5 @@ end
 % WARNING NOTE: PortAudio / PlayRec may happily accept any "in-between" sample rate, which will involve undesired re-sampling or using the closest sample-rate value
 fs_std = ([ 44100 48000 ]' * [ 0.5 1 2 4 8])(:);
 if ~any(fs_std == fs)
-	warning (sprintf('mataa_audio_playrec_init: the requested sample rate %g per second is not one of the conventional audio sample rate values. Be careful!',fs))
+	warning (sprintf('mataa_audio_init: the requested sample rate %g per second is not one of the conventional audio sample rate values. Be careful!',fs))
 end

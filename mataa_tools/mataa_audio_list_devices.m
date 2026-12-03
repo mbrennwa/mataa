@@ -1,6 +1,6 @@
-function [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ()
+function [dev_names, dev_IDs] = mataa_audio_list_devices ()
 
-% function [dev_names, dev_IDs] = mataa_audio_playrec_list_devices ();
+% function [dev_names, dev_IDs] = mataa_audio_list_devices ();
 %
 % DESCRIPTION:
 % Return IDs and names of all audio devices that are available with PlayRec
@@ -37,7 +37,7 @@ dev_names = {};
 dev_IDs = [];
 
 if ~exist('playrec')
-	warning ('mataa_audio_playrec_list_devices: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
+	warning ('mataa_audio_list_devices: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
 else
 	d = playrec('getDevices');
 	for k = 1:length(d)

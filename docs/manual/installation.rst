@@ -134,13 +134,13 @@ PlayRec repository):
      addpath ("/path/to/your/playrec");
 
 Then tell MATAA which audio devices to use.
-:mat:func:`mataa_audio_playrec_list_devices` lists the available devices; give
+:mat:func:`mataa_audio_list_devices` lists the available devices; give
 (part of) the device name:
 
 .. code-block:: octave
 
-   mataa_settings ('audio_PlayRec_OutputDeviceName', 'RTX6001');
-   mataa_settings ('audio_PlayRec_InputDeviceName', 'RTX6001');
+   mataa_settings ('audio_OutputDeviceName', 'RTX6001');
+   mataa_settings ('audio_InputDeviceName', 'RTX6001');
 
 :mat:func:`mataa_audio_info` shows the selected devices with their channel
 numbers and the sample rates that work. It tests the rates by opening the

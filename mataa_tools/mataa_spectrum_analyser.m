@@ -90,15 +90,15 @@ else
 end
 
 % init PlayRec (same device settings as mataa_measure_signal_response):
-ID_out = mataa_settings ('audio_PlayRec_OutputDeviceName');
+ID_out = mataa_settings ('audio_OutputDeviceName');
 if isempty (ID_out)
 	ID_out = 0;
 end
-ID_in = mataa_settings ('audio_PlayRec_InputDeviceName');
+ID_in = mataa_settings ('audio_InputDeviceName');
 if isempty (ID_in)
 	ID_in = 0;
 end
-if ~mataa_audio_playrec_init (fs, ID_out, ID_in, 0, max(chan_in))
+if ~mataa_audio_init (fs, ID_out, ID_in, 0, max(chan_in))
 	error ('mataa_spectrum_analyser: could not initialise PlayRec as needed.')
 end
 playrec ('delPage'); % clear all previous pages

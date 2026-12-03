@@ -3,18 +3,18 @@ function mataa_audio_record_open (fs, channels)
 % function mataa_audio_record_open (fs, channels);
 %
 % DESCRIPTION:
-% Open Playrec for capture only (play device -1). The first call scans ALSA
+% Open PlayRec for capture only (play device -1). The first call scans ALSA
 % and initialises PortAudio, which is slow. Later calls return immediately
-% when Playrec is already open at this sample rate with no play device and
+% when PlayRec is already open at this sample rate with no play device and
 % enough input channels. Call this before asking the user to start playback,
 % then call mataa_audio_record, which only queues the capture.
 %
-% mataa_settings('audio_IO_method') must already be Playrec. This function
+% mataa_settings('audio_IO_method') must already be PlayRec. This function
 % does not change the setting.
 %
 % INPUT:
 % fs: sample rate (Hz).
-% channels (optional): Playrec input channel list. Default is
+% channels (optional): PlayRec input channel list. Default is
 %   mataa_settings('channel_DUT').
 %
 % OUTPUT:
@@ -52,7 +52,7 @@ if ~exist('channels', 'var') || isempty(channels)
 end
 channels = channels(:)';
 if isempty(channels) || any(channels < 1)
-	error('mataa_audio_record_open: channels must be positive Playrec input channel numbers.');
+	error('mataa_audio_record_open: channels must be positive PlayRec input channel numbers.');
 end
 
 method = mataa_settings('audio_IO_method');
@@ -61,19 +61,19 @@ if ischar(method)
 else
 	method_label = num2str(method);
 end
-if ~ischar(method) || ~strcmpi(method, 'Playrec')
-	error(sprintf('mataa_audio_record_open: audio_IO_method is ''%s''. Set it to Playrec before recording. This function does not change the setting.', method_label));
+if ~ischar(method) || ~strcmpi(method, 'PlayRec')
+	error(sprintf('mataa_audio_record_open: audio_IO_method is ''%s''. Set it to PlayRec before recording. This function does not change the setting.', method_label));
 end
 
 if ~exist('playrec', 'file')
-	error('mataa_audio_record_open: Playrec is not available.');
+	error('mataa_audio_record_open: PlayRec is not available.');
 end
 
 if __capture_already_open(fs, channels)
 	return
 end
 
-input_id = __playrec_input_id(mataa_settings('audio_PlayRec_InputDeviceName'));
+input_id = __input_id(mataa_settings('audio_InputDeviceName'));
 
 % Drop a previous full-duplex init. Opening play and capture together can
 % hang (seen with PipeWire behind a default device) and never finish.
@@ -86,7 +86,7 @@ end
 % PipeWire quantum and keeps the capture clock at fs.
 playrec('init', fs, -1, input_id, 1, max(channels), 1024);
 if ~playrec('isInitialised')
-	error('mataa_audio_record_open: could not configure Playrec for capture.');
+	error('mataa_audio_record_open: could not configure PlayRec for capture.');
 end
 if playrec('getRecMaxChannel') < max(channels)
 	error(sprintf('mataa_audio_record_open: capture device does not provide channel %d.', max(channels)));
@@ -116,44 +116,21 @@ if isempty(play_id) || play_id ~= -1
 end
 ready = true;
 
-function input_id = __playrec_input_id (input_device);
+function input_id = __input_id (input_device);
 
-% Match the full PortAudio name, or that name up to the ": host (hw:…)"
-% suffix. A substring search would select sysdefault when the name is default.
+% Capture device from the settings. mataa_audio_find_device prefers the full
+% name or the name up to the ": host (hw:...)" suffix, so 'default' does not
+% select sysdefault.
 
 if isempty(input_device) || (ischar(input_device) && strcmpi(input_device, 'unknown'))
-	error('mataa_audio_record_open: set mataa_settings(''audio_PlayRec_InputDeviceName'') to the Playrec capture device.');
+	error('mataa_audio_record_open: set mataa_settings(''audio_InputDeviceName'') to the PlayRec capture device.');
 end
 
-devices = playrec('getDevices');
-if ischar(input_device)
-	input_device_label = input_device;
-else
-	input_device_label = num2str(input_device);
+dev = mataa_audio_find_device(input_device, 'input');
+if isempty(dev)
+	if ~ischar(input_device)
+		input_device = num2str(input_device);
+	end
+	error(sprintf('mataa_audio_record_open: no PlayRec capture device matches <%s>.', input_device));
 end
-
-match = [];
-for k = 1:length(devices)
-	if devices(k).inputChans < 1
-		continue
-	end
-	name = devices(k).name;
-	if exist('undo_string_escapes')
-		name = undo_string_escapes(name);
-	end
-	if ischar(input_device)
-		is_match = strcmp(name, input_device) || strncmp(name, [input_device ':'], length(input_device) + 1);
-	else
-		is_match = devices(k).deviceID == input_device;
-	end
-	if is_match
-		match(end+1) = k;
-	end
-end
-
-if isempty(match)
-	error(sprintf('mataa_audio_record_open: no Playrec capture device matches <%s>.', input_device_label));
-elseif length(match) > 1
-	warning(sprintf('mataa_audio_record_open: several Playrec capture devices match <%s>. Using the first.', input_device_label));
-end
-input_id = devices(match(1)).deviceID;
+input_id = dev.deviceID;

@@ -3,27 +3,27 @@ function [y, t] = mataa_audio_record (fs, T, channels)
 % function [y, t] = mataa_audio_record (fs, T, channels);
 %
 % DESCRIPTION:
-% Record for T seconds with Playrec. The play device stays closed.
+% Record for T seconds with PlayRec. The play device stays closed.
 % mataa_audio_record_open does the slow PortAudio startup; call that first
 % when a user is about to start an external player. This function opens
-% Playrec itself when it is not already open, then queues the capture.
+% PlayRec itself when it is not already open, then queues the capture.
 % It does not prompt, does not calibrate, and does not read a stimulus file.
 % playrec('rec') returns as soon as the recording is queued.
 %
-% mataa_settings('audio_IO_method') must already be Playrec. TestTone, or
+% mataa_settings('audio_IO_method') must already be PlayRec. TestTone, or
 % any other setting, is an error. This function does not change the setting.
-% The capture device is mataa_settings('audio_PlayRec_InputDeviceName').
-% Do not use mataa_audio_playrec_init here: that function always opens a
+% The capture device is mataa_settings('audio_InputDeviceName').
+% Do not use mataa_audio_init here: that function always opens a
 % play device.
 %
 % INPUT:
 % fs: sample rate (Hz).
 % T: recording length (seconds).
-% channels (optional): Playrec input channel list. Default is
+% channels (optional): PlayRec input channel list. Default is
 %   mataa_settings('channel_DUT').
 %
 % OUTPUT:
-% y: recorded samples (double, one column per channel). Playrec returns
+% y: recorded samples (double, one column per channel). PlayRec returns
 %    single; this function casts to double.
 % t: time vector (seconds), starting at 0.
 %
@@ -62,7 +62,7 @@ if ~exist('channels', 'var') || isempty(channels)
 end
 channels = channels(:)';
 if isempty(channels) || any(channels < 1)
-	error('mataa_audio_record: channels must be positive Playrec input channel numbers.');
+	error('mataa_audio_record: channels must be positive PlayRec input channel numbers.');
 end
 
 mataa_audio_record_open(fs, channels);
@@ -81,7 +81,7 @@ unwind_protect_cleanup
 end
 
 if isempty(y)
-	error('mataa_audio_record: Playrec returned no samples.');
+	error('mataa_audio_record: PlayRec returned no samples.');
 end
 y = double(y);
 t = (0:size(y,1)-1)' / fs;
