@@ -6,6 +6,14 @@ MATAA runs on all sorts of computer platforms because it uses GNU Octave (a powe
 
 The manual (installation, measurements, calibration, theory, and the reference of all functions) is at https://mataa.readthedocs.io.
 
+Installation on Debian, Ubuntu and derivatives: download the installer, read it, and run it as your normal user:
+
+    curl -O https://raw.githubusercontent.com/mbrennwa/mataa/main/install.sh
+    less install.sh
+    bash install.sh
+
+It installs Octave and the packages, MATAA and PlayRec, sets up the Octave search path and the audio devices, and offers to run the self-test. See the Installation chapter of the manual for details and for the manual installation.
+
 ComXim programmable turntables can be controlled over USB serial on Linux.
 You need the optional instrument-control package of GNU Octave (on Debian
 and Ubuntu: octave-instrument-control).

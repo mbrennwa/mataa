@@ -6,7 +6,65 @@ Installation
 MATAA is a collection of functions for GNU Octave. Installing it means
 installing Octave, getting the MATAA files, and telling Octave where to find
 them. For measurements, MATAA also needs PlayRec to talk to the sound card.
-If you get stuck, open an issue at https://github.com/mbrennwa/mataa/issues.
+The installer does all of this; the sections after it describe the same steps
+for a manual installation. If you get stuck, open an issue at
+https://github.com/mbrennwa/mataa/issues.
+
+.. _installer:
+
+Installer
+---------
+
+On Debian, Ubuntu and their derivatives, the installer script ``install.sh``
+installs everything. Download it, read it, and run it as your normal user (not
+as root)::
+
+   curl -O https://raw.githubusercontent.com/mbrennwa/mataa/main/install.sh
+   less install.sh
+   bash install.sh
+
+It works through these steps and says what it is doing:
+
+1. Installs the missing system packages with ``apt``: Octave, the Octave
+   packages signal and instrument-control, git, and the build dependencies of
+   PlayRec. It asks before it uses ``sudo``.
+2. Gets MATAA with ``git clone`` (default folder ``~/mataa``), or updates it
+   with ``git pull``.
+3. Gets PlayRec (default folder ``~/playrec``) and the PortAudio source, and
+   compiles PlayRec.
+4. Adds the MATAA folders and PlayRec to the Octave search path in
+   ``~/.octaverc`` (see :ref:`octave-path`). It shows the lines and asks first,
+   and keeps a backup copy of the file.
+5. Lists the audio devices and asks which input and output device to use.
+6. Offers to run the self-test (see :ref:`testing-the-installation`).
+
+If a step fails, the installer says which one, and points to the section below
+that describes it. Running the installer again updates the installation: it
+updates MATAA and PlayRec, recompiles PlayRec when needed (for example after an
+Octave update), and changes only its own lines in ``~/.octaverc``.
+
+``bash install.sh --help`` lists the options. For example, ``--yes`` runs
+without questions and uses the defaults, and ``--input-device`` and
+``--output-device`` select the audio devices:
+
+.. code-block:: bash
+
+   bash install.sh --yes --input-device RTX6001 --output-device RTX6001
+
+On systems without ``apt``, install Octave (with its development files), the
+Octave packages, git and the ALSA development files yourself; ``install.sh``
+then checks for them and continues with the other steps. Steps 3 to 6 are done
+in Octave by ``mataa_install``, which can also be run on its own, in the MATAA
+folder (``help mataa_install`` shows the options). For example, to select the
+audio devices again:
+
+.. code-block:: octave
+
+   mataa_install ('steps', {'devices'})
+
+Compiling PlayRec automatically works on Linux only. On macOS and Windows,
+compile PlayRec as described in its repository, then run ``mataa_install``
+for the other steps.
 
 .. _installing-octave:
 
@@ -92,6 +150,10 @@ Add the MATAA folders to the Octave search path in the Octave startup file
    addpath ("/path/to/your/mataa/calibration");
    addpath ("/path/to/your/scripts");   % your own scripts, if any
 
+The installer writes its lines between ``## MATAA installer begin`` and
+``## MATAA installer end`` and replaces only this block when it runs again. Put
+your own lines outside the block.
+
 .. _software-interfaces:
 .. _using-playrec:
 
@@ -126,16 +188,20 @@ PlayRec repository):
 
    The suggested PortAudio installation directory should be
    ``.../playrec/lib/portaudio/``. If it is empty (``[]``), PortAudio was not
-   found; check step 1.
+   found; check step 1. To compile without questions, with the defaults, use
+   ``compile_playrec_octave_linux_mataa ('noninteractive')``.
 
 4. Check that it works with ``playrec('about')``, and add the ``playrec``
    folder to ``~/.octaverc``::
 
      addpath ("/path/to/your/playrec");
 
-Then tell MATAA which audio devices to use.
-:mat:func:`mataa_audio_list_devices` lists the available devices; give
-(part of) the device name:
+Then tell MATAA which audio devices to use, either with
+``mataa_install ('steps', {'devices'})``, which lists the devices and asks, or
+yourself: :mat:func:`mataa_audio_list_devices` lists the available devices;
+give (part of) the device name. The part before the colon (``RTX6001`` for
+``RTX6001: USB Audio (hw:1,0)``) is a good choice, because the ``hw:`` number
+may change when devices are plugged in or out:
 
 .. code-block:: octave
 
@@ -148,9 +214,16 @@ devices at each rate; on interfaces that click their relays when the rate
 changes, such as the RTX-6001, set
 ``mataa_settings ('audioinfo_skipcheck', 1)`` to skip this test.
 
-**PulseAudio.** On Linux systems with PulseAudio, PulseAudio may block the
-direct ALSA access that PlayRec needs. Start Octave with ``pasuspender octave``
-to suspend PulseAudio while Octave runs.
+**Sound servers (PipeWire, PulseAudio).** On Linux, a sound server may use the
+sound card, so that PlayRec cannot open it directly (the ``hw:`` device is
+missing from the list or busy).
+
+- PipeWire (the default on current Debian and Ubuntu): select the
+  ``pipewire`` or ``default`` device, which go through PipeWire, or switch the
+  profile of the sound card to *Off* (for example in ``pavucontrol``) while
+  you measure, so that PlayRec can use the ``hw:`` device directly.
+- PulseAudio: start Octave with ``pasuspender octave`` to suspend PulseAudio
+  while Octave runs.
 
 PlayRec is the default. The older TestTone programs are still available for
 systems without PlayRec; select them with
@@ -172,6 +245,11 @@ does not necessarily mean that you cannot use MATAA.
 
 - "PlayRec is not available": PlayRec is not installed or not on the search
   path.
+- "no sample rate works with both the audio input device ... and the output
+  device ...": the device settings do not match a device, or a device is in use
+  (see the sound servers above).
+- The test runs, but the input amplitude is close to 0%: check the loopback
+  cable, the selected devices and the levels.
 - Octave cannot find ``mataa_selftest``: the MATAA folders are not on the
   search path. Check ``~/.octaverc``; ``path`` shows the current search path.
 
