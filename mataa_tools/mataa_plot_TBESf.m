@@ -70,6 +70,9 @@ for n = 1:length(ff) % loop to plot each slice
 	zi = A(i);
 
 	k = find (yi <= tauRange);
+	if numel (k) > 400 % at most 400 points per slice: enough for the plot, and print (hidden-line sorting with gl2ps) gets very slow with many points
+		k = k(unique (round (linspace (1,numel(k),400))));
+	end
 	xi = xi(k);
 	yi = yi(k);
 	zi = zi(k);
@@ -99,6 +102,7 @@ set(gca,'Box','off'); % should be off anyway, but...
 view(12,30)
 
 r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
+r(1) = r(1) * (r(2)/r(1))^(-0.01); % start the axis slightly below the first slice: the frame lines at the back would otherwise be in the plane of the first slice, and the renderer (in particular print with the qt toolkit) cannot tell which is in front
 axis ( r );
 
 % plot 'frame in the back':
