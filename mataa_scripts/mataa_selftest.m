@@ -150,7 +150,8 @@ try
 	disp(sprintf('     sampling rate = %i Hz',fs))
 	out = mataa_signal_generator('sine',fs,T,f0);
 	disp('  Starting sound I/O...')
-	in = mataa_measure_signal_response(out,fs,0);
+	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s):
+	in = mataa_measure_signal_response(out,fs,0.3);
 	% delete(testfile);
 	disp('   ...sound input/output done.')
 	disp('   You may have noticed a short beep at the output of your sound output device.')
