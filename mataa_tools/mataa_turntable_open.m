@@ -17,12 +17,12 @@ function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 % tt: turntable connection handle, to be used with the other mataa_turntable_* functions. Close it with mataa_turntable_close.
 %
 % EXAMPLE:
-% > tt = mataa_turntable_open ('/dev/ttyUSB0');
-% > cleanup = onCleanup (@() mataa_turntable_close (tt));
-% > mataa_turntable_zero (tt);        % current orientation is 0 degrees
-% > mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
-% > mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther
-% > angle = mataa_turntable_position (tt)
+%   tt = mataa_turntable_open ('/dev/ttyUSB0');
+%   cleanup = onCleanup (@() mataa_turntable_close (tt));
+%   mataa_turntable_zero (tt);        % current orientation is 0 degrees
+%   mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
+%   mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther
+%   angle = mataa_turntable_position (tt)
 %
 % DISCLAIMER:
 % This file is part of MATAA.

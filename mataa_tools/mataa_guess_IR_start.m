@@ -18,9 +18,9 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % t_rise: rise time of h(t) (seconds)
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo; % load demo data of an loudspeaker impulse response.
-% > mataa_plot_IR(h,t); % plot the fake signal
-% > [t_start,t_rise] = mataa_guess_IR_start(h,t,20)
+%   [h,t] = mataa_IR_demo; % load demo data of an loudspeaker impulse response.
+%   mataa_plot_IR(h,t); % plot the fake signal
+%   [t_start,t_rise] = mataa_guess_IR_start(h,t,20)
 %
 % This gives t_start = 0.288 ms and t_rise = 0.0694 ms. In this example might therefore safely discard all data with t < t_start. In real-world use (with noise and Murphy's law against us), however, it might be worthwhile to add some safety margin, e.g. using t_rise: discard all data with t < t_start - t_rise.
 %

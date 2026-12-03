@@ -13,8 +13,8 @@ function mataa_turntable_moveto(tt, angle, tolerance)
 % tolerance (optional): tolerance in degrees. Default: 0.1.
 %
 % EXAMPLE:
-% > mataa_turntable_moveto (tt, 30);         % move to 30 degrees
-% > mataa_turntable_moveto (tt, 350, 0.02);  % move to 350 degrees (i.e. -10 degrees) with 0.02 degrees tolerance
+%   mataa_turntable_moveto (tt, 30);         % move to 30 degrees
+%   mataa_turntable_moveto (tt, 350, 0.02);  % move to 350 degrees (i.e. -10 degrees) with 0.02 degrees tolerance
 %
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -6,8 +6,8 @@ function mataa_test_import_export
 % Tests the import and export of data files (issues #65, #58, #75): FRD and TMD export -> import round trips (including blank header lines and Windows line endings), the time resolution of TMD files with long signals, the size check for the phase in mataa_export_FRD, AIFF import, and MLSSA import of a synthetic .TIM file with the optional output file in a path with a space.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_import_export
+%   addpath /path/to/mataa/tests
+%   mataa_test_import_export
 %
 % DISCLAIMER:
 % This file is part of MATAA.

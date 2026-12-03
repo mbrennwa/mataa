@@ -42,14 +42,14 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 %	hi(k).tL_fit: false when the next harmonic arrived before tL
 %
 % EXAMPLE:
-% > % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 1 V (peak-to-zero) drive voltage:
-% > h = mataa_measure_IR_HD (8,3,96000,3,1/300,[],'MB_ACOUSTIC_CHAIN_DUT.txt',1,'V');
-% > figure(1);
-% > semilogx (h(1).f,h(1).mag,'k-;Fundamental;' , h(2).f,h(2).mag,'b-;2nd;' , h(3).f,h(3).mag,'r-;3rd;'); % plot absolute levels
-% > xlim([300 20E3]); ylabel ('dB-SPL'); xlabel ('Frequency (Hz)');
-% > figure(2);
-% > loglog(h(2).f,h(2).percent,'-b;2nd;' , h(3).f,h(3).percent,'r-;3rd;') % plot levels relative to fundamental
-% > xlim([300 20E3]); ylabel ('HD (%)'); xlabel ('Frequency (Hz)');
+%   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 1 V (peak-to-zero) drive voltage:
+%   h = mataa_measure_IR_HD (8,3,96000,3,1/300,[],'MB_ACOUSTIC_CHAIN_DUT.txt',1,'V');
+%   figure(1);
+%   semilogx (h(1).f,h(1).mag,'k-;Fundamental;' , h(2).f,h(2).mag,'b-;2nd;' , h(3).f,h(3).mag,'r-;3rd;'); % plot absolute levels
+%   xlim([300 20E3]); ylabel ('dB-SPL'); xlabel ('Frequency (Hz)');
+%   figure(2);
+%   loglog(h(2).f,h(2).percent,'-b;2nd;' , h(3).f,h(3).percent,'r-;3rd;') % plot levels relative to fundamental
+%   xlim([300 20E3]); ylabel ('HD (%)'); xlabel ('Frequency (Hz)');
 %
 % SEE ALSO:
 % Theory page 'The Farina method' of the manual: https://mataa.readthedocs.io/en/latest/theory/farina.html

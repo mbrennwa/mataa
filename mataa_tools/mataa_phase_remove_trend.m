@@ -16,11 +16,11 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 %
 % EXAMPLE:
 % (remove excess phase and determine "flight time" of impulse response):
-% > [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response
-% > [mag,phase,f] = mataa_IR_to_FR(h,t,[],unit); % convert to frequency domain
-% > min_phase = mataa_minimum_phase (mag,f); % determine minimum phase (in degrees)
-% > ex_phase = phase - min_phase; % determine excess phase (phase = minimum-phase + excess-phase)
-% > [u,delay] = mataa_phase_remove_trend (ex_phase,f,1400,5000); % determine excess phase trend (ex_phase = -2pi x delay), and determine delay = "flight time"
+%   [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response
+%   [mag,phase,f] = mataa_IR_to_FR(h,t,[],unit); % convert to frequency domain
+%   min_phase = mataa_minimum_phase (mag,f); % determine minimum phase (in degrees)
+%   ex_phase = phase - min_phase; % determine excess phase (phase = minimum-phase + excess-phase)
+%   [u,delay] = mataa_phase_remove_trend (ex_phase,f,1400,5000); % determine excess phase trend (ex_phase = -2pi x delay), and determine delay = "flight time"
 %
 % DISCLAIMER:
 % This file is part of MATAA.

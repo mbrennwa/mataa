@@ -23,10 +23,10 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % EXAMPLE:
 %
 % Measure impulse response of a loudspeaker using a sweep test signal (without any data calibration):
-% > % measure impulse response using chirp test signal, allowing for 0.1 s latency of sound in/out
-% > fs = 44100; s = mataa_signal_generator ('sweep',fs,1,[50 20000]); % test signal
-% > [h,t,unit] = mataa_measure_IR (s,fs,1,0.1,0,'GENERIC_CHAIN_ACOUSTIC.txt');
-% > plot (t,h); xlabel ('Time (s)'); ylabel (sprintf('Amplitude (%s)',unit)); % plot result
+%   % measure impulse response using chirp test signal, allowing for 0.1 s latency of sound in/out
+%   fs = 44100; s = mataa_signal_generator ('sweep',fs,1,[50 20000]); % test signal
+%   [h,t,unit] = mataa_measure_IR (s,fs,1,0.1,0,'GENERIC_CHAIN_ACOUSTIC.txt');
+%   plot (t,h); xlabel ('Time (s)'); ylabel (sprintf('Amplitude (%s)',unit)); % plot result
 %
 % DISCLAIMER:
 % This file is part of MATAA.

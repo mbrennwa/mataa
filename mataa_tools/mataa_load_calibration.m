@@ -13,7 +13,7 @@ function cal = mataa_load_calibration (calfile)
 %
 % EXAMPLE:
 % To load the (generic) calibration data for a Behringer ECM8000 microphone:
-% c = mataa_load_calibration ('BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt');
+%   c = mataa_load_calibration ('BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

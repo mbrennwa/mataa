@@ -14,7 +14,7 @@ function out = mataa_menu (title, varargin)
 %
 % EXAMPLE:
 % (print a menu with the title 'Main menu' and the commands 'measure', 'plot', 'save' and 'exit'):
-% > choice = mataa_menu('Main menu','m','measure','p','plot','s','save','e','exit');
+%   choice = mataa_menu('Main menu','m','measure','p','plot','s','save','e','exit');
 %
 % The result looks like this:
 %

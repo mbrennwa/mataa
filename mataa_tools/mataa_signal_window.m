@@ -33,11 +33,11 @@ function s = mataa_signal_window (s0,window,par,len)
 %
 % EXAMPLES:
 %
-% > s = mataa_signal_window(s,'hamming'); % replaces s by a hamming-windowed version of itself
+%   s = mataa_signal_window(s,'hamming'); % replaces s by a hamming-windowed version of itself
 %
-% > s = mataa_signal_window(s,'hamming_half'); % replaces s by a version of s windowed by the second half of a hamming window
+%   s = mataa_signal_window(s,'hamming_half'); % replaces s by a version of s windowed by the second half of a hamming window
 %
-% > s = mataa_signal_window(repmat(1,1,1000),'gauss',0.4); % returns just the gauss window itself
+%   s = mataa_signal_window(repmat(1,1,1000),'gauss',0.4); % returns just the gauss window itself
 %
 % SEE ALSO:
 % Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html

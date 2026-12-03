@@ -76,11 +76,11 @@ Measure the impulse response of the cable with a one-second sine sweep at
 
 .. code-block:: octave
 
-   >> fs = 48000;
-   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   >> [h,t] = mataa_measure_IR (s, fs, 1, 0.2);
-   >> [mag,phase,f] = mataa_IR_to_FR (h, t, 1/24);
-   >> mataa_plot_FR (mag, phase, f, 'loopback');
+   fs = 48000;
+   s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   [h,t] = mataa_measure_IR (s, fs, 1, 0.2);
+   [mag,phase,f] = mataa_IR_to_FR (h, t, 1/24);
+   mataa_plot_FR (mag, phase, f, 'loopback');
 
 The frequency response should be flat over most of the audio range. Roll-off
 at the low and high ends comes from the sound card. Without calibration, the
@@ -90,8 +90,8 @@ that describes your sound card, and the test signal amplitude in volts (here
 
 .. code-block:: octave
 
-   >> [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'MY_ELECTRONIC_CHAIN.txt', 'V');
-   >> [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % in dB-V
+   [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'MY_ELECTRONIC_CHAIN.txt', 'V');
+   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % in dB-V
 
 The same commands measure amplifiers, filters and other electronic devices:
 put the DUT between the output and the input.
@@ -106,9 +106,9 @@ and the frequency response in dB-SPL:
 
 .. code-block:: octave
 
-   >> fs = 48000;
-   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   >> [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % 1 V at the speaker
+   fs = 48000;
+   s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % 1 V at the speaker
 
 Gate the impulse response before the first reflection, as in the first
 analysis (look at the plot to find where it arrives), and calculate the
@@ -116,11 +116,11 @@ frequency response:
 
 .. code-block:: octave
 
-   >> [t_start,t_rise] = mataa_guess_IR_start (h, t);
-   >> [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
-   >> h = mataa_signal_window (h, 'hann_half');
-   >> [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
-   >> mataa_plot_FR (mag, phase, f, 'on axis, 1 m');
+   [t_start,t_rise] = mataa_guess_IR_start (h, t);
+   [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
+   h = mataa_signal_window (h, 'hann_half');
+   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
+   mataa_plot_FR (mag, phase, f, 'on axis, 1 m');
 
 For the background on gating and its limits, see *How Loudspeaker Impulse
 Responses Become Sound Pressure Level (SPL) Plots* in the reading list below.

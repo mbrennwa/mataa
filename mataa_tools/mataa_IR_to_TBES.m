@@ -17,9 +17,9 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % f: frequency values (same values as in input, useful for plotting TBES results)
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo ('FE108');
-% > f = logspace (2,4,50);
-% > [A,tau,f] = mataa_IR_to_TBES (h,t,f);
+%   [h,t] = mataa_IR_demo ('FE108');
+%   f = logspace (2,4,50);
+%   [A,tau,f] = mataa_IR_to_TBES (h,t,f);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

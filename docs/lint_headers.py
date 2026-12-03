@@ -34,6 +34,8 @@ HEADING = re.compile(r"^%\s?([A-Za-z][A-Za-z() ]*[A-Za-z)]):")
 # 'EXAMPLE(S):') is not recognised as a heading and renders as body text.
 LOOSE = re.compile(r"^%\s?(DESCRIPTION|INPUT|OUTPUT|EXAMPLES?|NOTES?|WARNING|REFERENCES|HISTORY|FORMAT|SEE ALSO)"
                    r"(?P<rest>[-\s(0-9][^:]*:)")
+# A command prompt ('% > x = 1;' or '% >> x = 1;') prevents copy-pasting examples into Octave.
+PROMPT = re.compile(r"^%\s*>>?\s")
 VARLINE = re.compile(r"^%\s?([\w.]+(?:\s*,\s*[\w.]+)*)(?:\s*\([^)]*\))?:")
 
 
@@ -74,6 +76,9 @@ def check(path, check_args):
         if loose:
             problems.append(f"'{line[1:].strip()[:40]}' is not a section heading; "
                             f"use '{loose.group(1)}:' alone on the line")
+        if PROMPT.match(line):
+            problems.append(f"'{line.strip()[:40]}': no '>' prompt in examples; "
+                            f"indent the command instead ('%   ...')")
         m = HEADING.match(line)
         if not m:
             continue

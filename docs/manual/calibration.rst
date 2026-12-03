@@ -210,7 +210,7 @@ Check a file by loading it:
 
 .. code-block:: octave
 
-   >> cal = mataa_load_calibration ('GENERIC_CHAIN_ACOUSTIC.txt')
+   cal = mataa_load_calibration ('GENERIC_CHAIN_ACOUSTIC.txt')
 
 A chain gives a struct with the fields ``DAC``, ``SENSOR`` and ``ADC``.
 
@@ -235,8 +235,8 @@ a fraction of digital full scale.
 
 .. code-block:: octave
 
-   >> % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
-   >> [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
+   % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
+   [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
 
 **Two channels (DUT and REF).** If two channels are recorded, each needs its
 own calibration, given as a cell array in the order of the channels: the
@@ -246,10 +246,10 @@ REF channel:
 
 .. code-block:: octave
 
-   >> fs = 48000;
-   >> s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   >> cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
-   >> [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa'
+   fs = 48000;
+   s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa'
 
 :mat:func:`mataa_measure_impedance` uses the same chain for both of its
 channels, so it takes a single ``cal``.
@@ -316,9 +316,9 @@ a sine signal, peak = RMS × :math:`\sqrt{2}`.
 2. **DAC.** Play a full-scale 1 kHz sine and measure the RMS voltage at the
    point that connects to the DUT (after the amplifier A, if you use one)::
 
-      >> fs = 48000;
-      >> s = mataa_signal_generator ('sine', fs, 10, 1000);
-      >> mataa_measure_signal_response (s, fs, 0.2, 1, 1);
+      fs = 48000;
+      s = mataa_signal_generator ('sine', fs, 10, 1000);
+      mataa_measure_signal_response (s, fs, 0.2, 1, 1);
 
    The DAC sensitivity is the measured RMS voltage × :math:`\sqrt{2}`, in V.
 
@@ -326,8 +326,8 @@ a sine signal, peak = RMS × :math:`\sqrt{2}`.
    sensor connects (in front of the preamplifier C, if you use one) and record
    it without calibration::
 
-      >> [out,in,t] = mataa_measure_signal_response (zeros(fs,1), fs, 0.2, 1, 1);
-      >> A = sqrt(2) * sqrt(mean(out(:,1).^2))   % digital peak amplitude
+      [out,in,t] = mataa_measure_signal_response (zeros(fs,1), fs, 0.2, 1, 1);
+      A = sqrt(2) * sqrt(mean(out(:,1).^2))   % digital peak amplitude
 
    The ADC sensitivity is ``A`` divided by the peak input voltage, in
    1/V. Use a level well below clipping. A loopback cable from the

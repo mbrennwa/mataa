@@ -14,11 +14,11 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
 %
 % EXAMPLES:
-% > [h,t] = mataa_IR_demo;
-% > [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
-% > mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
-% > mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
-% > mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
+%   [h,t] = mataa_IR_demo;
+%   [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
+%   mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
+%   mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
+%   mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
 %
 % DISCLAIMER:
 % This file is part of MATAA.

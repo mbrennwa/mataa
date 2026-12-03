@@ -25,10 +25,10 @@ function [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,X
 %    - Qe reflects the width of the impedance peak (large Qe corresponds to a narrow peak)
 %
 % EXAMPLE:
-% > f = logspace(1,4,1000);
-% > Rdc = 6.1; f0 = 45; Qe = 0.35; Qm = 5.0;
-% > Kr = 4.5E-3; Ki = 27E-3; Xr = 0.65; Xi = 0.68;
-% > [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,Xr,Ki,Xi);
+%   f = logspace(1,4,1000);
+%   Rdc = 6.1; f0 = 45; Qe = 0.35; Qm = 5.0;
+%   Kr = 4.5E-3; Ki = 27E-3; Xr = 0.65; Xi = 0.68;
+%   [mag,phase] = mataa_impedance_speaker_model_WRIGHT (f,Rdc,f0,Qe,Qm,Kr,Xr,Ki,Xi);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

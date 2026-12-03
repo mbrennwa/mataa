@@ -6,8 +6,8 @@ function mataa_test_settings
 % Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_settings
+%   addpath /path/to/mataa/tests
+%   mataa_test_settings
 %
 % DISCLAIMER:
 % This file is part of MATAA.

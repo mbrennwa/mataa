@@ -6,8 +6,8 @@ function mataa_test_multitone
 % Checks the multitone generator. Does not open a sound device and does not change MATAA settings.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_multitone
+%   addpath /path/to/mataa/tests
+%   mataa_test_multitone
 %
 % DISCLAIMER:
 % This file is part of MATAA.

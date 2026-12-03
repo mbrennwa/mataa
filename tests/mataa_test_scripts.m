@@ -6,8 +6,8 @@ function mataa_test_scripts
 % Runs the processing scripts mataa_acoustic_process and mataa_impedance_process with synthetic measurement data (issue #56). The file dialogs (uigetfile, uiputfile) and the user prompts (input) are replaced by test functions. Checks that the exported files are written to the chosen folder, that the step-response file contains the step response, and that the exported impulse response keeps the time values of the measurement. Plots are drawn into invisible figures.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_scripts
+%   addpath /path/to/mataa/tests
+%   mataa_test_scripts
 %
 % DISCLAIMER:
 % This file is part of MATAA.

@@ -6,8 +6,8 @@ function mataa_test_calibration
 % Tests the calibration functions without audio hardware (issue #61): calibration of signals with more than one channel (mataa_signal_calibrate_DUTin, mataa_signal_calibrate_DUTout), compensation of a transfer function without time shift, cal data without a sensitivity value, autoscaling of ADC and DAC data (mataa_cal_autoscale, using test autoscale functions), and that mataa_load_calibration closes the file after a parse error.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_calibration
+%   addpath /path/to/mataa/tests
+%   mataa_test_calibration
 %
 % DISCLAIMER:
 % This file is part of MATAA.

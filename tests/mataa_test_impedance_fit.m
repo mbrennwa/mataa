@@ -6,8 +6,8 @@ function mataa_test_impedance_fit
 % Tests mataa_impedance_fit_speaker_LR2 with synthetic impedance data of two different loudspeakers (issue #54): the second fit in the same session must use its own data, i.e. give the same result as fitting the second loudspeaker alone, and the fitted resonance frequencies must be close to the true values.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_impedance_fit
+%   addpath /path/to/mataa/tests
+%   mataa_test_impedance_fit
 %
 % DISCLAIMER:
 % This file is part of MATAA.

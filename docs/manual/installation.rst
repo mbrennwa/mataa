@@ -122,7 +122,7 @@ PlayRec repository):
 3. Start Octave in the ``playrec`` folder and run the compile script, which
    asks about the build options (the defaults are fine)::
 
-     >> compile_playrec_octave_linux_mataa
+     compile_playrec_octave_linux_mataa
 
    The suggested PortAudio installation directory should be
    ``.../playrec/lib/portaudio/``. If it is empty (``[]``), PortAudio was not
@@ -139,8 +139,8 @@ Then tell MATAA which audio devices to use.
 
 .. code-block:: octave
 
-   >> mataa_settings ('audio_PlayRec_OutputDeviceName', 'RTX6001');
-   >> mataa_settings ('audio_PlayRec_InputDeviceName', 'RTX6001');
+   mataa_settings ('audio_PlayRec_OutputDeviceName', 'RTX6001');
+   mataa_settings ('audio_PlayRec_InputDeviceName', 'RTX6001');
 
 **PulseAudio.** On Linux systems with PulseAudio, PulseAudio may block the
 direct ALSA access that PlayRec needs. Start Octave with ``pasuspender octave``
@@ -158,7 +158,7 @@ Testing the installation
 Connect the sound card output directly to its input with a cable, start
 Octave, and run::
 
-   >> mataa_selftest
+   mataa_selftest
 
 It shows the Octave version, the platform and the MATAA paths, lists the
 available tools, and plays and records a short sine signal. A failed test

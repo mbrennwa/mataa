@@ -6,8 +6,8 @@ function mataa_test_signal_processing
 % Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_signal_processing
+%   addpath /path/to/mataa/tests
+%   mataa_test_signal_processing
 %
 % DISCLAIMER:
 % This file is part of MATAA.

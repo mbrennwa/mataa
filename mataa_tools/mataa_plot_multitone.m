@@ -14,7 +14,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % h_dut, h_ref: structs of line handles with fields spectrum, peaks, and grass. h_ref is a struct without fields when no reference is drawn.
 %
 % EXAMPLE:
-% > [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
+%   [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

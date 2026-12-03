@@ -6,8 +6,8 @@ function mataa_test_plots
 % Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, that mataa_plot_save asks for EPS output, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures.
 %
 % EXAMPLE:
-% > addpath /path/to/mataa/tests
-% > mataa_test_plots
+%   addpath /path/to/mataa/tests
+%   mataa_test_plots
 %
 % DISCLAIMER:
 % This file is part of MATAA.

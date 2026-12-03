@@ -11,8 +11,8 @@ function mataa_plot_IR (h,t,annote)
 % annote (optional): text note to be added to the plot title.
 %
 % EXAMPLE:
-% > [h,t] = mataa_IR_demo;
-% > mataa_plot_IR(h,t,'demo impulse response');
+%   [h,t] = mataa_IR_demo;
+%   mataa_plot_IR(h,t,'demo impulse response');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

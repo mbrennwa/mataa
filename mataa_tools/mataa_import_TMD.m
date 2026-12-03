@@ -37,7 +37,7 @@ function [t,s,comments] = mataa_import_TMD (file,timefix)
 %
 % EXAMPLE:
 %
-% > [t,h,comments] = mataa_import_TMD ('scanspeaker_0deg_no_filter_tweeter.tmd',10);
+%   [t,h,comments] = mataa_import_TMD ('scanspeaker_0deg_no_filter_tweeter.tmd',10);
 
 if nargin == 0
 	file = '';
