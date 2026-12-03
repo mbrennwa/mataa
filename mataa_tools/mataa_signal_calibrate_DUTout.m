@@ -185,11 +185,11 @@ else
 		disp (sprintf ("     compensating for transfer function (%i data points).", length (subcal.transfer.f)))
 	end
 
-	% positive frequencies of the DFT of h (without f = 0):
+	% non-negative frequencies of the DFT of h (f = 0 ... Nyquist):
 	N = length (h);
 	dt = (t(end)-t(1)) / (N-1);
 	M = floor (N/2);
-	f = (1:M)' / (N*dt);
+	f = (0:M)' / (N*dt);
 
 	% interpolate device frequency response to frequency values f (keep end values outside the range of the cal data):
 	fc = subcal.transfer.f(:);
@@ -197,13 +197,13 @@ else
 	gain = interp1 (fc, subcal.transfer.gain(:), fi);
 	if isfield (subcal.transfer, 'phase') % phase given explicitly (degrees), unwrapped before interpolation
 		phase = interp1 (fc, unwrap (subcal.transfer.phase(:)/180*pi), fi); % phase in radians
-	else % calculate minimum phase of device
-		phase = mataa_minimum_phase (gain)/180*pi; % phase in radians
+	else % calculate minimum phase of device on the full DFT grid
+		phase = mataa_minimum_phase (gain, f, 1/dt)/180*pi; % phase in radians
 	end
 
-	% full complex spectrum of the device transfer function (DC set to 1, the DC component of h is removed below):
+	% full complex spectrum of the device transfer function (the DC component of h is removed below):
 	pp = 10.^(gain/20) .* exp(1i*phase);
-	P = [ 1 ; pp ; conj(flipud(pp(1:ceil(N/2)-1))) ];
+	P = [ pp ; conj(flipud(pp(2:ceil(N/2)))) ];
 
 	% deconvolve h from the transfer function:
 	H = fft (h) ./ P;
