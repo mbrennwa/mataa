@@ -3,7 +3,7 @@ function mataa_test_spectrum_analyser
 % function mataa_test_spectrum_analyser
 %
 % DESCRIPTION:
-% Tests mataa_spectrum_analyser without audio hardware (issue #57). PlayRec and its initialisation are replaced by test functions: the "audio interface" delivers a continuous sine in two input channels and closes the figure after a number of blocks. Checks the amplitude of the sine in the returned spectrum, with and without cal data (sensitivities and a transfer function), and with averaging. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Plots are drawn into invisible figures.
+% Tests mataa_spectrum_analyser without audio hardware (issue #57). PlayRec and its initialisation are replaced by test functions: the "audio interface" delivers a continuous sine in two input channels and closes the figure after a number of blocks. Checks the amplitude of the sine in the returned spectrum, with and without cal data (sensitivities and a transfer function), and with averaging; that PlayRec is initialised for input only; and that the analyser stops with an error (instead of hanging) if the input delivers no samples. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Plots are drawn into invisible figures.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __sine __n_rec __n_stop
+global __sine __n_rec __n_stop __finished __init_args
 fs = 48000; N_len = 1024; fftSize = 2*N_len;
 f0 = 100 * fs/fftSize; % on an FFT frequency
 __sine = [fs, f0, 0.5, 0.25]; % fs, frequency, amplitudes in the two channels
@@ -55,7 +55,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __sine __n_rec __n_stop'
+	'global __sine __n_rec __n_stop __finished'
 	'persistent n_samples page'
 	'out = 0;'
 	'switch cmd'
@@ -63,6 +63,8 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		if isempty (page), page = 0; end'
 	'		page = page + 1; out = page;'
 	'		n_samples = varargin{1};'
+	'	case ''isFinished'''
+	'		out = __finished;'
 	'	case ''getRec'''
 	'		n0 = __n_rec * n_samples;'
 	'		t = (n0 + (0:n_samples-1))'' / __sine(1);'
@@ -72,6 +74,8 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'end'});
 __write (fullfile (stubs, 'mataa_audio_init.m'), {
 	'function ok = mataa_audio_init (varargin)'
+	'global __init_args'
+	'__init_args = varargin;'
 	'ok = true;'});
 w = warning ('off', 'all');
 vis = get (0, 'defaultfigurevisible');
@@ -81,8 +85,9 @@ unwind_protect
 	evalc ('mataa_settings (''reset'');');
 
 	% without cal data:
-	__n_rec = 0; __n_stop = 4;
+	__n_rec = 0; __n_stop = 4; __finished = true;
 	evalc ('[f,A,unit] = mataa_spectrum_analyser ([1 2], fs, N_len);');
+	__check (isequal (__init_args{2}, -1) && __init_args{4} == 0, 'PlayRec initialised for input only');
 	[~,k] = min (abs (f - f0));
 	__check (strcmp (unit, 'FS') && isequal (size (A), [fftSize/2 2]), 'output size and unit without cal');
 	__check (max (abs (A(k,:) - [0.5 0.25])) < 1e-3, sprintf ('amplitudes without cal (got %s)', mat2str (A(k,:), 4)));
@@ -97,6 +102,18 @@ unwind_protect
 	evalc ('[f,A,unit] = mataa_spectrum_analyser ([1 2], fs, N_len, 3, c);');
 	__check (strcmp (unit, 'Pa'), 'unit with cal');
 	__check (max (abs (A(k,:) ./ ([0.5 0.25] / 0.04) - 1)) < 1e-3, sprintf ('amplitudes with cal and averaging (got %s Pa)', mat2str (A(k,:), 4)));
+
+	% input delivers no samples: error after a timeout, no hang:
+	__n_rec = 0; __n_stop = 4; __finished = false;
+	t0 = tic;
+	try
+		evalc ('mataa_spectrum_analyser (1, fs, N_len);');
+		err = '';
+	catch e
+		err = e.message;
+	end
+	__check (~isempty (strfind (err, 'no audio data')), sprintf ('error if the input delivers no samples (got <%s>)', err));
+	__check (toc (t0) < 10, 'timeout if the input delivers no samples');
 unwind_protect_cleanup
 	rmpath (stubs);
 	warning (w);
@@ -106,7 +123,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __sine __n_rec __n_stop
+	clear -global __sine __n_rec __n_stop __finished __init_args
 end
 
 disp ('mataa_test_spectrum_analyser: all checks passed.');

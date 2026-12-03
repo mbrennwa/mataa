@@ -7,8 +7,8 @@ function success = mataa_audio_init (fs, output_device, input_device, num_output
 %
 % INPUT:
 % fs: sample rate (samples per second)
-% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) device name or a PlayRec device ID (string or integer, see mataa_audio_list_devices). A name selects the device with this full name, or with this name followed by ':'; if there is none, the first device whose name contains the string.
-% num_output_chan, num_input_chan: number of channels needed for audio output and input
+% output_device, input_device: device identifiers for PlayRec audio output and input, either a (partial) device name or a PlayRec device ID (string or integer, see mataa_audio_list_devices). A name selects the device with this full name, or with this name followed by ':'; if there is none, the first device whose name contains the string. Use -1 for no output (or input) device.
+% num_output_chan, num_input_chan: number of channels needed for audio output and input (0 if not needed)
 %
 % OUTPUT:
 % success: flag indicating if PlayRec is initialised properly according to the INPUTs (bool)
@@ -68,9 +68,9 @@ if(playrec('isInitialised'))
 		playrec('reset');
 	elseif playrec('getRecDevice') ~= input_device
 		playrec('reset');
-	elseif playrec('getPlayMaxChannel') < num_output_chan
+	elseif num_output_chan > 0 && playrec('getPlayMaxChannel') < num_output_chan
 		playrec('reset');
-	elseif playrec('getRecMaxChannel') < num_input_chan
+	elseif num_input_chan > 0 && playrec('getRecMaxChannel') < num_input_chan
 		playrec('reset');
 	end
 end
@@ -83,10 +83,10 @@ end
 if ~playrec('isInitialised')
 	warning ('mataa_audio_init: unable to initialise playrec correctly');
 	success = false;
-elseif playrec('getPlayMaxChannel') < num_output_chan
+elseif num_output_chan > 0 && playrec('getPlayMaxChannel') < num_output_chan % no output channels needed: the output device may be -1 (none), with getPlayMaxChannel = -1
 	warning ('mataa_audio_init: selected output device does not support %d channels\n', num_output_chan);
 	success = false;
-elseif playrec('getRecMaxChannel') < num_input_chan
+elseif num_input_chan > 0 && playrec('getRecMaxChannel') < num_input_chan
 	warning ('mataa_audio_init: selected input device does not support %d channels\n', num_input_chan);
 	success = false;
 end
