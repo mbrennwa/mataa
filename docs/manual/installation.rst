@@ -35,7 +35,8 @@ It works through these steps and says what it is doing:
 4. Adds the MATAA folders and PlayRec to the Octave search path in
    ``~/.octaverc`` (see :ref:`octave-path`). It shows the lines and asks first,
    and keeps a backup copy of the file.
-5. Lists the audio devices and asks which input and output device to use.
+5. Lists the audio devices (the direct ALSA devices first, see
+   :ref:`using-playrec`) and asks which input and output device to use.
 6. Offers to run the self-test (see :ref:`testing-the-installation`).
 
 If a step fails, the installer says which one, and points to the section below
@@ -214,16 +215,31 @@ devices at each rate; on interfaces that click their relays when the rate
 changes, such as the RTX-6001, set
 ``mataa_settings ('audioinfo_skipcheck', 1)`` to skip this test.
 
-**Sound servers (PipeWire, PulseAudio).** On Linux, a sound server may use the
-sound card, so that PlayRec cannot open it directly (the ``hw:`` device is
-missing from the list or busy).
+**Direct ALSA devices and sound servers (PipeWire, PulseAudio).** For
+measurements, use the direct ALSA devices of the sound card, whose names end
+with ``(hw:N,M)``, for example ``RTX6001: USB Audio (hw:1,0)``. They bypass the
+sound server, so the signals are not resampled or mixed with other sounds.
+The devices ``default``, ``pipewire``, ``sysdefault`` and ``pulse`` go through
+the sound server. Playing or recording alone works there, but playing and
+recording at the same time, which most measurements do, can hang.
 
-- PipeWire (the default on current Debian and Ubuntu): select the
-  ``pipewire`` or ``default`` device, which go through PipeWire, or switch the
-  profile of the sound card to *Off* (for example in ``pavucontrol``) while
-  you measure, so that PlayRec can use the ``hw:`` device directly.
+On Linux, the sound server normally uses the sound card, so that PlayRec
+cannot open its direct devices (they are busy, or listed without channels):
+
+- PipeWire (the default on current Debian and Ubuntu): MATAA does this for
+  you. When it opens a direct device, it asks PipeWire to release the sound
+  card (device reservation with ``pw-reserve``, as professional audio programs
+  do). The card stays with MATAA until Octave exits; meanwhile, other programs
+  cannot play or record sound with it. To give it back earlier, for example to
+  listen to music between measurements, use
+  ``mataa_audio_reserve ('release')`` (see
+  :mat:func:`mataa_audio_reserve`).
 - PulseAudio: start Octave with ``pasuspender octave`` to suspend PulseAudio
   while Octave runs.
+
+Direct devices only work at the sample rates that the sound card supports;
+many built-in sound cards support 48000 Hz only.
+:mat:func:`mataa_audio_info` shows the rates that work.
 
 PlayRec is the default. The older TestTone programs are still available for
 systems without PlayRec; select them with
@@ -247,7 +263,9 @@ does not necessarily mean that you cannot use MATAA.
   path.
 - "no sample rate works with both the audio input device ... and the output
   device ...": the device settings do not match a device, or a device is in use
-  (see the sound servers above).
+  (see the direct ALSA devices and sound servers above).
+- The self-test hangs at "Starting sound I/O...": the devices go through the
+  sound server (``default``, ``pipewire``); select direct ``hw:`` devices.
 - The test runs, but the input amplitude is close to 0%: check the loopback
   cable, the selected devices and the levels.
 - Octave cannot find ``mataa_selftest``: the MATAA folders are not on the

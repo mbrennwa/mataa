@@ -74,7 +74,15 @@ end
 
 pageNumber = playrec('rec', n_samples, channels);
 unwind_protect
-	playrec('block', pageNumber);
+	% wait (not playrec('block'), which waits forever if the input device delivers no samples):
+	timeout = T + 5;
+	t0 = tic;
+	while ~playrec('isFinished', pageNumber)
+		if toc(t0) > timeout
+			error('mataa_audio_record: no audio data from the input device within %g seconds (recording length: %g seconds). Check the audio_InputDeviceName setting (mataa_audio_info), and that the device is not in use by another program.', timeout, T);
+		end
+		pause(0.005);
+	end
 	y = playrec('getRec', pageNumber);
 unwind_protect_cleanup
 	playrec('delPage', pageNumber);

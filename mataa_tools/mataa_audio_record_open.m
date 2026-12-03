@@ -73,6 +73,7 @@ if __capture_already_open(fs, channels)
 	return
 end
 
+mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first
 input_id = __input_id(mataa_settings('audio_InputDeviceName'));
 
 % Drop a previous full-duplex init. Opening play and capture together can

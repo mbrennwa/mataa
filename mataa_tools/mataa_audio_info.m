@@ -151,6 +151,9 @@ if ~exist ('playrec')
 	return
 end
 
+% direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, its devices may be listed without channels):
+mataa_audio_reserve (mataa_settings ('audio_OutputDeviceName'), mataa_settings ('audio_InputDeviceName'));
+
 dev_in  = __playrec_device ('audio_InputDeviceName', 'input');
 dev_out = __playrec_device ('audio_OutputDeviceName', 'output');
 
@@ -229,6 +232,8 @@ if was_init
 		playrec('getPlayMaxChannel'), playrec('getRecMaxChannel'), playrec('getFramesPerBuffer') };
 	evalc ('playrec (''reset'');');
 end
+
+mataa_audio_reserve (id_out, id_in); % direct ALSA devices: get the sound card from PipeWire
 
 rates = zeros (1,0);
 unwind_protect

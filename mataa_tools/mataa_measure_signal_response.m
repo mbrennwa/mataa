@@ -393,9 +393,18 @@ while do_try_audio_IO
 			% Start audio input / output (with zero padding for latency):
 			pageNumber = playrec('playrec', dut_in, 1:max(channels), -1, channels );
 
-			% Wait until audio input / output is done:
-			%%% while ( playrec('isFinished', pageNumber) == 0 ); end; % this will run the CPU at full power!
-			playrec('block', pageNumber); % tell PlayRec to block until audio I/O is done (this may introduce a delay until PlayRec unblocks, but does not waste CPU power)
+			% Wait until audio input / output is done (not playrec('block'), which waits forever if the audio devices do not process the samples, e.g. a device that delivers no input data):
+			timeout = rows(dut_in)/fs + 5; % signal duration plus margin (s)
+			t0 = tic;
+			while ~playrec('isFinished', pageNumber)
+				if toc(t0) > timeout
+					try
+						playrec('delPage', pageNumber);
+					end
+					error('mataa_measure_signal_response: the audio input/output did not finish within %g seconds (signal duration: %g seconds). The audio devices did not play or record the samples. Check the audio_InputDeviceName and audio_OutputDeviceName settings (mataa_audio_info), and that the devices are not in use by another program.', timeout, rows(dut_in)/fs);
+				end
+				pause(0.005);
+			end
 
 			% get audio data:
 			dut_out = playrec('getRec', pageNumber);

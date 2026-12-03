@@ -44,6 +44,9 @@ if ~exist('playrec')
 	error ('mataa_audio_init: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
 end
 
+% direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, its devices may be listed without channels):
+mataa_audio_reserve (output_device, input_device);
+
 if ischar(output_device)
 	dev = mataa_audio_find_device (output_device, 'output');
 	if isempty(dev)
