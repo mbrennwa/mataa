@@ -220,7 +220,14 @@ if [ -z "$MATAA_DIR" ]; then
 		MATAA_DIR="$SCRIPT_DIR" # the script is in a MATAA folder: use it
 		info "Using the MATAA folder this script is in: $MATAA_DIR"
 	else
-		MATAA_DIR="$(ask_string "MATAA folder" "$HOME/mataa")"
+		# a MATAA that is already on the Octave search path (e.g. from ~/.octaverc), otherwise ~/mataa:
+		DEFAULT_DIR="$HOME/mataa"
+		FOUND="$(octave --no-gui --quiet --eval "p = which ('mataa_path'); if ~isempty (p), printf ('MATAA_DIR=%s\n', fileparts (fileparts (p))); end" </dev/null 2>/dev/null | sed -n 's/^MATAA_DIR=//p' | tail -n 1 || true)"
+		if [ -n "$FOUND" ] && [ -d "$FOUND/mataa_tools" ]; then
+			info "Octave already uses MATAA in $FOUND."
+			DEFAULT_DIR="$FOUND"
+		fi
+		MATAA_DIR="$(ask_string "MATAA folder" "$DEFAULT_DIR")"
 	fi
 fi
 MATAA_DIR="$(expand_tilde "$MATAA_DIR")"
@@ -229,17 +236,16 @@ if [ ! -e "$MATAA_DIR" ]; then
 	[ "$UPDATE" = 1 ] || die "$MATAA_DIR does not exist (--no-update: not cloned)." "#getting-mataa"
 	info "Cloning MATAA to $MATAA_DIR..."
 	git clone "$MATAA_URL" "$MATAA_DIR" || die "git clone of MATAA failed." "#getting-mataa"
-elif [ -f "$MATAA_DIR/mataa_install.m" ] && [ -d "$MATAA_DIR/mataa_tools" ]; then
+elif [ -d "$MATAA_DIR/mataa_tools" ]; then
 	if [ -d "$MATAA_DIR/.git" ] && [ "$UPDATE" = 1 ]; then
 		info "Updating MATAA in $MATAA_DIR (git pull)..."
 		if ! git -C "$MATAA_DIR" pull --ff-only; then
-			info "WARNING: git pull of MATAA failed (local changes?). Continuing with the MATAA version that is there."
+			info "WARNING: git pull of MATAA failed (local changes, or not on a branch that tracks GitHub?). Continuing with the MATAA version that is there."
 		fi
 	else
 		info "Using MATAA in $MATAA_DIR (not updated)."
 	fi
-elif [ -d "$MATAA_DIR/mataa_tools" ]; then
-	die "$MATAA_DIR contains an old MATAA version without mataa_install.m. Update it (git pull), or choose another folder with --mataa-dir." "#getting-mataa"
+	[ -f "$MATAA_DIR/mataa_install.m" ] || die "$MATAA_DIR contains an old MATAA version without mataa_install.m. Update it (git pull), or choose another folder with --mataa-dir." "#getting-mataa"
 else
 	die "$MATAA_DIR exists but is not a MATAA folder. Choose another folder with --mataa-dir." "#getting-mataa"
 fi

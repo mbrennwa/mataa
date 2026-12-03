@@ -13,8 +13,8 @@ function ok = mataa_install (varargin)
 %
 % The steps are:
 %   'packages': check the Octave packages (signal is needed, instrument-control is optional)
-%   'playrec':  get PlayRec (git clone, or git pull if it is there), download the PortAudio source to playrec/lib/ (if it is not there), and compile PlayRec if needed (Linux only)
-%   'octaverc': add the MATAA folders and PlayRec to the Octave search path in ~/.octaverc (in a block between the lines '## MATAA installer begin' and '## MATAA installer end', which is replaced if it is already there)
+%   'playrec':  get PlayRec (git clone, or git pull if it is there), and compile it if needed (Linux only; the PortAudio source is downloaded to playrec/lib/ if it is not there). A PlayRec that was compiled without the installer is kept if it works.
+%   'octaverc': add the MATAA folders and PlayRec to the Octave search path in ~/.octaverc (in a block between the lines '## MATAA installer begin' and '## MATAA installer end', which is replaced if it is already there). Lines outside the block that add MATAA or PlayRec folders are shown; interactive mode offers to comment them out.
 %   'devices':  select the audio input and output devices (mataa_settings audio_InputDeviceName and audio_OutputDeviceName)
 %   'selftest': run mataa_selftest (needs a loopback cable from the audio output to the audio input)
 %
@@ -237,6 +237,10 @@ stamp = sprintf ('octave=%s\nplayrec=%s\n', OCTAVE_VERSION, __git_head (pr));
 reason = '';
 if ~exist (fullfile (pr, 'playrec.mex'), 'file')
 	reason = 'PlayRec is not compiled yet';
+elseif ~exist (stamp_file, 'file') % compiled without the installer: keep it if it works
+	if ~__playrec_works (pr)
+		reason = 'PlayRec does not work (compiled for another Octave version?)';
+	end
 elseif ~strcmp (__read_file (stamp_file), stamp)
 	reason = 'the Octave or PlayRec version is different from the last build';
 elseif ~__playrec_works (pr)
@@ -252,7 +256,12 @@ if ~linux
 	error ('%s. On this platform, PlayRec must be compiled manually.', reason);
 end
 if isempty (strfind (__read_file (compile_script), 'noninteractive'))
-	error ('%s, but the PlayRec version in %s is too old to be compiled by the installer. Update it (git pull) or remove the folder, and run the installer again.', reason, pr);
+	if exist (fullfile (pr, '.git'), 'dir')
+		how = 'Update it (git pull; the installer does this unless update is off), or choose another PlayRec folder';
+	else
+		how = 'It is not a git clone, so the installer cannot update it. Choose another PlayRec folder (e.g. ~/playrec, where the installer gets a current PlayRec), or rename or remove this folder';
+	end
+	error ('%s, but the PlayRec version in %s is too old to be compiled by the installer. %s, and run the installer again.', reason, pr, how);
 end
 
 % PortAudio source (needed for compiling only):
@@ -321,25 +330,35 @@ i2 = find (strcmp (lines, mark_end));
 if numel (i1) > 1 || numel (i2) > 1 || numel (i1) ~= numel (i2) || (~isempty (i1) && i2 < i1)
 	error ('%s contains an incomplete or repeated MATAA installer block. Please fix or remove the lines starting with ''## MATAA installer'' and run the installer again.', rc);
 end
+% lines outside the block that add a MATAA or PlayRec folder to the path (not commented out):
+outside = 1:numel (lines);
+if ~isempty (i1)
+	outside = [1:i1-1, i2+1:numel(lines)];
+end
+pattern = '^[^%#]*(mataa_tools|mataa_scripts|mataa[^''"]*[/\\]calibration|playrec)';
+foreign = outside(~cellfun (@isempty, regexp (lines(outside), pattern, 'once')));
+if ~isempty (foreign)
+	printf ('%s also contains these lines outside the installer block. They may add another MATAA or PlayRec to the path, before or instead of the folders in the block:\n', rc);
+	printf ('    %s\n', lines{foreign});
+	if interactive && __ask_yes_no ('Disable these lines (comment them out)', true)
+		for k = foreign
+			lines{k} = ['% disabled by mataa_install: ' lines{k}];
+		end
+	else
+		printf ('Lines kept. Remove them yourself if they point to another MATAA or PlayRec.\n');
+	end
+end
+
 if isempty (i1)
-	others = lines;
 	if isempty (lines)
 		new_lines = block;
 	else
 		new_lines = [lines, {''}, block];
 	end
 else
-	others = lines([1:i1-1, i2+1:end]);
 	new_lines = [lines(1:i1-1), block, lines(i2+1:end)];
 end
 new = [strjoin(new_lines, "\n") "\n"];
-
-% lines outside the block that may add another MATAA or PlayRec to the path:
-foreign = others(~cellfun (@isempty, regexp (others, '^[^%#]*(mataa_tools|mataa_scripts|playrec)', 'once')));
-if ~isempty (foreign)
-	printf ('Note: %s also contains these lines outside the installer block. Remove them if they add another MATAA or PlayRec to the path:\n', rc);
-	printf ('    %s\n', foreign{:});
-end
 
 % the session uses the new path from now on:
 addpath (dirs{end:-1:1});
@@ -501,7 +520,7 @@ out = evalc ('mataa_selftest');
 function pr = __default_playrec_path (pr)
 % PlayRec folder: given, or the one on the search path, or ~/playrec
 if isempty (pr)
-	w = which ('playrec');
+	w = file_in_loadpath ('playrec.mex'); % not which: it fails if the mex file cannot be loaded
 	if ~isempty (w)
 		pr = fileparts (w);
 	else
@@ -514,7 +533,7 @@ function ok = __playrec_works (pr)
 % check that the PlayRec in folder pr is the one on the path and that it works
 ok = false;
 clear ('-f', 'playrec');
-w = which ('playrec');
+w = file_in_loadpath ('playrec.mex'); % not which: it fails if the mex file cannot be loaded
 if isempty (w) || ~strcmp (canonicalize_file_name (fileparts (w)), canonicalize_file_name (pr))
 	return
 end
