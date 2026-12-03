@@ -1,23 +1,28 @@
-function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
+function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 
-% function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
+% function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels, applies a Hann window (hanning), and shows the time signal (top) and the magnitude spectrum (bottom) in a figure that updates continuously. Close the figure window to stop. THIS IS WORK IN PROGRESS!
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB relative to digital full scale. Close the figure window to stop.
 %
 % INPUT:
-% chan_out: row vector of the PlayRec output channels to initialise
 % chan_in: row vector of the PlayRec input channels to analyse
-% fx: (currently not used)
 % fs: sampling frequency (Hz)
-% N_len: number of samples per recorded block (rounded to the nearest power of 2). The FFT length is 2*N_len.
-% N_avg: (currently not used)
+% N_len (optional): number of samples per recorded block, rounded to the nearest power of 2 (default: N_len = 4096). The spectrum is calculated from the last 2*N_len samples.
+% N_avg (optional): number of spectra to average (power average of the last N_avg spectra; default: N_avg = 1)
+% cal (optional): calibration data (struct or name of calibration file, see mataa_load_calibration), used for all channels, or a cell array with one cal struct per channel. Only the ADC and SENSOR data are used. Default: no calibration.
 %
 % OUTPUT:
-% (none)
+% f: frequency values of the last spectrum shown (Hz)
+% A: last spectrum shown (zero-to-peak amplitudes, one column per channel, in the unit given by 'unit')
+% unit: unit of A (string, 'FS' without cal data)
 %
 % EXAMPLE:
-% > mataa_spectrum_analyser( 1, 1, 1000.0, 44100, 1024, 5 )
+% ** show the spectrum of input channel 1 at 48 kHz, average of 5 spectra:
+% > mataa_spectrum_analyser (1, 48000, 4096, 5)
+%
+% ** same, calibrated for a microphone (dB re 1 Pa):
+% > mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_CHAIN_ACOUSTIC.txt')
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -35,106 +40,178 @@ function mataa_spectrum_analyser( chan_out, chan_in, fx, fs, N_len, N_avg )
 % You should have received a copy of the GNU General Public License
 % along with MATAA. If not, see <https://www.gnu.org/licenses/>.
 %
-% Copyright (C) 2020 Matthias S. Brennwald.
+% Copyright (C) 2020, 2026 Matthias S. Brennwald.
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if ~exist ('N_len','var') || isempty (N_len)
+	N_len = 4096;
+end
+if ~exist ('N_avg','var') || isempty (N_avg)
+	N_avg = 1;
+end
+if ~exist ('cal','var')
+	cal = [];
+end
+if (ndims(chan_in) ~= 2) || (size(chan_in,1) ~= 1)
+	error ('mataa_spectrum_analyser: chan_in must be a row vector.');
+end
+N_chan = length (chan_in);
 N_len = 2^(round(log2(N_len)));
+N_avg = max (1, round (N_avg));
+fftSize = 2*N_len;
+pageBufCount = 5; % number of PlayRec pages of buffering
 
-pageBufCount = 5;   %number of PlayRec pages of buffering
+% frequencies and window:
+f = (1:fftSize/2)' * fs/fftSize; % without f = 0
+w = mataa_signal_window (ones(fftSize,1),'hann');
 
-fftSize = N_len * 2;
-
-if((ndims(chan_out)~=2) || (size(chan_out, 1)~=1))
-	error ('mataa_spectrum_analyser: chan_out must be a row vector');
+% calibration (factor to convert the digital amplitude spectrum to the DUT signal):
+if isempty (cal)
+	cal_factor = ones (fftSize/2,N_chan);
+	sens_factor = ones (1,N_chan);
+	unit = 'FS';
+else
+	if ~iscell (cal)
+		cal = repmat ({cal},1,N_chan);
+	elseif numel (cal) < N_chan
+		error ('mataa_spectrum_analyser: need one cal struct for each channel in chan_in.');
+	end
+	cal_factor = [];
+	sens_factor = [];
+	for k = 1:N_chan
+		[cal_factor(:,k),sens_factor(k),u{k}] = __cal_factor (cal{k},f);
+	end
+	unit = u{1};
+	if ~all (strcmp (u,unit))
+		warning ('mataa_spectrum_analyser: the cal data give different units for the channels. Using the unit of the first channel in the plot.');
+	end
 end
-if((ndims(chan_in)~=2) || (size(chan_in, 1)~=1))
-	error ('mataa_spectrum_analyser: chan_in must be a row vector');
-end
 
-%Test if current initialisation is ok
-output_ID = mataa_settings ('audio_PlayRec_OutputDevice');
-input_ID  = mataa_settings ('audio_PlayRec_InputDevice');
-if ~mataa_audio_init_playrec(fs, output_ID, input_ID, length(chan_out), length(chan_in));
-	error ('mataa_spectrum_analyser: could not init PlayRec as needed.')
+% init PlayRec (same device settings as mataa_measure_signal_response):
+ID_out = mataa_settings ('audio_PlayRec_OutputDeviceName');
+if isempty (ID_out)
+	ID_out = 0;
 end
-
-%Clear all previous pages
-playrec('delPage');
+ID_in = mataa_settings ('audio_PlayRec_InputDeviceName');
+if isempty (ID_in)
+	ID_in = 0;
+end
+if ~mataa_audio_playrec_init (fs, ID_out, ID_in, 0, max(chan_in))
+	error ('mataa_spectrum_analyser: could not initialise PlayRec as needed.')
+end
+playrec ('delPage'); % clear all previous pages
 
 % init plots:
 fig = figure;
-timeAxes = subplot(2,1,1);
-set(timeAxes, 'box', 'on', 'xlimmode', 'manual', 'ylimmode', 'manual', 'xscale', 'linear', 'yscale', 'linear', 'xlim', [1 N_len], 'ylim', [-1, 1]);
-for i=1:length(chan_in)
-	timeLine(i) = line('XData', 1:N_len,'YData', ones(1, N_len));
+timeAxes = subplot (2,1,1);
+set (timeAxes, 'box', 'on', 'xlim', [0 (N_len-1)/fs*1000]);
+if isempty (cal)
+	set (timeAxes, 'ylim', [-1 1]);
 end
-fftAxes  = subplot(2,1,2);
-set(fftAxes, 'box', 'on', 'xlimmode', 'manual', 'ylimmode', 'manual', 'xscale', 'log', 'yscale', 'log', 'xlim', [10 fs/2], 'ylim', [1E-6, 100]);
-for i=1:length(chan_in)
-	fftLine(i) = line('XData', (0:(fftSize/2))*fs/fftSize,'YData', ones(1, fftSize/2 + 1));
+xlabel (timeAxes, 'Time (ms)');
+ylabel (timeAxes, sprintf ('Signal (%s)',unit));
+fftAxes = subplot (2,1,2);
+set (fftAxes, 'box', 'on', 'xscale', 'log', 'xlim', [max(10,f(1)) fs/2], 'ylim', [-160 20]);
+xlabel (fftAxes, 'Frequency (Hz)');
+ylabel (fftAxes, sprintf ('Amplitude (dB re 1 %s, zero-to-peak)',unit));
+grid (fftAxes, 'on');
+for i = 1:N_chan
+	timeLine(i) = line (timeAxes, 'XData', (0:N_len-1)/fs*1000, 'YData', zeros(1,N_len));
+	fftLine(i)  = line (fftAxes, 'XData', f, 'YData', repmat(-200,size(f)));
 end
-
 drawnow;
 
-recSampleBuffer = zeros(fftSize, length(chan_in));
-
-% Create vector to act as FIFO for page numbers
-pageNumList = repmat(-1, [1 pageBufCount]);
-
+recSampleBuffer = zeros (fftSize,N_chan);
+P_hist = zeros (fftSize/2,N_chan,0); % power spectra for averaging
+pageNumList = repmat (-1,[1 pageBufCount]); % FIFO for page numbers
 firstTimeThrough = true;
+A = repmat (NaN,fftSize/2,N_chan);
 
-window = hanning(fftSize);
+disp ('SPECTRUM ANALYSER IS RUNNING -- CLOSE PLOT WINDOW TO STOP!')
 
-disp('SPECTRUM ANALYSER IS RUNNING -- CLOSE PLOT WINDOW TO STOP!')
+unwind_protect
+	while ishandle (fig)
+		pageNumList = [pageNumList playrec('rec', N_len, chan_in)];
 
-while ishandle(fig)
-	pageNumList = [pageNumList playrec('rec', N_len, chan_in)];
-
-	if(firstTimeThrough)
-		%This is the first time through so reset the skipped sample count
-		playrec('resetSkippedSampleCount');
-		firstTimeThrough = false;
-	else
-		if(playrec('getSkippedSampleCount'))
-			fprintf('%d samples skipped!!\n', playrec('getSkippedSampleCount'));
-			%return
-			%Let the code recover and then reset the count
-			firstTimeThrough = true;
+		if firstTimeThrough
+			% this is the first time through, so reset the skipped sample count
+			playrec ('resetSkippedSampleCount');
+			firstTimeThrough = false;
+		elseif playrec ('getSkippedSampleCount')
+			fprintf ('%d samples skipped!\n', playrec ('getSkippedSampleCount'));
+			firstTimeThrough = true; % let the code recover, then reset the count
 		end
+
+		if pageNumList(1) >= 0 % the first pageBufCount entries are placeholders
+			playrec ('block', pageNumList(1));
+			lastRecording = playrec ('getRec', pageNumList(1));
+			playrec ('delPage', pageNumList(1));
+		else
+			lastRecording = [];
+		end
+		pageNumList = pageNumList(2:end); % pop page number from FIFO
+
+		if ~isempty (lastRecording)
+			% rolling buffer with the last fftSize samples:
+			recSampleBuffer = [recSampleBuffer(rows(lastRecording)+1:end,:) ; lastRecording];
+
+			% amplitude spectrum of a windowed copy of the buffer:
+			x = detrend (recSampleBuffer) .* w;
+			X = fft (x);
+			Ak = abs (X(2:fftSize/2+1,:)) * 2 / sum(w) ./ cal_factor;
+
+			% average the power of the last N_avg spectra:
+			P_hist = cat (3,P_hist,Ak.^2);
+			if size (P_hist,3) > N_avg
+				P_hist = P_hist(:,:,end-N_avg+1:end);
+			end
+			A = sqrt (mean (P_hist,3));
+
+			if ishandle (fig)
+				for i = 1:N_chan
+					set (timeLine(i), 'YData', lastRecording(:,i) / sens_factor(i)); % sensitivities only, no transfer function
+					set (fftLine(i), 'YData', 20*log10 (A(:,i) + eps));
+				end
+			end
+		end
+
+		drawnow;
 	end
-	playrec('block', pageNumList(1));
-
-	lastRecording = playrec('getRec', pageNumList(1));
-	if(~isempty(lastRecording))
-		%very basic processing - windowing would produce a better output
-		recSampleBuffer = [recSampleBuffer(length(lastRecording) + 1:end, :); lastRecording];
-
-		% do some processing to give better spectrum:
-		%%%% recSampleBuffer = recSampleBuffer - mean (recSampleBuffer);
-		recSampleBuffer = detrend(recSampleBuffer,1);
-		recSampleBuffer = recSampleBuffer .* window;
-
-		recFFT = fft(recSampleBuffer)';
-
-		% subplot(2,1,1)
-		for i=1:length(chan_in)
-			set(timeLine(i), 'YData', lastRecording(:,i));
-		end
-		% subplot(2,1,2)
-		for i=1:length(chan_in)
-			%% set(fftLine(i), 'YData', 20*log10(abs(recFFT(i, 1:fftSize/2 + 1))));
-			set(fftLine(i), 'YData', abs(recFFT(i, 1:fftSize/2 + 1)));
-		end
-	end
-
-	drawnow;
-
-	playrec('delPage', pageNumList(1));
-	%pop page number from FIFO
-	pageNumList = pageNumList(2:end);
+unwind_protect_cleanup
+	playrec ('delPage'); % delete all pages now loop has finished
 end
 
-%delete all pages now loop has finished
-playrec('delPage');
+function [c,s,unit] = __cal_factor (cal,f)
+% c: factor to convert the digital amplitude spectrum to the signal at the sensor input: digital = signal * SENSOR sensitivity * SENSOR transfer * ADC sensitivity * ADC transfer
+% s: the same with the sensitivities only (for the time signal)
+if ischar (cal)
+	cal = mataa_load_calibration (cal);
+end
+cal = mataa_cal_autoscale (cal);
+c = ones (size (f));
+s = 1;
+unit = 'V';
+for dev = {'ADC','SENSOR'}
+	if isfield (cal,dev{1})
+		d = cal.(dev{1});
+		if isfield (d,'sensitivity')
+			c = c * d.sensitivity;
+			s = s * d.sensitivity;
+			if strcmp (dev{1},'SENSOR')
+				u = strsplit (d.sensitivity_unit,'/');
+				if numel (u) == 2
+					unit = u{2};
+				end
+			end
+		end
+		if isfield (d,'transfer')
+			fc = d.transfer.f(:);
+			g = interp1 (fc, d.transfer.gain(:), min (max (f,fc(1)),fc(end)));
+			c = c .* 10.^(g/20);
+		end
+	elseif strcmp (dev{1},'ADC')
+		unit = 'FS';
+	end
+end
