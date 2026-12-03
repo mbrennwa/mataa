@@ -5,7 +5,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % DESCRIPTION:
 % This function calibrates the signal s(t) at the output of a DUT using the given calibration data (e.g., for a specific audio interface, microphone, sensor, etc), and it will also (try to) determine the unit of the calibrated data. In other words, this function "converts" the raw data recorded by the sound interface (ADC) to the physical signal seen by the sensor (e.g., by a measurement microphone). See illustration below.
 %
-% If the transfer function of the analytical chain (sensor, microphone, etc.) given in the cal data is specified using magnitude only (i.e, without phase information), the phase of the transfer function is calculated by assuming a minimum phase system (for example, if the transfer function of a measurement microphone is given by magnitude, it's phase is determined by assuming minimum phase). The DUT response signal is then compensated for the full transfer function taking into account both magnitude and phase.
+% If the transfer function of the analytical chain (sensor, microphone, etc.) given in the cal data is specified using magnitude only (i.e, without phase information), the phase of the transfer function is calculated by assuming a minimum phase system (for example, if the transfer function of a measurement microphone is given by magnitude, it's phase is determined by assuming minimum phase). The DUT response signal is then compensated for the full transfer function taking into account both magnitude and phase. An explicitly given phase (transfer.phase) is in degrees.
 %
 % If s has more than one channel, different calibration information can be specified for the different channels.
 %
@@ -195,8 +195,8 @@ else
 	fc = subcal.transfer.f(:);
 	fi = min (max (f, fc(1)), fc(end));
 	gain = interp1 (fc, subcal.transfer.gain(:), fi);
-	if isfield (subcal.transfer, 'phase') % phase given explicitly
-		phase = interp1 (fc, subcal.transfer.phase(:), fi);
+	if isfield (subcal.transfer, 'phase') % phase given explicitly (degrees), unwrapped before interpolation
+		phase = interp1 (fc, unwrap (subcal.transfer.phase(:)/180*pi), fi); % phase in radians
 	else % calculate minimum phase of device
 		phase = mataa_minimum_phase (gain)/180*pi; % phase in radians
 	end
