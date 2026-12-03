@@ -116,4 +116,3 @@ phase_s = phase_s_sorted(inv_idx);
 % ---------- helpers ----------
 function e = erb_rate(f)
 e = 21.4 .* log10(1 + 4.37e-3 .* f);
-
