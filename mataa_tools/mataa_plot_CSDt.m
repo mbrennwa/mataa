@@ -11,8 +11,9 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 % annote: annotations to the plot title (string, optional)
 % opts: plot opts (string or cell string containing multiple opts, optional). Currently, the following opts are available:
 %     opts = 'contours' : plot contours of waterfall diagram below the waterfall
-%     opts = 'countours2': plot contours (lines) only in a 2-D plot
+%     opts = 'contours2': plot contours (lines) only in a 2-D plot
 %     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid colour)
+%   Without opts, the data are drawn as a waterfall of slices with the OpenGL graphics toolkits (qt, fltk), or as a mesh with gnuplot (which cannot hide the slices behind each other).
 %
 % EXAMPLE:
 % [h,t] = mataa_IR_demo ('FE108');
@@ -72,8 +73,8 @@ spl = spl-max(spl); % normalise spl: max(spl) = 0dB
 spl(find(spl < -spl_range)) = -spl_range; % remove values lower than the 'floor' of the plot
 
 
-if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics toolkit
-	% we're running Octave with FLTK graphics backend, which allows plotting waterfalls
+if ~any (strcmp (opts,{'contours','contours2','shaded2'})) && ~strcmp (tolower(graphics_toolkit),'gnuplot')
+	% waterfall of slices (OpenGL graphics toolkits qt and fltk; gnuplot cannot hide the slices behind each other)
 	T = unique (t);
 	for n = 1:length(T) % loop to plot each slice
 		i = find(t==T(n));
@@ -106,7 +107,7 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
 
 	% axis limits:
 	f1 = min(f); f2 = max(f);
-	T1 = min(T)/10^scale; T2 = max(T)/10^scale; T1 = T1-(T2-T1)/1E2; % make sure axis ranges behind the first slice to FLTK does not mix up the back plane with the slice, ALSO IN pint('....png/pdf') OUTPUT
+	T1 = min(T)/10^scale; T2 = max(T)/10^scale; T1 = T1-(T2-T1)/1E2; % start the axis slightly behind the first slice: the frame lines at the back would otherwise be in the plane of the first slice, and the renderer (on screen and in print output) cannot tell which is in front
 	SPL1 = max(spl)-spl_range; SPL2 = max(spl);
 	r = [ f1 f2 T1 T2 SPL1 SPL2 ];
 	axis(r);
@@ -119,8 +120,10 @@ if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics too
 	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 
 else
-	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
-	warning('mataa_plot_CSDt: CSD plotting using Octave without FLTK graphics backend might not result in very beautiful results. Ask the Octave maintainers to improve the 3D plotting functionality of Octave or change to the FLTK plotting backend if possible.')
+	% mesh / contour plots (opts given, or gnuplot graphics toolkit):
+	if isempty (opts)
+		warning ('mataa_plot_CSDt: the gnuplot graphics toolkit cannot draw waterfall plots, plotting a mesh instead. Use graphics_toolkit (''qt'') for the waterfall.')
+	end
 	F = union(f,f); % find 'unique' set of all frequency values in the data set
 	T = union(t,t); % vector of unique values in t
 	Z = repmat(NaN,length(T),length(F));

@@ -57,59 +57,60 @@ A = A(:);
 ARange = abs(ARange);
 
 
-if strcmp (tolower(graphics_toolkit),'fltk') % Use Octave with FLTK graphics toolkit
-	% we're running Octave with FLTK graphics backend, which allows plotting waterfalls
-	ff = unique (f);
-	for n = 1:length(ff) % loop to plot each slice
-		i = find(f==ff(n));
-		xi = f(i);
-		yi = tau(i);
-		zi = A(i);
+if strcmp (tolower(graphics_toolkit),'gnuplot')
+	error ('mataa_plot_TBESf: the gnuplot graphics toolkit cannot draw waterfall plots. Use an OpenGL graphics toolkit, e.g. graphics_toolkit (''qt'').')
+end
 
-		k = find (yi <= tauRange);
-		xi = xi(k);
-		yi = yi(k);
-		zi = zi(k);
+% waterfall of slices (OpenGL graphics toolkits qt and fltk):
+ff = unique (f);
+for n = 1:length(ff) % loop to plot each slice
+	i = find(f==ff(n));
+	xi = f(i);
+	yi = tau(i);
+	zi = A(i);
 
-		% append values make closed patch / path
-		xi = [ xi(1) ; xi(:) ; xi(end) ];
-		yi = [ yi(1) ; yi(:) ; yi(end) ];
-		z0 = min ([-ARange;zi(:)]);
-		zi = [ z0 ; zi(:) ; z0 ];
+	k = find (yi <= tauRange);
+	if numel (k) > 400 % at most 400 points per slice: enough for the plot, and print (hidden-line sorting with gl2ps) gets very slow with many points
+		k = k(unique (round (linspace (1,numel(k),400))));
+	end
+	xi = xi(k);
+	yi = yi(k);
+	zi = zi(k);
 
-		% construct vertices matrix (list of vertices; x/y/z coordinates):
-		V = [ xi(:) yi(:) zi(:) ];
+	% append values make closed patch / path
+	xi = [ xi(1) ; xi(:) ; xi(end) ];
+	yi = [ yi(1) ; yi(:) ; yi(end) ];
+	z0 = min ([-ARange;zi(:)]);
+	zi = [ z0 ; zi(:) ; z0 ];
 
-		% construct faces matrix (list of vertices defining triangles that make up the patch, values in list correspond to line in V matrix):
-		F = [ 1:length(xi) ];
+	% construct vertices matrix (list of vertices; x/y/z coordinates):
+	V = [ xi(:) yi(:) zi(:) ];
 
-		% plot slice
-		p = patch ('Vertices',V, 'Faces',F, 'Edgecolor','k', 'Facecolor',[1 1 1] , 'Linestyle','-' ); hold on; % fill slice
+	% construct faces matrix (list of vertices defining triangles that make up the patch, values in list correspond to line in V matrix):
+	F = [ 1:length(xi) ];
 
-	end % plotting slices
+	% plot slice
+	p = patch ('Vertices',V, 'Faces',F, 'Edgecolor','k', 'Facecolor',[1 1 1] , 'Linestyle','-' ); hold on; % fill slice
 
-	hold off
-	set(gca,'XScale','log');
-	set(gca,'YDir','reverse')
-	grid on
-	set(gca,'Box','off'); % should be off anyway, but...
-	view(12,30)
+end % plotting slices
 
-	r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
-	axis ( r );
+hold off
+set(gca,'XScale','log');
+set(gca,'YDir','reverse')
+grid on
+set(gca,'Box','off'); % should be off anyway, but...
+view(12,30)
 
-	% plot 'frame in the back':
-	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
-	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
+r = [ min(f) max(f) 0 tauRange max(A)-ARange max(A) ];
+r(1) = r(1) * (r(2)/r(1))^(-0.01); % start the axis slightly below the first slice: the frame lines at the back would otherwise be in the plane of the first slice, and the renderer (in particular print with the qt toolkit) cannot tell which is in front
+axis ( r );
 
-else
-	% we're running Octave without FLTK graphics backend (probably GnuPlot), which does a bad job in plotting waterfalls like CLIO or MLSSA.
-	error ('mataa_plot_TBESf: TBES plotting using Octave without FLTK graphics backend is not available. Ask a guru to implement this.')
-
-end % Octave plotting
+% plot 'frame in the back':
+l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
+l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
+l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
+l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
+l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 
 
 title(['MATAA: tone burst energy decay' annote]);
