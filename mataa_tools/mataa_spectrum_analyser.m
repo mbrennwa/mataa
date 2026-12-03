@@ -3,7 +3,7 @@ function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 % function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB relative to digital full scale. Close the figure window to stop.
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB-FS (0 dB-FS = full-scale sine). Close the figure window to stop.
 %
 % INPUT:
 % chan_in: row vector of the PlayRec input channels to analyse
@@ -115,7 +115,11 @@ ylabel (timeAxes, sprintf ('Signal (%s)',unit));
 fftAxes = subplot (2,1,2);
 set (fftAxes, 'box', 'on', 'xscale', 'log', 'xlim', [max(10,f(1)) fs/2], 'ylim', [-160 20]);
 xlabel (fftAxes, 'Frequency (Hz)');
-ylabel (fftAxes, sprintf ('Amplitude (dB re 1 %s, zero-to-peak)',unit));
+if strcmp (unit,'FS')
+	ylabel (fftAxes, 'Amplitude (dB-FS)'); % 0 dB-FS = full-scale sine (zero-to-peak amplitude 1 FS)
+else
+	ylabel (fftAxes, sprintf ('Amplitude (dB re 1 %s)',unit)); % zero-to-peak; not dB-V or dB-SPL, which refer to RMS values
+end
 grid (fftAxes, 'on');
 for i = 1:N_chan
 	timeLine(i) = line (timeAxes, 'XData', (0:N_len-1)/fs*1000, 'YData', zeros(1,N_len));
