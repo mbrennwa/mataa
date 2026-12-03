@@ -104,18 +104,29 @@ to be compiled for your version of Octave. In short, for Linux with ALSA (the
 complete instructions are in ``COMPILE_AND_INSTALL_ON_LINUX.txt`` in the
 PlayRec repository):
 
-1. Get PlayRec from https://github.com/mbrennwa/playrec. Extract the PortAudio
-   archive ``pa_stable_v190700_20210406.tgz`` from the repository to
-   ``playrec/lib/portaudio/``.
+1. Get PlayRec from https://github.com/mbrennwa/playrec. The PortAudio source
+   code is not included in the PlayRec repository; download
+   ``pa_stable_v190700_20210406.tgz`` from
+   https://files.portaudio.com/archives/ (newer PortAudio versions may cause
+   trouble) and extract it to ``playrec/lib/``, which creates
+   ``playrec/lib/portaudio/``::
+
+     cd /path/to/playrec
+     wget https://files.portaudio.com/archives/pa_stable_v190700_20210406.tgz
+     tar -xzf pa_stable_v190700_20210406.tgz -C lib
 
 2. Install the build dependencies. On Debian and Ubuntu::
 
      sudo apt install octave-dev libasound2-dev
 
 3. Start Octave in the ``playrec`` folder and run the compile script, which
-   asks about the build options::
+   asks about the build options (the defaults are fine)::
 
      >> compile_playrec_octave_linux_mataa
+
+   The suggested PortAudio installation directory should be
+   ``.../playrec/lib/portaudio/``. If it is empty (``[]``), PortAudio was not
+   found; check step 1.
 
 4. Check that it works with ``playrec('about')``, and add the ``playrec``
    folder to ``~/.octaverc``::
