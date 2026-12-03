@@ -6,6 +6,6 @@
 % General information:
 name = RTX6001 100-mV BALANCED NEUROCHROME286 OUTPUT
 type = DAC
-sensitivity = 2.8134 V % 100% full scale input to DAC gives 28.134 V at NEUROCHROME286 output
+sensitivity = 2.8134 V % 100% full scale input to DAC gives 2.8134 V at NEUROCHROME286 output
 
 % Frequency response is very flat, so no transfer function data is included here.
