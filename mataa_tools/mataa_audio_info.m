@@ -152,10 +152,11 @@ if ~exist ('playrec')
 end
 
 % direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, its devices may be listed without channels):
-mataa_audio_reserve (mataa_settings ('audio_OutputDeviceName'), mataa_settings ('audio_InputDeviceName'));
+% (a device ID in the settings can change if PlayRec is reloaded for this, so take the updated one):
+[~, devs] = mataa_audio_reserve (mataa_settings ('audio_OutputDeviceName'), mataa_settings ('audio_InputDeviceName'));
 
-dev_in  = __playrec_device ('audio_InputDeviceName', 'input');
-dev_out = __playrec_device ('audio_OutputDeviceName', 'output');
+dev_in  = __playrec_device ('audio_InputDeviceName', 'input', devs{2});
+dev_out = __playrec_device ('audio_OutputDeviceName', 'output', devs{1});
 
 if isempty (dev_in) && isempty (dev_out)
 	return
@@ -199,10 +200,9 @@ if ~isempty (dev_out)
 end
 
 
-function dev = __playrec_device (field, kind)
-% PlayRec device selected by the MATAA settings field (empty with a warning if there is no such device)
+function dev = __playrec_device (field, kind, device)
+% PlayRec device selected by the MATAA settings field (device: its value; empty with a warning if there is no such device)
 
-device = mataa_settings (field);
 dev = mataa_audio_find_device (device);
 if isempty (dev)
 	if ~ischar (device)
@@ -233,7 +233,8 @@ if was_init
 	evalc ('playrec (''reset'');');
 end
 
-mataa_audio_reserve (id_out, id_in); % direct ALSA devices: get the sound card from PipeWire
+[~, devs] = mataa_audio_reserve (id_out, id_in); % direct ALSA devices: get the sound card from PipeWire (the IDs can change if PlayRec is reloaded for this)
+[id_out, id_in] = devs{:};
 
 rates = zeros (1,0);
 unwind_protect

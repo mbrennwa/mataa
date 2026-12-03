@@ -73,8 +73,8 @@ if __capture_already_open(fs, channels)
 	return
 end
 
-mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first
-input_id = __input_id(mataa_settings('audio_InputDeviceName'));
+[~, devs] = mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first (a device ID can change if PlayRec is reloaded for this)
+input_id = __input_id(devs{1});
 
 % Drop a previous full-duplex init. Opening play and capture together can
 % hang (seen with PipeWire behind a default device) and never finish.

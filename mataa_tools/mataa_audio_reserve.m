@@ -1,6 +1,6 @@
-function reserved = mataa_audio_reserve (varargin)
+function [reserved, devs] = mataa_audio_reserve (varargin)
 
-% function reserved = mataa_audio_reserve (dev1, dev2, ...)
+% function [reserved, devs] = mataa_audio_reserve (dev1, dev2, ...)
 % function mataa_audio_reserve ('release')
 %
 % DESCRIPTION:
@@ -14,10 +14,11 @@ function reserved = mataa_audio_reserve (varargin)
 %
 % OUTPUT:
 % reserved: numbers of the sound cards that are reserved by mataa_audio_reserve (vector)
+% devs: the devices dev1, dev2, ... (cell array), with the PlayRec device IDs updated if PlayRec was reloaded. After a new reservation, PlayRec is reloaded to read the device list again; PortAudio leaves out devices without channels (e.g. those of a card in use by PipeWire), so the device IDs can change. Use devs instead of numeric device IDs that were obtained before the call.
 %
 % EXAMPLE:
-% * Reserve the card of the device with PlayRec ID 0:
-%   mataa_audio_reserve (0)
+% * Reserve the card of the device with PlayRec ID 0, and get its ID after the reservation:
+%   [~, devs] = mataa_audio_reserve (0); id = devs{1};
 %
 % * Give the card back to PipeWire, e.g. to listen to music between measurements:
 %   mataa_audio_reserve ('release')
@@ -67,10 +68,13 @@ if nargin == 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
 	cards = zeros (1,0);
 	pids  = zeros (1,0);
 	reserved = cards;
+	devs = {};
 	return
 end
 
 reserved = cards;
+devs = varargin;
+names = cell (size (varargin)); % full names of the devices given by numeric ID
 if ~isunix () || ismac () || isempty (varargin)
 	return
 end
@@ -95,6 +99,7 @@ for k = 1:numel (varargin)
 			continue
 		end
 		dev = undo_string_escapes (d(i).name);
+		names{k} = dev;
 	end
 	if ~ischar (dev) || isempty (dev) || strcmpi (dev, 'unknown')
 		continue
@@ -111,6 +116,7 @@ for k = 1:numel (varargin)
 	end
 end
 need = setdiff (unique (need), cards);
+reloaded = false;
 if isempty (need)
 	return
 end
@@ -160,6 +166,7 @@ for card = need
 				playrec ('reset');
 			end
 			clear ('-f', 'playrec');
+			reloaded = true;
 		end
 		printf ('mataa_audio_reserve: sound card %d reserved from PipeWire (until Octave exits, or mataa_audio_reserve (''release'')).\n', card);
 	else
@@ -177,3 +184,16 @@ for card = need
 	end
 end
 reserved = cards;
+
+% device IDs in the new device list of the reloaded PlayRec:
+if reloaded && any (~cellfun (@isempty, names))
+	d = playrec ('getDevices');
+	for k = find (~cellfun (@isempty, names))
+		i = find (strcmp (cellfun (@undo_string_escapes, {d.name}, 'UniformOutput', false), names{k}), 1);
+		if isempty (i)
+			warning ('mataa_audio_reserve: the device <%s> is missing from the PlayRec device list after reserving its sound card.', names{k});
+		else
+			devs{k} = d(i).deviceID;
+		end
+	end
+end
