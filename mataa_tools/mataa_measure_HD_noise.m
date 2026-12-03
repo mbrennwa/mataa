@@ -23,7 +23,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned. This is useful to reduce the noise floor.
 %
 % OUTPUT:
-% HD: amplitudes (zero-to-peak) and phase angles (radians) of the fundamental and harmonics (size(HD) = [2,N_h]).
+% HD: amplitudes (zero-to-peak) and phase angles (radians) of the fundamental and harmonics (size(HD) = [2,N_h]). The phases are sine phases relative to the fundamental: harmonic k of the DUT output is HD(1,k)*sin(k*w*t + HD(2,k)) for a fundamental HD(1,1)*sin(w*t). HD(2,1) = 0, the other phases are in the range (-pi, pi].
 % fHD: frequency values of the fundamental and harmonics (Hz)
 % THD: total harmonic distortion ratio (THD = sqrt(sum(HD(2:end).^2))/HD(1), following the AD convention for normalisation
 % THDN: THD + noise (THD+N) ratio. THD+N ratio = RMS level of the measured distortion plus noise (with the fundamental removed) divided by the level of the fundamental (following the AD convention).
@@ -175,5 +175,7 @@ THDN = sqrt ( sum(L(kn,1).^2) ) / HD(1,1);
 % NOTE: Audio Precision uses different convention (normalise by total RMS of full spectrum, not the fundamental)
 
 
-% normalise phase angles such that fundamental phase = 0:
-HD(2,:) = rem ( HD(2,:) - HD(2,1) , pi ) ;
+% normalise phase angles to the fundamental: convert from cosine to sine phases, then shift the time origin such that the fundamental phase is zero. This shifts harmonic k by k times the fundamental phase. Wrap to (-pi, pi].
+theta = HD(2,:) + pi/2;
+k = 1:columns (HD); % harmonic order (fHD(k) = k*f0)
+HD(2,:) = angle (exp (1i * (theta - k*theta(1))));

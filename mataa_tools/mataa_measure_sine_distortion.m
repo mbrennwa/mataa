@@ -16,10 +16,10 @@ function [L,f,fi,L0,unit] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,a
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
 % 	window.len  = 'len' input argument of mataa_signal_window(...)
-% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned. This is useful to reduce the noise floor.
+% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned: the mean of the amplitudes, and the mean direction of the phase angles. This reduces the scatter of the noise floor, but not its mean level.
 %
 % OUTPUT:
-% L: spectrum of DUT output signal at frequency values f. L(:,1) = amplitudes (zero-to-peak), L(:,2) = phase angles (radian)
+% L: spectrum of DUT output signal at frequency values f. L(:,1) = amplitudes (zero-to-peak, corrected for the coherent gain of the window, so a sine at an FFT frequency gives its amplitude with any window), L(:,2) = phase angles (radian, phase of the cosine at the start of the analysed signal)
 % f: frequency values of spectrum (Hz).
 % fi: frequency value(s) of fundamental(s) (they may have been adjusted to align with the frequency resolution of the spectrum to avoid frequency leakage)
 % L0: signal level of fundamental(s) (useful for normalising plots)
@@ -118,10 +118,11 @@ for k = 1:N_avg
 
 	% window the signal to minimise frequency leakage
 	if isstruct (window)
-		y = mataa_signal_window (y,window.name,window.par,window.len);
+		w = mataa_signal_window (ones(size(y)),window.name,window.par,window.len);
 	else
-		y = mataa_signal_window (y,window);
+		w = mataa_signal_window (ones(size(y)),window);
 	end
+	y = y .* w;
 
 	if length(y) < n % pad zeros to maintain frequency resolution
 		y = [ y ; zeros(n-length(y),1) ];
@@ -131,20 +132,20 @@ for k = 1:N_avg
 	% calculate signal spectrum (voltages!)
 	[LL,f] = mataa_realFT (y,t);
 
-	% determine amplitude and phase angle:
-	PP = arg (LL);
-	LL = abs (LL);
+	% zero-to-peak amplitudes: a sine with amplitude A on a frequency bin gives |LL| = A/2 * sum(w), for any window (and with zero padding)
+	A = abs (LL(:)) * 2 / sum (w);
 
-	% normalise L to length of spectrum:
-	LL = LL / length(LL)*2;
-
+	% average the amplitudes, and the phases as unit phasors (a plain mean of angles fails near +/-pi):
 	if k == 1
-		L  = [ LL(:) , PP(:) ] / N_avg ;
+		A_sum = A;
+		P_sum = exp (1i*arg(LL(:)));
 	else
-		L  = L + [ LL(:) , PP(:) ] / N_avg;
+		A_sum = A_sum + A;
+		P_sum = P_sum + exp (1i*arg(LL(:)));
 	end
 
 end
+L = [ A_sum/N_avg , angle(P_sum) ];
 
 % find signal level of fundamental(s)
 L0 = interp1 (f,L(:,1),fi,'nearest');
