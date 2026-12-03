@@ -3,7 +3,7 @@ function mataa_test_audio_info_playrec
 % function mataa_test_audio_info_playrec
 %
 % DESCRIPTION:
-% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; mataa_audio_init with a device name, and that a full device name is preferred over a partial match ('default', not 'sysdefault'). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -87,9 +87,9 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRecDevice'''
 	'		out = __pr.state{3};'
 	'	case ''getPlayMaxChannel'''
-	'		if numel (__pr.state) >= 4, out = __pr.state{4}; else out = 8; end'
+	'		if __pr.state{2} < 0, out = -1; elseif numel (__pr.state) >= 4, out = __pr.state{4}; else out = 8; end'
 	'	case ''getRecMaxChannel'''
-	'		if numel (__pr.state) >= 5, out = __pr.state{5}; else out = 8; end'
+	'		if __pr.state{3} < 0, out = -1; elseif numel (__pr.state) >= 5, out = __pr.state{5}; else out = 8; end'
 	'	case ''getFramesPerBuffer'''
 	'		if numel (__pr.state) >= 6, out = __pr.state{6}; else out = 0; end'
 	'end'});
@@ -187,6 +187,13 @@ unwind_protect
 	__check (ok, 'mataa_audio_init with an unknown device name');
 	__pr.init = false;
 	__check (mataa_audio_init (48000, 'default', 'default', 2, 2) && isequal (__pr.state(1:3), {48000, 4, 4}), 'full device name is preferred over a partial match (default, not sysdefault)');
+	__pr.init = false;
+
+	% input only (no output device, getPlayMaxChannel = -1):
+	__check (mataa_audio_init (48000, -1, 'default', 0, 2), 'mataa_audio_init for input only');
+	__check (isequal (__pr.state(1:3), {48000, -1, 4}), 'input-only device IDs');
+	n_init = __pr.n_init;
+	__check (mataa_audio_init (48000, -1, 'default', 0, 2) && __pr.n_init == n_init, 'input-only initialisation reused');
 	__pr.init = false;
 unwind_protect_cleanup
 	rmpath (stubs);

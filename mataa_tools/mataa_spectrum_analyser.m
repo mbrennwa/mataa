@@ -3,7 +3,7 @@ function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 % function [f,A,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB-FS (0 dB-FS = full-scale sine). Close the figure window to stop.
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows zero-to-peak amplitudes in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its amplitude). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB relative to 1 unit of the calibrated signal (e.g. 1 V or 1 Pa); without cal data, in dB-FS (0 dB-FS = full-scale sine). Close the figure window to stop. PlayRec is initialised for audio input only (input device from mataa_settings). If the input device delivers no samples, the analyser stops with an error.
 %
 % INPUT:
 % chan_in: row vector of the PlayRec input channels to analyse
@@ -62,6 +62,7 @@ N_len = 2^(round(log2(N_len)));
 N_avg = max (1, round (N_avg));
 fftSize = 2*N_len;
 pageBufCount = 5; % number of PlayRec pages of buffering
+timeout = (pageBufCount+1) * N_len/fs + 2; % max. waiting time for a recorded page (s)
 
 % frequencies and window:
 f = (1:fftSize/2)' * fs/fftSize; % without f = 0
@@ -89,16 +90,12 @@ else
 	end
 end
 
-% init PlayRec (same device settings as mataa_measure_signal_response):
-ID_out = mataa_settings ('audio_OutputDeviceName');
-if isempty (ID_out)
-	ID_out = 0;
-end
+% init PlayRec for audio input only (same input device setting as mataa_measure_signal_response). No output device is needed, and opening it can hang PlayRec (e.g. the ALSA 'default' device with PipeWire):
 ID_in = mataa_settings ('audio_InputDeviceName');
 if isempty (ID_in)
 	ID_in = 0;
 end
-if ~mataa_audio_init (fs, ID_out, ID_in, 0, max(chan_in))
+if ~mataa_audio_init (fs, -1, ID_in, 0, max(chan_in))
 	error ('mataa_spectrum_analyser: could not initialise PlayRec as needed.')
 end
 playrec ('delPage'); % clear all previous pages
@@ -148,12 +145,20 @@ unwind_protect
 			firstTimeThrough = true; % let the code recover, then reset the count
 		end
 
+		lastRecording = [];
 		if pageNumList(1) >= 0 % the first pageBufCount entries are placeholders
-			playrec ('block', pageNumList(1));
-			lastRecording = playrec ('getRec', pageNumList(1));
+			% wait for the page (not playrec('block'), which waits forever if the input delivers no samples, and does not let the figure close):
+			t0 = tic;
+			while ~playrec ('isFinished', pageNumList(1)) && ishandle (fig)
+				if toc (t0) > timeout
+					error ('mataa_spectrum_analyser: no audio data from the input device within %g seconds. Check the input device (audio_InputDeviceName in mataa_settings) and that it delivers samples at %g Hz.', timeout, fs);
+				end
+				pause (0.01);
+			end
+			if ishandle (fig)
+				lastRecording = playrec ('getRec', pageNumList(1));
+			end
 			playrec ('delPage', pageNumList(1));
-		else
-			lastRecording = [];
 		end
 		pageNumList = pageNumList(2:end); % pop page number from FIFO
 
