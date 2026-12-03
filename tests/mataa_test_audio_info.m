@@ -83,7 +83,7 @@ fid = fopen (path, 'wt');
 fwrite (fid, text);
 fclose (fid);
 fid = fopen (path, 'rt');
-info = mataa_audio_info_parse (fid, __blank ());
+info = mataa_TestDevices_parse (fid, __blank ());
 fclose (fid);
 delete (path);
 

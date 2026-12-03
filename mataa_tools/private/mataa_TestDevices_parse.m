@@ -1,6 +1,6 @@
-function audioInfo = mataa_audio_info_parse (fid, audioInfo)
+function audioInfo = mataa_TestDevices_parse (fid, audioInfo)
 
-% function audioInfo = mataa_audio_info_parse (fid, audioInfo);
+% function audioInfo = mataa_TestDevices_parse (fid, audioInfo);
 %
 % DESCRIPTION:
 % Private helper for mataa_audio_info. It is not on the user path. Read one

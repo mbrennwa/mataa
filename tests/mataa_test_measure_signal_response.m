@@ -71,8 +71,8 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	otherwise'
 	'		out = [];'
 	'end'});
-__write (fullfile (stubs, 'mataa_audio_playrec_init.m'), {
-	'function ok = mataa_audio_playrec_init (varargin)'
+__write (fullfile (stubs, 'mataa_audio_init.m'), {
+	'function ok = mataa_audio_init (varargin)'
 	'ok = true;'});
 __write (fullfile (stubs, 'input.m'), {
 	'function a = input (prompt, varargin)'
@@ -83,8 +83,8 @@ w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
 	evalc ('mataa_settings (''reset'');');
-	mataa_settings ('audio_PlayRec_InputDeviceName', 'TEST DEVICE');
-	mataa_settings ('audio_PlayRec_OutputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_InputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_OutputDeviceName', 'TEST DEVICE');
 
 	fs = 48000;
 	x = 0.5 * sin (2*pi*1000*(0:4799)'/fs);
