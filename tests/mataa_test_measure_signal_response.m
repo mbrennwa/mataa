@@ -52,7 +52,7 @@ mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
 	'global __loopback_gain __n_rec'
-	'persistent page_data'
+	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
 	'		page_data = varargin{1}(:, 1:numel (varargin{4}));'
@@ -60,6 +60,14 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRec'''
 	'		__n_rec = __n_rec + 1;'
 	'		out = page_data .* __loopback_gain(min (__n_rec, end), 1:columns (page_data));'
+	'	case ''getDevices'''
+	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
+	'	case ''init'''
+	'		is_init = true; out = [];'
+	'	case ''isInitialised'''
+	'		out = ~isempty (is_init) && is_init;'
+	'	case ''reset'''
+	'		is_init = false; out = [];'
 	'	otherwise'
 	'		out = [];'
 	'end'});
@@ -75,6 +83,8 @@ w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
 	evalc ('mataa_settings (''reset'');');
+	mataa_settings ('audio_PlayRec_InputDeviceName', 'TEST DEVICE');
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'TEST DEVICE');
 
 	fs = 48000;
 	x = 0.5 * sin (2*pi*1000*(0:4799)'/fs);

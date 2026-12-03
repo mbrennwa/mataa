@@ -72,7 +72,6 @@ unwind_protect
 	mataa_settings ('audioinfo_skipcheck', 0);
 	info = mataa_audio_info ();
 	__check (mataa_settings ('audioinfo_skipcheck') == 0, 'audioinfo_skipcheck unchanged by mataa_audio_info');
-	__check (~isempty (strfind (info.input.name, 'PLAYREC')), 'PlayRec audio info returned');
 unwind_protect_cleanup
 	setenv ('HOME', home0);
 	confirm_recursive_rmdir (false, 'local');

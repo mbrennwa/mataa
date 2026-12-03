@@ -82,7 +82,7 @@ if reset_to_def
 
 	settings.interchannel_delay = 0;
 
-	settings.audioinfo_skipcheck = 0; % don't run the TestDevices check and return generic audio info instead (suitable for a typical audio interface, stereo, full duplex). This is useful to skip the query to audio interfaces which do nasty things when TestDevices asks them for their properties (such as the RTX-6001 which goes crazy with relays clicking)
+	settings.audioinfo_skipcheck = 0; % don't test the supported sample rates in mataa_audio_info (PlayRec: return the standard rates untested; TestTone: return generic audio info for a typical audio interface, stereo, full duplex). This is useful for audio interfaces which do nasty things when the sample rates are tested (such as the RTX-6001 which goes crazy with relays clicking)
 
 	disp (sprintf ('Creating / resetting to MATAA default settings (file: %s)...', file));
 	__save (file, settings);

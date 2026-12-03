@@ -44,36 +44,20 @@ if ~exist('playrec')
 	error ('mataa_audio_playrec_init: PlayRec is not available. Please see the MATAA manual for instructions on how to install PlayRec.')
 end
 
-[dev_names, dev_IDs] = mataa_audio_playrec_list_devices ();
-
 if ischar(output_device)
-	v = [];
-	for i = 1:length(dev_names)
-		if strfind(dev_names{i},output_device);
-			v = [v i];
-		end
-	end
-	if isempty(v)
+	dev = mataa_audio_playrec_find_device (output_device);
+	if isempty(dev)
 		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',output_device))
-	elseif length(v) > 1
-		warning(sprintf('mataa_audio_playrec_init: found multiple PlayRec devices that match <%s> string. Using the first one...',output_device))
 	end
-	output_device = dev_IDs(v(1));
+	output_device = dev.deviceID;
 end
 
 if ischar(input_device)
-	v = [];
-	for i = 1:length(dev_names)
-		if strfind(dev_names{i},input_device);
-			v = [v i];
-		end
-	end
-	if isempty(v)
+	dev = mataa_audio_playrec_find_device (input_device);
+	if isempty(dev)
 		error(sprintf('mataa_audio_playrec_init: found no PlayRec device that matches the <%s> string.',input_device))
-	elseif length(v) > 1
-		warning(sprintf('mataa_audio_playrec_init: found multiple PlayRec devices that match <%s> string. Using the first one...',input_device))
 	end
-	input_device = dev_IDs(v(1));
+	input_device = dev.deviceID;
 end
 
 % Test if current PlayRec initialisation is ok

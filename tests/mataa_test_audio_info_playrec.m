@@ -1,0 +1,209 @@
+function mataa_test_audio_info_playrec
+
+% function mataa_test_audio_info_playrec
+%
+% DESCRIPTION:
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; mataa_audio_playrec_init with a device name. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+%
+% EXAMPLE:
+%   addpath /path/to/mataa/tests
+%   mataa_test_audio_info_playrec
+%
+% DISCLAIMER:
+% This file is part of MATAA.
+%
+% MATAA is free software; you can redistribute it and/or modify
+% it under the terms of the GNU General Public License as published by
+% the Free Software Foundation; either version 3 of the License, or
+% (at your option) any later version.
+%
+% MATAA is distributed in the hope that it will be useful,
+% but WITHOUT ANY WARRANTY; without even the implied warranty of
+% MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+% GNU General Public License for more details.
+%
+% You should have received a copy of the GNU General Public License
+% along with MATAA. If not, see <https://www.gnu.org/licenses/>.
+%
+% Copyright (C) 2026 Matthias S. Brennwald.
+% Contact: mbrennwa@gmail.com
+% Further information: https://mbrennwa.github.io/mataa
+% SPDX-License-Identifier: GPL-3.0-or-later
+
+script_dir = fileparts (mfilename ('fullpath'));
+if isempty (script_dir)
+	script_dir = pwd;
+end
+addpath (fullfile (fileparts (script_dir), 'mataa_tools'));
+more ('off');
+
+if strcmp (mataa_computer, 'PCWIN')
+	disp ('mataa_test_audio_info_playrec: skipped on Windows.');
+	return
+end
+
+global __pr
+__pr.devs = struct ( ...
+	'deviceID', {0, 1, 2}, ...
+	'name', {'Built-in Audio (hw:0,0)', 'USB Interface (hw:1,0)', 'HDMI (hw:0,3)'}, ...
+	'hostAPI', {'ALSA', 'ALSA', 'ALSA'}, ...
+	'defaultSampleRate', {48000, 44100, 44100}, ...
+	'inputChans', {2, 8, 0}, ...
+	'outputChans', {2, 4, 8});
+__pr.rates = [44100 48000 96000]; % rates accepted by playrec ('init', ...)
+__pr.init = false;
+__pr.state = {};
+__pr.n_init = 0;
+__pr.last_init = {};
+
+home0 = getenv ('HOME');
+home = tempname ();
+mkdir (home);
+setenv ('HOME', home);
+stubs = tempname ();
+mkdir (stubs);
+__write (fullfile (stubs, 'playrec.m'), {
+	'function out = playrec (cmd, varargin)'
+	'global __pr'
+	'out = [];'
+	'switch cmd'
+	'	case ''getDevices'''
+	'		out = __pr.devs;'
+	'	case ''isInitialised'''
+	'		out = __pr.init;'
+	'	case ''init'''
+	'		if __pr.init, error (''playrec: already initialised''); end'
+	'		__pr.n_init = __pr.n_init + 1;'
+	'		__pr.last_init = varargin;'
+	'		if ~any (varargin{1} == __pr.rates), error (''playrec: invalid sample rate''); end'
+	'		__pr.init = true;'
+	'		__pr.state = varargin;'
+	'	case ''reset'''
+	'		__pr.init = false;'
+	'	case ''getSampleRate'''
+	'		out = __pr.state{1};'
+	'	case ''getPlayDevice'''
+	'		out = __pr.state{2};'
+	'	case ''getRecDevice'''
+	'		out = __pr.state{3};'
+	'	case ''getPlayMaxChannel'''
+	'		if numel (__pr.state) >= 4, out = __pr.state{4}; else out = 8; end'
+	'	case ''getRecMaxChannel'''
+	'		if numel (__pr.state) >= 5, out = __pr.state{5}; else out = 8; end'
+	'	case ''getFramesPerBuffer'''
+	'		if numel (__pr.state) >= 6, out = __pr.state{6}; else out = 0; end'
+	'end'});
+w = warning ('off', 'all');
+addpath (stubs);
+unwind_protect
+	evalc ('mataa_settings (''reset'');');
+
+	% devices by name, full duplex:
+	mataa_settings ('audio_PlayRec_InputDeviceName', 'USB');
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'USB');
+	info = mataa_audio_info ('refresh');
+	__check (strcmp (info.input.name, 'USB Interface (hw:1,0)') && strcmp (info.output.name, 'USB Interface (hw:1,0)'), 'device names');
+	__check (strcmp (info.input.API, 'ALSA') && strcmp (info.output.API, 'ALSA'), 'host APIs');
+	__check (info.input.channels == 8 && info.output.channels == 4, 'channel numbers');
+	__check (isequal (info.input.sampleRates, [44100 48000 96000]) && isequal (info.output.sampleRates, [44100 48000 96000]), sprintf ('tested sample rates (got %s)', mat2str (info.input.sampleRates)));
+	__check (isequal (__pr.last_init(2:3), {1, 1}), 'full-duplex test with both devices');
+	__check (~__pr.init, 'PlayRec not left initialised after the test');
+	__check (mataa_settings ('audioinfo_skipcheck') == 0, 'audioinfo_skipcheck unchanged');
+
+	% test results are reused, 'refresh' tests again:
+	n = __pr.n_init;
+	info = mataa_audio_info ();
+	__check (__pr.n_init == n, 'no new test for the same devices');
+	__pr.rates = [48000 192000];
+	info = mataa_audio_info ('refresh');
+	__check (__pr.n_init > n && isequal (info.input.sampleRates, [48000 192000]), 'refresh tests again');
+
+	% a PlayRec initialisation from before the test is restored:
+	__pr.rates = [44100 48000 96000];
+	state = {44100, 0, 0, 2, 2, 256};
+	__pr.init = true; __pr.state = state;
+	info = mataa_audio_info ('refresh');
+	__check (__pr.init && isequal (__pr.state, state), 'PlayRec initialisation restored');
+	__pr.init = false;
+
+	% devices by PlayRec ID, different input and output devices:
+	mataa_settings ('audio_PlayRec_InputDeviceName', 0);
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 2);
+	info = mataa_audio_info ();
+	__check (strcmp (info.input.name, 'Built-in Audio (hw:0,0)') && strcmp (info.output.name, 'HDMI (hw:0,3)'), 'devices by ID');
+	__check (info.input.channels == 2 && info.output.channels == 8, 'channel numbers by ID');
+	__check (isequal (__pr.last_init(2:3), {2, 0}), 'test with output and input device');
+
+	% output setting matches no device -> output unknown, input tested alone:
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'no such device');
+	info = mataa_audio_info ();
+	__check (strcmp (info.output.name, '(UNKNOWN)') && isempty (info.output.channels), 'unmatched output device is unknown');
+	__check (strcmp (info.input.name, 'Built-in Audio (hw:0,0)') && isequal (info.input.sampleRates, [44100 48000 96000]), 'input device without output device');
+	__check (isequal (__pr.last_init(2:3), {-1, 0}), 'input device tested alone');
+
+	% device without input channels selected as input -> input unknown:
+	mataa_settings ('audio_PlayRec_InputDeviceName', 'HDMI');
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'HDMI');
+	info = mataa_audio_info ();
+	__check (strcmp (info.input.name, '(UNKNOWN)') && strcmp (info.output.name, 'HDMI (hw:0,3)'), 'device without input channels');
+
+	% default settings ('unknown') -> both unknown, no test:
+	evalc ('mataa_settings (''reset'');');
+	n = __pr.n_init;
+	info = mataa_audio_info ('refresh');
+	__check (strcmp (info.input.name, '(UNKNOWN)') && strcmp (info.output.name, '(UNKNOWN)') && __pr.n_init == n, 'no devices selected');
+
+	% audioinfo_skipcheck: device info from PlayRec, standard rates, no test:
+	mataa_settings ('audio_PlayRec_InputDeviceName', 'USB');
+	mataa_settings ('audio_PlayRec_OutputDeviceName', 'USB');
+	mataa_settings ('audioinfo_skipcheck', 1);
+	n = __pr.n_init;
+	info = mataa_audio_info ('refresh');
+	__check (__pr.n_init == n, 'no sample-rate test with audioinfo_skipcheck');
+	__check (strcmp (info.input.name, 'USB Interface (hw:1,0)') && info.input.channels == 8 && info.output.channels == 4, 'device info with audioinfo_skipcheck');
+	__check (isequal (info.input.sampleRates, [44100 48000 88200 96000 176400 192000]), 'standard rates with audioinfo_skipcheck');
+	mataa_settings ('audioinfo_skipcheck', 0);
+
+	% invalid input:
+	try
+		mataa_audio_info ('nonsense');
+		ok = false;
+	catch
+		ok = true;
+	end
+	__check (ok, 'invalid input is an error');
+
+	% mataa_audio_playrec_init finds the devices by name:
+	__pr.init = false;
+	__check (mataa_audio_playrec_init (48000, 'HDMI', 'Built-in', 2, 2), 'mataa_audio_playrec_init with device names');
+	__check (isequal (__pr.state(1:3), {48000, 2, 0}), 'mataa_audio_playrec_init uses the matching device IDs');
+	__pr.init = false;
+	try
+		mataa_audio_playrec_init (48000, 'no such device', 'Built-in', 2, 2);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'found no PlayRec device'));
+	end
+	__check (ok, 'mataa_audio_playrec_init with an unknown device name');
+unwind_protect_cleanup
+	rmpath (stubs);
+	warning (w);
+	setenv ('HOME', home0);
+	confirm_recursive_rmdir (false, 'local');
+	rmdir (stubs, 's');
+	rmdir (home, 's');
+	clear -global __pr
+	clear mataa_audio_info % forget the test results for the test devices
+end
+
+disp ('mataa_test_audio_info_playrec: all checks passed.');
+
+function __write (file, lines)
+fid = fopen (file, 'wt');
+fprintf (fid, '%s\n', lines{:});
+fclose (fid);
+
+function __check (cond, msg)
+if ~cond
+	error (sprintf ('mataa_test_audio_info_playrec: %s.', msg));
+end
