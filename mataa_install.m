@@ -127,6 +127,7 @@ while numel (playrec_path) > 1 && any (playrec_path(end) == '/\')
 end
 
 failed = {};
+selftest_ran = false;
 playrec_failed = false;
 for k = 1:numel (steps)
 	step = steps{k};
@@ -150,7 +151,7 @@ for k = 1:numel (steps)
 				if playrec_failed || exist ('playrec') ~= 3
 					error ('PlayRec is not available, so the self-test cannot test the audio input and output.');
 				end
-				__step_selftest (interactive);
+				selftest_ran = __step_selftest (interactive);
 		end
 		printf ('--- %s: done.\n', step);
 	catch err
@@ -166,6 +167,9 @@ if ok
 	printf ('MATAA installer: all steps done.\n');
 	if ismember ('octaverc', steps)
 		printf ('Restart Octave to use the new search path.\n');
+	end
+	if ~selftest_ran
+		printf ('To check the audio input and output, connect a loopback cable, start Octave and run: mataa_selftest\n');
 	end
 else
 	msg = sprintf ('MATAA installer: these steps failed: %s. The manual installation steps are described at https://mataa.readthedocs.io/en/latest/manual/installation.html', strjoin (failed, ', '));
@@ -443,12 +447,24 @@ d = __devices ();
 if isempty (d)
 	error ('PlayRec finds no audio devices. Devices in use by another program (e.g. the sound server) may be missing.');
 end
-% direct ALSA devices (hw:) are listed without channels while PipeWire uses their sound card: reserve the cards for the listing (released at the end of this step):
+% direct ALSA devices (hw:) are listed without channels while PipeWire uses their sound card: reserve the cards (released at the end of this step).
+% All cards only if the user picks from the list; otherwise only the cards of the given or current devices (e.g. not the built-in card if an external interface is used):
 hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
-if any (hw) && ~isempty (mataa_audio_reserve ({d(hw).name}{:}))
-	d = __devices ();
-	hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
-	release = onCleanup (@() evalc ('mataa_audio_reserve (''release'');'));
+if interactive && (isempty (input_device) || isempty (output_device))
+	want = {d(hw).name};
+else
+	want = {input_device, output_device};
+	cur = {mataa_settings('audio_InputDeviceName'), mataa_settings('audio_OutputDeviceName')};
+	want(cellfun (@isempty, want)) = cur(cellfun (@isempty, want));
+end
+before = mataa_audio_reserve ();
+if any (hw) && ~isempty (want)
+	new = setdiff (mataa_audio_reserve (want{:}), before);
+	if ~isempty (new)
+		d = __devices ();
+		hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
+		release = onCleanup (@() evalc (sprintf ('mataa_audio_reserve (''release'', [%s]);', num2str (new)))); % only the cards reserved here
+	end
 end
 d = [d(hw) d(~hw)]; % direct ALSA devices first
 hw = [true(1, sum (hw)) false(1, sum (~hw))];
@@ -558,9 +574,10 @@ elseif system ('pgrep -x pulseaudio >/dev/null 2>&1') == 0
 end
 
 
-function __step_selftest (interactive)
-% run mataa_selftest and check the audio part
+function ran = __step_selftest (interactive)
+% run mataa_selftest and check the audio part (ran: whether the self-test was run)
 
+ran = false;
 if interactive
 	printf ('The self-test plays a short sine signal and records it. Connect the audio output to the audio input with a cable (loopback) first.\n');
 	if ~__ask_yes_no ('Run the self-test now', false)
@@ -569,6 +586,7 @@ if interactive
 	end
 end
 out = __run_selftest ();
+ran = true;
 printf ('%s', out);
 if isempty (strfind (out, 'testing of sound input/output completed'))
 	if isempty (strfind (out, '** ERROR'))
