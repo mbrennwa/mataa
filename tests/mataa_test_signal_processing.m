@@ -156,8 +156,8 @@ h = zeros (4800,1); h(10) = 1; h(11) = -0.3;
 __check (iscolumn (mag) && iscolumn (phase) && iscolumn (f), 'IR_to_FR: column vectors with smoothing');
 [mr,pr,fr] = mataa_FR_smooth (mag', phase', f', 1/3);
 __check (isrow (mr) && isrow (pr) && isrow (fr), 'FR_smooth: row vectors in, row vectors out');
-[etc,te] = mataa_IR_to_ETC (h, fs);
-__check (iscolumn (etc) && iscolumn (te) && numel (te) == numel (h), 'IR_to_ETC: column vectors with t given as sample rate');
+[etc,t_etc] = mataa_IR_to_ETC (h, fs);
+__check (iscolumn (etc) && iscolumn (t_etc) && numel (t_etc) == numel (h), 'IR_to_ETC: column vectors with t given as sample rate');
 
 % --- mataa_FR_smooth_erb (mag, phase, f, width) like mataa_FR_smooth (#113):
 f = logspace (1, 4, 300)';
