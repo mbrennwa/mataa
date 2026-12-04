@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __loopback_gain __answers __n_rec __play __init
+global __loopback_gain __answers __n_rec __play __init __delay
 home0 = getenv ('HOME');
 home = tempname ();
 mkdir (home);
@@ -51,7 +51,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __loopback_gain __n_rec __play'
+	'global __loopback_gain __n_rec __play __delay'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'' % loopback: input channel c records output channel c (zero if output c is not played)'
@@ -64,6 +64,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRec'''
 	'		__n_rec = __n_rec + 1;'
 	'		out = page_data .* __loopback_gain(min (__n_rec, end), 1:columns (page_data));'
+	'		if ~isempty (__delay) && __delay > 0, out = [zeros(__delay, columns (out)) ; out(1:end-__delay,:)]; end % latency (samples)'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
 	'	case ''init'''
@@ -159,6 +160,14 @@ unwind_protect
 	[~,k] = max (abs (h));
 	__check (k == 1 && strcmp (uh, 'V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
 
+	% mataa_audio_guess_latency with a loopback latency of 240 samples and channel_DUT = 2 (#113):
+	mataa_settings ('channel_DUT', 2);
+	__loopback_gain = [1 1]; __n_rec = 0; __delay = 240;
+	evalc ('lat = mataa_audio_guess_latency (fs, 0.1);');
+	__delay = 0;
+	mataa_settings ('channel_DUT', 1);
+	__check (abs (lat*fs - 240) <= 10, sprintf ('audio_guess_latency: latency %g samples, expected 240 (start of the impulse found by mataa_guess_IR_start, a few samples early)', lat*fs));
+
 	% mataa_measure_impedance: no sample rate above 2*fHigh gives a clear error (#70):
 	try
 		evalc ('mataa_measure_impedance (10, 1e6, 10);');
@@ -174,7 +183,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __loopback_gain __answers __n_rec __play __init
+	clear -global __loopback_gain __answers __n_rec __play __init __delay
 end
 
 disp ('mataa_test_measure_signal_response: all checks passed.');

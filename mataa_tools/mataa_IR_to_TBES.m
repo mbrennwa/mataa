@@ -67,13 +67,10 @@ for i = 1:length(f) % loop for each frequency
 	% pad zeros to make room for ringing / signal decay and delay of impulse response:
 	b0 = [b0 ; repmat(0,length(b0),1) ];
 
-	% convolve shaped tone burst with impulse response:
-	if length(b0) < length(h) % pad b0 with zeros
-		b0 = [b0 ; repmat(0,length(h)-length(b0),1) ];
-	elseif length(b0) > length(h) % pad h with zeros
-		h = [h ; repmat(0,length(b0)-length(h),1) ];
-	end
-	b = mataa_convolve (b0,h);
+	% convolve shaped tone burst with impulse response: linear convolution, i.e. both padded to the full length of the result, so the end of the response does not wrap around to the beginning, and the result ends with the full decay of the last burst (#109):
+	L = length(b0) + length(h) - 1;
+	b0 = postpad (b0,L);
+	b = mataa_convolve (b0, postpad (h,L));
 
 	% calculate signal envelope:
 	a = abs ( mataa_signal_analytic (b) );

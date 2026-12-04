@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -116,6 +116,75 @@ __check (ok, 'signal_generator: error for an MLS order out of range');
 rand ('state', 42); r = rand (481,1); % the white noise uses rand (480,1), the next value is r(481)
 rand ('state', 42); mataa_signal_generator ('white', 48000, 0.01);
 __check (rand () == r(481), 'signal_generator: the state of rand is not reset (no rand (''seed'', clock))');
+
+% --- spectrogram levels do not depend on dt (#109):
+x = 0.5 * sin (2*pi*1000*(0:fs-1)'/fs);
+m1 = mataa_signal_spectrogram (x, fs, 0.1);
+m2 = mataa_signal_spectrogram (x, fs, 0.01);
+__check (abs (max (m1(:)) - 20*log10 (0.5)) < 0.01 && abs (max (m2(:)) - 20*log10 (0.5)) < 0.01, sprintf ('spectrogram: sine with amplitude 0.5 gives -6.02 dB with dt = 0.1 and 0.01 (got %.2f, %.2f)', max (m1(:)), max (m2(:))));
+
+% --- TBES: linear convolution, a late reflection does not wrap to the start (#109):
+h = zeros (4800,1); h(100) = 1; h(4700) = 1; % reflection 4600 samples = 95.8 periods at 1 kHz after the direct sound
+[A,tau] = mataa_IR_to_TBES (h, fs, 1000);
+k = tau > 90;
+[~,j] = max (A(k)); tk = tau(k);
+__check (max (A(tau > 4 & tau < 90)) < -60 && abs (tk(j) - 4600/48) < 0.1 && max (tau) > 99, 'IR_to_TBES: quiet between direct sound and reflection, reflection burst complete at the right time');
+
+% --- mataa_guess_IR_start with fc = 0: no filter (#109):
+h = zeros (1000,1); h(200) = 1; h(201) = -0.5;
+__check (mataa_guess_IR_start (h, fs, 0, 0) == mataa_guess_IR_start (h, fs, [], 0), 'guess_IR_start: fc = 0 is the same as no filter');
+
+% --- mataa_hilbert: exact for odd and even lengths, matrix input, length 1 (#109):
+for N = [64 65]
+	n = (0:N-1)';
+	y = mataa_hilbert ([cos(2*pi*3*n/N) cos(2*pi*5*n/N)]);
+	__check (max (max (abs (y - [sin(2*pi*3*n/N) sin(2*pi*5*n/N)]))) < 1e-12, sprintf ('hilbert: cos -> sin, two columns (N = %i)', N));
+end
+__check (mataa_hilbert (3) == 0 && isequal (size (mataa_hilbert (ones (1,9))), [1 9]), 'hilbert: length 1, row vector');
+
+% --- mataa_signal_window with no samples in the fade range (#109):
+__check (isequal (mataa_signal_window (ones (10,1), 'hann', [], 1), ones (10,1)), 'signal_window: len = 1 leaves the signal unchanged');
+
+% --- mataa_signal_pad_Zeros: T is a duration, also if t0 does not start at 0 (#109):
+[s1,t1] = mataa_signal_pad_Zeros (ones (10,1), 1 + (0:9)'/10, 2);
+[s0,t0] = mataa_signal_pad_Zeros (ones (10,1), (0:9)'/10, 2);
+__check (numel (s1) == 21 && numel (s0) == 21 && abs (t1(end) - 3) < 1e-12 && abs (t0(end) - 2) < 1e-12 && sum (s1) == 10, 'signal_pad_Zeros: padded to t0(1) + T');
+
+% --- column vectors (#109): mataa_IR_to_FR with smoothing, mataa_FR_smooth, mataa_IR_to_ETC:
+h = zeros (4800,1); h(10) = 1; h(11) = -0.3;
+[mag,phase,f] = mataa_IR_to_FR (h, fs, 1/6, 'FS');
+__check (iscolumn (mag) && iscolumn (phase) && iscolumn (f), 'IR_to_FR: column vectors with smoothing');
+[mr,pr,fr] = mataa_FR_smooth (mag', phase', f', 1/3);
+__check (isrow (mr) && isrow (pr) && isrow (fr), 'FR_smooth: row vectors in, row vectors out');
+[etc,te] = mataa_IR_to_ETC (h, fs);
+__check (iscolumn (etc) && iscolumn (te) && numel (te) == numel (h), 'IR_to_ETC: column vectors with t given as sample rate');
+
+% --- mataa_FR_smooth_erb (mag, phase, f, width) like mataa_FR_smooth (#113):
+f = logspace (1, 4, 300)';
+[ms,ps,fs_erb] = mataa_FR_smooth_erb (zeros (size (f)), zeros (size (f)), f, 1);
+__check (max (abs (ms)) < 1e-9 && max (abs (ps)) < 1e-9 && isequal (fs_erb, f), 'FR_smooth_erb: flat response stays flat, argument order mag, phase, f');
+mag = zeros (size (f)); mag(150) = 20; % narrow peak
+ms = mataa_FR_smooth_erb (mag, zeros (size (f)), f, 2);
+__check (ms(150) < 10 && ms(150) > 0, 'FR_smooth_erb: narrow peak smoothed');
+
+% --- mataa_FR_extend_LF: near-field (LF) data with level offset, 360 deg offset, no delay; far-field (HF) data with 1 ms delay (#109):
+fc = 60; tau = 1e-3;
+H = @(f) (1i*f/fc).^2 ./ (1 + 1i*sqrt(2)*f/fc + (1i*f/fc).^2); % 2nd-order high-pass
+fh = logspace (log10 (200), 4, 300)'; fl = logspace (1, 3, 300)';
+mh = 20*log10 (abs (H (fh))); ph = unwrap (angle (H (fh)))/pi*180 - 360*fh*tau;
+ml = 20*log10 (abs (H (fl))) + 20; pl = unwrap (angle (H (fl)))/pi*180 + 360;
+[m,p,f] = mataa_FR_extend_LF (fh, mh, ph, fl, ml, pl, 300, 800);
+p_true = unwrap (angle (H (f)))/pi*180 - 360*f*tau;
+p_true = p_true - 360*round ((p_true(end) - p(end))/360); % same unwrapping branch at the highest frequency
+__check (max (abs (m - 20*log10 (abs (H (f))))) < 0.05 && max (abs (p - p_true)) < 1, sprintf ('FR_extend_LF: combined response (max errors %.3f dB, %.2f deg)', max (abs (m - 20*log10 (abs (H (f))))), max (abs (p - p_true))));
+
+% --- mataa_IR_to_FR_LFextend: column vectors, unit also with N = 0, LF values equal to the full impulse response (#109):
+h = zeros (9600,1); h(100) = 1; h(101) = -0.9; % decays slowly at low frequencies
+[m0,p0,f0,u0] = mataa_IR_to_FR_LFextend (h, fs, 0, 0.005, 0.19, 0, [], 'V');
+[m5,p5,f5,u5] = mataa_IR_to_FR_LFextend (h, fs, 0, 0.005, 0.19, 5, [], 'V');
+__check (iscolumn (m5) && iscolumn (p5) && iscolumn (f5) && strcmp (u0, 'dB-V(rms)') && strcmp (u5, 'dB-V(rms)') && numel (f5) == numel (f0) + 5 && f5(1) < f0(1), 'IR_to_FR_LFextend: column vectors, unit with N = 0 and N = 5, extra LF values');
+[mf,~,ff] = mataa_IR_to_FR (h(1:round(0.19*fs)+1), fs, [], 'V');
+__check (abs (m5(1) - interp1 (ff, mf, f5(1))) < 0.5, 'IR_to_FR_LFextend: lowest value close to the response of the long time range');
 
 % --- mataa_realIFT with row vectors (#52):
 S = fft ([1 2 3 4 3 2 1 0]);

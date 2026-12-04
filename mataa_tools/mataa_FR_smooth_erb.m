@@ -1,7 +1,6 @@
-function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
+function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 
-
-% function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb);
+% function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb);
 %
 % DESCRIPTION:
 % Smooth frequency response in ERB bands (frequency bands that match human auditory resolution).
@@ -10,15 +9,24 @@ function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
 %   erbRate(f)  = 21.4 * log10(1 + 4.37e-3*f)
 %   invErbRate  = (10^(erb/21.4)-1)/4.37e-3
 %
+% The arguments are in the same order as with mataa_FR_smooth (octave bands): mag, phase, f.
+%
 % INPUT:
-% f: frequency vector (Hz), arbitrary spacing, must be > 0
 % mag: magnitude (dB)
 % phase: phase (degrees)
+% f: frequency vector (Hz), arbitrary spacing, must be > 0
 % width_erb: smoothing width in ERB-rate units (typically 0.3...3)
 %
 % OUTPUT:
 % mag_s: smoothed magnitude (dB), evaluated at the original f
 % phase_s: smoothed phase (degrees, unwrapped), evaluated at the original f
+% f_s: frequency values of mag_s and phase_s (the original f, as a column vector)
+%
+% EXAMPLE:
+%   [h,t,unit] = mataa_IR_demo ('FE108');
+%   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit);
+%   [mag_s,phase_s,f_s] = mataa_FR_smooth_erb (mag,phase,f,1); % 1 ERB
+%   semilogx (f,mag,f_s,mag_s); xlabel ('Frequency (Hz)'); ylabel (unit_mag)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -41,8 +49,9 @@ function [mag_s, phase_s] = mataa_FR_smooth_erb(f, mag, phase, width_erb)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+f_s = f(:);
 if (width_erb <= 0)
-	mag_s = mag; phase_s = phase; return;
+	mag_s = mag(:); phase_s = phase(:); return;
 end
 
 erb_step  = 0.05;
@@ -52,9 +61,9 @@ f = f(:);
 mag = mag(:);
 phase = phase(:);
 
-if any(f <= 0), error('All frequency values must be > 0 Hz.'); end
+if any(f <= 0), error('mataa_FR_smooth_erb: all frequency values must be > 0 Hz.'); end
 if ~(numel(f)==numel(mag) && numel(f)==numel(phase))
-	error('f, mag, and phase must have the same length.');
+	error('mataa_FR_smooth_erb: f, mag, and phase must have the same length.');
 end
 
 % sort by frequency (important for interpolation)

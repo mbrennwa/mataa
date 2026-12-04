@@ -3,7 +3,7 @@ function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2)
 % function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2);
 %
 % DESCRIPTION:
-% Extend frequency response (e.g. from an anechoic analysis of a loudspeaker impulse response measured in the far field) with low-frequency data (e.g. from a near-field measurement). The frequency ranges of the two frequency responses need to overlap, and the common data in the frequency range [f1,f2] is used to determine the offsets in the magnitude and phase of the two frequency-response data sets. The low-frequency magnitude and phase (ml, pl) is adjusted to fit the high-frequency data (mh, ph). The phase data (ph, pl) may either be wrapped (e.g. to a range of -180..+180 deg) or unwrapped. After adjusting the relative offsets, the resulting response in the overlap band is computed as the weighted mean of the low and high frequency data, where the weight of the high-frequency data increases linearly from 0 at f1 to 1 at f2 (and vice versa for the low-frequency data).
+% Extend frequency response (e.g. from an anechoic analysis of a loudspeaker impulse response measured in the far field) with low-frequency data (e.g. from a near-field measurement). The frequency ranges of the two frequency responses need to overlap, and the common data in the frequency range [f1,f2] is used to determine the offsets in the magnitude and phase of the two frequency-response data sets. The magnitude offset is the mean difference in [f1,f2]. The phase offset is a straight line, a + b*f, fitted to the phase difference in [f1,f2]: a constant offset (e.g. multiples of 360 deg) plus the phase of a time delay (e.g. the different sound travel times of near-field and far-field measurements). The low-frequency magnitude and phase (ml, pl) is adjusted to fit the high-frequency data (mh, ph). The phase data (ph, pl) may either be wrapped (e.g. to a range of -180..+180 deg) or unwrapped. After adjusting the relative offsets, the resulting response in the overlap band is computed as the weighted mean of the low and high frequency data, where the weight of the high-frequency data increases linearly from 0 at f1 to 1 at f2 (and vice versa for the low-frequency data).
 %
 % INPUT:
 % mh, ph, fh: magnitude (dB), phase (deg.) and frequency (Hz) data of the frequency response covering the high-frequency range
@@ -64,28 +64,16 @@ mmh = interp1 (fh,mh,ff); pph = interp1 (fh,ph,ff);
 mml = interp1 (fl,ml,ff); ppl = interp1 (fl,pl,ff);
 delta_m = mean (mml-mmh);
 ml = ml - delta_m;
-% match phase, remove excess phase by looking at frequency range f1...f2:
-% exPhase = -2*pi*f*delay;
-
+% match the phase: the low-frequency data (e.g. near field) and the high-frequency data (e.g. far field) differ by a constant phase offset (e.g. multiples of 360 deg after unwrapping) and by the phase of a time delay, which is proportional to frequency (e.g. the sound travel time to the far-field microphone). Fit both to the phase difference in [f1,f2] and remove them from all low-frequency data (#109; before, the low-frequency phase was divided by a mean ratio, which is wrong and fails for phases near 0):
 ff = unique ([fh(ih)(:);fl(il)(:)]);
-pph = interp1 (fh(ih),ph(ih),ff);
-ppl = interp1 (fl(il),pl(il),ff);
-rp  = ppl./pph; rp = mean (rp(~isna(rp)));
-pl = pl/rp;
-
-%%% if length(ih) == 1
-%%% 	pol_h = [ 0 ph(ih)/fh(ih)];
-%%% else
-%%% 	pol_h = polyfit (fh(ih),ph(ih),1);
-%%% end
-%%% if length(ih) == 1
-%%% 	pol_l = [ 0 pl(il)/fl(il)];
-%%% else
-%%% 	pol_l = polyfit (fl(il),pl(il),1);
-%%% end
-%%% ph = ph - polyval(pol_h,fh);
-%%% pl = pl - polyval(pol_h,fl);
-
+dp = interp1 (fh,ph,ff) - interp1 (fl,pl,ff); % phase difference (high minus low)
+k  = ~isna (dp);
+if sum (k) > 1
+	c = polyfit (ff(k), dp(k), 1); % dp = c(1)*f + c(2)
+else
+	c = [ 0 mean(dp(k)) ];
+end
+pl = pl + polyval (c, fl);
 
 % construct m, p, and f:
 

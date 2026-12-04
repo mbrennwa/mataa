@@ -159,12 +159,7 @@ else
 end
 
 function present = __cal_present(cal)
-present = true;
-if isempty(cal)
-	present = false;
-elseif ischar(cal) && isempty(cal)
-	present = false;
-end
+present = ~isempty(cal); % also covers an empty string
 
 function cal = __load_cal(cal)
 if ischar(cal) && ~isempty(cal)

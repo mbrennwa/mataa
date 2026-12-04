@@ -14,10 +14,10 @@ function latency = mataa_audio_guess_latency (fs,maxLatency)
 %
 % INPUT:
 % fs: sampling frequency to be used for audio I/O (in Hz)
-% maxLatency (optional): the expected maximum of the latency (in seconds). If not specified, the user will be asked to supply a value.
+% maxLatency (optional): the expected maximum of the latency (in seconds). If not specified, the user will be asked to supply a value. The test signal is played on the outputs and recorded on the input given by mataa_settings ('channel_DUT') (see mataa_measure_signal_response).
 %
 % OUTPUT:
-% latency: the latency of the system, as defined above (in seconds)
+% latency: the latency of the system, as defined above (in seconds). This is the start of the recorded impulse as found by mataa_guess_IR_start, which is a few samples before the peak (an estimate on the safe side for the zero padding of measurements).
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -45,13 +45,11 @@ if ~exist('maxLatency','var')
 	maxLatency=maxLatency/1000;
 end
 
-t=[1/fs:1/fs:2*maxLatency]';
-out=repmat(0,size(t));
-k=round(length(out)/2);
-out(k)=1;
+% test signal: impulse at the first sample, followed by zeros. mataa_measure_signal_response pads maxLatency of zeros before and after the signal, so the recorded impulse is found as long as the latency is less than maxLatency (plus the length of the test signal):
+out = zeros (round(0.01*fs), 1);
+out(1) = 1;
+nz = round (maxLatency*fs); % zero samples before the impulse
 
-in = mataa_measure_signal_response(out,fs,0);
+[in,~,t] = mataa_measure_signal_response (out, fs, maxLatency, 0, mataa_settings ('channel_DUT'));
 
-in = in(:,mataa_settings ('channel_DUT')); % only used data in DUT channel
-
-latency = mataa_guess_IR_start (in,t,0)-t(k);
+latency = mataa_guess_IR_start (in(:,1), t, [], 0) - t(nz+1);
