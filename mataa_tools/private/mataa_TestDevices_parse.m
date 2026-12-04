@@ -59,9 +59,9 @@ while ischar (l)
 	end;
 	if strfind (l,'Host API (input)'), audioInfo.input.API = l(20:end); end;
 	if strfind (l,'Host API (output)'), audioInfo.output.API = l(21:end); end;
-	if strfind (l,'Max input channels'), audioInfo.input.channels = str2num(l(strfind(l,'=')+1:end)); end;
-	if strfind (l,'Supported standard sample rates (input, full-duplex'), input_sampleRates_fullDuplex = str2num(l(strfind(l,'=')+1:end)); end;
-	if strfind (l,'Supported standard sample rates (input, half-duplex'), input_sampleRates_halfDuplex = str2num(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Max input channels'), audioInfo.input.channels = __numbers(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Supported standard sample rates (input, full-duplex'), input_sampleRates_fullDuplex = __numbers(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Supported standard sample rates (input, half-duplex'), input_sampleRates_halfDuplex = __numbers(l(strfind(l,'=')+1:end)); end;
 	if strfind (l,'Default output device')
 		l = l(strfind(l,'=')+2:end);
 		if length(l) > 0
@@ -69,9 +69,9 @@ while ischar (l)
 		end
 	end;
 
-	if strfind (l,'Max output channels'), audioInfo.output.channels = str2num(l(strfind(l,'=')+1:end)); end;
-	if strfind (l,'Supported standard sample rates (output, full-duplex'), output_sampleRates_fullDuplex = str2num(l(strfind(l,'=')+1:end)); end;
-	if strfind (l,'Supported standard sample rates (output, half-duplex'), output_sampleRates_halfDuplex = str2num(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Max output channels'), audioInfo.output.channels = __numbers(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Supported standard sample rates (output, full-duplex'), output_sampleRates_fullDuplex = __numbers(l(strfind(l,'=')+1:end)); end;
+	if strfind (l,'Supported standard sample rates (output, half-duplex'), output_sampleRates_halfDuplex = __numbers(l(strfind(l,'=')+1:end)); end;
 	l = fgetl (fid);
 end
 
@@ -82,3 +82,8 @@ else % half-duplex operation
 	audioInfo.input.sampleRates = input_sampleRates_halfDuplex;
 	audioInfo.output.sampleRates = output_sampleRates_halfDuplex;
 end
+
+
+function x = __numbers (s)
+% numbers in the string s (e.g. '44100.00, 48000.00'), as a row vector. Not str2num, which evaluates the string as Octave code (#112).
+x = str2double (regexp (s, '[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?', 'match'));

@@ -55,8 +55,15 @@ function val = mataa_settings (field,value)
 
 file = sprintf ('%s.mataa_settings.mat', mataa_path ('settings'));
 
+if nargin > 0 && ~ischar (field)
+	error ('mataa_settings: the name of the setting must be a string.');
+end
+if nargin > 1 && strcmp (field, 'reset')
+	error ('mataa_settings: ''reset'' is not a setting. Use mataa_settings (''reset'') to reset all settings to their default values.');
+end
+
 reset_to_def = ~exist (file, 'file');
-if ~reset_to_def && nargin > 0
+if ~reset_to_def && nargin == 1
 	reset_to_def = strcmp (field, 'reset');
 end
 

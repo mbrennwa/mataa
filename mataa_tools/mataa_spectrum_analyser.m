@@ -3,7 +3,7 @@ function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 % function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows RMS levels in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its RMS value). Without cal data, the levels are in dB-FS (AES17: 0 dB-FS = RMS value of a full-scale sine, so a full-scale sine shows 0 dB-FS). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB-V (0 dB-V = 1 V RMS) or dB-SPL (0 dB-SPL = 20 uPa RMS), depending on the unit of the cal data (other units: dB re 1 unit RMS). The analyser runs until the figure window is closed, or for the measuring time T (if given; the figure then stays open and shows the final spectrum). Use T to get a spectrum that is not disturbed by closing the window (e.g. the mouse click picked up by a microphone). The first spectrum is calculated once 2*N_len samples are recorded, so the averages contain no partly empty buffers. PlayRec is initialised for audio input only (input device from mataa_settings). If the input device delivers no samples, the analyser stops with an error.
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows RMS levels in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its RMS value). Without cal data, the levels are in dB-FS (AES17: 0 dB-FS = RMS value of a full-scale sine, so a full-scale sine shows 0 dB-FS). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB-V (0 dB-V = 1 V RMS) or dB-SPL (0 dB-SPL = 20 uPa RMS), depending on the unit of the cal data (other units: dB re 1 unit RMS). The analyser runs until the figure window is closed, or for the measuring time T (if given; the figure then stays open and shows the final spectrum). Use T to get a spectrum that is not disturbed by closing the window (e.g. the mouse click picked up by a microphone). The first spectrum is calculated once 2*N_len samples are recorded, so the averages contain no partly empty buffers. PlayRec is initialised for audio input only (input device from mataa_settings, see mataa_audio_record_open). If the input device delivers no samples, the analyser stops with an error.
 %
 % INPUT:
 % chan_in: row vector of the PlayRec input channels to analyse
@@ -100,14 +100,9 @@ else
 	end
 end
 
-% init PlayRec for audio input only (same input device setting as mataa_measure_signal_response). No output device is needed, and opening it can hang PlayRec (e.g. the ALSA 'default' device with PipeWire):
-ID_in = mataa_settings ('audio_InputDeviceName');
-if isempty (ID_in)
-	ID_in = 0;
-end
-if ~mataa_audio_init (fs, -1, ID_in, 0, max(chan_in))
-	error ('mataa_spectrum_analyser: could not initialise PlayRec as needed.')
-end
+% init PlayRec for audio input only (same input device setting as mataa_measure_signal_response). No output device is needed, and opening it can hang PlayRec (e.g. the ALSA 'default' device with PipeWire).
+% mataa_audio_record_open uses 1024 frames per buffer: with PipeWire and the automatic buffer size (0), capture-only runs at about half the sample rate (#112). It also stops with an error if no input device is set:
+mataa_audio_record_open (fs, chan_in);
 playrec ('delPage'); % clear all previous pages
 
 % init plots:

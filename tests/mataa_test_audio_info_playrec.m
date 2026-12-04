@@ -3,7 +3,7 @@ function mataa_test_audio_info_playrec
 % function mataa_test_audio_info_playrec
 %
 % DESCRIPTION:
-% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -93,6 +93,11 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getFramesPerBuffer'''
 	'		if numel (__pr.state) >= 6, out = __pr.state{6}; else out = 0; end'
 	'end'});
+% the test devices have direct ALSA names (hw:N,M): without this stub, mataa_audio_reserve would take the real sound cards of the computer from PipeWire (#112):
+__write (fullfile (stubs, 'mataa_audio_reserve.m'), {
+	'function [reserved, devs] = mataa_audio_reserve (varargin)'
+	'reserved = zeros (1,0);'
+	'devs = varargin;'});
 w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
@@ -146,6 +151,17 @@ unwind_protect
 	mataa_settings ('audio_OutputDeviceName', 'HDMI');
 	info = mataa_audio_info ();
 	__check (strcmp (info.input.name, '(UNKNOWN)') && strcmp (info.output.name, 'HDMI (hw:0,3)'), 'device without input channels');
+
+	% partial name that matches an output-only device first and then a device with inputs (#112, e.g. 'HDA Intel PCH' for an HDMI output and the analog input): audio_info describes the devices that mataa_audio_init opens:
+	devs0 = __pr.devs;
+	__pr.devs = __pr.devs([3 1 2 4 5]); % HDMI (hw:0,3) before Built-in Audio (hw:0,0)
+	mataa_settings ('audio_InputDeviceName', 'hw:0,');
+	mataa_settings ('audio_OutputDeviceName', 'hw:0,');
+	info = mataa_audio_info ();
+	__check (strcmp (info.input.name, 'Built-in Audio (hw:0,0)') && info.input.channels == 2 && strcmp (info.output.name, 'HDMI (hw:0,3)'), sprintf ('partial name: input device with input channels (got <%s>, <%s>)', info.input.name, info.output.name));
+	__check (mataa_audio_init (48000, 'hw:0,', 'hw:0,', 2, 2) && isequal (__pr.state(2:3), {2, 0}), 'partial name: mataa_audio_init opens the same devices');
+	playrec ('reset');
+	__pr.devs = devs0;
 
 	% default settings ('unknown') -> both unknown, no test:
 	evalc ('mataa_settings (''reset'');');

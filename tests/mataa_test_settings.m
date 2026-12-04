@@ -3,7 +3,7 @@ function mataa_test_settings
 % function mataa_test_settings
 %
 % DESCRIPTION:
-% Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
+% Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67); 'reset' with a value and a setting name that is not a string are errors (#112). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -67,6 +67,13 @@ unwind_protect
 	% reset:
 	evalc ('mataa_settings (''reset'');');
 	__check (strcmp (mataa_settings ('plotColor'), 'b'), 'reset to the defaults');
+	% 'reset' with a value is an error and keeps the settings (it reset them and stored a setting 'reset', #112); a setting name that is not a string is an error:
+	mataa_settings ('plotColor', 'g');
+	try, mataa_settings ('reset', 1); ok = false; catch, ok = true; end
+	__check (ok && strcmp (mataa_settings ('plotColor'), 'g') && ~isfield (mataa_settings (), 'reset'), 'reset with a value');
+	try, mataa_settings (3, 1); ok = false; catch, ok = true; end
+	__check (ok, 'setting name that is not a string');
+	evalc ('mataa_settings (''reset'');');
 
 	% mataa_audio_info with PlayRec must not change audioinfo_skipcheck (#60):
 	mataa_settings ('audio_IO_method', 'PlayRec');

@@ -3,7 +3,7 @@ function mataa_test_spectrum_analyser
 % function mataa_test_spectrum_analyser
 %
 % DESCRIPTION:
-% Tests mataa_spectrum_analyser without audio hardware (issue #57). PlayRec and its initialisation are replaced by test functions: the "audio interface" delivers a continuous sine in two input channels and closes the figure after a number of blocks. Checks the RMS amplitude of the sine in the returned spectrum, the plotted levels and the axis labels (dB-FS, dB-V, dB-SPL), with and without cal data (sensitivities and a transfer function), and with averaging; that the analyser stops by itself after the measuring time T; that PlayRec is initialised for input only; and that the analyser stops with an error (instead of hanging) if the input delivers no samples. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Plots are drawn into invisible figures.
+% Tests mataa_spectrum_analyser without audio hardware (issue #57). PlayRec and its initialisation are replaced by test functions: the "audio interface" delivers a continuous sine in two input channels and closes the figure after a number of blocks. Checks the RMS amplitude of the sine in the returned spectrum, the plotted levels and the axis labels (dB-FS, dB-V, dB-SPL), with and without cal data (sensitivities and a transfer function), and with averaging; that the analyser stops by itself after the measuring time T; that PlayRec is initialised for input only (through mataa_audio_record_open, with 1024 frames per buffer, #112) and that an empty input device setting gives an error; and that the analyser stops with an error (instead of hanging) if the input delivers no samples. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Plots are drawn into invisible figures.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -55,10 +55,28 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __sine __n_rec __n_stop __finished __plot'
+	'global __sine __n_rec __n_stop __finished __plot __init_args'
 	'persistent n_samples page'
 	'out = 0;'
 	'switch cmd'
+	'	case ''getDevices'''
+	'		out = struct (''deviceID'', {0, 1}, ''name'', {''TEST OUT'', ''TEST IN''}, ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', {0, 2}, ''outputChans'', {2, 0});'
+	'	case ''init'''
+	'		__init_args = varargin;'
+	'	case ''isInitialised'''
+	'		out = ~isempty (__init_args);'
+	'	case ''reset'''
+	'		__init_args = {};'
+	'	case ''getSampleRate'''
+	'		out = __init_args{1};'
+	'	case ''getPlayDevice'''
+	'		out = __init_args{2};'
+	'	case ''getRecDevice'''
+	'		out = __init_args{3};'
+	'	case ''getRecMaxChannel'''
+	'		out = __init_args{5};'
+	'	case ''getFramesPerBuffer'''
+	'		out = __init_args{6};'
 	'	case ''rec'''
 	'		if isempty (page), page = 0; end'
 	'		page = page + 1; out = page;'
@@ -76,22 +94,21 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'			close all'
 	'		end'
 	'end'});
-__write (fullfile (stubs, 'mataa_audio_init.m'), {
-	'function ok = mataa_audio_init (varargin)'
-	'global __init_args'
-	'__init_args = varargin;'
-	'ok = true;'});
 w = warning ('off', 'all');
 vis = get (0, 'defaultfigurevisible');
 set (0, 'defaultfigurevisible', 'off');
 addpath (stubs);
 unwind_protect
 	evalc ('mataa_settings (''reset'');');
+	mataa_settings ('audio_IO_method', 'PlayRec');
+	mataa_settings ('audio_InputDeviceName', 'TEST IN');
+	__init_args = {};
 
 	% without cal data:
 	__n_rec = 0; __n_stop = 4; __finished = true;
 	evalc ('[A,f,unit] = mataa_spectrum_analyser ([1 2], fs, N_len);');
-	__check (isequal (__init_args{2}, -1) && __init_args{4} == 0, 'PlayRec initialised for input only');
+	% through mataa_audio_record_open (#112): input only (play device -1) on the input device from the settings, 1024 frames per buffer (with PipeWire, 0 runs at about half the sample rate):
+	__check (isequal (__init_args{2}, -1) && __init_args{3} == 1 && __init_args{5} == 2 && __init_args{6} == 1024, sprintf ('PlayRec initialised for input only, 1024 frames per buffer (got %s)', mat2str (cell2mat (__init_args))));
 	[~,k] = min (abs (f - f0));
 	__check (strcmp (unit, 'FS') && isequal (size (A), [fftSize/2 2]), 'output size and unit without cal');
 	__check (max (abs (A(k,:) - [0.5 0.25]/sqrt(2))) < 1e-3, sprintf ('RMS amplitudes without cal (got %s)', mat2str (A(k,:), 4)));
@@ -139,6 +156,16 @@ unwind_protect
 	end
 	__check (~isempty (strfind (err, 'no audio data')), sprintf ('error if the input delivers no samples (got <%s>)', err));
 	__check (toc (t0) < 10, 'timeout if the input delivers no samples');
+
+	% no input device set: error (it was device 0, #112):
+	mataa_settings ('audio_InputDeviceName', '');
+	try
+		evalc ('mataa_spectrum_analyser (1, fs, N_len);');
+		err = '';
+	catch e
+		err = e.message;
+	end
+	__check (~isempty (strfind (err, 'audio_InputDeviceName')), sprintf ('error without input device (got <%s>)', err));
 unwind_protect_cleanup
 	rmpath (stubs);
 	warning (w);

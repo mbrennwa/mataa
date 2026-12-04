@@ -227,7 +227,12 @@ info "$(octave --version 2>/dev/null | head -n 1)"
 # ---------------------------------------------------------------------------
 step "MATAA"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
+# folder of this script; none if the script comes from a pipe ('curl ... | bash': BASH_SOURCE is not set, which 'set -u' would report as an error):
+SCRIPT_SRC="${BASH_SOURCE[0]:-}"
+SCRIPT_DIR=""
+if [ -n "$SCRIPT_SRC" ] && [ -f "$SCRIPT_SRC" ]; then
+	SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_SRC")" 2>/dev/null && pwd || true)"
+fi
 if [ -z "$MATAA_DIR" ]; then
 	if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/mataa_install.m" ] && [ -d "$SCRIPT_DIR/mataa_tools" ]; then
 		MATAA_DIR="$SCRIPT_DIR" # the script is in a MATAA folder: use it
