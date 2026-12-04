@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -50,6 +50,12 @@ for N = [64 65]
 	__check (max (abs (h2 - (h - mean (h)))) < 1e-9, sprintf ('FR_to_IR: impulse response restored without time shift (N = %i)', N));
 	__check (abs (t2(2) - 1/fs) < 1e-12, sprintf ('FR_to_IR: time step (N = %i)', N));
 end
+
+% --- step response of a unit impulse (#103):
+[s,ts] = mataa_IR_to_SR ([1;0;0;0], 1000);
+__check (isequal (s, [1;1;1;1]) && isequal (ts, (0:3)'/1000), 'IR_to_SR: unit impulse gives a unit step');
+s = mataa_IR_to_SR ([0.5 0.25 0 0], 1000);
+__check (isequal (s, [0.5 0.75 0.75 0.75]), 'IR_to_SR: first sample kept, row vector');
 
 % --- mataa_realIFT with row vectors (#52):
 S = fft ([1 2 3 4 3 2 1 0]);
