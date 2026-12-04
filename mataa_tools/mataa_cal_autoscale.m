@@ -61,7 +61,10 @@ if isempty (tok)
 	error ('mataa_cal_autoscale: cannot parse autoscale function: %s', str);
 end
 args = {};
-argstr = strtrim (tok{3});
+argstr = '';
+if numel (tok) >= 3 % Octave leaves out the tokens of an unmatched optional group, e.g. for a function name without parentheses
+	argstr = strtrim (tok{3});
+end
 if ~isempty (argstr)
 	a = regexp (argstr, '^(''[^'']*''|"[^"]*")(\s*,\s*(''[^'']*''|"[^"]*"))*$', 'once');
 	if isempty (a)

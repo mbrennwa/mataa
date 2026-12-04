@@ -16,7 +16,7 @@ function mataa_plot_ETC_lin (etc,t,annote)
 % EXAMPLE:
 %   t = [0:100]/1000; h = sin(200*t).*exp(-70*t);
 %   etc = mataa_IR_to_ETC(h,t);
-%   mataa_plot_ETC(t,etc, 'damped sine');
+%   mataa_plot_ETC_lin (etc,t,'damped sine');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

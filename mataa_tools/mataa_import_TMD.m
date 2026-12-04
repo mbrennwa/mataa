@@ -7,7 +7,7 @@ function [t,s,comments] = mataa_import_TMD (file,timefix)
 %
 % INPUT:
 % file: string containing the name of the file containing the data to be imported. The string may contain a complete path. If no path is given, the file is assumed to be located in the current working directory.
-% timefix (optional): flag indicating if (and how) mataa_import_TMD should try to make time values evenly spaced. If timefix > 1: t = timefix * round (1/mean(diff(t))/timefix)
+% timefix (optional): flag indicating if (and how) mataa_import_TMD should try to make time values evenly spaced. If timefix > 1, the sample rate is rounded to a multiple of timefix, fs = timefix * round (1/mean(diff(t))/timefix), and t is recalculated from t(1) with this sample rate.
 %
 % OUTPUT:
 % t: time values (s)
@@ -79,8 +79,16 @@ unwind_protect
 		end
 	end
 	x = fscanf (fid, '%f', Inf);
+	rest = fgetl (fid); % fscanf stops at the first text that is not a number
+	if ischar (rest) && ~isempty (strtrim (rest))
+		error ('mataa_import_TMD: cannot read the line ''%s'' in %s (comment lines must start with ''*'').', strtrim (rest), file);
+	end
 unwind_protect_cleanup
 	fclose (fid);
+end
+
+if isempty (x)
+	error ('mataa_import_TMD: no data in %s.', file);
 end
 
 if mod (numel (x), 2)

@@ -3,7 +3,7 @@ function mataa_plot_ETC_dB (etc,t,annote,dB_range)
 % function mataa_plot_ETC_dB (etc,t,annote,dB_range);
 %
 % DESCRIPTION:
-% Same as mataa_plot_ETC, but uses a dB scale for the vertical axis.
+% Same as mataa_plot_ETC_lin, but uses a dB scale for the vertical axis.
 %
 % INPUT:
 % etc: energy-time curve (vector)

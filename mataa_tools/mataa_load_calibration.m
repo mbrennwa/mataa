@@ -12,10 +12,10 @@ function cal = mataa_load_calibration (calfile)
 %   2. relative to the current directory
 %   3. relative to the MATAA calibration/ folder
 %   4. on the Octave search path (see file_in_loadpath)
-% Files named in FILE lines of a chain file are searched for relative to the folder of the chain file first, then as above (without the current directory). A chain file in your own folder can therefore link to device files in the same folder and to files shipped with MATAA.
+% Files named in FILE lines of a chain file are searched for relative to the folder of the chain file first, then as above (without the current directory). A chain file in your own folder can therefore link to device files in the same folder and to files shipped with MATAA. A FILE line can also name another chain file; its DAC, SENSOR and ADC data are then included. If the same device type (DAC, SENSOR or ADC) is given more than once, the last one is used, with a warning.
 %
 % INPUT:
-% calfile: name of calibration file (e.g., "Behringer_ECM8000.txt", "extras/MB_RTX_AUTOSCALING_LEFT.txt", or "/home/me/mycal/MY_CHAIN.txt")
+% calfile: name of calibration file (e.g., "BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt", "extras/MB_RTX_AUTOSCALING_LEFT.txt", or "/home/me/mycal/MY_CHAIN.txt")
 %
 % OUTPUT:
 % cal: struct with calibration data. Transfer function data are in the 'transfer' field (f in Hz, gain in dB, phase in degrees).
@@ -125,18 +125,32 @@ unwind_protect
 
 					case "FILE" % load data from another file
 						u = mataa_load_calibration (__find_calfile (val, caldir));
-						switch toupper(u.type)
-							case "DAC"
-								cal.DAC = u.DAC;
-							case "ADC"
-								cal.ADC = u.ADC;
-							case {"SENSOR","MICROPHONE"}
-								cal.SENSOR = u.SENSOR;
-							otherwise
-								warning (sprintf("mataa_load_calibration: unknown device type '%s' in %s.",u.type,val))
+						if ~isfield (u, 'type') % u is a chain (a chain struct has no type field): take all its devices
+							devs = intersect ({'DAC', 'SENSOR', 'ADC'}, fieldnames (u))(:)'; % row, for the loop below
+						else
+							switch toupper(u.type)
+								case "DAC"
+									devs = {'DAC'};
+								case "ADC"
+									devs = {'ADC'};
+								case {"SENSOR","MICROPHONE"}
+									devs = {'SENSOR'};
+								otherwise
+									warning (sprintf("mataa_load_calibration: unknown device type '%s' in %s.",u.type,val))
+									devs = {};
+							end
+						end
+						if ~exist ('cal', 'var')
+							cal = struct ();
+						end
+						for d = devs
+							if isfield (cal, d{1})
+								warning (sprintf ("mataa_load_calibration: %s data are given more than once in %s (line %i: %s). Using the last one.", d{1}, calfile, lineNo, val));
+							end
+							cal.(d{1}) = u.(d{1});
 						end
 						cal.type = "CHAIN";
-						clear u
+						clear u devs
 
 					otherwise
 						error (sprintf("mataa_load_calibration: cannot parse unknown keyword '%s.'",key))

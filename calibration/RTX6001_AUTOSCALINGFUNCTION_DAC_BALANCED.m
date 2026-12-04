@@ -32,7 +32,7 @@ function c = RTX6001_AUTOSCALINGFUNCTION_DAC_BALANCED(channel)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-[s,x] = system( [ mataa_path('calibration') 'RTX6001_USB_STATUS' ] );
+[s,x] = system (sprintf ('"%s"', [ mataa_path('calibration') 'RTX6001_USB_STATUS' ])); % quoted: the path may contain spaces
 if s
 	error ('RTX6001_AUTOSCALINGFUNCTION_DAC_BALANCED: error running the RTX-USB utility.')
 end

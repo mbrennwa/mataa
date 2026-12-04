@@ -19,16 +19,15 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 %       ===> unit of DUT output / sensor input signal (h_cal) is Pa
 %
 % INPUT:
-% s: signal samples (unit: dimensionless data as obtained by ADC / soundcard)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in samples per second)
-% cal: name of calibration file (e.g., 'Behringer_ECM8000_transfer.txt') or calibration data (struct object as obtained from mataa_load_calibration). cal data must contain ADC and SENSOR fields. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
-% (for use with multiple calibration channels, the size of the cell arrays SENSOR_cal and ADC_cal must be the same)
+% s: signal samples (unit: dimensionless data as obtained by ADC / soundcard). A row or column vector is one channel; a matrix has one channel per column.
+% t: time coordinates of samples in s (vector, in seconds) or sampling rate of s (scalar, in samples per second)
+% cal: name of calibration file (e.g., 'GENERIC_CHAIN_ACOUSTIC.txt') or calibration data (struct object as obtained from mataa_load_calibration). Without a SENSOR field, a sensor with 1 V/V is assumed (e.g., direct electrical measurement); without an ADC field, an ADC with 1 1/V. An ADC with an autoscaling function (sensitivity_autoscalefunction) is resolved with mataa_cal_autoscale. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
 %
 % OUTPUT:
-% s_cal: calibrated signal
-% t: time coordinates of samples in h
-% s_cal_unit: unit of h_cal (string), i.e. the unit of the calibrated DUT signal
+% s_cal: calibrated signal (column vector, or one column per channel)
+% t: time coordinates of samples in s_cal (column vector)
+% s_cal_unit: unit of s_cal (string, or cell array of strings with one unit per channel), i.e. the unit of the calibrated DUT output signal
 %
 % EXAMPLE:
 % Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
@@ -66,9 +65,14 @@ if ~exist ('verbose', 'var')
 	verbose = false;
 end
 
-if isscalar (t)
-	t = [0:1/t:(length(s)-1)/t];
+if isvector (s)
+	s = s(:); % one channel (row or column vector)
 end
+
+if isscalar (t)
+	t = [0:rows(s)-1]'/t;
+end
+t = t(:);
 
 if ischar (cal) % name of calibration file instead of cal struct
 	cal = mataa_load_calibration (cal);
@@ -108,11 +112,16 @@ else
 	end
 	s_cal = s;
 
+	% ADC with autoscaling function (not yet resolved, e.g. if cal is a file name):
+	if isfield (cal, 'ADC') && isfield (cal.ADC, 'sensitivity_autoscalefunction') && ~isfield (cal.ADC, 'sensitivity')
+		cal = mataa_cal_autoscale (cal);
+	end
+
 	if ~isfield (cal, 'SENSOR')
 		if verbose
-			disp ("No SENSOR calibration data available!")
+			disp ("No SENSOR calibration data available, assuming 1 V/V (direct electrical measurement).")
 		end
-		unit_SENSOR_sensitivity = '???';
+		unit_SENSOR_sensitivity = 'V/V';
 	else
 		[s_cal,t,unit_SENSOR_sensitivity] = __calib (s_cal, t, cal.SENSOR, 'SENSOR', verbose);
 	end
@@ -144,6 +153,9 @@ h = h(:);
 
 if verbose
 	disp (sprintf ("Calibrating for %s '%s':", type, subcal.name))
+end
+if isfield (subcal, 'sensitivity_autoscalefunction') && ~isfield (subcal, 'sensitivity')
+	error ("mataa_signal_calibrate_DUTout: the %s data has an autoscaling function, but no sensitivity (use mataa_cal_autoscale).", type)
 end
 if ~isfield (subcal, 'sensitivity') % don't know the sensitivity...
 	switch toupper (type) % guess sensitivity value and unit

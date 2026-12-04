@@ -7,7 +7,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTin (s,t,cal,verbose)
 %
 % If s has more than one channel, different calibration information can be specified for the different channels.
 %
-% See also mataa_load_calibration and mataa_signal_calibrate_DUTin.
+% See also mataa_load_calibration and mataa_signal_calibrate_DUTout.
 %
 %   ILLUSTRATION (example with loudspeaker/DUT tested using a microphone):
 %
@@ -17,15 +17,15 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTin (s,t,cal,verbose)
 %       ===> unit of DUT output / sensor input signal (h_cal) is Pa
 %
 % INPUT:
-% s: signal samples (unit: dimensionless data as obtained by ADC / soundcard)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in samples per second)
-% cal: name of calibration file or calibration data (struct object as obtained from mataa_load_calibration). cal struct must contain DAC field. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
+% s: signal samples (unit: dimensionless data as sent to the DAC / soundcard). A row or column vector is one channel; a matrix has one channel per column.
+% t: time coordinates of samples in s (vector, in seconds) or sampling rate of s (scalar, in samples per second)
+% cal: name of calibration file or calibration data (struct object as obtained from mataa_load_calibration). cal struct must contain DAC field. A DAC with an autoscaling function (sensitivity_autoscalefunction) is resolved with mataa_cal_autoscale. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
 %
 % OUTPUT:
-% s_cal: calibrated signal
-% t: time coordinates of samples in h
-% s_cal_unit: unit of h_cal (string), i.e. the unit of the calibrated DUT signal
+% s_cal: calibrated signal (column vector, or one column per channel)
+% t: time coordinates of samples in s_cal (column vector)
+% s_cal_unit: unit of s_cal (string, or cell array of strings with one unit per channel), i.e. the unit of the calibrated DUT input signal
 %
 % EXAMPLE
 % Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
@@ -63,9 +63,14 @@ if ~exist('verbose','var')
 	verbose = false;
 end
 
-if isscalar(t)
-	t = [0:1/t:(length(s)-1)/t];
+if isvector (s)
+	s = s(:); % one channel (row or column vector)
 end
+
+if isscalar(t)
+	t = [0:rows(s)-1]'/t;
+end
+t = t(:);
 
 if ischar(cal) % name of calibration file instead of cal struct
 	cal = mataa_load_calibration (cal);
@@ -106,6 +111,14 @@ else
 
 	if ~isfield(cal,'DAC')
 		error ("mataa_signal_calibrate_DUTin: the cal data has no DAC data!");
+	end
+
+	% DAC with autoscaling function (not yet resolved, e.g. if cal is a file name):
+	if isfield (cal.DAC, 'sensitivity_autoscalefunction') && ~isfield (cal.DAC, 'sensitivity')
+		cal = mataa_cal_autoscale (cal);
+	end
+	if ~isfield (cal.DAC, 'sensitivity')
+		error ('mataa_signal_calibrate_DUTin: the DAC data has no sensitivity.');
 	end
 
 	% determine DUT input voltage
