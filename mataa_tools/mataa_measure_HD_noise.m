@@ -20,7 +20,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % fLow,fHigh (optional): frequency bandwidth of analysis (default: fLow = [], fHigh = []):
 %	- If fLow is not empty, only spectral data at frequencies larger or equal to fLow are used for the analysis.
 %	- If fHIgh is not empty, only spectral data at frequencies lower or equal to fHigh are used for the analysis.
-% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned. This is useful to reduce the noise floor.
+% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned (power average, see mataa_measure_sine_distortion). This makes the noise floor and THD+N less scattered, but does not lower them.
 % T_settle (optional): settling time in seconds before the analysed part of the signal (default: T_settle = 0.5). See mataa_measure_sine_distortion. Without a window (window = 'none'), THD+N needs a T_settle long enough for the DUT and the analyser to settle (e.g. T_settle = 2 for an RTX6001 with AC-coupled input), otherwise it is too high.
 %
 % OUTPUT:
