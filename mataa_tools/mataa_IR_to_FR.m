@@ -23,8 +23,9 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 % f: frequency coordinates of mag and phase
 % unit: unit of mag (depends on unit given at input):
 %	input unit = 'V'  ---> output unit = 'dB-V(rms)'   // a sine wave with a RMS level of 1V(rms) corresponds to 0 dB-V(rms)
-%	input unit = 'Pa' ---> output unit = 'dB-SPL(rms)' // a sine wave with a RMS SPL of 2E-5Pa(rms) corresponds to 0 dB-SPL(rms)
+%	input unit = 'Pa' ---> output unit = 'dB-SPL'      // a sine wave with a RMS SPL of 2E-5Pa(rms) corresponds to 0 dB-SPL
 %	input unit = 'FS' ---> output unit = 'dB-FS(rms)'  // a sine wave with a RMS level of 0.707FS (1.0FS peak amplitude) corresponds to 0 dB-FS(rms)
+%	mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
 %
 % EXAMPLE:
 %   [h,t,unit_h] = mataa_IR_demo ('FE108'); % load demo IR (Fostex FE-108 speaker)

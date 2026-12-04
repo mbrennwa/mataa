@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -50,6 +50,58 @@ for N = [64 65]
 	__check (max (abs (h2 - (h - mean (h)))) < 1e-9, sprintf ('FR_to_IR: impulse response restored without time shift (N = %i)', N));
 	__check (abs (t2(2) - 1/fs) < 1e-12, sprintf ('FR_to_IR: time step (N = %i)', N));
 end
+
+% --- unit strings of mataa_IR_to_FR are accepted by mataa_FR_to_IR (#108):
+h = zeros (64,1); h(5) = 1; h(6) = -0.5;
+for u = {'FS', 'V', 'Pa'}
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h, fs, [], u{1});
+	out = evalc ('[h2,t2,unit_h] = mataa_FR_to_IR (mag, phase, f, unit_mag);');
+	__check (isempty (strfind (out, 'unknown unit')) && strcmp (unit_h, u{1}), sprintf ('FR_to_IR: unit %s from IR_to_FR (got %s)', unit_mag, unit_h));
+	__check (max (abs (h2 - (h - mean (h)))) < 1e-9, sprintf ('FR_to_IR: amplitude with unit %s', unit_mag));
+end
+
+% --- odd length with a real spectrum at the highest frequency (#108):
+N = 101; n = (0:N-1)';
+x = cos (2*pi*3*n/N) + sin (2*pi*7*n/N); % band-limited: S is real at the highest frequency
+[mag,phase,f] = mataa_IR_to_FR (x, fs, [], 'FS');
+evalc ('[x2,t2] = mataa_FR_to_IR (mag, phase, f, ''dB-FS'', N);'); % evalc: no DC warning in the output
+__check (numel (x2) == N && max (abs (x2 - x)) < 1e-9 && abs (t2(2) - 1/fs) < 1e-12, 'FR_to_IR: odd length N given');
+[S,fS] = mataa_realFT0 (x, n/fs);
+[x3,t3] = mataa_realIFT0 (S, fS, N);
+__check (numel (x3) == N && max (abs (x3 - x)) < 1e-9 && abs (t3(2) - 1/fs) < 1e-12, 'realIFT0: odd length L given');
+__check (numel (mataa_realIFT0 (S, fS)) == N-1, 'realIFT0: without L, a real value at the highest frequency gives an even length (documented guess)');
+try
+	mataa_realIFT0 (S, fS, N+1);
+	__check (false, 'realIFT0: L that does not fit the spectrum must give an error');
+catch err
+	__check (~isempty (strfind (err.message, 'L must be')), 'realIFT0: error message for a wrong L');
+end
+z = mataa_convolve (x, [1 ; zeros(N-1,1)]);
+__check (numel (z) == N && max (abs (z - x)) < 1e-12, 'convolve: odd length, unit impulse');
+z = mataa_convolve ([zeros(N-1,1) ; 1], [1 ; 2 ; zeros(N-2,1)]);
+__check (abs (z(N) - 1) < 1e-12 && abs (z(1) - 2) < 1e-12, 'convolve: circular wrap-around');
+
+% --- irregular frequency grid with a large phase (delay): phase unwrapped before resampling (#108):
+f = (5:10:5000)'; % no f = 0, and the first step is 5 Hz instead of 10 Hz: resampled
+tau = 0.01; % 10 ms delay
+phase = mod (-360*f*tau + 180, 360) - 180; % wrapped phase
+out = evalc ('[h2,t2] = mataa_FR_to_IR (zeros (size (f)), phase, f, ''dB-V'');');
+__check (~isempty (strfind (out, 'irregular')), 'FR_to_IR: irregular grid resampled');
+[hmax,k] = max (h2);
+__check (abs (t2(k) - tau) <= t2(2) && hmax > 0.99, sprintf ('FR_to_IR: delayed impulse after resampling a wrapped phase (peak %g, was 0.90 with interpolation of the wrapped phase)', hmax));
+
+% --- irregular grid without f = 0: magnitude below the lowest frequency is a linear ramp in natural units from 0 at f = 0, not a brick-wall cut (#108):
+f = logspace (log10 (1000), log10 (20000), 300)';
+evalc ('[h2,t2] = mataa_FR_to_IR (zeros (size (f)), zeros (size (f)), f, ''dB-V'');');
+[m2,p2,f2] = mataa_IR_to_FR (h2, t2, [], 'V');
+k = find (f2 < f(1));
+__check (numel (k) > 10 && max (abs (10.^(m2(k)/20) - f2(k)/f(1))) < 1e-9, 'FR_to_IR: linear magnitude ramp between f = 0 and the lowest frequency');
+
+% --- step response of a unit impulse (#103):
+[s,ts] = mataa_IR_to_SR ([1;0;0;0], 1000);
+__check (isequal (s, [1;1;1;1]) && isequal (ts, (0:3)'/1000), 'IR_to_SR: unit impulse gives a unit step');
+s = mataa_IR_to_SR ([0.5 0.25 0 0], 1000);
+__check (isequal (s, [0.5 0.75 0.75 0.75]), 'IR_to_SR: first sample kept, row vector');
 
 % --- mataa_realIFT with row vectors (#52):
 S = fft ([1 2 3 4 3 2 1 0]);

@@ -36,15 +36,13 @@ function [s,t] = mataa_IR_to_SR (h,t)
 
 
 if isscalar(t)
-	t = [0:1/t:(length(h)-1)/t];
+	t = [0:length(h)-1]'/t;
+	if isrow (h)
+		t = t';
+	end
 end
 
-%%% THIS WOULD CHANGE THE UNITS FROM h TO s BY INTEGRATING/SUMMING WITH SAMPLING-TIME INTERVAL:
-% dt = (max(t)-min(t))/(length(t)-1);
-% s = cumsum(h)*dt;
-
-%%% SUMMATION WITHOUT SAMPLING-TIME INTERVAL TO KEEP THE UNITS:
+% summation without the sampling interval, so that s has the same unit as h (a unit impulse gives a unit step):
 s = cumsum(h);
-s=s-s(1); % offset = first sample of s
 
 % --> return s(t)

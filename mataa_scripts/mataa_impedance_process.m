@@ -69,7 +69,7 @@ if isempty(n)
 	disp ('Curve interpolation turned off')
 else
 	disp (sprintf('Number of data points for curve interpolation = %i',n))
-	ff    = logspace(log10(f1),log10(f2),n);
+	ff    = logspace(log10(min(f)),log10(max(f)),n); % within the data range after cropping (f1 and f2 are usually between grid points)
 	mag   = interp1 (f,mag,ff);
 	phase = interp1 (f,phase,ff);
 	f     = ff; clear('ff');

@@ -1,6 +1,6 @@
-function [s,t] = mataa_realIFT0 (S,f)
+function [s,t] = mataa_realIFT0 (S,f,L)
 
-% function [s,t] = mataa_realIFT0 (S,f);
+% function [s,t] = mataa_realIFT0 (S,f,L);
 %
 % DESCRIPTION:
 % Calculates the inverse Fourier transform of a spectrum S(f) of a signal with real-valued samples. Only the 'positive' half of the spectrum is used, i.e. only positive frequencies (including f=0) must be given as input. See also mataa_realFT0.
@@ -8,6 +8,7 @@ function [s,t] = mataa_realIFT0 (S,f)
 % INPUT:
 % S: complex fourier spectrum of the signal ('positive' half, see also DESCRIPTION).
 % f: frequency values (vector)
+% L (optional): number of samples of the signal. With N frequency values (including f=0), L can be 2*(N-1) or 2*(N-1)+1. If L is not given, it is guessed from S: L is odd only if the imaginary part of S at the highest frequency is not zero. This guess is wrong for an odd L if S is real at the highest frequency (e.g., a band-limited signal), so give L if it is known.
 %
 % OUTPUT:
 % s: signal samples (real-valued samples)
@@ -49,16 +50,22 @@ end
 N = length(f); % number of positive frequency values, including f=0
 f0 = min (f (find(f~=0)));
 
-% construct full complex spectrum with negative frequencies
+% number of samples:
+if ~exist ('L','var') || isempty (L)
+	if abs (imag (S(end))) <= sqrt (eps) * max (abs (S))   % S can be expressed by a signal with an even number of samples (the imaginary part at the highest frequency is zero, up to rounding errors)
+		L = 2 * (N-1);
+	else % an additional sample is needed, giving a signal with an odd number of samples
+		L = 2 * (N-1) + 1;
+	end
+elseif ~isscalar (L) || ~any (L == [2*(N-1), 2*(N-1)+1])
+	error ('mataa_realIFT0: L must be %i or %i for a spectrum with %i frequency values.', 2*(N-1), 2*(N-1)+1, N)
+end
 
-if abs (imag (S(end))) <= sqrt (eps) * max (abs (S))   % S can be expressed by a signal with an even number of samples (the imaginary part at the highest frequency is zero, up to rounding errors)
+% construct full complex spectrum with negative frequencies:
+if mod (L,2) == 0 % even number of samples: the highest frequency is the Nyquist frequency
 	S = [ S ; flipud(conj(S(2:end-1))) ];
-	L = 2 * (N-1);
-
-else % an additional sample is needed, giving a signal with an odd number of samples
+else % odd number of samples
 	S = [ S ; flipud(conj(S(2:end))) ];
-	L = 2 * (N-1) + 1;
-
 end
 
 s = ifft (S); s = real(s);

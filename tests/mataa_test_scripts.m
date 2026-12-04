@@ -96,6 +96,11 @@ unwind_protect
 	__answers = {[], [], [], [], 'r', '', 'Y', 'impedance'};
 	evalc ('mataa_impedance_process');
 	__check (exist (fullfile (__dir, 'out4.FRD'), 'file') == 2 && ~exist (fullfile (tmp, 'out4.FRD'), 'file'), 'impedance_process: file written to the chosen folder');
+	% f1, f2 between grid points, interpolation to n points (#110: NA at both ends):
+	__answers = {20, 5000, [], 50, 'r', '', 'Y', 'impedance'};
+	evalc ('mataa_impedance_process');
+	[fi,magi,phasei] = mataa_import_FRD (fullfile (__dir, 'out5.FRD'));
+	__check (numel (fi) == 50 && ~any (isna (magi) | isnan (magi)) && ~any (isna (phasei) | isnan (phasei)) && fi(1) >= 20 && fi(end) <= 5000, 'impedance_process: no NA with f1, f2 and n given');
 unwind_protect_cleanup
 	cd (cwd);
 	rmpath (stubs);

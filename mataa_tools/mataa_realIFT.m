@@ -1,6 +1,6 @@
-function [s,t] = mataa_realIFT (S,f)
+function [s,t] = mataa_realIFT (S,f,L)
 
-% function [s,t] = mataa_realIFT (S,f);
+% function [s,t] = mataa_realIFT (S,f,L);
 %
 % DESCRIPTION:
 % Same as mataa_realIFT0, but without f=0.
@@ -8,6 +8,7 @@ function [s,t] = mataa_realIFT (S,f)
 % INPUT:
 % S: complex fourier spectrum of the signal ('positive' half, see also DESCRIPTION).
 % f: frequency values (vector)
+% L (optional): number of samples of the signal (see mataa_realIFT0)
 %
 % OUTPUT:
 % s: signal samples (real-valued samples)
@@ -40,4 +41,7 @@ if f(1) ~= 0 % add f = 0 (mataa_realIFT0 would warn about the missing f = 0)
 	S = [0 ; S];
 end
 
-[s,t] = mataa_realIFT0 (S,f);
+if ~exist ('L','var')
+	L = [];
+end
+[s,t] = mataa_realIFT0 (S,f,L);
