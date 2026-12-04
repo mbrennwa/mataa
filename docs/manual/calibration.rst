@@ -102,7 +102,7 @@ this order:
    folder), for example ``'~/mycal/MY_CHAIN.txt'``
 2. relative to the current folder
 3. relative to MATAA's ``calibration/`` folder, for example
-   ``'GENERIC_CHAIN_DIRECT.txt'`` or ``'extras/MB_RTX_AUTOSCALING_LEFT.txt'``
+   ``'GENERIC_CHAIN_DIRECT.txt'`` or ``'extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt'``
 4. on the Octave search path (folders added with ``addpath``)
 
 The ``FILE`` lines of a chain file are searched for relative to the folder of
@@ -222,14 +222,19 @@ Files shipped with MATAA
   and ``GENERIC_CHAIN_DIRECT.txt`` (electronic, with the wire).
   ``FLAT_SOUNDCARD.txt`` and ``FLAT_MICROPHONE.txt`` describe ideal flat
   devices.
-- **Real devices:** measurement microphones (Behringer ECM8000, Beyerdynamic
-  MM1, Earthworks M23, iSEMcon EMX-7150) for individual serial numbers, the
-  Behringer UMC202HD, and the RTX6001 audio analyser in all its level settings
-  (fixed and :ref:`autoscaling <calibration-autoscaling>`).
-- **The maintainer's set-up:** the ``MB_*`` chain files describe the
-  maintainer's own measurement hardware. The measurement scripts in
-  ``mataa_scripts/`` use them by name, so either edit them for your
-  hardware or change the file names in the scripts.
+- **Real devices:** the Behringer UMC202HD and the RTX6001 audio analyser in
+  all its level settings (fixed and :ref:`autoscaling
+  <calibration-autoscaling>`). ``EARTHWORKS_M23_EXAMPLE_MICROPHONE.txt`` is
+  the calibration of one particular microphone, as an example of real
+  certificate data. Every microphone is different, so use the data of your
+  own microphone.
+- **Example chains** in ``extras/``: the RTX6001 with a direct connection at
+  fixed ranges (``RTX6001_ELECTRONIC-DIRECT_CHAIN_*``) or with autoscaling
+  (``RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT/RIGHT.txt``), and with a flat
+  microphone (``RTX6001_ACOUSTIC-FLATMIC_CHAIN_1V-OUT-SE_100mV-IN.txt``).
+
+Keep the calibration files for your own hardware in a folder of your own (see
+`Where the files are found`_), not in MATAA's ``calibration/`` folder.
 
 Check a file by loading it:
 
@@ -309,16 +314,14 @@ front panel between two measurements is therefore taken into account.
 ``RTX6001_AUTOSCALINGFUNCTION_ADC``, ``..._DAC_BALANCED`` and ``..._DAC_SE``
 read the level settings over USB with the ``RTX6001_USB_STATUS`` helper
 program; see the :ref:`installation notes <rtx6001>` for setting it up.
-``extras/MB_RTX_AUTOSCALING_LEFT.txt`` is a complete chain for electronic
+``extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt`` is a complete chain for electronic
 measurements that you can use as a starting point.
 
 **Other hardware.** Write a function that returns a struct with a ``DAC`` or
 ``ADC`` field containing ``name``, ``sensitivity`` and ``sensitivity_unit``,
-put it in the ``calibration/`` folder (which is on the search path) or in a
-folder of your own that you add with ``addpath``, and name it in the device
-file. ``RTX6001_NEUROCHROME286_AUTOSCALINGFUNCTION_DAC_BALANCED.m``
-shows how to build on an existing function, here by adding the gain of a power
-amplifier after the RTX6001 output:
+put it in a folder of your own that you add with ``addpath``, and name it in
+the device file. A function can build on an existing one, for example by
+adding the gain of a power amplifier after the RTX6001 output:
 
 .. code-block:: octave
 

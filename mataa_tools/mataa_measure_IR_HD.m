@@ -44,7 +44,7 @@ function hi = mataa_measure_IR_HD (P, T, fs, N, tL, latency, cal, A, unit)
 %
 % EXAMPLE:
 %   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 1 V (peak-to-zero) drive voltage:
-%   h = mataa_measure_IR_HD (8,3,96000,3,1/300,[],'MB_ACOUSTIC_CHAIN_DUT.txt',1,'V');
+%   h = mataa_measure_IR_HD (8,3,96000,3,1/300,[],'GENERIC_CHAIN_ACOUSTIC.txt',1,'V');
 %   figure(1);
 %   semilogx (h(1).f,h(1).mag,'k-;Fundamental;' , h(2).f,h(2).mag,'b-;2nd;' , h(3).f,h(3).mag,'r-;3rd;'); % plot absolute levels
 %   xlim([300 20E3]); ylabel ('dB-SPL'); xlabel ('Frequency (Hz)');

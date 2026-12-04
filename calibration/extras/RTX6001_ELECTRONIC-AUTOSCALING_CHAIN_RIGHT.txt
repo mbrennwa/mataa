@@ -1,3 +1,5 @@
+% Chain for electronic measurements with the RTX6001 audio analyser (balanced output, direct connection, output and input ranges read over USB, right channel)
+
 type = chain % complete chain of DAC, SENSOR, and ADC
 
 FILE = RTX6001_OUTPUT_AUTOSCALING_BALANCED_RIGHT.txt
