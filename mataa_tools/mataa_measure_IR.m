@@ -12,7 +12,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % N (optional): the impulse response is measured N times and the mean response is calculated from these measurements. N = 1 is used by default.
 % latency: see mataa_measure_signal_response
 % loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified) is loopback = 0.
-% cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout)
+% cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout). With loopback, a cell array with the cal data of the DUT and REF channels; a single cal (not a cell array, or a cell array with one element) is used for both channels.
 % unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input.
 %
 % OUTPUT:
@@ -68,6 +68,14 @@ end
 if length (channels) == 2
 	% dual channel output to DAC:
 	test_signal = [ test_signal(:) test_signal(:) ];
+	% the same cal data for the DUT and REF channels if only one is given (file name, struct, or cell array with one element):
+	if exist ('cal','var') && ~isempty (cal)
+		if ~iscell (cal)
+			cal = {cal cal};
+		elseif numel (cal) == 1
+			cal = {cal{1} cal{1}};
+		end
+	end
 end
 
 for i = 1:N

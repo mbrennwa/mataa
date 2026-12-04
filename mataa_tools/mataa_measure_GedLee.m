@@ -109,7 +109,7 @@ for i = 1:length(amplitude)
 
 	% plot spectrum to check harmonics:
 	if do_plot
-		semilogy(fL,L(:,1))
+		semilogy(fL,L(:,1)/sqrt(2)) % RMS (L is zero-to-peak)
 		title (sprintf('DUT output spectrum used for GedLee at %g %s-RMS',amplitude(i)/sqrt(2),unit0))
 		xlabel ('Frequency (Hz)')
 		ylabel (sprintf('Amplitude (%s-RMS)',unit))
@@ -120,8 +120,8 @@ for i = 1:length(amplitude)
 	Nt = 5000;
 	tt = [-round(Nt/4):round(Nt/4)]/Nt / f0;
 	u_tf = repmat (0,size(tt)); % init transfer function
-	for i = 1:N_h
-		u_tf = u_tf + ampli(i) * sin(2*pi*fHD(i)*tt + phase(i) );
+	for kh = 1:N_h % not i: i is the loop index of the amplitudes
+		u_tf = u_tf + ampli(kh) * sin(2*pi*fHD(kh)*tt + phase(kh) );
 	end
 	xs = sin (2*pi*fHD(1)*tt + phase(1)); % x values (pure sine curve)
 	xl = linspace (-1,1,length(tt)); % x values (linear)

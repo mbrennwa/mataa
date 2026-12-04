@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -102,6 +102,20 @@ __check (numel (k) > 10 && max (abs (10.^(m2(k)/20) - f2(k)/f(1))) < 1e-9, 'FR_t
 __check (isequal (s, [1;1;1;1]) && isequal (ts, (0:3)'/1000), 'IR_to_SR: unit impulse gives a unit step');
 s = mataa_IR_to_SR ([0.5 0.25 0 0], 1000);
 __check (isequal (s, [0.5 0.75 0.75 0.75]), 'IR_to_SR: first sample kept, row vector');
+
+% --- mataa_signal_generator (#105): sweep_smooth with a duration that crashed (fade-out one sample shorter than the fade-in), MLS order out of range:
+[s,t] = mataa_signal_generator ('sweep_smooth', 48000, 48021/48000, [20 20000]);
+__check (numel (s) == 48021 && s(1) == 0 && s(end) == 0, 'signal_generator: sweep_smooth, fade-in and fade-out of the same length');
+try
+	mataa_signal_generator ('mls', 48000, [], 30);
+	ok = false;
+catch err
+	ok = ~isempty (strfind (err.message, 'between 2 and 24'));
+end
+__check (ok, 'signal_generator: error for an MLS order out of range');
+rand ('state', 42); r = rand (481,1); % the white noise uses rand (480,1), the next value is r(481)
+rand ('state', 42); mataa_signal_generator ('white', 48000, 0.01);
+__check (rand () == r(481), 'signal_generator: the state of rand is not reset (no rand (''seed'', clock))');
 
 % --- mataa_realIFT with row vectors (#52):
 S = fft ([1 2 3 4 3 2 1 0]);

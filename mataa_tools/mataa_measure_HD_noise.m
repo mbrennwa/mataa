@@ -131,7 +131,7 @@ if v > 1E-10
 end
 
 % measure DUT response to sine signal and determine Fouries spectrum:
-[L,f,f0,L0,unit] = mataa_measure_sine_distortion (f0,T,fs,latency,cal,amplitude,unit,window,N_avg);
+[L,f,f0,L0,unit,enbw] = mataa_measure_sine_distortion (f0,T,fs,latency,cal,amplitude,unit,window,N_avg);
 if ~isempty(fLow)
 	k = find (f >= fLow);
 	f = f(k);
@@ -169,7 +169,7 @@ elseif df > f0/2
 	df = f0/2;
 end
 kn = find (f<f0-df | f>f0+df ); % index to "harmonics+noise" data (everything that is not close to the fundamental frequency)
-THDN = sqrt ( sum(L(kn,1).^2) ) / HD(1,1);
+THDN = sqrt ( sum(L(kn,1).^2) / enbw ) / HD(1,1); % / enbw: the amplitudes are scaled for sine tones, so a window spreads each tone (and the noise) over enbw bins (#105)
 % RMS of L(:,1) without the contribution from the fundamental, normalised to the fundamental
 % SEE: "Understand SINAD, ENOB, SNR, THD, THD + N, and SFDR so You Don't Get Lost in the Noise Floor" by Walt Kester)
 % NOTE: Audio Precision uses different convention (normalise by total RMS of full spectrum, not the fundamental)

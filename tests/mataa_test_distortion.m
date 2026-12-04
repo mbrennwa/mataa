@@ -3,7 +3,7 @@ function mataa_test_distortion
 % function mataa_test_distortion
 %
 % DESCRIPTION:
-% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -100,6 +100,14 @@ unwind_protect
 		__delays = 2400; __n_rec = 0;
 		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', win{1});');
 		__check (max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, sprintf ('amplitudes with window ''%s'' (got %s, expected %s)', win{1}, mat2str (HD(1,:), 4), mat2str (HD_amp, 4)));
+	end
+
+	% THD+N with different windows (#105): without noise to speak of, THD+N equals THD; it was too high by sqrt(enbw) with a window (x1.22 with 'hann', x1.9 with 'flattop'). fLow = 100 Hz removes the DC offset of the DUT (a2*x^2), which a window spreads into the lowest bins:
+	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);
+	for win = {'none', 'hann', 'flattop'}
+		__delays = 2400; __n_rec = 0;
+		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', win{1}, 100);');
+		__check (abs (THDN/THD_ref - 1) < 0.02 && abs (THD/THD_ref - 1) < 0.01, sprintf ('THD+N with window ''%s'' (THD+N %.5f, THD %.5f, expected %.5f)', win{1}, THDN, THD, THD_ref));
 	end
 
 	% phases relative to the fundamental, independent of the latency (#72). The fractional part of the latency shifts the phase of the fundamental (like a real DUT); the harmonics are created after the delay, so their phases relative to the fundamental stay the same:

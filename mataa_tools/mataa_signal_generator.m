@@ -79,8 +79,6 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-rand('seed',sum(100*clock)); % 'randomize' rand random generator, in case we need it
-
 dt = 1/fs;
 
 kind = lower(kind);
@@ -114,9 +112,13 @@ switch kind
 			# load MLS from file:
 			s = load(fil).s;
 		else
-			# generate MLS (and save for next time):
+			# generate MLS (and save for next time, if the folder is writable):
 			s = M_mls(n);
-			save('-v6', fil, 's');
+			try
+				save('-v6', fil, 's');
+			catch
+				% not cached (e.g. read-only installation); the MLS is generated again next time
+			end
 		end
 		t = [0:length(s)-1]*dt;
 	case {'sine','sin'},
@@ -137,14 +139,12 @@ switch kind
 		s = sin(2*pi*f1/log(k)*(k.^t-1));
 	case {'sweep_smooth','sweep_log_smooth'},
 		[s,t] = mataa_signal_generator ('sweep_log',fs,T,param);
-		% fade in and fade out:
+		% fade in and fade out over the same number of samples (finding the fade-out samples from the time values could give one sample more or less, #105):
 		T  = (max(t)-min(t)) / 20;
-		i1 = find(t <= T);
-		i2 = find(t >= t(end)-T);
-		w1 = sin(t(i1)/T/2*pi); w1 = w1(:);
-		w2 = flipud(w1);
-		s(i1) = w1 .* s(i1);
-		s(i2) = w2 .* s(i2);
+		n  = numel (find (t <= T)); % samples in the fade-in
+		w1 = sin(t(1:n)/T/2*pi); w1 = w1(:);
+		s(1:n) = w1 .* s(1:n);
+		s(end-n+1:end) = flipud(w1) .* s(end-n+1:end);
 	case {'sweep_lin'},
 		f1 = param(1); f2=param(2);
 		N = round(T/dt);
@@ -468,9 +468,7 @@ switch n								%assign taps which will yield a maximum
 		%   tap3=28;
 		%   tap4=32;
 	otherwise
-		disp(' ');
-		disp('input bits must be between 2 and 24');
-		return
+		error ('mataa_signal_generator: the MLS order must be between 2 and 24 (got %g).', n);
 end
 
 if (nargin == 1)
@@ -480,8 +478,6 @@ end
 if flag == 1
 	abuff = ones(1,n);
 else
-	rand('seed',sum(100*clock));
-
 	while 1
 		abuff = round(rand(1,n));
 		%make sure not all bits are zero
