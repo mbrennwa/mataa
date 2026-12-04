@@ -3,24 +3,24 @@ function n = mataa_signal_clipcheck (s,N)
 % function n = mataa_signal_clipcheck (s,N);
 %
 % DESCRIPTION:
-% Returns the number of samples with amplitude less than N percent% lower than the maximum amplitude of the signal (absolute values).
+% Returns the number of samples whose (absolute) amplitude is within N percent of the maximum (absolute) amplitude of the signal. Many such samples indicate a clipped signal.
 %
 % INPUT:
-% s: vector of signal samples
+% s: vector of signal samples, or a matrix with one channel per column
 % N (optional): percentage of deviation from maximum amplitude. Default value is N = 1 (i.e. 1%).
 %
 % OUTPUT:
-% n: number of samples with amplitude less than 1% lower than the maximum amplitude of the signal (absolute values).
+% n: number of samples with (absolute) amplitude within N percent of the maximum (absolute) amplitude (one value per channel).
 %
 % EXAMPLES:
 % * White-noise signal (not clipped):
-%   wn = mataa_signal_generator('pink',1000,1); % a white-noise signal with 1000 samples (with sample ranges distributed in the range between -1...+1).
-%   n = mataa_signal_clipcheck(wn,0.1); % find number of samples with (absolute) amplitudes that are within 0.1% of the maximum (absolute) amplitude. This will result in a low value of n (i.e. n=1, 2, or 3, but higher values are unlikely).
+%   wn = mataa_signal_generator('white',1000,1); % a white-noise signal with 1000 samples (sample values uniformly distributed in the range -1...+1).
+%   n = mataa_signal_clipcheck(wn,0.1); % find number of samples with (absolute) amplitudes that are within 0.1% of the maximum (absolute) amplitude. This will result in a low value of n (typically n = 1 ... 5).
 %
 % * Clipped white-noise signal:
-%   wn = 2.5*mataa_signal_generator('pink',1000,1); % a white-noise signal with 1000 samples (with sample ranges distributed in the range between -2.5...+2.5).
+%   wn = 2.5*mataa_signal_generator('white',1000,1); % a white-noise signal with 1000 samples (sample values uniformly distributed in the range -2.5...+2.5).
 %   wn(wn > 1) = 1; wn(wn < -1) = -1; % fake clipping, i.e. truncate the samples to the range (-1...+1).
-%   n = mataa_signal_clipcheck(wn,0.1); % find number of samples with (absolute) amplitudes that are within 0.1% of the maximum (absolute) amplitude. This will result in a much higher value of n than in the previous example (n ~ 200).
+%   n = mataa_signal_clipcheck(wn,0.1); % find number of samples with (absolute) amplitudes that are within 0.1% of the maximum (absolute) amplitude. This will result in a much higher value of n than in the previous example (n ~ 600, the samples outside -1...+1).
 %
 % * Square-wave signal:
 %   sq = mataa_signal_generator('square',10000,0.1,1000); % a square wave signal with 1000 samples (i.e. a signal with sample values of either +1 or -1).

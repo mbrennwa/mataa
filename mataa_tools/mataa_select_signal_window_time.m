@@ -3,7 +3,7 @@ function [t_start,t_end] = mataa_select_signal_window_time
 % function [t_start,t_end] = mataa_select_signal_window_time;
 %
 % DESCRIPTION:
-% Interactively select start and end times of a signal.
+% Interactively select start and end times of a signal in the current plot (click with the mouse, confirm with ENTER). The selected times are marked by vertical lines over the full height of the plot.
 %
 % INPUT:
 % (none)
@@ -43,7 +43,7 @@ fflush (stdout);
 t_start=x(end); % use last value before ENTER was pressed;
 disp(sprintf('  t_start = %g\n', t_start));  fflush (stdout);
 
-line([t_start t_start],[-1 1],'Color',0.5*[1 1 1]); axis (r);
+line([t_start t_start],r(3:4),'Color',0.5*[1 1 1]); axis (r); % over the full height of the plot
 
 disp('Click on end of signal (press ENTER to confirm)...');  fflush (stdout);
 [x,y] = ginput;
@@ -53,4 +53,4 @@ disp(sprintf('  t_end = %g\n', t_end));  fflush (stdout);
 disp(sprintf('  T = t_end - t_start = %g\n', t_end-t_start));  fflush (stdout);
 disp(sprintf('  f_min = 1/T = %g\n', 1/(t_end-t_start)));  fflush (stdout);
 
-line([t_end t_end],[-1 1],'Color',0.5*[1 1 1]); axis (r);
+line([t_end t_end],r(3:4),'Color',0.5*[1 1 1]); axis (r); % over the full height of the plot
