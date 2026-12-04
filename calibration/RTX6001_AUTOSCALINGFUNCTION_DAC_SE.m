@@ -64,14 +64,14 @@ u = strsplit (x{k},'='){2}(1:end);
 switch u
 	case '-20 dBV'
 		c.DAC.name = 'RTX6001 100-mV SINGLE-ENDED OUTPUT';
-		c.DAC.sensitivity = 0.1*sqrt(2)/2;
 	case '0 dBV'
 		c.DAC.name = 'RTX6001 1-V SINGLE-ENDED OUTPUT';
-		c.DAC.sensitivity = sqrt(2)/2;
 	case '+20 dBV'
 		c.DAC.name = 'RTX6001 10-V SINGLE-ENDED OUTPUT';
-		c.DAC.sensitivity = 10*sqrt(2)/2;
 	otherwise
 		error (sprintf('RTX6001_AUTOSCALINGFUNCTION_DAC_SE: cannot parse DAC sensitivity string (%s).',u))
 end
+% the output range is the RMS level of a full-scale sine in dB-V at the balanced output; the single-ended output gives half of that voltage, so digital full scale gives a peak voltage of sqrt(2)/2 times that RMS voltage:
+V_rms = mataa_dB_to_lin (sscanf (u,'%f'), 'dB-V');
+c.DAC.sensitivity = sqrt(2)/2 * V_rms;
 c.DAC.name = [ c.DAC.name ' (' ch ')' ];

@@ -9,23 +9,18 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 % h: impulse response (in volts, Pa, FS, etc.)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % smooth_interval (optional): if specified, the frequency response is smoothed over the octave interval smooth_interval.
-% unit (optional): unit of h. If no unit is given, unit = 'FS' is assumed.
-%	Known units:
-%	unit = 'V' (Volt)
-%	unit = 'Pa' (Pascal)
-%	unit = 'FS' (digital Full Scale, values ranging from -1 to +1).
+% unit (optional): unit of h, e.g. 'V' (Volt), 'Pa' (Pascal), or 'FS' (digital full scale, values ranging from -1 to +1). If no unit is given, unit = 'FS' is assumed.
 %
 % OUTPUT:
-% mag: magnitude of frequency response (in dB). Depending on the unit of h, mag is references to different levels:
-%	- Unit of h is 'Pa' (Pascal) --> mag is referenced to 20 microPa (standard RMS reference sound pressure level).
-%	- Unit of h is 'V' (Volt) --> mag is referenced to 1.0 V(RMS).
+% mag: magnitude of frequency response (in dB, RMS levels). The dB reference depends on the unit of h (see mataa_lin_to_dB):
+%	input unit = 'V'   ---> output unit = 'dB-V'     // a sine wave with a RMS level of 1 V corresponds to 0 dB-V
+%	input unit = 'Pa'  ---> output unit = 'dB-SPL'   // a sine wave with a RMS level of 20 uPa corresponds to 0 dB-SPL
+%	input unit = 'FS'  ---> output unit = 'dB-FS'    // AES17: a sine wave with peaks at full scale (RMS level 0.707 FS) corresponds to 0 dB-FS
+%	input unit = '???' ---> output unit = 'dB-NOREF' // unknown unit, reference 1 (with a warning)
+%	other units        ---> output unit = 'dB re 1 <unit>'
 % phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.)
 % f: frequency coordinates of mag and phase
-% unit: unit of mag (depends on unit given at input):
-%	input unit = 'V'  ---> output unit = 'dB-V(rms)'   // a sine wave with a RMS level of 1V(rms) corresponds to 0 dB-V(rms)
-%	input unit = 'Pa' ---> output unit = 'dB-SPL'      // a sine wave with a RMS SPL of 2E-5Pa(rms) corresponds to 0 dB-SPL
-%	input unit = 'FS' ---> output unit = 'dB-FS(rms)'  // a sine wave with a RMS level of 0.707FS (1.0FS peak amplitude) corresponds to 0 dB-FS(rms)
-%	mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
+% unit: unit of mag (see above). mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
 %
 % EXAMPLE:
 %   [h,t,unit_h] = mataa_IR_demo ('FE108'); % load demo IR (Fostex FE-108 speaker)
@@ -99,30 +94,11 @@ p_rms = abs(p); % this gives correct levels
 % - Use mataa_IR_to_FR to determine SPL nearfield response from the nearfield impulse response of the same loudspeaker with no smoothing and long time-gate, determined mean SPL from 110 Hz to 140 Hz (RMS2 = 96.28 dB-SPL)
 % - RMS1 and RMS2 are identical, so the above normalisation seems to be correct
 
-switch unit
-	case 'Pa'
-		% convert to dB-SPL:
-		p_ref = 20E-6; % reference sound pressure level (RMS)
-		unit = 'dB-SPL';
-
-	case 'V'
-		% convert to dB-V(rms):
-		p_ref = 1.0; % reference voltage (RMS)
-		unit  = 'dB-V(rms)';
-
-	case 'FS' % digital Full Scale (values ranging from -1 to +1)
-		% convert to dB-FS(rms):
-		p_ref = sqrt(0.5); % reference = sine wave with full amplitude in FS range, RMS level = sqrt(1/2) x FULL-AMPLITUDE
-		unit  = 'dB-FS(rms)';
-
-	otherwise
-		warning (sprintf("mataa_IR_to_FR: unknown unit '%s', mag reference level is undefined!",unit))
-		p_ref = 1.0; % do not change RMS level
-		unit = 'dB-NOREF';
-
+% convert RMS levels to dB (dB reference of the unit, see mataa_lin_to_dB):
+[mag, unit] = mataa_lin_to_dB (p_rms, unit, 'rms');
+if strcmp (unit, 'dB-NOREF')
+	warning ("mataa_IR_to_FR: unit of h is unknown, mag reference level is undefined!")
 end
-
-mag = 20*log10(p_rms/p_ref); % determine magnitude levels in dB
 
 
 % unwrap the phase, and convert from radians to degrees

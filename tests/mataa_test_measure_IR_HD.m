@@ -98,9 +98,9 @@ unwind_protect
 	fLo = fs / 2^P;
 	fHi = (fs/2) * 2^(-1/24);
 	a1 = A * (1 + 0.75*__dut_a3*A^2);
-	% No calibration: unit '???', so mag is the plain RMS level in dB (dB-NOREF).
-	__check (strcmp (hi(1).mag_unit, 'dB-NOREF'), 'P=8: unexpected unit');
-	L1 = 20*log10 (a1 * sqrt (0.5));
+	% No calibration: unit 'FS', so mag is in dB-FS (AES17: a sine of amplitude a1 FS is at 20*log10(a1) dB-FS).
+	__check (strcmp (hi(1).mag_unit, 'dB-FS'), sprintf ('P=8: unexpected unit %s', hi(1).mag_unit));
+	L1 = 20*log10 (a1);
 	% The simulated DUT has no anti-aliasing filter: its x^2 and x^3 products of sweep
 	% frequencies above fs/6 alias into the band. The full band is checked with the linear DUT below.
 	fMax = fs / 6;
@@ -124,7 +124,7 @@ unwind_protect
 	evalc ('hi = mataa_measure_IR_HD (P, 1, fs, 1, 0.03, 0.1);');
 	fLo = fs / 2^P;
 	f = hi(1).f; i = (f >= 500) & (f <= fHi / 1.1);
-	L1 = 20*log10 (sqrt (0.5));
+	L1 = 0; % full-scale sine: 0 dB-FS
 	__check (max (abs (hi(1).mag(i) - L1)) < 0.03, sprintf ('P=10: fundamental level off by %g dB', max (abs (hi(1).mag(i) - L1))));
 	__gd (hi(1), 500, fHi / 1.1, 'P=10, fundamental');
 

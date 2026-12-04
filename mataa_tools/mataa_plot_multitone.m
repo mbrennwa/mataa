@@ -3,7 +3,11 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 %
 % DESCRIPTION:
-% Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division. Tick labels stay in each channel's own unit.
+% Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows three lines:
+%   thin solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
+%   thick solid line: the stimulus tones, the levels of the excited bins joined by a line.
+%   thick dashed line: distortion and noise, the mean power per bin of the bins between the tones in each 1/6-octave band, drawn at the band centre. It follows the grass of the thin line (the mean power lies a few dB above the typical height of noise drawn in dB). The lower this line relative to the tones, the cleaner the channel; D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band. The result fields band_P_mean and band_P_coh hold the band sums, not the per-bin means.
+% Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
 % INPUT:
 % dut: device result struct.
@@ -50,39 +54,48 @@ end
 [f_d, L_d, fp_d, Lp_d, fg_d, Lg_d] = __curves(dut, which);
 have_ref = isstruct(ref) && isfield(ref, 'f') && ~isempty(ref.f);
 
+% Fixed axes positions with room for the tick labels and the axis labels on both sides (the two axes of a reference plot lie on top of each other, so automatic placement of the labels can overlap the tick labels):
 figure;
 h_ref = struct();
 if have_ref
 	[f_r, L_r, fp_r, Lp_r, fg_r, Lg_r] = __curves(ref, which);
-	ax_ref = axes('YAxisLocation', 'right', 'XScale', 'log', 'Box', 'off');
+	[span, pad, Lmax, Rmax] = __span(L_d, L_r);
+	f_lim = __flim([f_d ; f_r]);
+	pos = [0.13 0.12 0.74 0.82];
+	ax_ref = axes('Position', pos, 'YAxisLocation', 'right', 'XScale', 'log', 'Box', 'off');
 	hold(ax_ref, 'on');
 	h_ref = __draw(ax_ref, f_r, L_r, fp_r, Lp_r, fg_r, Lg_r, 'r');
-	ylabel(ax_ref, __ylab(ref.unit));
-	[span, pad, Lmax, Rmax] = __span(L_d, L_r);
+	xlim(ax_ref, f_lim);
 	ylim(ax_ref, [Rmax - span, Rmax + pad]);
-	ax_dut = axes('Position', get(ax_ref, 'Position'), 'Color', 'none', 'XScale', 'log', 'YAxisLocation', 'left', 'Box', 'off');
+	set(ax_ref, 'XTick', []);
+	ylabel(ax_ref, __ylab('Reference', ref.unit));
+	ax_dut = axes('Position', pos, 'Color', 'none', 'XScale', 'log', 'YAxisLocation', 'left', 'Box', 'off');
+	dut_name = 'Device';
 else
-	ax_dut = axes('XScale', 'log');
 	Lmax = max(L_d(isfinite(L_d)));
 	span = Lmax - min(L_d(isfinite(L_d)));
 	if ~(span > 0)
 		span = 1;
 	end
 	pad = 0.03 * span;
+	f_lim = __flim(f_d);
+	ax_dut = axes('Position', [0.13 0.12 0.82 0.82], 'XScale', 'log');
+	dut_name = 'Level';
 end
 
 hold(ax_dut, 'on');
 h_dut = __draw(ax_dut, f_d, L_d, fp_d, Lp_d, fg_d, Lg_d, 'b');
-xlabel(ax_dut, 'Frequency (Hz)');
-ylabel(ax_dut, __ylab(dut.unit));
+xlim(ax_dut, f_lim);
+ylim(ax_dut, [Lmax - span, Lmax + pad]);
 grid(ax_dut, 'on');
+xlabel(ax_dut, 'Frequency (Hz)');
+ylabel(ax_dut, __ylab(dut_name, dut.unit));
 
-if have_ref
-	ylim(ax_dut, [Lmax - span, Lmax + pad]);
-	xlim(ax_ref, xlim(ax_dut));
-	set(ax_ref, 'XTick', []);
-else
-	ylim(ax_dut, [Lmax - span, Lmax + pad]);
+function lim = __flim(f)
+f = f(isfinite(f) & f > 0);
+lim = [min(f) max(f)];
+if ~(lim(2) > lim(1))
+	lim = lim .* [0.9 1.1];
 end
 
 function [f, L, fp, Lp, fg, Lg] = __curves(r, which)
@@ -102,35 +115,47 @@ if isfield(r, 'f_analyse_high') && ~isempty(r.f_analyse_high)
 	keep = keep & f <= r.f_analyse_high;
 end
 f = f(keep);
-L = __db(P(keep));
+L = __db(P(keep), r.unit);
 ex = r.excited(:);
 ex = ex(ex >= 1 & ex <= length(r.f));
 ex = ex(keep(ex));
 fp = r.f(ex);
-Lp = __db(P(ex));
+Lp = __db(P(ex), r.unit);
 [fp, ix] = sort(fp);
 Lp = Lp(ix);
+% grass: mean power per bin of the bins between the tones in each 1/6-octave band (band_P is the sum over the band; dividing by the number of bins puts the line on the level of the grass in the spectrum):
 fg = r.band_f(:);
-Lg = __db(band_P(:));
+ff = r.f(:);
+unexc = ff > 0 & keep;
+unexc(r.excited) = false;
+Pg = NaN(size(fg));
+for k = 1:length(fg)
+	n = sum(unexc & ff >= fg(k) * 2^(-1/12) & ff < fg(k) * 2^(1/12));
+	if n > 0
+		Pg(k) = band_P(k) / n;
+	end
+end
+Lg = __db(Pg, r.unit);
 ok = isfinite(Lg);
 fg = fg(ok);
 Lg = Lg(ok);
 
-function L = __db(P)
+function L = __db(P, unit)
+% mean squares to dB, with the dB reference of the unit (mataa_lin_to_dB); no data (P <= 0) gives NaN, not -Inf, so the line has a gap:
 P = P(:);
 L = NaN(size(P));
 ok = P > 0;
-L(ok) = 10 * log10(P(ok));
+L(ok) = mataa_lin_to_dB(P(ok), unit, 'power');
 
-function lab = __ylab(unit)
-if isempty(unit)
-	unit = '1';
-end
-lab = sprintf('%s (dB re 1)', unit);
+function lab = __ylab(name, unit)
+[~, dB_unit] = mataa_lin_to_dB(1, unit);
+lab = sprintf('%s (%s)', name, dB_unit);
 
 function h = __draw(ax, f, L, fp, Lp, fg, Lg, color)
-h.spectrum = line(ax, f, L, 'Color', color, 'LineStyle', '-');
-h.grass = line(ax, fg, Lg, 'Color', color, 'LineStyle', '--', 'LineWidth', 1.5);
+% spectrum in a light shade of the channel colour, so the grass and tone lines on top of it stay visible:
+rgb = struct('b', [0 0 1], 'r', [1 0 0]).(color);
+h.spectrum = line(ax, f, L, 'Color', 0.55 + 0.45 * rgb, 'LineStyle', '-');
+h.grass = line(ax, fg, Lg, 'Color', color, 'LineStyle', '--', 'LineWidth', 2);
 h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', 1.5);
 
 function [span, pad, Lmax, Rmax] = __span(L_d, L_r)

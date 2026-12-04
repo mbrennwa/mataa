@@ -36,7 +36,7 @@ mataa_plot_IR (h,t,'gated');
 
 % [response]
 [mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,1/12,unit);   % in dB-SPL, smoothed to 1/12 octave
-mataa_plot_FR (mag,phase,f,'CAFMEH, gated');
+mataa_plot_FR (mag,phase,f,'CAFMEH, gated',[],0,unit_mag);
 % [response-end]
 
 % [more]

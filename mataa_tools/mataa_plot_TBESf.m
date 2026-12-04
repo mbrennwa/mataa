@@ -119,4 +119,4 @@ l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
 title(['MATAA: tone burst energy decay' annote]);
 xlabel('Frequency (Hz)');
 ylabel('Cycles');
-zlabel('SPL (dB)');
+zlabel('Level (dB re max.)'); % A is relative to its maximum (mataa_IR_to_TBES)

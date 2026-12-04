@@ -45,7 +45,7 @@ mataa_plot_SR(s,t,'half-Hann window');
 input('...done. Hit ENTER to continue.');
 
 disp('Calculate and plot the frequency response (magnitude & phase, smoothed to 1/48 octave)...');
-[spl,phase,f] = mataa_IR_to_FR(h,t,1/48,unit);
+[spl,phase,f,unit_spl] = mataa_IR_to_FR(h,t,1/48,unit);
 % phase = mataa_phase_remove_trend(phase,f,300,3000);
 phase = mataa_phase_remove_trend(phase,f);
 mataa_plot_FR(spl,phase,f,'half-Hann window',2000);
@@ -53,7 +53,7 @@ input('...done. Hit ENTER to continue.');
 
 disp('Calculate and plot the cumulative spectral decay (CSD, smoothed to 1/48 octave). This may take a while...');
 T = linspace(0,0.005,40);
-[spl,f,d] = mataa_IR_to_CSD(h,t,T,1/48);
-mataa_plot_CSDt(spl,f,d,50);
+[spl,f,d,unit_spl] = mataa_IR_to_CSD(h,t,T,1/48,unit);
+mataa_plot_CSDt(spl,f,d,50,'','',unit_spl);
 disp('...done (plot may take a while to appear).')
 disp('****** MATAA demo completed ******')

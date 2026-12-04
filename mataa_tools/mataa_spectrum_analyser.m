@@ -3,7 +3,7 @@ function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 % function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 %
 % DESCRIPTION:
-% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows RMS levels in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its RMS value). Without cal data, the levels are in dB-FS (AES17: 0 dB-FS = RMS value of a full-scale sine, so a full-scale sine shows 0 dB-FS). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB-V (0 dB-V = 1 V RMS) or dB-SPL (0 dB-SPL = 20 uPa RMS), depending on the unit of the cal data (other units: dB re 1 unit RMS). The analyser runs until the figure window is closed, or for the measuring time T (if given; the figure then stays open and shows the final spectrum). Use T to get a spectrum that is not disturbed by closing the window (e.g. the mouse click picked up by a microphone). The first spectrum is calculated once 2*N_len samples are recorded, so the averages contain no partly empty buffers. PlayRec is initialised for audio input only (input device from mataa_settings, see mataa_audio_record_open). If the input device delivers no samples, the analyser stops with an error.
+% Real-time spectrum analyser for audio input via PlayRec (PlayRec only). Records blocks of N_len samples from the input channels and shows the last block (top) and the amplitude spectrum of the last two blocks (bottom) in a figure that updates continuously. The spectrum is calculated with a Hann window and shows RMS levels in dB, corrected for the coherent gain of the window (a sine at an FFT frequency shows its RMS value). Without cal data, the levels are in dB-FS (AES17: 0 dB-FS = RMS value of a full-scale sine, so a full-scale sine shows 0 dB-FS). With cal data, the spectrum is calibrated (sensitivities and transfer functions of the ADC and SENSOR, magnitude only) and shown in dB-V (0 dB-V = 1 V RMS) or dB-SPL (0 dB-SPL = 20 uPa RMS), depending on the unit of the cal data (other units: dB re 1 unit RMS; see mataa_lin_to_dB). The analyser runs until the figure window is closed, or for the measuring time T (if given; the figure then stays open and shows the final spectrum). Use T to get a spectrum that is not disturbed by closing the window (e.g. the mouse click picked up by a microphone). The first spectrum is calculated once 2*N_len samples are recorded, so the averages contain no partly empty buffers. PlayRec is initialised for audio input only (input device from mataa_settings, see mataa_audio_record_open). If the input device delivers no samples, the analyser stops with an error.
 %
 % INPUT:
 % chan_in: row vector of the PlayRec input channels to analyse
@@ -117,21 +117,8 @@ ylabel (timeAxes, sprintf ('Signal (%s)',unit));
 fftAxes = subplot (2,1,2);
 set (fftAxes, 'box', 'on', 'xscale', 'log', 'xlim', [max(10,f(1)) fs/2], 'ylim', [-160 20]);
 xlabel (fftAxes, 'Frequency (Hz)');
-% dB reference (RMS) and label, same units as mataa_IR_to_FR:
-switch unit
-	case 'FS'
-		A_ref = 1/sqrt(2); % AES17: 0 dB-FS = RMS value of a full-scale sine
-		dB_unit = 'dB-FS';
-	case 'V'
-		A_ref = 1;
-		dB_unit = 'dB-V';
-	case 'Pa'
-		A_ref = 20E-6;
-		dB_unit = 'dB-SPL';
-	otherwise
-		A_ref = 1;
-		dB_unit = sprintf ('dB re 1 %s RMS',unit);
-end
+% dB reference (RMS) and label (see mataa_lin_to_dB):
+[~, dB_unit, A_ref] = mataa_lin_to_dB (1, unit);
 ylabel (fftAxes, sprintf ('Level (%s)',dB_unit));
 grid (fftAxes, 'on');
 for i = 1:N_chan
@@ -205,7 +192,7 @@ unwind_protect
 			if ishandle (fig)
 				for i = 1:N_chan
 					set (timeLine(i), 'YData', lastRecording(:,i) / sens_factor(i)); % sensitivities only, no transfer function
-					set (fftLine(i), 'YData', 20*log10 (A(:,i)/A_ref + eps));
+					set (fftLine(i), 'YData', mataa_lin_to_dB (A(:,i) + eps*A_ref, unit)); % eps: no -Inf
 				end
 			end
 		end
