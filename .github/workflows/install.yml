@@ -1,0 +1,60 @@
+# Run the installer (install.sh, issue #98) on fresh Ubuntu systems: apt
+# packages with sudo, PlayRec clone, PortAudio download, PlayRec compile,
+# ~/.octaverc, device selection, then check that a new Octave finds MATAA and
+# PlayRec. The runners have no sound card: an ALSA null device is the default
+# device, and the self-test is not run.
+name: Installer
+
+on:
+  push:
+    paths:
+      - install.sh
+      - mataa_install.m
+      - mataa_tools/mataa_audio_*.m
+      - .github/workflows/install.yml
+  pull_request:
+    paths:
+      - install.sh
+      - mataa_install.m
+      - mataa_tools/mataa_audio_*.m
+      - .github/workflows/install.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: install.sh on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ALSA null device as the default device (no sound card on the runner)
+        run: printf 'pcm.!default {\n\ttype null\n}\n' > ~/.asoundrc
+
+      - name: Fresh system (no Octave)
+        run: "! command -v octave"
+
+      - name: install.sh --yes (apt with sudo, PlayRec, ~/.octaverc, devices)
+        run: bash install.sh --yes --input-device default --output-device default
+
+      - name: A new Octave finds MATAA and PlayRec
+        run: |
+          octave --no-gui --quiet --eval "
+            printf ('Octave %s\n', version ());
+            p = which ('mataa_path'); assert (~isempty (p), 'MATAA not on the path');
+            s = playrec ('about'); assert (ischar (s) && ~isempty (s), 'PlayRec does not work');
+            assert (strcmp (mataa_settings ('audio_InputDeviceName'), 'default'));
+            assert (strcmp (mataa_settings ('audio_OutputDeviceName'), 'default'));
+            disp ('MATAA and PlayRec OK');"
+
+      - name: Second run changes nothing (no recompile)
+        run: |
+          bash install.sh --yes 2>&1 | tee run2.log
+          ! grep -q "Compiling PlayRec" run2.log
+          grep -q "is up to date" run2.log
