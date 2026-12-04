@@ -6,7 +6,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows three lines:
 %   thin solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
 %   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line.
-%   thick line along the tops of the grass: distortion and noise. The bins between the tones, without the skirts of the tones (the bins next to the tones whose median level over all tones lies more than 3 dB above the grass), give an upper envelope: the level that 98% of these bins within +/-1/24 octave stay below (the top of the dense grass rather than its tallest single blade; the maximum where there are fewer than 50 bins). The envelope is averaged over +/-1/48 octave, so the line follows the tops of the grass between neighbouring tones. The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
+%   thick line along the tops of the grass: distortion and noise. The bins between the tones, without the skirts of the tones (the bins next to the tones whose median level over all tones lies more than 3 dB above the grass), give an upper envelope: the level that 98% of these bins within +/-1/96 octave stay below (the top of the dense grass rather than its tallest single blade; the maximum where there are fewer than 50 bins). The envelope is averaged over +/-1/96 octave, so the line follows the tops of the grass in detail (about 1/48 octave in total). The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
 % Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
 % INPUT:
@@ -121,7 +121,7 @@ fp = r.f(ex);
 Lp = __db(P(ex), r.unit);
 [fp, ix] = sort(fp);
 Lp = Lp(ix);
-% grass: line along the tops of the grass (the bins between the tones). On a log-frequency grid (48 points per octave), the upper envelope is the 98th percentile of the levels (dB) of these bins within +/-1/24 octave of each grid point (the maximum if there are fewer than 50 bins); the envelope is then averaged (in dB) over +/-1/48 octave (about 1/8 octave in total, finer than the 1/6-octave tone spacing):
+% grass: line along the tops of the grass (the bins between the tones). On a log-frequency grid (96 points per octave), the upper envelope is the 98th percentile of the levels (dB) of these bins within +/-1/96 octave of each grid point (the maximum if there are fewer than 50 bins); the envelope is then averaged (in dB) over +/-1/96 octave (about 1/48 octave in total):
 ff = r.f(:);
 unexc = ff > 0 & keep & P(:) > 0;
 unexc(r.excited) = false;
@@ -131,18 +131,18 @@ Lu = __db(P(unexc), r.unit);
 if isempty(fu)
 	fg = []; Lg = [];
 else
-	n_oct = 48; % grid points per octave
+	n_oct = 96; % grid points per octave
 	fg = (min(fu) * 2.^((0:ceil(n_oct * log2(max(fu) / min(fu))))' / n_oct));
 	Le = NaN(size(fg));
 	for k = 1:length(fg)
-		sel = fu >= fg(k) * 2^(-1/24) & fu <= fg(k) * 2^(1/24);
+		sel = fu >= fg(k) * 2^(-1/96) & fu <= fg(k) * 2^(1/96);
 		if any(sel)
 			v = sort(Lu(sel));
 			Le(k) = v(ceil(0.98 * length(v))); % 98th percentile: the top of the dense grass, not its tallest single blade (with fewer than 50 bins this is the maximum)
 		end
 	end
 	Lg = NaN(size(fg));
-	m = round(n_oct / 48); % +/-1/48 octave
+	m = 1; % +/-1 grid point = +/-1/96 octave
 	for k = 1:length(fg)
 		e = Le(max(1, k-m):min(end, k+m));
 		e = e(isfinite(e));
