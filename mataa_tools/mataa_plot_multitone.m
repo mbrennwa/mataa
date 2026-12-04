@@ -6,7 +6,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows three lines:
 %   thin solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
 %   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line.
-%   thick line along the tops of the grass: distortion and noise. The upper envelope of the bins between the tones (the highest level within +/-1/12 octave), smoothed over +/-1/12 octave, so the line follows the tips of the grass. The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
+%   thick line along the tops of the grass: distortion and noise. The upper envelope of the bins between the tones (without the skirts of the tones: the bins next to the tones whose median level over all tones lies more than 3 dB above the grass) (the highest level within +/-1/12 octave), smoothed over +/-1/12 octave, so the line follows the tips of the grass. The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
 % Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
 % INPUT:
@@ -125,6 +125,7 @@ Lp = Lp(ix);
 ff = r.f(:);
 unexc = ff > 0 & keep & P(:) > 0;
 unexc(r.excited) = false;
+unexc(__skirts(P(:), r.excited)) = false; % the skirts of the tones belong to the tone peaks, not to the grass
 fu = ff(unexc);
 Lu = __db(P(unexc), r.unit);
 if isempty(fu)
@@ -152,6 +153,42 @@ end
 ok = isfinite(Lg);
 fg = fg(ok);
 Lg = Lg(ok);
+
+function idx = __skirts(P, ex)
+% Bins next to the tones that belong to the tone peaks (skirts: leakage, phase noise). The width is taken from the data: the median level (dB, over all tones and both sides) at a distance of d bins from the tones drops with d; the skirt ends at the first d where it is within 3 dB of the grass, the median level halfway between the tones.
+idx = [];
+ex = sort(ex(:));
+N = length(P);
+if length(ex) < 2
+	return
+end
+M = floor(min(diff(ex)) / 2); % farthest distance that is still closer to its own tone
+if M < 2
+	return
+end
+L = NaN(size(P));
+L(P > 0) = 10 * log10(P(P > 0));
+prof = NaN(M, 1);
+for d = 1:M
+	k = [ex - d ; ex + d];
+	k = k(k >= 1 & k <= N);
+	v = L(k);
+	v = v(isfinite(v));
+	if ~isempty(v)
+		prof(d) = median(v);
+	end
+end
+far = prof(max(1, ceil(M/2)):M);
+floor_L = median(far(isfinite(far)));
+w = find(prof <= floor_L + 3, 1) - 1; % skirt: distances 1 ... w
+if isempty(w) || w < 1
+	return
+end
+d = (-w:w)';
+d = d(d ~= 0);
+idx = ex + d'; % one row per tone
+idx = idx(:);
+idx = idx(idx >= 1 & idx <= N);
 
 function L = __db(P, unit)
 % mean squares to dB, with the dB reference of the unit (mataa_lin_to_dB); no data (P <= 0) gives NaN, not -Inf, so the line has a gap:
