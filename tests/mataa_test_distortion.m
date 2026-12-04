@@ -3,7 +3,7 @@ function mataa_test_distortion
 % function mataa_test_distortion
 %
 % DESCRIPTION:
-% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105).
+% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105). With an AC-coupled input (high-pass), THD+N without a window equals THD only with a settling time T_settle (#118).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __delays __n_rec
+global __delays __n_rec __hp_a
 a2 = 0.02; a3 = 0.01; % DUT nonlinearity
 home0 = getenv ('HOME');
 home = tempname ();
@@ -52,7 +52,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __delays __n_rec'
+	'global __delays __n_rec __hp_a'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
@@ -68,6 +68,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	sprintf('		y = x + %g*x.^2 + %g*x.^3;', a2, a3)
 	'		randn (''state'', __n_rec);'
 	'		y = y + 1e-6*randn (size (y));'
+	'		if ~isempty (__hp_a), y = filter ([1 -1], [1 -__hp_a], y); end % AC-coupled input (first-order high-pass)'
 	'		out = [zeros(di, columns (y)) ; y(1:end-di,:)];'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
@@ -124,6 +125,16 @@ unwind_protect
 	__check (__n_rec == 6, 'six repeats');
 	dphi = angle (exp (1i * (HD(2,:) - HD_phase)));
 	__check (max (abs (dphi)) < 0.01 && max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, sprintf ('averaged phases and amplitudes (phases %s)', mat2str (HD(2,:), 3)));
+
+	% settling of an AC-coupled input with window 'none' (#118): a first-order high-pass with time constant 0.01 s turns the DC offset of the DUT (a2*x^2) into a decaying step at the start of the signal. Without settling time, the step is in the analysed part and raises THD+N; with T_settle = 1 s it has decayed, and THD+N equals THD again:
+	__hp_a = exp (-1/(0.01*fs));
+	__delays = 2400; __n_rec = 0;
+	evalc ('[HD,fHD,THD,THDN0] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''none'', 20, [], 1, 0);');
+	__n_rec = 0;
+	evalc ('[HD,fHD,THD,THDN1] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''none'', 20, [], 1, 1);');
+	__hp_a = [];
+	__check (THDN0/THD_ref > 1.03, sprintf ('AC-coupled input, no settling time: THD+N too high (THD+N %.5f, THD %.5f)', THDN0, THD_ref));
+	__check (abs (THDN1/THD_ref - 1) < 0.005, sprintf ('AC-coupled input, T_settle = 1 s: THD+N %.5f, expected %.5f', THDN1, THD_ref));
 unwind_protect_cleanup
 	rmpath (stubs);
 	warning (w);
@@ -131,7 +142,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __delays __n_rec
+	clear -global __delays __n_rec __hp_a
 end
 
 disp ('mataa_test_distortion: all checks passed.');

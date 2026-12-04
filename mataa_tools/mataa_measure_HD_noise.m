@@ -1,6 +1,6 @@
-function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude,unit,window,fLow,fHigh,N_avg )
+function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude,unit,window,fLow,fHigh,N_avg,T_settle )
 
-% function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude,unit,window,fLow,fHigh,N_avg );
+% function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,latency,cal,amplitude,unit,window,fLow,fHigh,N_avg,T_settle );
 %
 % DESCRIPTION:
 % Measure harmonic distortion and total harmonic distortion plus noise (THD+N). If necessary, the fundamental frequency (f0) is adjusted to match the centre of the closest FFT bin to avoid smearing of the spectrum.
@@ -21,6 +21,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 %	- If fLow is not empty, only spectral data at frequencies larger or equal to fLow are used for the analysis.
 %	- If fHIgh is not empty, only spectral data at frequencies lower or equal to fHigh are used for the analysis.
 % N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned. This is useful to reduce the noise floor.
+% T_settle (optional): settling time in seconds before the analysed part of the signal (default: T_settle = 0.5). See mataa_measure_sine_distortion. Without a window (window = 'none'), THD+N needs a T_settle long enough for the DUT and the analyser to settle (e.g. T_settle = 2 for an RTX6001 with AC-coupled input), otherwise it is too high.
 %
 % OUTPUT:
 % HD: amplitudes (zero-to-peak) and phase angles (radians) of the fundamental and harmonics (size(HD) = [2,N_h]). The phases are sine phases relative to the fundamental: harmonic k of the DUT output is HD(1,k)*sin(k*w*t + HD(2,k)) for a fundamental HD(1,1)*sin(w*t). HD(2,1) = 0, the other phases are in the range (-pi, pi].
@@ -113,6 +114,9 @@ else
 		error ('mataa_measure_HD_noise: fHigh < f0.')
 	end
 end
+if ~exist ('T_settle','var')
+	T_settle = [];
+end
 if ~exist ('N_avg','var')
 	N_avg = 1;
 end
@@ -131,7 +135,7 @@ if v > 1E-10
 end
 
 % measure DUT response to sine signal and determine Fouries spectrum:
-[L,f,f0,L0,unit,enbw] = mataa_measure_sine_distortion (f0,T,fs,latency,cal,amplitude,unit,window,N_avg);
+[L,f,f0,L0,unit,enbw] = mataa_measure_sine_distortion (f0,T,fs,latency,cal,amplitude,unit,window,N_avg,T_settle);
 if ~isempty(fLow)
 	k = find (f >= fLow);
 	f = f(k);

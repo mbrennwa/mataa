@@ -128,7 +128,7 @@ for i = 1:N
 	end
 end
 
-if isna(X0_RMS)
+if any (isna (X0_RMS)) % X0_RMS has one value per DAC channel (two with loopback)
 	warning ('mataa_measure_IR: DUT input voltage level is unknown, IR result is relative to DUT input signal level!')
 	if exist ('cal','var')
 		unit = sprintf ('%s/%s',dut_unit,ref_unit);

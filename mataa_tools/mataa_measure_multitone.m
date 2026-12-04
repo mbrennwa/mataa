@@ -3,7 +3,7 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, latency, cal_DUT, cal_REF, param)
 %
 % DESCRIPTION:
-% One-shot sparse multitone distortion measurement. The function builds the stimulus, plays one settling period and then the analysed periods, and returns a result struct for the device. When cal_REF is given, the reference channel is recorded in the same take and returned the same way. The reference is not subtracted from the device and is not used as a divisor.
+% One-shot sparse multitone distortion measurement. The function builds the stimulus, plays one settling period, the analysed periods and a short tail (the first 50 ms of a period, so the anti-aliasing and reconstruction filters of the audio interface do not see the end of the stimulus inside the last analysed period), and returns a result struct for the device. When cal_REF is given, the reference channel is recorded in the same take and returned the same way. The reference is not subtracted from the device and is not used as a divisor.
 %
 % INPUT:
 % setup: 'acoustic', 'electronic', or 'user'.
@@ -137,6 +137,9 @@ info.peak_at_dut = max(abs(period));
 info.setup = setup;
 
 played = repmat(period, p.n_settle + p.n_analyse, 1);
+% Tail after the analysed periods: the (linear-phase) filters of the DAC and ADC respond before the bulk latency, so without a tail the last samples of the last analysed period contain the end of the stimulus. On an RTX6001 this put 5.6 mV RMS into the last 25 samples and raised D_mtn of a loopback to -73 dB instead of -92 dB (the noise floor) (#18, #118):
+n_tail = min(N, ceil(0.05 * fs));
+played = [played ; period(1:n_tail)];
 have_ref = __cal_present(cal_REF);
 if ~have_ref
 	warning('mataa_measure_multitone: cal_REF is empty. The loopback channel is not recorded, and ref is empty.');

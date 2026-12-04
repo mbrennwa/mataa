@@ -471,7 +471,7 @@ while do_try_audio_IO
 
 				if isempty(cal{k})
 					if verbose
-						disp (sprintf('mataa_measure_signal_response: no calibration data available for channel %i. Returning raw, uncalibrated data!',k))
+						disp (sprintf('mataa_measure_signal_response: no calibration data available for channel %i. Returning raw, uncalibrated data!',channels(k)))
 					end
 					dut_out_unit{k} = '???';
 					dut_in_unit{k}  = '???';
@@ -488,7 +488,7 @@ while do_try_audio_IO
 						X0_RMS(k) = RMS_cal/RMS_raw * sqrt (sum(X0(:,k).^2 / length(X0(:,k))));
 
 					else
-						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no DAC data! Skipping calibration of signal at DUT input!',k))
+						warning (sprintf('mataa_measure_signal_response: cal data for DAC output %i has no DAC data! Skipping calibration of signal at DUT input!',k))
 						dut_in_unit{k} = '???';
 					end
 
@@ -498,10 +498,10 @@ while do_try_audio_IO
 						if isfield(cal{k},'SENSOR')
 							[dut_out(:,k),~,dut_out_unit{k}] = mataa_signal_calibrate_DUTout (dut_out(:,k),t,cal{k}); % calibrate signal at DUT output for SENSOR and ADC
 						else
-							warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no SENSOR data! Skipping calibration of signal at DUT output!',k))
+							warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no SENSOR data! Skipping calibration of signal at DUT output!',channels(k)))
 						end
 					else
-						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no ADC data! Skipping calibration of signal at DUT output!',k))
+						warning (sprintf('mataa_measure_signal_response: cal data for channel %i has no ADC data! Skipping calibration of signal at DUT output!',channels(k)))
 					end
 				end % if isempty(...)
 			end % for
