@@ -18,7 +18,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % OUTPUT:
 % h: impulse response
 % t: time
-% unit: unit of data in h
+% unit: unit of data in h ('FS' without calibration: h is then the response in digital full scale to the digital test signal)
 %
 % EXAMPLE:
 %
@@ -130,17 +130,9 @@ end
 
 if any (isna (X0_RMS)) % X0_RMS has one value per DAC channel (two with loopback)
 	warning ('mataa_measure_IR: DUT input voltage level is unknown, IR result is relative to DUT input signal level!')
-	if exist ('cal','var')
-		unit = sprintf ('%s/%s',dut_unit,ref_unit);
-	else
-		unit = '???';
-	end
+	unit = sprintf ('%s/%s',dut_unit,ref_unit);
 else
 	% remove normalisation to amplitude of DUT input signal due to deconvolution:
 	h = h * mean(X0_RMS);
-	if exist ('cal','var')
-		unit = sprintf ('%s',dut_unit);
-	else
-		unit = '???';
-	end
+	unit = dut_unit; % 'FS' without calibration
 end

@@ -8,12 +8,11 @@ function [L, dB_unit, ref] = mataa_lin_to_dB (x, unit, kind)
 %   unit = 'FS' (digital full scale, samples from -1 to +1) --> 'dB-FS', reference 1/sqrt(2) FS (RMS amplitude of a full-scale sine, AES17).
 %   unit = 'V'   --> 'dB-V',   reference 1 V RMS.
 %   unit = 'Pa'  --> 'dB-SPL', reference 20 uPa RMS.
-%   unit = '???' or empty (unknown unit) --> 'dB-NOREF', reference 1 (the level has no defined reference).
-%   any other unit, e.g. 'A' or 'Pa/V' --> 'dB re 1 <unit>', reference 1 unit RMS.
+%   Any other unit (also '???' or empty) gives an error: a level in dB needs a defined reference. Uncalibrated data are in 'FS'.
 %
 % INPUT:
 % x: RMS values (kind = 'rms') or mean squares (kind = 'power'), in the unit given by 'unit'. For kind = 'rms', the sign is ignored (abs(x)).
-% unit: unit of x (for kind = 'power': the unit of the RMS value, e.g. 'V' for mean squares in V^2).
+% unit: unit of x: 'FS', 'V' or 'Pa' (for kind = 'power': the unit of the RMS value, e.g. 'V' for mean squares in V^2).
 % kind (optional): 'rms' (default): L = 20*log10(abs(x)/ref). 'power': L = 10*log10(x/ref^2).
 %
 % OUTPUT:
@@ -52,13 +51,10 @@ end
 if nargin < 3 || isempty (kind)
 	kind = 'rms';
 end
-if isempty (unit)
-	unit = '???';
-end
-if ~ischar (unit)
-	error ('mataa_lin_to_dB: unit must be a string.');
-end
 
+if ~ischar (unit)
+	unit = '';
+end
 switch unit
 	case 'FS'
 		ref = 1/sqrt(2);
@@ -69,12 +65,8 @@ switch unit
 	case 'Pa'
 		ref = 20E-6;
 		dB_unit = 'dB-SPL';
-	case '???'
-		ref = 1;
-		dB_unit = 'dB-NOREF';
 	otherwise
-		ref = 1;
-		dB_unit = sprintf ('dB re 1 %s', unit);
+		error (sprintf ('mataa_lin_to_dB: no dB reference for unit ''%s'' (known units: FS, V, Pa). Uncalibrated data are in ''FS''; ''???'' means the units of the calibration data do not match (see mataa_signal_calibrate_DUTout).', unit));
 end
 
 switch lower (kind)

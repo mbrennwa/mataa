@@ -268,8 +268,8 @@ expressed in terms of RMS amplitudes. The reference amplitudes are 1 V,
 20 µPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively.
 A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at
 +3.01 dB-FS). Uncalibrated data are in digital full scale (unit ``'FS'``) and
-their levels are in dB-FS. Other units are given as dB re 1 unit RMS. The
-conversions are done by :mat:func:`mataa_lin_to_dB` and
+their levels are in dB-FS. Other units have no dB reference and give an
+error. The conversions are done by :mat:func:`mataa_lin_to_dB` and
 :mat:func:`mataa_dB_to_lin`.
 
 .. code-block:: octave
@@ -294,8 +294,8 @@ REF channel:
 channels, so it takes a single ``cal``.
 
 **Without calibration.** If ``cal`` is not given (or empty), the data are not
-calibrated: the results are in digital units, and the returned unit is
-``'???'``.
+calibrated: the results are in digital full scale, and the returned unit is
+``'FS'`` (levels in dB-FS, see above).
 
 .. _calibration-autoscaling:
 
