@@ -571,11 +571,17 @@ end
 out = __run_selftest ();
 printf ('%s', out);
 if isempty (strfind (out, 'testing of sound input/output completed'))
-	error ('the audio input/output test failed (see the ** ERROR lines above). %s', __sound_server_hint ());
+	if isempty (strfind (out, '** ERROR'))
+		error ('the audio input/output test did not complete (the self-test output ends early, see above). %s', __sound_server_hint ());
+	else
+		error ('the audio input/output test failed (see the ** ERROR lines above). %s', __sound_server_hint ());
+	end
 end
 amp_all = cellfun (@(t) str2double (t{1}), regexp (out, 'amplitude of the input signal in channel \d+ is (\d+)%', 'tokens'));
 if ~isempty (amp_all) && all (amp_all < 1)
 	warning ('mataa_install: the self-test recorded no signal (input amplitude below 1%%). Check the loopback cable, the selected devices and the input/output levels. %s', __sound_server_hint ());
+elseif ~isempty (strfind (out, 'is clipped'))
+	warning ('mataa_install: the self-test input signal is clipped (see the ** WARNING lines above). The audio input/output works; reduce the output level or increase the input range before measuring.');
 end
 
 

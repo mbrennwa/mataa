@@ -198,6 +198,15 @@ unwind_protect
 	x = [1 ; 0.5 ; zeros(14,1)]; y = randn (16,1);
 	__check (max (abs (mataa_deConvolve (mataa_convolve (x, y), x) - y)) < 1e-12, 'deConvolve: inverse of convolve');
 
+	% mataa_selftest with a clipping loopback (#98, RTX6001 with loopback cables): completes without a prompt (no answers queued, so input () would fail) and reports the clipping:
+	addpath (fullfile (fileparts (script_dir), 'mataa_scripts'));
+	__loopback_gain = [3 3]; __n_rec = 0; __answers = {};
+	out = evalc ('mataa_selftest');
+	__check (~isempty (strfind (out, 'testing of sound input/output completed')) && ~isempty (strfind (out, 'is clipped')) && isempty (strfind (out, '** ERROR')) && __n_rec == 1, 'selftest: clipping loopback completes without a prompt and reports clipping');
+	__loopback_gain = [1 1]; __n_rec = 0;
+	out = evalc ('mataa_selftest');
+	__check (~isempty (strfind (out, 'channel 1 is 50%')) && isempty (strfind (out, 'is clipped')), 'selftest: unity loopback at 50% without clipping');
+
 	% mataa_measure_impedance: no sample rate above 2*fHigh gives a clear error (#70):
 	try
 		evalc ('mataa_measure_impedance (10, 1e6, 10);');

@@ -149,14 +149,20 @@ try
 	disp(sprintf('     frequency = %i Hz',f0))
 	disp(sprintf('     duration = %f s',T))
 	disp(sprintf('     sampling rate = %i Hz',fs))
-	out = mataa_signal_generator('sine',fs,T,f0);
+	disp('     amplitude = 50% of full scale')
+	out = 0.5 * mataa_signal_generator('sine',fs,T,f0); % half scale: a loopback with equal output and input ranges does not clip
 	disp('  Starting sound I/O...')
-	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s):
-	in = mataa_measure_signal_response(out,fs,0.3);
+	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s).
+	% verbose = 0: no 'Repeat the measurement?' prompt if the input clips (the self-test must run without user input, e.g. in evalc from mataa_install); clipping is reported below.
+	in = mataa_measure_signal_response(out,fs,0.3,0);
 	disp('   ...sound input/output done.')
 	disp('   You may have noticed a short beep at the output of your sound output device.')
 	for k=1:size(in,2)
-		disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',k,round(max(abs(in(:,k)))*100)))
+		m = max(abs(in(:,k)));
+		disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',k,round(m*100)))
+		if m >= 0.95
+			disp(sprintf('   ** WARNING: the input signal in channel %i is clipped. The audio input/output works, but reduce the output level or increase the input range (e.g. the input range / attenuator of an audio analyser) before measuring.',k))
+		end
 	end
 	disp('   (these values will depend on the setup of your audio device(s) and the connections to it.)')
 	disp('...testing of sound input/output completed.')
