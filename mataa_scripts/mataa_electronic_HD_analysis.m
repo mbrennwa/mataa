@@ -127,8 +127,8 @@ end
 fmin = max(f0)*N_h;
 
 % determine suggested sampling rate:
-u = mataa_audio_info();
-fs_x = intersect (u.input.sampleRates,u.output.sampleRates);
+audioinfo = mataa_audio_info();
+fs_x = intersect (audioinfo.input.sampleRates,audioinfo.output.sampleRates);
 fs_def = fs_x(find(fs_x/2 > fmin));
 if isempty(fs_def)
 	fs_def = max(fs_x);
@@ -143,7 +143,7 @@ end
 if isempty(fs)
 	fs = fs_def;
 end
-if fs <= fmin
+if fs/2 <= fmin % the highest harmonic must be below the Nyquist frequency
 	warning(sprintf('mataa_electronic_HD_analysis: sampling rate (%g per second) is too low to capture all harmonics!',fs))
 end
 
@@ -163,10 +163,8 @@ end
 if isempty(fHigh)
 	fHigh = fs/2;
 end
-if fLow > fHigh
-	u = fHigh;
-	fHigh = fLow;
-	fLow = u;
+if fLow > fHigh % swap
+	[fLow,fHigh] = deal (fHigh,fLow);
 end
 if fHigh > fs/2
 	fHigh = fs/2;
@@ -251,9 +249,16 @@ end
 % Calibration file:
 if ~exist('cal','var')
 	if ~exist('calfile','var')
-		calfile = uigetfile ('*', 'Choose Audio I/O calibration file', mataa_path('calibration'));
+		[fn_cal,fp_cal] = uigetfile ('*', 'Choose Audio I/O calibration file', mataa_path('calibration'));
+		if ~ischar (fn_cal)
+			error ('mataa_electronic_HD_analysis: no calibration file chosen.');
+		end
+		calfile = fullfile (fp_cal,fn_cal); % with the path: the file may be outside the calibration folder
+		clear fn_cal fp_cal
 	end
 	cal = mataa_load_calibration (calfile);
+elseif ~exist('calfile','var')
+	calfile = '(cal data given directly)'; % for the display and the settings file
 end
 
 % set audio I/O things:
@@ -287,7 +292,11 @@ disp(sprintf('- DUT voltage gain (approx. initial value) gain = %g (%g dB)',gain
 if do_save_data
 	disp (sprintf('- Saving measurement data in %s.',pwd))
 	filename = sprintf("%s_SETTINGS.mat",DUT_label);
-	save ("-V7",filename,"DUT_label", "N_OUTLEVELS", "N_avg", "N_f0", "N_h", "OUTrms_end", "OUTrms_start", "P_or_V", "R_load", "T", "V_out_RMS", "calfile", "do_save_data", "do_save_plots", "f0", "ff", "fmin", "fs", "gain_ini", "latency", "t", "tgt", "tgt_unit", "window");
+	vars = {"DUT_label", "N_OUTLEVELS", "N_avg", "N_f0", "N_h", "OUTrms_end", "OUTrms_start", "P_or_V", "T", "V_out_RMS", "calfile", "do_save_data", "do_save_plots", "f0", "ff", "fmin", "fs", "gain_ini", "latency", "t", "tgt", "tgt_unit", "window"};
+	if strcmp(P_or_V,'P')
+		vars{end+1} = "R_load"; % only defined for power levels
+	end
+	save ("-V7",filename,vars{:});
 else
 	disp ('- Not saving measurement data.')
 end
@@ -321,7 +330,6 @@ disp(sprintf('DUT voltage gain = %g (%g dB)', gain, 20*log10(gain)))
 % Run measurements at specified voltages and fundamental frequencies:
 THD = repmat(NA,length(V_out_RMS),length(f0));
 for i = 1:length(V_out_RMS)
-	u = [];
 	for j = 1:length(f0)
 
 		DAC_out_VRMS = V_out_RMS(i) / gain;
@@ -331,36 +339,38 @@ for i = 1:length(V_out_RMS)
 
 		try
 			[hd,f_hd,thd,thdn,L,f,unit] = mataa_measure_HD_noise ( f0(j),T,fs,N_h,latency,cal,DAC_out_VRMS*sqrt(2),unit_in,window,fLow,fHigh,N_avg );
+		catch err
+			% measurement failed (e.g. clipping and no repeat): report the reason and continue with the next one
+			disp (sprintf('mataa_electronic_HD_analysis: measurement failed (%g Hz, %g V-RMS): %s', f0(j), V_out_RMS(i), err.message))
+			continue
+		end
 
-			if do_save_data
-				filename = sprintf("%s_%gVRMS_%gHz_DATA.mat",DUT_label,V_out_RMS(i),f0(j));
-				f_fundamental = f0(j);
-				save ("-V7",filename,"hd","f_hd","thd","thdn","L","f_fundamental","f","unit","gain","DAC_out_VRMS","DUT_label")
-			end
+		if do_save_data
+			filename = sprintf("%s_%gVRMS_%gHz_DATA.mat",DUT_label,V_out_RMS(i),f0(j));
+			f_fundamental = f0(j);
+			save ("-V7",filename,"hd","f_hd","thd","thdn","L","f_fundamental","f","unit","gain","DAC_out_VRMS","DUT_label")
+		end
 
-			% store THD result:
-			THD(i,j) = thd;
+		% store THD result:
+		THD(i,j) = thd;
 
-			% plot spectrum:
-			y = L(:,1) / sqrt(2); % RMS voltage values
-			semilogy (f, y, 'r', 'linewidth', lw );
-			y1 = 10^floor(log10(min(y)));
-			y2 = 10^ceil(log10(1.5*V_out_RMS(i)));
-			axis ( [ f_axis_Low f_axis_High y1 y2 ] );
-			xlabel ('Frequency (Hz)');
-			ylabel(sprintf('Amplitude (%s-RMS)',unit));
-			grid on;
-			if strcmp(P_or_V,'P')
-				title ( sprintf("%s\n%g W-RMS, %g Hz",DUT_label,V_out_RMS(i)^2/R_load,f0(j)));
-			else
-				title ( sprintf("%s\n%g V-RMS, %g Hz",DUT_label,V_out_RMS(i),f0(j)));
-			end
-			drawnow
-			if do_save_plots
-				print ("-S650,400",sprintf("%s_%gVRMS_%gHz_SINE_SPECTRUM.pdf",DUT_label,V_out_RMS(i),f0(j)))
-			end
-		catch
-			disp('mataa_electronic_HD_analysis: measurement failed.')
+		% plot spectrum:
+		y = L(:,1) / sqrt(2); % RMS voltage values
+		semilogy (f, y, 'r', 'linewidth', lw );
+		y1 = 10^floor(log10(min(y(y > 0)))); % lowest non-zero value (log axis)
+		y2 = 10^ceil(log10(1.5*V_out_RMS(i)));
+		axis ( [ f_axis_Low f_axis_High y1 y2 ] );
+		xlabel ('Frequency (Hz)');
+		ylabel(sprintf('Amplitude (%s-RMS)',unit));
+		grid on;
+		if strcmp(P_or_V,'P')
+			title ( sprintf("%s\n%g W-RMS, %g Hz",DUT_label,V_out_RMS(i)^2/R_load,f0(j)));
+		else
+			title ( sprintf("%s\n%g V-RMS, %g Hz",DUT_label,V_out_RMS(i),f0(j)));
+		end
+		drawnow
+		if do_save_plots
+			print ("-S650,400",sprintf("%s_%gVRMS_%gHz_SINE_SPECTRUM.pdf",DUT_label,V_out_RMS(i),f0(j)))
 		end
 	end
 end

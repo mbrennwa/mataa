@@ -3,7 +3,7 @@ function mataa_test_plots
 % function mataa_test_plots
 %
 % DESCRIPTION:
-% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, that mataa_plot_save asks for EPS output, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures.
+% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, that mataa_plot_save asks for EPS output, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures. Also (#114): waterfall plots of CSD and TBES data (slices, floor of the plot) and the impedance plot.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -80,12 +80,40 @@ unwind_protect
 	mataa_plot_HD ([1 0.01 0.001]);
 	__check (isequal (get (0, 'defaultaxesposition'), p0), 'plot_HD: default axes position unchanged');
 	__check (__fails (@() mataa_plot_HD (1), 'at least the fundamental'), 'plot_HD: clear error for kn without harmonics');
+
+	% --- waterfall plots (#59, #94, #114): one slice per time value (CSD) or frequency (TBES), clamped to the floor of the plot:
+	[h,t] = mataa_IR_demo ('FE108');
+	% (the whole FE108 impulse response, 317 samples)
+	close all
+	[spl,f,d] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 10), 1/12);
+	mataa_plot_CSDt (spl, f, d, 40);
+	z = __zdata (findobj (gcf, 'type', 'patch'));
+	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_CSDt: 10 slices within 0 ... -40 dB');
+	close all
+	[A,tau,ff] = mataa_IR_to_TBES (h, t, logspace (2.5, 4, 10));
+	mataa_plot_TBESf (ff, tau, A, 40, 10);
+	z = __zdata (findobj (gcf, 'type', 'patch'));
+	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_TBESf: 10 slices within 0 ... -40 dB');
+
+	% --- impedance plot: magnitude and phase (#114):
+	close all
+	f = logspace (1, 4, 50)';
+	mataa_plot_impedance (6 + 10 ./ (1 + ((f-50)/10).^2), zeros (size (f)), f, 'test');
+	ax = findobj (gcf, 'type', 'axes');
+	__check (numel (ax) >= 1 && numel (findobj (gcf, 'type', 'line')) >= 2, 'plot_impedance: magnitude and phase drawn');
 unwind_protect_cleanup
 	close all
 	set (0, 'defaultfigurevisible', vis);
 end
 
 disp ('mataa_test_plots: all checks passed.');
+
+function z = __zdata (h)
+% z values of all graphics objects in h
+z = [];
+for k = 1:numel (h)
+	z = [ z ; get(h(k),'zdata')(:) ];
+end
 
 function failed = __fails (fun, msg)
 % true if fun fails with an error message that contains msg

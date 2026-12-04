@@ -27,14 +27,14 @@ more('off'),
 disp('****** MATAA demo: loudspeaker analysis ******')
 input('Hit ENTER key to start.');
 
-disp('First, load impulse-response data from disk, apply a half-Hann window, and plot it...')
+disp('First, load the example impulse response (built into mataa_IR_demo), apply a half-Hann window, and plot it...')
 
-[h,t] = mataa_IR_demo;
+[h,t,unit] = mataa_IR_demo;
 
 [t_start,t_rise] = mataa_guess_IR_start(h,t);
 
 max_window_length = t(end)-t(1);
-[h,t] = mataa_signal_crop(h,t,t_start,t_start+max_window_length);
+[h,t] = mataa_signal_crop(h,t,t_start-t_rise,t_start+max_window_length); % start one rise time before the impulse, so its rise is kept
 h = mataa_signal_window(h,'hann_half');
 mataa_plot_IR(h,t,'half-Hann window');
 input('...done. Hit ENTER to continue.');
@@ -45,7 +45,7 @@ mataa_plot_SR(s,t,'half-Hann window');
 input('...done. Hit ENTER to continue.');
 
 disp('Calculate and plot the frequency response (magnitude & phase, smoothed to 1/48 octave)...');
-[spl,phase,f] = mataa_IR_to_FR(h,t,1/48);
+[spl,phase,f] = mataa_IR_to_FR(h,t,1/48,unit);
 % phase = mataa_phase_remove_trend(phase,f,300,3000);
 phase = mataa_phase_remove_trend(phase,f);
 mataa_plot_FR(spl,phase,f,'half-Hann window',2000);
