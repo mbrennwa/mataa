@@ -80,8 +80,16 @@ unwind_protect
 		end
 	end
 	x = fscanf (fid, '%f', Inf);
+	rest = fgetl (fid); % fscanf stops at the first text that is not a number
+	if ischar (rest) && ~isempty (strtrim (rest))
+		error ('mataa_import_FRD: cannot read the line ''%s'' in %s (comment lines must start with ''*'').', strtrim (rest), file);
+	end
 unwind_protect_cleanup
 	fclose (fid);
+end
+
+if isempty (x)
+	error ('mataa_import_FRD: no data in %s.', file);
 end
 
 if mod (numel (x), 3)

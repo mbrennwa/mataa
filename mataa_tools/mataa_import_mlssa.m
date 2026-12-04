@@ -1,35 +1,29 @@
-function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Withir)
+function [mlsvec,mlsfs,stimulus_amp,mlsdf,info] = mataa_import_mlssa (File)
 
-% function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Withir);
+% function [mlsvec,mlsfs,stimulus_amp,mlsdf,info] = mataa_import_mlssa (File);
 %
 % DESCRIPTION:
 % Reads a MLSSA .TIM or .FRQ file and extracts all data from it.
 %
 % INPUT:
 % File (optional): should contain the filename, including path and extension (.TIM or .FRQ). If File is empty, a file dialog is presented.
-% Outfile: should contain a filename, including path but no extension (will be given.mat). The output data will be saved in this file.
-% Withir (optional): parameter, should be included and with the text 'Withir' if the impulse response (or transfer function) mlsvec should be included in the Output file.
 %
 % OUTPUT:
 % mlsvec: the impulse response (for .TIM files) or the transfer function (for .FRQ files; containing nfft/2 + 1 complex values)
 % mlsfs: the sampling frequency
 % stimulus_amp: the stimulus amplitude used during the measurement
 % mlsdf: the frequency increment (only for .FRQ files)
+% info: struct with the auxiliary parameters of the MLSSA measurement setup (fftsize, window_type, sample_rate, filter_band, filter_gain, filter_gain_num, trigger_delay, trigger_type, stimulus_type, stimulus_period, stimulus_order, stimulus_amp, stimulus_on, acquire_size, acquire_algorithm, filter_type, printer_type, beeper_on, dc_couple, autorange_on, units_factor, units_label, db_reference, stim_units_factor, stim_units_label, ratio_mode, phase_units, equalize_on, stimulus_low, stimulus_high), and the comment and title (title only for .TIM files) of the file. See Comment 4.
 %
-% Comment 1:    Note that an MLS file (.TIM or .FRQ) is half the size of the
-%		corresponding Octave data file (MLSSA uses single precision whereas Octave
-%		uses double precision). Thus the MLS files can be used and opened every time
-%		data is needed, instead of creating an Octave copy of the file.
-%
-% Comment 2:	The output parameter stimulus_amp might be needed to scale the impulse
+% Comment 1:	The output parameter stimulus_amp might be needed to scale the impulse
 %		response correctly. MLSSA does not scale the impulse versus the stimulus_amp
 %		so that if different stimulus_amp have been used, the corresponding impulse
 %		responses will display different amplitudes. The transfer functions (.FRQ)
 %		are however scaled correctly.
 %
-% Comment 3:	The impulse response can be retrieved from the transfer function by inserting
+% Comment 2:	The impulse response can be retrieved from the transfer function by inserting
 %		the values for negative frequencies:
-%		   [mlsvec,mlsfs,stimulus_amp,mlsdf] = readmls('TEST.FRQ',Outfile);
+%		   [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa ('TEST.FRQ');
 %		   npoints = length(mlsvec);
 %		   mlsvec = [mlsvec; conj(mlsvec( npoints-1:-1:2 ))];
 %		   ir = real(ifft(mlsvec));	% ir should be a real quantity. Any remaining
@@ -38,8 +32,8 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 %		Note however that if a window was used before calculating the transfer function
 %		the windowed impulse response will be extracted.
 %
-% Comment 4:	The MLSSA files contain a large number of auxiliary parameters that are saved in
-%		the Outfile. Refer to the appendix of the MLSSA manual for information about these
+% Comment 3:	The MLSSA files contain a large number of auxiliary parameters that are returned in
+%		the info struct. Refer to the appendix of the MLSSA manual for information about these
 %		parameters, which are those in the setup of the MLSSA measurements. According to
 %		the manual, this setup structure can be changed in future versions. This one is
 %		valid for version 9.0.
@@ -71,9 +65,6 @@ function [mlsvec,mlsfs,stimulus_amp,mlsdf] = mataa_import_mlssa (File,Outfile,Wi
 if nargin == 0,
 	File = [];
 end
-if nargin < 2,
-	Outfile = [];
-end
 
 if isempty(File),
 	[File,Filepath] = uigetfile('*.*','Please select the MLSSA file');
@@ -91,13 +82,6 @@ switch upper (ext)
 		filext = 'FRQ';
 	otherwise
 		error ('mataa_import_mlssa: the file extension must be .TIM (time data) or .FRQ (frequency data): %s', File);
-end
-
-Withirflag = 'no ';
-if nargin == 3,
-	if Withir(1) == 'W' | Withir(1) == 'w',
-		Withirflag = 'yes';
-	end
 end
 
 %--------------------------------------------------------------------------
@@ -153,7 +137,7 @@ if correcttype == 1,
 		nfft = 2*(data_length-1);
 		F = fread(fid,data_length*2,'float');
 		mlsvec = F(1:2:2*data_length) + j*F(2:2:2*data_length);
-		acquisition_algorithm = NaN; title = NaN;
+		acquisition_algorithm = NaN; title = '';
 		mlsfs = nfft*mlsdf;
 	end
 
@@ -193,22 +177,45 @@ if correcttype == 1,
 	stimulus_high = fread(fid,1,'ulong');
 	fclose(fid);
 
-	if ~isempty(Outfile),
-
-		Varlist = {'fftsize', 'window_type', 'sample_rate', 'filter_band', 'filter_gain', 'filter_gain_num', ...
-			'trigger_delay', 'trigger_type', 'stimulus_type', 'stimulus_period', 'stimulus_order', ...
-			'stimulus_amp', 'stimulus_on', 'acquire_size', 'acquire_algorithm', 'filter_type', ...
-			'printer_type', 'beeper_on', 'dc_couple', 'autorange_on', 'units_factor', 'units_label', ...
-			'db_reference', 'stim_units_factor', 'stim_units_label', 'ratio_mode', 'phase_units', ...
-			'equalize_on', 'stimulus_low', 'stimulus_high', 'comment', 'title'};
-		if strcmp (Withirflag, 'yes')
-			Varlist = [Varlist {'mlsvec', 'mlsfs', 'mlsdf'}];
-		end
-
-		save (Outfile, Varlist{:});
-	end
+	% auxiliary parameters (text fields as row vectors without the trailing zero bytes):
+	info = struct ();
+	info.fftsize = fftsize;
+	info.window_type = window_type;
+	info.sample_rate = sample_rate;
+	info.filter_band = filter_band;
+	info.filter_gain = filter_gain;
+	info.filter_gain_num = filter_gain_num;
+	info.trigger_delay = trigger_delay;
+	info.trigger_type = trigger_type;
+	info.stimulus_type = stimulus_type;
+	info.stimulus_period = stimulus_period;
+	info.stimulus_order = stimulus_order;
+	info.stimulus_amp = stimulus_amp;
+	info.stimulus_on = stimulus_on;
+	info.acquire_size = acquire_size;
+	info.acquire_algorithm = acquire_algorithm;
+	info.filter_type = filter_type;
+	info.printer_type = printer_type;
+	info.beeper_on = beeper_on;
+	info.dc_couple = dc_couple;
+	info.autorange_on = autorange_on;
+	info.units_factor = units_factor;
+	info.units_label = __text (units_label);
+	info.db_reference = db_reference;
+	info.stim_units_factor = stim_units_factor;
+	info.stim_units_label = __text (stim_units_label);
+	info.ratio_mode = ratio_mode;
+	info.phase_units = phase_units;
+	info.equalize_on = equalize_on;
+	info.stimulus_low = stimulus_low;
+	info.stimulus_high = stimulus_high;
+	info.comment = __text (comment);
+	info.title = __text (title);
 
 else,	% The file couldn't be opened as expected
 	fclose(fid);
 	error('mataa_import_mlssa: the file was found but is not a valid MLSSA %s file.', filext)
 end
+
+function s = __text (c)
+s = deblank (strrep (c(:)', char (0), ' '));

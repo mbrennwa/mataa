@@ -1,6 +1,6 @@
-function mataa_export_TMD (t,s,comment,file)
+function mataa_export_TMD (t,s,comment,file,overwrite)
 
-% function mataa_export_TMD (t,s,comment,file);
+% function mataa_export_TMD (t,s,comment,file,overwrite);
 %
 % DESCRIPTION:
 % Export time-domain data to a TMD file (or, in other words: export the samples a signal s(t) to an ASCII file). A TMD file is essentially an ASCII file containing two columns of data: time and signal samples. The 'TMD format' is modelled after the FRD format for frequency-domain data (see mataa_export_FRD for more information).
@@ -8,8 +8,9 @@ function mataa_export_TMD (t,s,comment,file)
 % INPUT:
 % t: time values (seconds)
 % s: signal samples
-% comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file.
+% comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file. A comment with several lines (line breaks, or a cell array of strings) is written as several comment lines.
 % file: name (and path) of the TMD file (string)
+% overwrite (optional): what to do if the file exists: overwrite = true overwrites it, overwrite = false gives an error. Default: ask (input prompt).
 %
 % OUTPUT:
 % (none)
@@ -58,13 +59,17 @@ if ~strcmp (upper (file(end-3:end)),'.TMD')
 end
 
 if exist(file,'file')
-	beep;
-	overwrite = input(sprintf("File %s exists. Enter 'Y' or 'y' to overwrite, or anything else to cancel.",file),"s");
-	if ~strcmp(lower(overwrite),"y")
-		disp ('File not saved, user cancelled.')
-		return
-	else
-		disp (sprintf('Overwriting %s...',file));
+	if ~exist ('overwrite','var') || isempty (overwrite) % ask
+		beep;
+		answer = input(sprintf("File %s exists. Enter 'Y' or 'y' to overwrite, or anything else to cancel.",file),"s");
+		if ~strcmp(lower(answer),"y")
+			disp ('File not saved, user cancelled.')
+			return
+		else
+			disp (sprintf('Overwriting %s...',file));
+		end
+	elseif ~overwrite
+		error ('mataa_export_TMD: file %s exists.', file);
 	end
 end
 
@@ -76,8 +81,14 @@ end
 
 fprintf (fid,'* TMD data written by MATAA on %s\n',datestr (now));
 
-if ~isempty (comment)
-	fprintf (fid,'* %s\n',comment);
+% comment lines (every line starts with '*', so a comment with line breaks does not end the header):
+if ischar (comment)
+	comment = strsplit (comment, {"\r\n", "\n"});
+end
+for k = 1:numel (comment)
+	if ~isempty (comment{k})
+		fprintf (fid,'* %s\n',comment{k});
+	end
 end
 
 for i = 1:N-1

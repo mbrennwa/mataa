@@ -37,8 +37,6 @@ function [t,s,info] = mataa_import_PIR (file)
 % HISTORY:
 % 26. October 2019  (Matthias Brennwald): first version
 
-warning ('mataa_import_PIR: this function is under development -- use with caution!')
-
 if nargin == 0
 	file = '';
 end
@@ -57,40 +55,42 @@ if fid == -1
 	error (sprintf ('mataa_import_PIR: %s (file: %s).',msg,file))
 end
 
-% read the header / file info
-info.filesignature = char(fread(fid,4,"uchar")'); % file signature, should be PIR\0
-if ~strcmp(info.filesignature,"PIR\0")
-	error (sprintf ('mataa_import_PIR: incorrect file signature (file: %s).',file))
+unwind_protect % close the file also after an error
+	% read the header / file info
+	info.filesignature = char(fread(fid,4,"uchar")'); % file signature, should be PIR\0
+	if ~strcmp(info.filesignature,"PIR\0")
+		error (sprintf ('mataa_import_PIR: incorrect file signature (file: %s).',file))
+	end
+
+	info.version          = fread(fid,1,"uint32"); % file format version
+	info.infosize         = fread(fid,1,"int32"); % length of user defined text at end of file
+	info.reserved1        = fread(fid,1,"int32");
+	info.reserved2        = fread(fid,1,"int32");
+	info.fskHz            = fread(fid,1,"float32"); % sample rate in kHz
+	info.samplerate       = fread(fid,1,"int32"); % sample rate in Hz
+	info.length           = fread(fid,1,"int32"); % length of signal (number of samples)
+	info.inputdevice      = fread(fid,1,"int32"); % 0: voltage probe, 1: mic, 2: accelerometer
+	info.devicesens       = fread(fid,1,"float32"); % V/V or V/Pa (mic input)
+	info.measurement_type = fread(fid,1,"int32"); % 0: signal recorded, external excitation / 1: IR, single channel correlation, 2: IR, dual channel IR
+	info.avgtype          = fread(fid,1,"int32"); % type of averaging (0: time, 1: freq)
+	info.numavg           = fread(fid,1,"int32"); % number of averages used in measurements
+	info.bfiltered        = fread(fid,1,"int32"); % forced antialiasing filtering in 2ch
+	info.gentype          = fread(fid,1,"int32"); % generator type
+	info.peakleft         = fread(fid,1,"float32"); % peak value (ref 1.0) in left input channel
+	info.peakright        = fread(fid,1,"float32"); % peak value (ref 1.0) in right input channel
+	info.gensubtype       = fread(fid,1,"int32"); % 0: male, 1: female for Speech PN ...
+	info.reserved3        = fread(fid,1,"float32");
+	info.reserved4        = fread(fid,1,"float32");
+
+	% read signal data:
+	s = fread(fid,info.length,"float32");
+
+	% read user defined infotext:
+	info.usertext         = char(fread(fid,info.infosize,"uchar"));
+
+unwind_protect_cleanup
+	fclose (fid);
 end
-
-info.version          = fread(fid,1,"uint32"); % file format version
-info.infosize         = fread(fid,1,"int32"); % length of user defined text at end of file
-info.reserved1        = fread(fid,1,"int32");
-info.reserved2        = fread(fid,1,"int32");
-info.fskHz            = fread(fid,1,"float32"); % sample rate in kHz
-info.samplerate       = fread(fid,1,"int32"); % sample rate in Hz
-info.length           = fread(fid,1,"int32"); % length of signal (number of samples)
-info.inputdevice      = fread(fid,1,"int32"); % 0: voltage probe, 1: mic, 2: accelerometer
-info.devicesens       = fread(fid,1,"float32"); % V/V or V/Pa (mic input)
-info.measurement_type = fread(fid,1,"int32"); % 0: signal recorded, external excitation / 1: IR, single channel correlation, 2: IR, dual channel IR
-info.avgtype          = fread(fid,1,"int32"); % type of averaging (0: time, 1: freq)
-info.numavg           = fread(fid,1,"int32"); % number of averages used in measurements
-info.bfiltered        = fread(fid,1,"int32"); % forced antialiasing filtering in 2ch
-info.gentype          = fread(fid,1,"int32"); % generator type
-info.peakleft         = fread(fid,1,"float32"); % peak value (ref 1.0) in left input channel
-info.peakright        = fread(fid,1,"float32"); % peak value (ref 1.0) in right input channel
-info.gensubtype       = fread(fid,1,"int32"); % 0: male, 1: female for Speech PN ...
-info.reserved3        = fread(fid,1,"float32");
-info.reserved4        = fread(fid,1,"float32");
-
-% read signal data:
-s = fread(fid,info.length,"float32");
-
-% read user defined infotext:
-info.usertext         = char(fread(fid,info.infosize,"uchar"));
-
-% clean up
-fclose (fid);
 
 % determine time values;
 t = [0:info.length-1]'/info.fskHz/1000;

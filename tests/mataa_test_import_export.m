@@ -3,7 +3,7 @@ function mataa_test_import_export
 % function mataa_test_import_export
 %
 % DESCRIPTION:
-% Tests the import and export of data files (issues #65, #58, #75): FRD and TMD export -> import round trips (including blank header lines and Windows line endings), the time resolution of TMD files with long signals, the size check for the phase in mataa_export_FRD, AIFF import, and MLSSA import of a synthetic .TIM file with the optional output file in a path with a space.
+% Tests the import and export of data files (issues #65, #58, #75, #111): comments with several lines, overwrite flag, FRD precision, errors for header lines without '*' and for files without data, PIR file closed after an error; FRD and TMD export -> import round trips (including blank header lines and Windows line endings), the time resolution of TMD files with long signals, the size check for the phase in mataa_export_FRD, AIFF import, and MLSSA import of a synthetic .TIM file in a path with a space, with the setup parameters in the info output.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -80,13 +80,83 @@ unwind_protect
 	__check (max (abs (t2-t)) < 1e-9 && max (abs (s2-s)) < 1e-9, 'TMD round trip, 1 s at 48 kHz');
 	__check (isempty (strfind (lastwarn (), 'not evenly spaced')), 'TMD round trip: time values evenly spaced');
 
+	% --- comments with several lines are written as comment lines, and read back (#111):
+	for ext = {'frd', 'tmd'}
+		file = fullfile (tmp, ['multi.' ext{1}]);
+		if strcmp (ext{1}, 'frd')
+			mataa_export_FRD (f, mag, phase, sprintf ('line1\nline2'), file);
+			[x2,~,~,comments] = mataa_import_FRD (file);
+			mataa_export_FRD (f, mag, phase, {'cell1', 'cell2'}, file, true);
+			[~,~,~,comments2] = mataa_import_FRD (file);
+		else
+			mataa_export_TMD (t, s, sprintf ('line1\nline2'), file);
+			[x2,~,comments] = mataa_import_TMD (file);
+			mataa_export_TMD (t, s, {'cell1', 'cell2'}, file, true);
+			[~,~,comments2] = mataa_import_TMD (file);
+		end
+		__check (numel (x2) > 0 && all (ismember ({'line1', 'line2'}, comments)), sprintf ('%s: comment with a line break', ext{1}));
+		__check (all (ismember ({'cell1', 'cell2'}, comments2)), sprintf ('%s: comment as cell array, overwrite = true', ext{1}));
+	end
+
+	% --- overwrite = false: error, file unchanged (#111):
+	try
+		mataa_export_FRD (f, mag, phase, '', fullfile (tmp, 'multi.frd'), false);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'exists'));
+	end
+	__check (ok, 'FRD export: error for an existing file with overwrite = false');
+
+	% --- FRD precision: small values are not written as 0 (#111):
+	file = fullfile (tmp, 'small.frd');
+	mataa_export_FRD ([1e-3 ; 1 ; 2], [1e-7 ; 1 ; 2], [0 ; 0 ; 0], '', file);
+	[f2,mag2] = mataa_import_FRD (file);
+	__check (abs (f2(1) - 1e-3) < 1e-12 && abs (mag2(1) - 1e-7) < 1e-16, 'FRD export: 10 significant digits');
+
+	% --- import: header line without '*', no data (#111):
+	for ext = {'FRD', 'TMD'}
+		file = fullfile (tmp, ['bad.' ext{1}]);
+		if strcmp (ext{1}, 'FRD')
+			__write (file, sprintf ('* comment\nFreq SPL Phase\n100 1 2\n'));
+		else
+			__write (file, sprintf ('* comment\nTime Signal\n0 1\n'));
+		end
+		try
+			feval (['mataa_import_' ext{1}], file);
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, 'Freq SPL Phase')) || ~isempty (strfind (err.message, 'Time Signal'));
+		end
+		__check (ok, sprintf ('%s import: error for a header line without ''*''', ext{1}));
+		__write (file, sprintf ('* comment only\n'));
+		try
+			feval (['mataa_import_' ext{1}], file);
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, 'no data'));
+		end
+		__check (ok, sprintf ('%s import: error for a file without data', ext{1}));
+	end
+
+	% --- PIR import: the file is closed after an error (#111):
+	file = fullfile (tmp, 'bad.pir');
+	__write (file, 'XXXX0000');
+	n_open = numel (fopen ('all'));
+	try
+		mataa_import_PIR (file);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'signature'));
+	end
+	__check (ok && numel (fopen ('all')) == n_open, 'PIR import: error for a wrong signature, file closed');
+
 	% --- AIFF import (#58):
 	file = fullfile (tmp, 'test.aiff');
 	audiowrite (file, [0.5 ; -0.25 ; 0.125 ; 0], fs);
 	[t2,s2] = mataa_import_AIFF (file);
 	__check (isequal (s2', [0.5 -0.25 0.125 0]) && abs (t2(2) - 1/fs) < 1e-15, 'AIFF import');
 
-	% --- MLSSA import of a synthetic TIM file, output file in a path with a space (#65, #75):
+	% --- MLSSA import of a synthetic TIM file in a path with a space (#65, #75), setup parameters in the info output (#111):
 	file = fullfile (tmp, 'test.TIM');
 	data = [1 ; 0.5 ; -0.25 ; 0];
 	fid = fopen (file, 'w', 'ieee-le');
@@ -95,14 +165,16 @@ unwind_protect
 	fwrite (fid, 1000/fs, 'float'); % time step (ms)
 	fwrite (fid, numel (data), 'ulong');
 	fwrite (fid, data, 'float');
-	fwrite (fid, zeros (80+60, 1), 'uchar'); % title, comment
-	fwrite (fid, zeros (200, 1), 'uchar'); % auxiliary parameters (zero)
+	fwrite (fid, postpad (double ('my title'), 80), 'uchar'); % title (zero bytes at the end)
+	fwrite (fid, postpad (double ('my comment'), 60), 'uchar'); % comment
+	fwrite (fid, 4096, 'ulong'); % fftsize (first auxiliary parameter)
+	fwrite (fid, zeros (200, 1), 'uchar'); % other auxiliary parameters (zero)
 	fclose (fid);
-	outfile = fullfile (tmp, 'mlssa out.mat');
-	[v,vfs] = mataa_import_mlssa (file, outfile, 'with IR');
+	before = dir (tmp);
+	[v,vfs,amp,df,info] = mataa_import_mlssa (file);
 	__check (isequal (v, data) && abs (vfs - fs) < 1, 'MLSSA import');
-	X = load (outfile);
-	__check (isfield (X, 'mlsvec') && isfield (X, 'stimulus_amp'), 'MLSSA output file');
+	__check (strcmp (info.title, 'my title') && strcmp (info.comment, 'my comment') && info.fftsize == 4096 && isfield (info, 'stimulus_amp'), 'MLSSA import: setup parameters in info');
+	__check (numel (dir (tmp)) == numel (before), 'MLSSA import: no file written');
 	try
 		mataa_import_mlssa (fullfile (tmp, 'test.xyz'));
 		ok = false;

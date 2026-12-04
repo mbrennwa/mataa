@@ -1,6 +1,6 @@
-function mataa_export_FRD (f,mag,phase,comment,file)
+function mataa_export_FRD (f,mag,phase,comment,file,overwrite)
 
-% function mataa_export_FRD (f,mag,phase,comment,file);
+% function mataa_export_FRD (f,mag,phase,comment,file,overwrite);
 %
 % DESCRIPTION:
 % Export frequency-domain data to a FRD file.
@@ -11,8 +11,9 @@ function mataa_export_FRD (f,mag,phase,comment,file)
 % f: frequency values (Hz)
 % mag: magnitude values (usually in dB)
 % phase: phase (in degrees, usually wrapped to the range -180...+180 degrees)
-% comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file.
+% comment: string containing a comment to be saved with the data, e.g. a description of the data. Use comment = '' if you do not want a comment in the data file. A comment with several lines (line breaks, or a cell array of strings) is written as several comment lines.
 % file: string containing the name of the file to be written (may contain a complete path. If no path is given, the file will be written to the current working directory)
+% overwrite (optional): what to do if the file exists: overwrite = true overwrites it, overwrite = false gives an error. Default: ask (input prompt).
 %
 % OUTPUT:
 % (none)
@@ -106,13 +107,17 @@ if ~strcmp (upper (file(end-3:end)),'.FRD')
 end
 
 if exist(file,'file')
-	beep;
-	overwrite = input(sprintf("File %s exists. Enter 'Y' or 'y' to overwrite, or anything else to cancel.",file),"s");
-	if ~strcmp(lower(overwrite),"y")
-		disp ('File not saved, user cancelled.')
-		return
-	else
-		disp (sprintf('Overwriting %s...',file));
+	if ~exist ('overwrite','var') || isempty (overwrite) % ask
+		beep;
+		answer = input(sprintf("File %s exists. Enter 'Y' or 'y' to overwrite, or anything else to cancel.",file),"s");
+		if ~strcmp(lower(answer),"y")
+			disp ('File not saved, user cancelled.')
+			return
+		else
+			disp (sprintf('Overwriting %s...',file));
+		end
+	elseif ~overwrite
+		error ('mataa_export_FRD: file %s exists.', file);
 	end
 end
 
@@ -124,13 +129,19 @@ end
 
 fprintf (fid,'* FRD data written by MATAA on %s\n',datestr (now));
 
-if ~isempty (comment)
-	fprintf (fid,'* %s\n',comment);
+% comment lines (every line starts with '*', so a comment with line breaks does not end the header):
+if ischar (comment)
+	comment = strsplit (comment, {"\r\n", "\n"});
+end
+for k = 1:numel (comment)
+	if ~isempty (comment{k})
+		fprintf (fid,'* %s\n',comment{k});
+	end
 end
 
 for i = 1:N-1
-	fprintf (fid,'%f\t%f\t%f\n',f(i),mag(i),phase(i))
+	fprintf (fid,'%.10g\t%.10g\t%.10g\n',f(i),mag(i),phase(i))
 end
-fprintf (fid,'%f\t%f\t%f',f(N),mag(N),phase(N)) % print last line without line break
+fprintf (fid,'%.10g\t%.10g\t%.10g',f(N),mag(N),phase(N)) % print last line without line break (10 significant digits: %f would write small values as 0)
 
 fclose (fid);
