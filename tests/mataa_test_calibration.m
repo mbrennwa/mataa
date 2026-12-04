@@ -3,7 +3,7 @@ function mataa_test_calibration
 % function mataa_test_calibration
 %
 % DESCRIPTION:
-% Tests the calibration functions without audio hardware (issue #61): calibration of signals with more than one channel (mataa_signal_calibrate_DUTin, mataa_signal_calibrate_DUTout), compensation of a transfer function without time shift, cal data without a sensitivity value, autoscaling of ADC and DAC data (mataa_cal_autoscale, using test autoscale functions), and that mataa_load_calibration closes the file after a parse error.
+% Tests the calibration functions without audio hardware (issues #61, #107): calibration of signals with more than one channel (mataa_signal_calibrate_DUTin, mataa_signal_calibrate_DUTout), compensation of a transfer function without time shift, cal data without a sensitivity value, autoscaling of ADC and DAC data (mataa_cal_autoscale, using test autoscale functions), and that mataa_load_calibration closes the file after a parse error. Also (#107): row vectors as one channel, column time vectors, direct calls of DUTin/DUTout with a chain file with autoscaling ADC/DAC, DUTout without SENSOR, autoscale function without parentheses, nested chain files, devices given twice; temporary calibration files are written to a temporary folder, not to calibration/.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -57,6 +57,14 @@ __check (isequal (size (y), [N 2]), 'DUTout: two channels in, two channels out')
 __check (iscell (u) && numel (u) == 2, 'DUTout: one unit per channel');
 yy = mataa_signal_calibrate_DUTout (s2, fs, cal2);
 __check (max (abs (y(:,2) - yy)) < 1e-12, 'DUTout: second channel uses the second cal');
+
+% --- row vectors are one channel, t is a column (#107):
+[x,t,u] = mataa_signal_calibrate_DUTin (s', fs, cal);
+__check (ischar (u) && isequal (size (x), [N 1]) && isequal (size (t), [N 1]), 'DUTin: row vector is one channel, column output and time');
+[y,t,u] = mataa_signal_calibrate_DUTout (s', fs, 'GENERIC_CHAIN_ACOUSTIC.txt');
+__check (ischar (u) && isequal (size (y), [N 1]) && isequal (size (t), [N 1]), 'DUTout: row vector is one channel (with a transfer function), column output and time');
+[y,t] = mataa_signal_calibrate_DUTout (s, (0:N-1)/fs, cal);
+__check (isequal (size (t), [N 1]), 'DUTout: time as a column without a transfer function');
 
 % --- DUTout with a transfer function: no time shift, correct gain (#52, DUTout part):
 c.ADC.name = 'test ADC'; c.ADC.sensitivity = 1; c.ADC.sensitivity_unit = '1/V';
@@ -170,12 +178,11 @@ unwind_protect
 	__check (ok, 'autoscale: other code in the cal file is rejected');
 
 	% --- mataa_load_calibration closes the file after a parse error:
-	calname = ['mataa_test_' num2str(getpid ()) '.txt'];
-	calfile = fullfile (mataa_path ('calibration'), calname);
+	calfile = fullfile (tmp, 'BAD_DATA.txt'); % in the temporary folder, not in the calibration/ folder of the repository
 	__write (calfile, {'NAME = test', 'TYPE = SENSOR', 'SENSITIVITY = 1 V/Pa', '100 0', '1k 0'});
 	n_open = numel (fopen ('all'));
 	try
-		mataa_load_calibration (calname);
+		mataa_load_calibration (calfile);
 		ok = false;
 	catch err
 		ok = ~isempty (strfind (err.message, 'line 5'));
@@ -219,6 +226,45 @@ unwind_protect
 		ok = ~isempty (strfind (err.message, 'all or none'));
 	end
 	__check (ok, 'load_calibration: error for phase in only some rows');
+
+	% --- autoscale function without parentheses (#107):
+	__write (fullfile (tmp, 'TEST_AUTOSCALE_ADC_NOARGS.m'), {
+		'function c = TEST_AUTOSCALE_ADC_NOARGS ()'
+		'c.ADC.name = ''ADC no args''; c.ADC.sensitivity = 7; c.ADC.sensitivity_unit = ''1/V'';'});
+	c = struct ();
+	c.ADC.sensitivity_autoscalefunction = 'TEST_AUTOSCALE_ADC_NOARGS';
+	a = mataa_cal_autoscale (c);
+	__check (a.ADC.sensitivity == 7, 'autoscale: function name without parentheses');
+
+	% --- DUTin / DUTout called directly with a chain file with autoscaling ADC and DAC (#107):
+	__write (fullfile (mycal, 'AS_ADC.txt'), {'NAME = autoscale ADC', 'TYPE = ADC', 'SENSITIVITY_AUTOSCALEFUNCTION = TEST_AUTOSCALE_ADC(''LEFT'')'});
+	__write (fullfile (mycal, 'AS_DAC.txt'), {'NAME = autoscale DAC', 'TYPE = DAC', 'SENSITIVITY_AUTOSCALEFUNCTION = TEST_AUTOSCALE_DAC(''LEFT'')'});
+	__write (fullfile (mycal, 'AS_CHAIN.txt'), {'TYPE = CHAIN', 'FILE = AS_DAC.txt', 'FILE = AS_ADC.txt'});
+	aschain = fullfile (mycal, 'AS_CHAIN.txt');
+	[x,~,u] = mataa_signal_calibrate_DUTin (s, fs, aschain);
+	__check (strcmp (u, 'V') && abs (x(100) - 5) < 1e-12, 'DUTin: chain file with autoscaling DAC');
+	[y,~,u] = mataa_signal_calibrate_DUTout (s, fs, aschain);
+	__check (strcmp (u, 'V') && abs (y(100) - 1/3) < 1e-12, 'DUTout: chain file with autoscaling ADC, no SENSOR (1 V/V)');
+	c = mataa_load_calibration (aschain);
+	c = rmfield (c, 'DAC');
+	try
+		mataa_signal_calibrate_DUTin (s, fs, c);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'no DAC data'));
+	end
+	__check (ok, 'DUTin: error without DAC data');
+
+	% --- nested chain files and devices given twice (#107):
+	__write (fullfile (mycal, 'OUTER_CHAIN.txt'), {'TYPE = CHAIN', 'FILE = MY_CHAIN.txt'});
+	cn = mataa_load_calibration (fullfile (mycal, 'OUTER_CHAIN.txt'));
+	__check (strcmp (cn.SENSOR.name, 'my sensor') && isfield (cn, 'DAC') && isfield (cn, 'ADC') && ~isfield (cn, 'type'), 'load_calibration: chain file that includes another chain file');
+	__write (fullfile (mycal, 'TWICE_CHAIN.txt'), {'TYPE = CHAIN', 'FILE = MY_SENSOR.txt', 'FILE = MY_PATH_SENSOR.txt'});
+	lastwarn ('');
+	w = warning ('off', 'all');
+	ct = mataa_load_calibration (fullfile (mycal, 'TWICE_CHAIN.txt'));
+	warning (w);
+	__check (strcmp (ct.SENSOR.name, 'path sensor') && ~isempty (strfind (lastwarn (), 'more than once')), 'load_calibration: warning for a device given twice, last one used');
 unwind_protect_cleanup
 	rmpath (tmp);
 	confirm_recursive_rmdir (false, 'local');
