@@ -130,5 +130,5 @@ calibration (see :ref:`calibration-autoscaling`). To set this up:
    the RTX6001, connect it, and run ``RTX6001_USB_STATUS``. It prints the
    current level settings.
 
-4. In Octave, ``cal = mataa_cal_autoscale ('extras/MB_RTX_AUTOSCALING_LEFT.txt')``
+4. In Octave, ``cal = mataa_cal_autoscale ('extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt')``
    should show the current settings as calibration data.

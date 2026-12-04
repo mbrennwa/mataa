@@ -1,4 +1,9 @@
-% Microphone calibration data for Earthworks M23 (SN 2298J)
+% EXAMPLE: microphone calibration data for one Earthworks M23 (SN 2298J)
+%
+% This file shows the format of a real microphone calibration (sensitivity and
+% frequency response from the manufacturer's certificate). Every microphone is
+% different: use the calibration data of your own microphone, not this file.
+%
 % Earthworks calibration data, Dec-2018
 % Original data from Tod Davis <tod@earthworksaudio.com> (19.12.2018)
 

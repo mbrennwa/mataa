@@ -15,14 +15,14 @@ function cal = mataa_load_calibration (calfile)
 % Files named in FILE lines of a chain file are searched for relative to the folder of the chain file first, then as above (without the current directory). A chain file in your own folder can therefore link to device files in the same folder and to files shipped with MATAA. A FILE line can also name another chain file; its DAC, SENSOR and ADC data are then included. If the same device type (DAC, SENSOR or ADC) is given more than once, the last one is used, with a warning.
 %
 % INPUT:
-% calfile: name of calibration file (e.g., "BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt", "extras/MB_RTX_AUTOSCALING_LEFT.txt", or "/home/me/mycal/MY_CHAIN.txt")
+% calfile: name of calibration file (e.g., "EARTHWORKS_M23_EXAMPLE_MICROPHONE.txt", "extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt", or "/home/me/mycal/MY_CHAIN.txt")
 %
 % OUTPUT:
 % cal: struct with calibration data. Transfer function data are in the 'transfer' field (f in Hz, gain in dB, phase in degrees).
 %
 % EXAMPLE:
-% To load the (generic) calibration data for a Behringer ECM8000 microphone:
-%   c = mataa_load_calibration ('BEHRINGER_ECM8000_D1303397118_MICROPHONE.txt');
+% To load the example calibration data of an Earthworks M23 microphone:
+%   c = mataa_load_calibration ('EARTHWORKS_M23_EXAMPLE_MICROPHONE.txt');
 % To load your own chain file from another folder:
 %   c = mataa_load_calibration ('~/mycal/MY_CHAIN.txt');
 %

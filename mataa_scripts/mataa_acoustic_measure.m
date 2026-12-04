@@ -144,7 +144,7 @@ if ~exist('loopback','var')
 		loopback = 0;
 	end
 end
-% calibration files (a calfile variable that is already set is used without asking, e.g. calfile = 'extras/MB_RTX_AUTOSCALING_LEFT.txt'):
+% calibration files (a calfile variable that is already set is used without asking, e.g. calfile = 'extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt'):
 if ~exist('calfile','var')
 	if loopback
 		calfile = input ('Calibration file for the DUT channel (leave empty for GENERIC_CHAIN_ACOUSTIC.txt): ','s');
