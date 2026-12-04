@@ -93,7 +93,7 @@ unwind_protect
 	__dut_a2 = 0.04; __dut_a3 = 0.08;
 	A = 0.5;
 	P = 8;
-	[~, hi] = evalc ('mataa_measure_IR_HD (P, 2, fs, 3, 0.03, 0.1, [], A);');
+	evalc ('hi = mataa_measure_IR_HD (P, 2, fs, 3, 0.03, 0.1, [], A);'); % assignment inside evalc: [~, x] = evalc (...) needs Octave >= 9
 	__check (all ([hi.onset_found]) && all ([hi.t_pre_fit]), 'P=8: grid or pre-window not fitted');
 	fLo = fs / 2^P;
 	fHi = (fs/2) * 2^(-1/24);
@@ -121,7 +121,7 @@ unwind_protect
 	% The pre-window does not fit here (harmonic 2 is too close), the level must still be right.
 	__dut_a2 = 0; __dut_a3 = 0;
 	P = 10;
-	[~, hi] = evalc ('mataa_measure_IR_HD (P, 1, fs, 1, 0.03, 0.1);');
+	evalc ('hi = mataa_measure_IR_HD (P, 1, fs, 1, 0.03, 0.1);');
 	fLo = fs / 2^P;
 	f = hi(1).f; i = (f >= 500) & (f <= fHi / 1.1);
 	L1 = 20*log10 (sqrt (0.5));

@@ -261,9 +261,7 @@ unwind_protect
 	__check (strcmp (cn.SENSOR.name, 'my sensor') && isfield (cn, 'DAC') && isfield (cn, 'ADC') && ~isfield (cn, 'type'), 'load_calibration: chain file that includes another chain file');
 	__write (fullfile (mycal, 'TWICE_CHAIN.txt'), {'TYPE = CHAIN', 'FILE = MY_SENSOR.txt', 'FILE = MY_PATH_SENSOR.txt'});
 	lastwarn ('');
-	w = warning ('off', 'all');
-	ct = mataa_load_calibration (fullfile (mycal, 'TWICE_CHAIN.txt'));
-	warning (w);
+	evalc ('ct = mataa_load_calibration (fullfile (mycal, ''TWICE_CHAIN.txt''));'); % warning enabled (Octave 8 does not set lastwarn for disabled warnings), output captured by evalc
 	__check (strcmp (ct.SENSOR.name, 'path sensor') && ~isempty (strfind (lastwarn (), 'more than once')), 'load_calibration: warning for a device given twice, last one used');
 unwind_protect_cleanup
 	rmpath (tmp);
