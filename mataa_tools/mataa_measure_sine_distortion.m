@@ -16,7 +16,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
 % 	window.len  = 'len' input argument of mataa_signal_window(...)
-% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned: the mean of the amplitudes, and the mean direction of the phase angles. This reduces the scatter of the noise floor, but not its mean level.
+% N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned: the power average of the amplitudes (RMS of the amplitudes over the repeats), and the mean direction of the phase angles. This reduces the scatter of the noise floor, but not its mean level. A plain mean of the amplitudes would put the noise floor about 1 dB low (by sqrt(pi/4) for many repeats), and THD+N with it (#105).
 % T_settle (optional): settling time in seconds (default: T_settle = 0.5). The sine signal is played for T_settle before the analysed part of length T starts (and for 0.1*T_settle after it), so the analysed part contains no start or end of the signal and no settling of the DUT or the analyser (e.g. an AC-coupled input). This matters most without a window (window = 'none'), where any transient in the analysed part spreads over the whole spectrum and raises the noise floor. Example: an RTX6001 with AC-coupled input needs about T_settle = 2 for window = 'none' (THD+N of a loopback -74 dB with T_settle = 0, -106 dB with T_settle = 2, the same as with 'hann'). T_settle = 0 analyses the full signal.
 %
 % OUTPUT:
@@ -147,17 +147,17 @@ for k = 1:N_avg
 	% zero-to-peak amplitudes: a sine with amplitude A on a frequency bin gives |LL| = A/2 * sum(w), for any window (and with zero padding)
 	A = abs (LL(:)) * 2 / sum (w);
 
-	% average the amplitudes, and the phases as unit phasors (a plain mean of angles fails near +/-pi):
+	% average the powers (not the amplitudes, which would put the noise about 1 dB low, #105), and the phases as unit phasors (a plain mean of angles fails near +/-pi):
 	if k == 1
-		A_sum = A;
+		A_sum = A.^2;
 		P_sum = exp (1i*arg(LL(:)));
 	else
-		A_sum = A_sum + A;
+		A_sum = A_sum + A.^2;
 		P_sum = P_sum + exp (1i*arg(LL(:)));
 	end
 
 end
-L = [ A_sum/N_avg , angle(P_sum) ];
+L = [ sqrt(A_sum/N_avg) , angle(P_sum) ];
 
 % find signal level of fundamental(s)
 L0 = interp1 (f,L(:,1),fi,'nearest');

@@ -3,7 +3,7 @@ function mataa_test_distortion
 % function mataa_test_distortion
 %
 % DESCRIPTION:
-% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105). With an AC-coupled input (high-pass), THD+N without a window equals THD only with a settling time T_settle (#118).
+% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105). With white noise of known level, THD+N equals the expected value within 0.1 dB, with every window and with N_avg = 4 (#105). With an AC-coupled input (high-pass), THD+N without a window equals THD only with a settling time T_settle (#118).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,8 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __delays __n_rec __hp_a
+global __delays __n_rec __hp_a __noise
+__noise = 1e-6; % RMS of the white noise added by the DUT
 a2 = 0.02; a3 = 0.01; % DUT nonlinearity
 home0 = getenv ('HOME');
 home = tempname ();
@@ -52,7 +53,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __delays __n_rec __hp_a'
+	'global __delays __n_rec __hp_a __noise'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
@@ -67,7 +68,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		x = real (ifft (fft (x) .* exp (-2i*pi*k*df/N)));'
 	sprintf('		y = x + %g*x.^2 + %g*x.^3;', a2, a3)
 	'		randn (''state'', __n_rec);'
-	'		y = y + 1e-6*randn (size (y));'
+	'		y = y + __noise*randn (size (y));'
 	'		if ~isempty (__hp_a), y = filter ([1 -1], [1 -__hp_a], y); end % AC-coupled input (first-order high-pass)'
 	'		out = [zeros(di, columns (y)) ; y(1:end-di,:)];'
 	'	case ''getDevices'''
@@ -111,6 +112,22 @@ unwind_protect
 		__check (abs (THDN/THD_ref - 1) < 0.02 && abs (THD/THD_ref - 1) < 0.01, sprintf ('THD+N with window ''%s'' (THD+N %.5f, THD %.5f, expected %.5f)', win{1}, THDN, THD, THD_ref));
 	end
 
+	% THD+N with noise of known level (#105): the DUT adds white noise with RMS sigma. In the frequency range fLow ... fHigh, without the bins next to the fundamental that mataa_measure_HD_noise leaves out (f0 +/- 50 bins), the noise has the power sigma^2 * 2*M/n (M bins, n samples). Expected THD+N = sqrt (harmonics^2 + noise^2) / fundamental (RMS ratios):
+	__noise = 0.004; T_n = 1; fLow = 100; fHigh = 20000;
+	n = round (T_n*fs); fb = [1:n/2]'*fs/n; dfx = min (max (50*fs/n, 1), f0/2);
+	M = sum (fb >= fLow & fb <= fHigh & (fb < f0-dfx | fb > f0+dfx));
+	THDN_ref = sqrt (THD_ref^2 + __noise^2*2*M/n / (HD_amp(1)/sqrt(2))^2);
+	for win = {'none', 'hann', 'flattop'}
+		__delays = 2400; __n_rec = 0;
+		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''digital'', win{1}, fLow, fHigh);');
+		__check (abs (20*log10 (THDN/THDN_ref)) < 0.1, sprintf ('THD+N with noise, window ''%s'' (THD+N %.5f, expected %.5f, %+.2f dB)', win{1}, THDN, THDN_ref, 20*log10 (THDN/THDN_ref)));
+	end
+	% averaging over repeats keeps the noise level (power average; a mean of the amplitudes gave -0.6 dB with N_avg = 4):
+	__delays = 2400; __n_rec = 0;
+	evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''digital'', ''hann'', fLow, fHigh, 4);');
+	__check (abs (20*log10 (THDN/THDN_ref)) < 0.1, sprintf ('THD+N with noise, N_avg = 4 (THD+N %.5f, expected %.5f, %+.2f dB)', THDN, THDN_ref, 20*log10 (THDN/THDN_ref)));
+	__noise = 1e-6;
+
 	% phases relative to the fundamental, independent of the latency (#72). The fractional part of the latency shifts the phase of the fundamental (like a real DUT); the harmonics are created after the delay, so their phases relative to the fundamental stay the same:
 	for d = [2400 2417.3 2453.7]
 		__delays = d; __n_rec = 0;
@@ -142,7 +159,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __delays __n_rec __hp_a
+	clear -global __delays __n_rec __hp_a __noise
 end
 
 disp ('mataa_test_distortion: all checks passed.');
