@@ -12,7 +12,7 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag,N)
 % phase: phase (in deg.)
 % f: frequency coordinates of mag and phase data (vector, in Hz)
 % unit_mag (optional): unit of mag. If no unit is given, unit = 'dB-FS' is assumed.
-%	Known units: the units returned by mataa_IR_to_FR ('dB-V', 'dB-SPL', 'dB-FS', 'dB re 1 <unit>', 'dB-NOREF'), and the older spellings with '(rms)', e.g. 'dB-V(rms)'. See mataa_dB_to_lin.
+%	Known units: the units returned by mataa_IR_to_FR ('dB-V', 'dB-SPL', 'dB-FS'), and the older spellings with '(rms)', e.g. 'dB-V(rms)'. See mataa_dB_to_lin.
 % N (optional): number of samples of h. With the frequencies f = 0 ... f(end) on a regular grid (Nf values), N can be 2*(Nf-1) or 2*(Nf-1)+1. If N is not given, N is guessed from the spectrum: an odd N is chosen only if the imaginary part at the highest frequency is not zero. This guess is wrong for odd N if the spectrum at the highest frequency is real (e.g., a band-limited signal), so give N if it is known (e.g., the length of the impulse response that was used with mataa_IR_to_FR).
 %
 % OUTPUT:
@@ -85,14 +85,7 @@ phase = phase/180*pi;
 
 
 % convert mag from dB (RMS) to natural scale, with the dB reference of unit_mag (see mataa_dB_to_lin):
-try
-	[mag, unit] = mataa_dB_to_lin (mag, unit_mag, 'rms');
-catch
-	warning (sprintf("mataa_FR_to_IR: unknown unit '%s', treating it as dB-NOREF (reference 1).",unit_mag))
-	w = warning ('off', 'all'); % mataa_dB_to_lin would warn about dB-NOREF again
-	[mag, unit] = mataa_dB_to_lin (mag, 'dB-NOREF', 'rms');
-	warning (w);
-end
+[mag, unit] = mataa_dB_to_lin (mag, unit_mag, 'rms'); % error for an unknown dB unit
 
 
 % complex spectrum (positive half, including f=0 / DC), same phase convention as mataa_IR_to_FR:

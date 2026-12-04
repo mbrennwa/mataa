@@ -8,8 +8,6 @@ function [x, unit] = mataa_dB_to_lin (L, dB_unit, kind)
 %   'dB-FS'  --> unit 'FS' (0 dB-FS = 1/sqrt(2) FS RMS, a full-scale sine)
 %   'dB-V'   --> unit 'V'  (0 dB-V = 1 V RMS)
 %   'dB-SPL' --> unit 'Pa' (0 dB-SPL = 20 uPa RMS)
-%   'dB re 1 <unit>' --> <unit> (0 dB = 1 unit RMS)
-%   'dB-NOREF' --> unit '???' (reference 1, with a warning)
 % The older spellings 'dB-FS(rms)', 'dB-V(rms)' and 'dB-SPL(rms)' (returned by older versions of mataa_IR_to_FR) are accepted.
 %
 % INPUT:
@@ -60,15 +58,8 @@ switch u
 		unit = 'V';
 	case 'dB-SPL'
 		unit = 'Pa';
-	case 'dB-NOREF'
-		warning ('mataa_dB_to_lin: dB-NOREF has no defined reference. Using 1.');
-		unit = '???';
 	otherwise
-		t = regexp (u, '^dB re 1 (.+)$', 'tokens', 'once');
-		if isempty (t)
-			error (sprintf ('mataa_dB_to_lin: unknown dB unit ''%s''.', dB_unit));
-		end
-		unit = t{1};
+		error (sprintf ('mataa_dB_to_lin: unknown dB unit ''%s'' (known: dB-FS, dB-V, dB-SPL).', dB_unit));
 end
 
 [~, ~, ref] = mataa_lin_to_dB (1, unit); % the reference is defined in mataa_lin_to_dB only

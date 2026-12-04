@@ -169,11 +169,12 @@ unwind_protect
 	mataa_settings ('channel_DUT', 1);
 	__check (abs (lat*fs - 240) <= 10, sprintf ('audio_guess_latency: latency %g samples, expected 240 (start of the impulse found by mataa_guess_IR_start, a few samples early)', lat*fs));
 
-	% mataa_measure_IR without loopback (#114): the loopback gain 0.5 gives an impulse response 0.5 at the first sample (deconvolution from the test signal), with and without cal:
+	% mataa_measure_IR without loopback (#114): the loopback gain 0.5 gives an impulse response at the first sample only (deconvolution from the test signal), with and without cal. Without cal, h is in FS, scaled by the RMS of the digital test signal (as with cal, where it is scaled by the RMS at the DUT input):
 	__loopback_gain = [0.5 1]; __n_rec = 0;
 	s = mataa_signal_generator ('pink', fs, 0.2);
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 2, 0.01, 0);');
-	__check (__n_rec == 2 && abs (h(1) - 0.5) < 1e-3 && max (abs (h(2:end))) < 1e-3 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, '???'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g', h(1)));
+	h1 = 0.5 * sqrt (mean ((0.5*s).^2));
+	__check (__n_rec == 2 && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*h1 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, 'FS'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g, expected %g, unit %s', h(1), h1, uh));
 	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
 	__n_rec = 0;
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');

@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin: RMS references (dB-FS after AES17, dB-V, dB-SPL, dB re 1 unit, dB-NOREF), mean squares, the older spellings with '(rms)', and the round trip.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin: RMS references (dB-FS after AES17, dB-V, dB-SPL), error for any other unit, mean squares, the older spellings with '(rms)', and the round trip.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -199,20 +199,17 @@ __check (abs (L) < 1e-12 && strcmp (u, 'dB-FS'), 'lin_to_dB: mean square of a fu
 __check (L == 0 && strcmp (u, 'dB-V'), 'lin_to_dB: 1 V RMS is 0 dB-V');
 [L,u] = mataa_lin_to_dB (1, 'Pa');
 __check (abs (L - 93.9794) < 1e-4 && strcmp (u, 'dB-SPL'), 'lin_to_dB: 1 Pa RMS is 94 dB-SPL');
-[L,u] = mataa_lin_to_dB (2, 'Pa/V');
-__check (abs (L - 20*log10(2)) < 1e-12 && strcmp (u, 'dB re 1 Pa/V'), 'lin_to_dB: other units re 1 unit');
-[~,u] = mataa_lin_to_dB (1, '???');
-__check (strcmp (u, 'dB-NOREF'), 'lin_to_dB: unknown unit');
+__check (__fails (@() mataa_lin_to_dB (1, '???')) && __fails (@() mataa_lin_to_dB (1, '')) && __fails (@() mataa_lin_to_dB (1, 'A')) && __fails (@() mataa_lin_to_dB (1, 'Pa/V')) && __fails (@() mataa_dB_to_lin (0, 'dB-NOREF')) && __fails (@() mataa_dB_to_lin (0, 'dB re 1 A')), 'lin_to_dB / dB_to_lin: error for unknown units');
 x = [1e-3 0.3 2];
 ok = true;
-for uu = {'FS','V','Pa','A'}
+for uu = {'FS','V','Pa'}
 	for kk = {'rms','power'}
 		[L,du] = mataa_lin_to_dB (x, uu{1}, kk{1});
 		[x2,u2] = mataa_dB_to_lin (L, du, kk{1});
 		ok = ok && max (abs (x2./x - 1)) < 1e-12 && strcmp (u2, uu{1});
 	end
 end
-__check (ok, 'lin_to_dB / dB_to_lin: round trip for FS, V, Pa, A, rms and power');
+__check (ok, 'lin_to_dB / dB_to_lin: round trip for FS, V, Pa, rms and power');
 [x2,u2] = mataa_dB_to_lin (0, 'dB-V(rms)');
 [x3,u3] = mataa_dB_to_lin (0, 'dB-FS(rms)');
 __check (x2 == 1 && strcmp (u2, 'V') && abs (x3 - 1/sqrt(2)) < 1e-12 && strcmp (u3, 'FS'), 'dB_to_lin: legacy spellings with (rms)');
@@ -259,6 +256,15 @@ c = mataa_signal_autocorr (s', (0:999)/fs); % row vectors
 __check (c(1) == 1 && k+25 == 51, 'signal_autocorr: sine period');
 
 disp ('mataa_test_signal_processing: all checks passed.');
+
+function f = __fails (fn)
+% true if fn () raises an error
+try
+	fn ();
+	f = false;
+catch
+	f = true;
+end
 
 function __check (cond, msg)
 if ~cond

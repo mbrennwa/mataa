@@ -16,8 +16,7 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 %	input unit = 'V'   ---> output unit = 'dB-V'     // a sine wave with a RMS level of 1 V corresponds to 0 dB-V
 %	input unit = 'Pa'  ---> output unit = 'dB-SPL'   // a sine wave with a RMS level of 20 uPa corresponds to 0 dB-SPL
 %	input unit = 'FS'  ---> output unit = 'dB-FS'    // AES17: a sine wave with peaks at full scale (RMS level 0.707 FS) corresponds to 0 dB-FS
-%	input unit = '???' ---> output unit = 'dB-NOREF' // unknown unit, reference 1 (with a warning)
-%	other units        ---> output unit = 'dB re 1 <unit>'
+%	other units: error (no dB reference, see mataa_lin_to_dB)
 % phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.)
 % f: frequency coordinates of mag and phase
 % unit: unit of mag (see above). mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
@@ -95,10 +94,7 @@ p_rms = abs(p); % this gives correct levels
 % - RMS1 and RMS2 are identical, so the above normalisation seems to be correct
 
 % convert RMS levels to dB (dB reference of the unit, see mataa_lin_to_dB):
-[mag, unit] = mataa_lin_to_dB (p_rms, unit, 'rms');
-if strcmp (unit, 'dB-NOREF')
-	warning ("mataa_IR_to_FR: unit of h is unknown, mag reference level is undefined!")
-end
+[mag, unit] = mataa_lin_to_dB (p_rms, unit, 'rms'); % error for an unknown unit
 
 
 % unwrap the phase, and convert from radians to degrees

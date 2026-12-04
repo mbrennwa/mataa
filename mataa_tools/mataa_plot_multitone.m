@@ -5,8 +5,8 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % DESCRIPTION:
 % Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows three lines:
 %   thin solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
-%   thick solid line: the stimulus tones, the levels of the excited bins joined by a line.
-%   thick dashed line: distortion and noise, the mean power per bin of the bins between the tones in each 1/6-octave band, drawn at the band centre. It follows the grass of the thin line (the mean power lies a few dB above the typical height of noise drawn in dB). The lower this line relative to the tones, the cleaner the channel; D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band. The result fields band_P_mean and band_P_coh hold the band sums, not the per-bin means.
+%   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line.
+%   thick line through the grass: distortion and noise, the average of the levels (in dB) of the bins between the tones in each 1/6-octave band, drawn at the band centre. It follows the grass of the thin line: it is the typical height of the grass as drawn, and single spurs or leakage next to the tones hardly lift it. For random noise it lies 2.5 dB below the mean power per bin. The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each band.
 % Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
 % INPUT:
@@ -102,10 +102,8 @@ function [f, L, fp, Lp, fg, Lg] = __curves(r, which)
 switch lower(which)
 	case 'mean'
 		P = r.P_mean;
-		band_P = r.band_P_mean;
 	case 'coh'
 		P = r.P_coh;
-		band_P = r.band_P_coh;
 	otherwise
 		error('mataa_plot_multitone: which must be ''mean'' or ''coh''.');
 end
@@ -123,19 +121,18 @@ fp = r.f(ex);
 Lp = __db(P(ex), r.unit);
 [fp, ix] = sort(fp);
 Lp = Lp(ix);
-% grass: mean power per bin of the bins between the tones in each 1/6-octave band (band_P is the sum over the band; dividing by the number of bins puts the line on the level of the grass in the spectrum):
+% grass: average of the levels in dB of the bins between the tones in each 1/6-octave band. This is the typical height of the grass as drawn (log-average; for random noise 2.5 dB below its mean power), and single spurs or leakage next to the tones hardly lift it:
 fg = r.band_f(:);
 ff = r.f(:);
-unexc = ff > 0 & keep;
+unexc = ff > 0 & keep & P(:) > 0;
 unexc(r.excited) = false;
-Pg = NaN(size(fg));
+Lg = NaN(size(fg));
 for k = 1:length(fg)
-	n = sum(unexc & ff >= fg(k) * 2^(-1/12) & ff < fg(k) * 2^(1/12));
-	if n > 0
-		Pg(k) = band_P(k) / n;
+	sel = unexc & ff >= fg(k) * 2^(-1/12) & ff < fg(k) * 2^(1/12);
+	if any(sel)
+		Lg(k) = mean(__db(P(sel), r.unit));
 	end
 end
-Lg = __db(Pg, r.unit);
 ok = isfinite(Lg);
 fg = fg(ok);
 Lg = Lg(ok);
@@ -155,7 +152,7 @@ function h = __draw(ax, f, L, fp, Lp, fg, Lg, color)
 % spectrum in a light shade of the channel colour, so the grass and tone lines on top of it stay visible:
 rgb = struct('b', [0 0 1], 'r', [1 0 0]).(color);
 h.spectrum = line(ax, f, L, 'Color', 0.55 + 0.45 * rgb, 'LineStyle', '-');
-h.grass = line(ax, fg, Lg, 'Color', color, 'LineStyle', '--', 'LineWidth', 2);
+h.grass = line(ax, fg, Lg, 'Color', color, 'LineStyle', '-', 'LineWidth', 2); % solid: dashes could hide narrow features
 h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', 1.5);
 
 function [span, pad, Lmax, Rmax] = __span(L_d, L_r)
