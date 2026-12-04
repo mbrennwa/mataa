@@ -1,6 +1,6 @@
-function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg)
+function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg,T_settle)
 
-% function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg);
+% function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg,T_settle);
 %
 % DESCRIPTION:
 % Play sine signals with frequencies fi and return the spectrum of the resulting signal in the DUT channel (e.g., measure harmonic distortion spectrum, or intermodulation distortion spectrum).
@@ -17,6 +17,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 %	window.par  = 'par' input argument of mataa_signal_window(...)
 % 	window.len  = 'len' input argument of mataa_signal_window(...)
 % N_avg (optional): number of averages (integer, default: N_avg = 1). If N_avg > 1, the measurement is repeated N_avg times, and the mean result is returned: the mean of the amplitudes, and the mean direction of the phase angles. This reduces the scatter of the noise floor, but not its mean level.
+% T_settle (optional): settling time in seconds (default: T_settle = 0.5). The sine signal is played for T_settle before the analysed part of length T starts (and for 0.1*T_settle after it), so the analysed part contains no start or end of the signal and no settling of the DUT or the analyser (e.g. an AC-coupled input). This matters most without a window (window = 'none'), where any transient in the analysed part spreads over the whole spectrum and raises the noise floor. Example: an RTX6001 with AC-coupled input needs about T_settle = 2 for window = 'none' (THD+N of a loopback -74 dB with T_settle = 0, -106 dB with T_settle = 2, the same as with 'hann'). T_settle = 0 analyses the full signal.
 %
 % OUTPUT:
 % L: spectrum of DUT output signal at frequency values f. L(:,1) = amplitudes (zero-to-peak, corrected for the coherent gain of the window, so a sine at an FFT frequency gives its amplitude with any window), L(:,2) = phase angles (radian, phase of the cosine at the start of the analysed signal)
@@ -82,6 +83,15 @@ end
 if ~exist ('N_avg','var')
 	N_avg = 1;
 end
+if ~exist ('T_settle','var') || isempty (T_settle)
+	T_settle = 0.5;
+end
+if T_settle < 0
+	error ('mataa_measure_sine_distortion: T_settle must not be negative.')
+end
+n_settle = round (T_settle*fs); % samples played before the analysed part
+n_tail   = round (0.1*n_settle); % samples played after the analysed part (margin for the alignment of the analysed part)
+n_tot    = n_settle + n + n_tail; % length of the test signal
 
 for i = 1:length(fi)
 	[v,k] = min(abs(f-fi(i)));
@@ -90,7 +100,7 @@ for i = 1:length(fi)
 		% warning(sprintf('mataa_measure_sine_distortion: adjusted fi(%i) = %g Hz to nearest value resolved (fi(%i) = %g Hz).',i,fi(i),i,f(k)));
 		% fi(i) = f(k);
 	end
-	x = mataa_signal_generator ('sine',fs,T,fi(i));
+	x = mataa_signal_generator ('sine',fs,n_tot/fs,fi(i));
 	if i == 1
 		s = x;
 	else
@@ -108,10 +118,10 @@ for k = 1:N_avg
 	% do sound I/O:
 	[y,in,t,unit] = mataa_measure_signal_response(s,fs,latency,1,mataa_settings('channel_DUT'),cal,unit0);
 
-	% remove the zero padding and make the remaining signal length equal to length(t):
+	% remove the zero padding and the settling part, and make the remaining signal length equal to length(t):
 	i = find(abs(y) > 0.5*max(abs(y)));
 	i1=min(i); i2=max(i);
-	i1 = round((i1+i2)/2 - n/2);
+	i1 = round((i1+i2)/2 - n_tot/2 + n_settle); % (i1+i2)/2: centre of the recorded signal (of length n_tot)
 	i1 = max (i1, 1);
 	i2 = min (i1+n-1, length(y));
 	i1 = max (i2-n+1, 1);
