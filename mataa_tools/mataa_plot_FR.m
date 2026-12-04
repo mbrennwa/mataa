@@ -1,6 +1,6 @@
-function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
+function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap,unit_mag)
 
-% function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap);
+% function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap,unit_mag);
 %
 % DESCRIPTION:
 % Plots frequency response magnitude, and phase (optional)
@@ -12,11 +12,13 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap)
 % annote (optional): text note to be added to the plot title. If you don't want to add a note, but other optional arguments below are required, use annote = ''.
 % fNorm (optional): frequency to which the magnitude plot is normalised. If you don't want to normalise the plot, but other optional arguments below are required, use fNorm = [].
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
+% unit_mag (optional): dB unit of mag (e.g. 'dB-SPL' or 'dB-V', as returned by mataa_IR_to_FR), shown in the axis label. Not shown if the plot is normalised (fNorm).
 %
 % EXAMPLES:
-%   [h,t] = mataa_IR_demo;
-%   [mag,phase,f] = mataa_IR_to_FR(h,t,1/12);
+%   [h,t,unit] = mataa_IR_demo;
+%   [mag,phase,f,unit_mag] = mataa_IR_to_FR(h,t,1/12,unit);
 %   mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
+%   mataa_plot_FR(mag,phase,f,'demo',[],0,unit_mag); % with phase, and the dB unit in the axis label
 %   mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
 %   mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
 %
@@ -57,7 +59,11 @@ if ~isempty(fNorm)
 	mag = mag - interp1 (f,mag,fNorm,'linear','extrap');
 	y1lab = sprintf('Magnitude (dB, rel. %g Hz)',fNorm);
 else
-	y1lab = 'Magnitude (dB)';
+	if ~exist('unit_mag','var') || isempty(unit_mag)
+		y1lab = 'Magnitude (dB)';
+	else
+		y1lab = sprintf('Magnitude (%s)',unit_mag);
+	end
 end
 
 if ~exist('phaseUnwrap','var')

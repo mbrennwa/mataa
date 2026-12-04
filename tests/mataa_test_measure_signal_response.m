@@ -125,16 +125,16 @@ unwind_protect
 	end
 	__check (ok && __n_rec == 0, 'channel above the DAC limit stops the measurement');
 
-	% cal data without DAC: five outputs, DUT input unit '???':
+	% cal data without DAC: five outputs, DUT input unit 'FS' (raw samples):
 	c = rmfield (cal, 'DAC');
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
 	evalc ('[y,in,t,uout,uin] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, c);');
-	__check (strcmp (uin{1}, '???') && ~strcmp (uout{1}, '???'), 'cal without DAC: units');
+	__check (strcmp (uin{1}, 'FS') && ~strcmp (uout{1}, 'FS'), 'cal without DAC: units');
 
-	% cal data without ADC: DUT output unit '???':
+	% cal data without ADC: DUT output unit 'FS' (raw samples):
 	c = rmfield (cal, 'ADC');
 	evalc ('[y,in,t,uout,uin] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, c);');
-	__check (strcmp (uout{1}, '???') && ~strcmp (uin{1}, '???'), 'cal without ADC: units');
+	__check (strcmp (uout{1}, 'FS') && ~strcmp (uin{1}, 'FS'), 'cal without ADC: units');
 
 	% mataa_measure_sine_distortion with T*fs not an integer and no latency padding (#70):
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
@@ -197,6 +197,11 @@ unwind_protect
 	__check (isfield (hp, 'spectrum') && ishghandle (hp.spectrum), 'plot_multitone: spectrum drawn');
 	[hp, hr] = mataa_plot_multitone (dut, ref);
 	__check (isfield (hr, 'spectrum') && ishghandle (hr.spectrum), 'plot_multitone: reference spectrum drawn');
+	% uncalibrated data are in FS, shown in dB-FS (AES17): the tones together have RMS 0.1 FS, i.e. 20*log10(0.1*sqrt(2)) dB-FS:
+	lab_d = get (get (get (hp.spectrum, 'parent'), 'ylabel'), 'string');
+	lab_r = get (get (get (hr.spectrum, 'parent'), 'ylabel'), 'string');
+	Lp = get (hp.peaks, 'ydata');
+	__check (strcmp (dut.unit, 'FS') && strcmp (lab_d, 'Device (dB-FS)') && strcmp (lab_r, 'Reference (dB-FS)') && abs (10*log10 (sum (10.^(Lp/10))) - 20*log10 (0.1*sqrt(2))) < 0.01, sprintf ('plot_multitone: dB-FS labels and levels (<%s>, <%s>)', lab_d, lab_r));
 	close all; set (0, 'defaultfigurevisible', vis);
 	% mataa_measure_multitone with a linear-phase filter in the loopback (#18, #118): the filter responds before the bulk latency, so without a tail after the analysed periods the last period contains the end of the stimulus (RTX6001: D_mtn of a loopback -73 dB instead of the noise floor). Windowed-sinc low-pass, cut-off 0.45*fs, 65 taps; the tones (200 Hz ... 10 kHz) pass with a gain within 1e-3 of 1:
 	k = (-32:32)'; __fir = 0.9 * sinc (0.9*k) .* (0.54 + 0.46*cos (pi*k/32)); __fir = __fir / sum (__fir);

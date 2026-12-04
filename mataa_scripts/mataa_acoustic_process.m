@@ -125,7 +125,7 @@ subplot (3,1,3)
 semilogx(f,mag,style);
 title ('Frequency response')
 xlabel ('Frequency (Hz)')
-ylabel (unit_mag) % dB-SPL for acoustic data, dB-V(rms) for electronic data
+ylabel (unit_mag) % dB-SPL for acoustic data, dB-V for electronic data
 axis ([1/T,f(end)]);
 grid on
 hold on

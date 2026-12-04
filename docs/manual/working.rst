@@ -120,7 +120,7 @@ frequency response:
    [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
    h = mataa_signal_window (h, 'hann_half');
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
-   mataa_plot_FR (mag, phase, f, 'on axis, 1 m');
+   mataa_plot_FR (mag, phase, f, 'on axis, 1 m', [], 0, unit_mag);
 
 For the background on gating and its limits, see *How Loudspeaker Impulse
 Responses Become Sound Pressure Level (SPL) Plots* in the reading list below.

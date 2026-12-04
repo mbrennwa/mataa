@@ -21,8 +21,8 @@ function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_sign
 % dut_out: matrix containing the signal(s) at the DUT output(s) / SENSOR input(s) (all channels used for signal recording, each column corresponds to one channel). If SENSOR and ADC cal data are available, these data are calibrated for the input sensitivity of the SENSOR and ADC.
 % dut_in: matrix containing the signal(s) at the DAC(+BUFFER) output(s) / DUT input. If DAC cal data are available, these data are calibrated for the output sensitivity of the DAC(+BUFFER). This may also be handy if the original test-signal data are stored in a file, which would otherwise have to be loaded into into workspace to be used.
 % t: vector containing the times corresponding the samples in dut_out and dut_in (in seconds)
-% dut_out_unit: unit of data in dut_out. If the signal has more than one channel, signal_unit is a cell string with each cell reflecting the units of each signal channel.
-% dut_in_unit: unit of data in dut_in (analogous to dut_out_unit)
+% dut_out_unit: unit of data in dut_out. If the signal has more than one channel, signal_unit is a cell string with each cell reflecting the units of each signal channel. Uncalibrated data (no cal data for the channel, or no ADC/SENSOR data) are raw samples in digital full scale, unit 'FS'.
+% dut_in_unit: unit of data in dut_in (analogous to dut_out_unit; 'FS' without DAC cal data)
 % X0_RMS: RMS amplitude of signal at DUT input / DAC(+BUFFER) output (same unit as dut_in data). This may be different from the RMS amplitude of dut_in due to the zero-padding of dut_in in order to accommodate for the latency of the analysis system; the X0_RMS value is determined from the test signal before zero padding.
 %
 %
@@ -473,8 +473,8 @@ while do_try_audio_IO
 					if verbose
 						disp (sprintf('mataa_measure_signal_response: no calibration data available for channel %i. Returning raw, uncalibrated data!',channels(k)))
 					end
-					dut_out_unit{k} = '???';
-					dut_in_unit{k}  = '???';
+					dut_out_unit{k} = 'FS'; % raw samples, digital full scale
+					dut_in_unit{k}  = 'FS';
 				else
 
 					if isfield(cal{k},'DAC')
@@ -489,11 +489,11 @@ while do_try_audio_IO
 
 					else
 						warning (sprintf('mataa_measure_signal_response: cal data for DAC output %i has no DAC data! Skipping calibration of signal at DUT input!',k))
-						dut_in_unit{k} = '???';
+						dut_in_unit{k} = 'FS'; % raw samples, digital full scale
 					end
 
 
-					dut_out_unit{k} = '???';
+					dut_out_unit{k} = 'FS'; % raw samples, digital full scale (unless calibrated below)
 					if isfield(cal{k},'ADC')
 						if isfield(cal{k},'SENSOR')
 							[dut_out(:,k),~,dut_out_unit{k}] = mataa_signal_calibrate_DUTout (dut_out(:,k),t,cal{k}); % calibrate signal at DUT output for SENSOR and ADC

@@ -64,26 +64,22 @@ u = strsplit (x{k+2},'='){2}(1:end-4);
 switch u
 	case '-20 dBV'
 		c.ADC.name = 'RTX6001 100-mV INPUT';
-		c.ADC.sensitivity = 10*sqrt(0.5);
 	case '-10 dBV'
 		c.ADC.name = 'RTX6001 316-mV INPUT';
-		c.ADC.sensitivity = sqrt(0.5)*sqrt(10);
 	case '0 dBV'
 		c.ADC.name = 'RTX6001 1-V INPUT';
-		c.ADC.sensitivity = sqrt(0.5);
 	case '+10 dBV'
 		c.ADC.name = 'RTX6001 3.16-V INPUT';
-		c.ADC.sensitivity = 0.1*sqrt(0.5)*sqrt(10);
 	case '+20 dBV'
 		c.ADC.name = 'RTX6001 10-V INPUT';
-		c.ADC.sensitivity = 0.1*sqrt(0.5);
 	case '+30 dBV'
 		c.ADC.name = 'RTX6001 31.6-V INPUT';
-		c.ADC.sensitivity = 0.01*sqrt(0.5)*sqrt(10);
 	case '+40 dBV'
 		c.ADC.name = 'RTX6001 100-V INPUT';
-		c.ADC.sensitivity = 0.01*sqrt(0.5);
 	otherwise
 		error (sprintf('RTX6001_AUTOSCALING_ADC: cannot parse ADC sensitivity string (%s).',u))
 end
+% the input range is the RMS level of a full-scale sine in dB-V: full scale (digital 1) is reached at a peak voltage of sqrt(2) times that RMS voltage:
+V_rms = mataa_dB_to_lin (sscanf (u,'%f'), 'dB-V');
+c.ADC.sensitivity = 1 / (sqrt(2) * V_rms);
 c.ADC.name = [ c.ADC.name ' (' ch ')' ];

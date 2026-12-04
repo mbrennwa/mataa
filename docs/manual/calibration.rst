@@ -263,6 +263,15 @@ the digital level. MATAA warns if the requested voltage exceeds what the DAC
 can deliver. With ``unit = 'digital'`` (the default), the amplitude is
 a fraction of digital full scale.
 
+**Levels in dB.** All absolute amplitude levels (dB-V, dB-SPL and dB-FS) are
+expressed in terms of RMS amplitudes. The reference amplitudes are 1 V,
+20 µPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively.
+A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at
++3.01 dB-FS). Uncalibrated data are in digital full scale (unit ``'FS'``) and
+their levels are in dB-FS. Other units are given as dB re 1 unit RMS. The
+conversions are done by :mat:func:`mataa_lin_to_dB` and
+:mat:func:`mataa_dB_to_lin`.
+
 .. code-block:: octave
 
    % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:

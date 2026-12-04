@@ -1,6 +1,6 @@
-function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval)
+function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit)
 
-% function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval);
+% function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit);
 %
 % DESCRIPTION:
 % This function calculates cumulative spectral decay (CSD) data (SPL-responses spl at frequencies f and delay times d).
@@ -9,18 +9,20 @@ function [spl,f,d] = mataa_IR_to_CSD (h,t,T,smooth_interval)
 % h: values impulse response (vector)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % T: desired delay times (should be evenly spaced)
-% smooth_interval (optional): if supplied, the SPL curves are smoothed over this octave interval (see mataa_IR_to_FR)
+% smooth_interval (optional): if supplied (and not empty), the SPL curves are smoothed over this octave interval (see mataa_IR_to_FR)
+% unit (optional): unit of h, e.g. 'Pa', 'V' or 'FS' (see mataa_IR_to_FR). Default: 'FS'.
 %
 % OUTPUT:
-% spl: CSD data (dB)
+% spl: CSD data (RMS levels in dB, in the dB unit unit_spl that belongs to the unit of h, see mataa_lin_to_dB)
 % f: frequency (Hz)
 % d: delay of CSD data (seconds)
+% unit_spl: dB unit of spl (e.g. 'dB-SPL', 'dB-V', 'dB-FS')
 %
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo ('FE108');
+%   [h,t,unit] = mataa_IR_demo ('FE108');
 %   T = [0:1E-4:4E-3];
-%   [spl,f,t] = mataa_IR_to_CSD (h,t,T,1/24);
-%   mataa_plot_CSDt (spl,f,t,50);
+%   [spl,f,t,u] = mataa_IR_to_CSD (h,t,T,1/24,unit);
+%   mataa_plot_CSDt (spl,f,t,50,'','',u);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -56,6 +58,14 @@ fs=(length(t)-1)/(max(t)-min(t));
 
 t = t-t(1); % shift impulse response to zero-based time
 
+if ~exist('smooth_interval','var')
+	smooth_interval = [];
+end
+if ~exist('unit','var') || isempty(unit)
+	unit = 'FS';
+end
+[~, unit_spl] = mataa_lin_to_dB (1, unit); % also if no delay lies inside the impulse response
+
 spl=[]; f=[]; d=[];
 dT=T(2)-T(1);
 
@@ -69,11 +79,7 @@ for n=1:length(T)
 	h = window.*h;
 
 	if T(n) <= max(t)
-		if exist('smooth_interval','var')
-			[splI,phase,fI] = mataa_IR_to_FR(h,t,smooth_interval,'FS');
-		else
-			[splI,phase,fI] = mataa_IR_to_FR(h,t,[],'FS');
-		end
+		[splI,phase,fI,unit_spl] = mataa_IR_to_FR(h,t,smooth_interval,unit);
 
 		clear phase;
 

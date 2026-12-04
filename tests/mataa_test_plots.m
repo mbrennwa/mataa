@@ -89,6 +89,23 @@ unwind_protect
 	mataa_plot_CSDt (spl, f, d, 40);
 	z = __zdata (findobj (gcf, 'type', 'patch'));
 	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_CSDt: 10 slices within 0 ... -40 dB');
+	% CSD units: default FS (dB-FS); with the unit of the impulse response (Pa): dB-SPL, levels shifted by the difference of the references, unit in the axis label:
+	[spl0,~,~,u0] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 10), 1/12);
+	[spl1,~,~,u1] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 10), 1/12, 'Pa');
+	__check (strcmp (u0, 'dB-FS') && strcmp (u1, 'dB-SPL') && max (abs (spl1 - spl0 - 20*log10 (sqrt(0.5)/20E-6))) < 1e-9, sprintf ('IR_to_CSD: units dB-FS and dB-SPL (got %s, %s)', u0, u1));
+	close all
+	mataa_plot_CSDt (spl1, f, d, 40, '', '', u1);
+	__check (strcmp (get (get (gca, 'zlabel'), 'string'), 'Level (dB-SPL)'), 'plot_CSDt: dB unit in the axis label');
+	% frequency response plot: dB unit in the axis label, generic label without it:
+	close all
+	[mag,phase,ff,um] = mataa_IR_to_FR (h, t, [], 'Pa');
+	mataa_plot_FR (mag, phase, ff, '', [], 0, um);
+	labs = arrayfun (@(a) get (get (a, 'ylabel'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
+	__check (any (strcmp (labs, 'Magnitude (dB-SPL)')), 'plot_FR: dB unit in the axis label');
+	close all
+	mataa_plot_FR (mag, phase, ff);
+	labs = arrayfun (@(a) get (get (a, 'ylabel'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
+	__check (any (strcmp (labs, 'Magnitude (dB)')), 'plot_FR: generic label without unit');
 	close all
 	[A,tau,ff] = mataa_IR_to_TBES (h, t, logspace (2.5, 4, 10));
 	mataa_plot_TBESf (ff, tau, A, 40, 10);

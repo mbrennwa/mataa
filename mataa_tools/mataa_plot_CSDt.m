@@ -1,6 +1,6 @@
-function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
+function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
 
-% function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts);
+% function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl);
 %
 % DESCRIPTION:
 % Plot cumulative spectral decay (CSD) data from mataa_IR_to_CSD(...) in a 3D diagram using slices of constant time t ('waterfall plot'). The argument 'annote' is optional, and can be used to specify annotations to be added to the titles of the plots.
@@ -14,12 +14,13 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts)
 %     opts = 'contours2': plot contours (lines) only in a 2-D plot
 %     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid colour)
 %   Without opts, the data are drawn as a waterfall of slices with the OpenGL graphics toolkits (qt, fltk), or as a mesh with gnuplot (which cannot hide the slices behind each other).
+% unit_spl (optional): dB unit of spl (fourth output of mataa_IR_to_CSD), shown in the axis label.
 %
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo ('FE108');
+%   [h,t,unit] = mataa_IR_demo ('FE108');
 %   T = [0:1E-4:4E-3];
-%   [spl,f,t] = mataa_IR_to_CSD (h,t,T,1/24);
-%   mataa_plot_CSDt (spl,f,t,50);
+%   [spl,f,t,u] = mataa_IR_to_CSD (h,t,T,1/24,unit);
+%   mataa_plot_CSDt (spl,f,t,50,'','',u);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -48,6 +49,10 @@ end
 
 if ~exist('opts')
 	opts = '';
+end
+
+if ~exist('unit_spl','var')
+	unit_spl = '';
 end
 
 if length(annote) > 0
@@ -175,4 +180,8 @@ switch scale
 		unit = sprintf('10^{%i} s',scale);
 end
 ylabel(['delay (' unit ')']);
-zlabel('SPL (dB)');
+if isempty(unit_spl)
+	zlabel('Level (dB)');
+else
+	zlabel(sprintf('Level (%s)',unit_spl));
+end

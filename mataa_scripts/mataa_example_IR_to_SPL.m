@@ -31,9 +31,9 @@ mataa_plot_IR (h0,t0,'12PR320');
 t_start = 3.08E-3;   % start of the impulse (end of the flight time), read from the plot
 T = 3.15E-3;         % first reflection 3.15 ms after the direct sound
 [h,t] = mataa_signal_crop (h0,t0,t_start,t_start+T);   % gated impulse response
-[mag,phase,f] = mataa_IR_to_FR (h,t,[],unit);          % SPL in dB-SPL, no smoothing
+[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit); % SPL in dB-SPL, no smoothing
 df = f(2) - f(1);    % frequency resolution, equal to f(1) and 1/T (about 317 Hz)
-mataa_plot_FR (mag,phase,f,'gated');
+mataa_plot_FR (mag,phase,f,'gated',[],0,unit_mag);
 % [gate-end]
 
 % [window]
@@ -50,6 +50,6 @@ hw = mataa_signal_window (h,'hann_half',[],1/3);   % flat for the first third, t
 [mag_ref,phase_ref,f_ref] = mataa_IR_to_FR (h_ref,t_ref,[],unit);
 semilogx (f_ref,mag_ref,'r-' , f,mag,'b.-' , f_p,mag_p,'k-');
 xlim ([30 22E3]); ylim ([40 100]);
-xlabel ('Frequency (Hz)'); ylabel ('SPL (dB-SPL)');
+xlabel ('Frequency (Hz)'); ylabel (sprintf ('SPL (%s)',unit_mag));
 legend ('reference (15.5 ms)','gated (3.15 ms)','windowed and zero-padded');
 % [reference-end]

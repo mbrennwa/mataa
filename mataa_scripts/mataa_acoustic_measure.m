@@ -248,6 +248,8 @@ semilogx (f,mag,style)
 % axis ([fL fH -30 5])
 grid on
 title ('SPL response')
+xlabel ('Frequency (Hz)')
+ylabel (sprintf ('SPL (%s)',unit_mag))
 hold on
 
 % always save to "LastMeasurementIMPULSERESPONSE.mat" (in the current folder; mataa_acoustic_measure and mataa_electronic_measure use the same file):

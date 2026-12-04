@@ -1,6 +1,6 @@
-function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth)
+function [m,t,f,unit_m] = mataa_signal_spectrogram (s,t,dt,smooth,unit)
 
-% function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth);
+% function [m,t,f,unit_m] = mataa_signal_spectrogram (s,t,dt,smooth,unit);
 %
 % DESCRIPTION:
 % Calculate spectrogram (aka sonogram) of the signal s(t).
@@ -10,11 +10,13 @@ function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % dt: width time chunks used to calculate of spectrogram lines
 % smooth (optional): if specified, the data is smoothed in the frequency domain over the octave interval smooth_interval.
+% unit (optional): unit of s, e.g. 'FS', 'V' or 'Pa'. Default: 'FS'.
 %
 % OUTPUT:
-% m: magnitude values in dB (matrix, one column per time value): a sine with amplitude A (zero-to-peak, in the units of s) at a frequency in f gives 20*log10(A) dB, independent of dt (Hann window, corrected for its coherent gain). With s in FS units, these are dB-FS levels of the sine amplitude (0 dB = full-scale sine).
+% m: RMS levels in dB (matrix, one column per time value), in the dB unit unit_m that belongs to the unit of s (see mataa_lin_to_dB). A sine at a frequency in f shows its RMS level, independent of dt (Hann window, corrected for its coherent gain): a full-scale sine is at 0 dB-FS (AES17), a sine with an RMS value of 1 V at 0 dB-V.
 % t: time values
 % f: frequency values
+% unit_m: dB unit of m (e.g. 'dB-FS', 'dB-V', 'dB-SPL').
 %
 % EXAMPLE:
 %   fs = 44100; L = 3;
@@ -73,16 +75,19 @@ for i = 1:length(tt)-1
 	x = s(j); x = x(:);
 	x = detrend (x);
 	w = mataa_signal_window (ones(size(x)),'hann');
-	x = x .* w * 2/sum(w) * sqrt(0.5); % amplitude scaling (#109): a sine with amplitude A gives 20*log10(A) dB, independent of dt (mataa_IR_to_FR gives dB re. sqrt(0.5) FS)
+	x = x .* w * 2/sum(w) * sqrt(0.5); % amplitude scaling (#109): a sine with amplitude A gives the RMS value A*sqrt(0.5) in mataa_IR_to_FR, independent of dt
 	if length(x) < nt % pad zeros
 		x = [ x ; repmat(0,nt-length(x),1) ];
 	end
 	x = x(1:nt); % in case there's one too many
 
+	if ~exist ('unit','var') || isempty (unit)
+		unit = 'FS';
+	end
 	if ~exist ('smooth','var')
 		smooth = [];
 	end
-	[M,u,f] = mataa_IR_to_FR (x,fs,smooth,'FS');
+	[M,~,f,unit_m] = mataa_IR_to_FR (x,fs,smooth,unit); % RMS levels in the dB unit of 'unit' (mataa_lin_to_dB)
 	m = [ m M(:) ];
 end
 
