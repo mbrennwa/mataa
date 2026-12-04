@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __loopback_gain __answers __n_rec __play __init __delay
+global __loopback_gain __answers __n_rec __play __init __delay __fir
 home0 = getenv ('HOME');
 home = tempname ();
 mkdir (home);
@@ -51,7 +51,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __loopback_gain __n_rec __play __delay'
+	'global __loopback_gain __n_rec __play __delay __fir'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'' % loopback: input channel c records output channel c (zero if output c is not played)'
@@ -65,6 +65,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		__n_rec = __n_rec + 1;'
 	'		out = page_data .* __loopback_gain(min (__n_rec, end), 1:columns (page_data));'
 	'		if ~isempty (__delay) && __delay > 0, out = [zeros(__delay, columns (out)) ; out(1:end-__delay,:)]; end % latency (samples)'
+	'		if ~isempty (__fir), out = conv2 (out, __fir(:), ''same''); end % zero-phase (linear-phase, centred) filter: responds before the bulk latency, like the filters of an audio interface'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
 	'	case ''init'''
@@ -193,6 +194,12 @@ unwind_protect
 	hp = mataa_plot_multitone (dut);
 	__check (isfield (hp, 'spectrum') && ishghandle (hp.spectrum), 'plot_multitone: spectrum drawn');
 	close all; set (0, 'defaultfigurevisible', vis);
+	% mataa_measure_multitone with a linear-phase filter in the loopback (#18, #118): the filter responds before the bulk latency, so without a tail after the analysed periods the last period contains the end of the stimulus (RTX6001: D_mtn of a loopback -73 dB instead of the noise floor). Windowed-sinc low-pass, cut-off 0.45*fs, 65 taps; the tones (200 Hz ... 10 kHz) pass with a gain within 1e-3 of 1:
+	k = (-32:32)'; __fir = 0.9 * sinc (0.9*k) .* (0.54 + 0.46*cos (pi*k/32)); __fir = __fir / sum (__fir);
+	__n_rec = 0;
+	evalc ('dut = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	__fir = [];
+	__check (dut.D_mtn_mean < 1e-6, sprintf ('measure_multitone: linear-phase filter in the loopback, no end of the stimulus in the analysed periods (D_mtn %g)', dut.D_mtn_mean));
 
 	% mataa_deConvolve undoes mataa_convolve (#114):
 	x = [1 ; 0.5 ; zeros(14,1)]; y = randn (16,1);
@@ -227,7 +234,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __loopback_gain __answers __n_rec __play __init __delay
+	clear -global __loopback_gain __answers __n_rec __play __init __delay __fir
 end
 
 disp ('mataa_test_measure_signal_response: all checks passed.');
