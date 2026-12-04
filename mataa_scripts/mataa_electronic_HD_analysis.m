@@ -378,7 +378,7 @@ else
 	end
 
 	figure(fig_THD_vs_freq)
-	y = THD*100;
+	y = THD.'*100; % one column (line) per output level: THD is (output levels x frequencies)
 	l = loglog(f0, y, 'linewidth', lw );
 	xlabel ('Frequency (Hz)'); ylabel ("THD (%)");
 	xlim( [min(f0) max(f0)] );
@@ -421,7 +421,7 @@ else
 	end
 
 	figure(fig_THD_vs_volt)
-	y = THD'*100;
+	y = THD*100; % one column (line) per frequency: THD is (output levels x frequencies)
 	if strcmp(P_or_V,'P')
 		l = loglog(V_out_RMS.^2/R_load, y, 'linewidth', lw );
 		xlabel ('Output power (W-RMS)');
