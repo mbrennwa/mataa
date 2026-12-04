@@ -112,6 +112,22 @@ unwind_protect
 	z = __zdata (findobj (gcf, 'type', 'patch'));
 	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_TBESf: 10 slices within 0 ... -40 dB');
 
+	% --- multitone plot: the grass line follows the tops of the grass, without the skirts of the tones. Noise at -170 dB-FS per bin (tops near -163), tones at -50 dB-FS with skirts from -100 dB-FS down by 4 dB per bin:
+	close all
+	rand ('seed', 1);
+	f = (0:24000)'; tb = round (1000 * 2.^((0:25)/6))';
+	P = 0.5 * 10^(-170/10) * (-log (rand (size (f))));
+	for d = 1:20
+		P([tb+1+d ; tb+1-d]) += 0.5 * 10^((-100 - 4*d)/10);
+	end
+	P(tb+1) = 0.5 * 10^(-50/10);
+	k = -60:20; fc = 1000 * 2.^(k/6); fc = fc(fc*2^(-1/12) <= 24000 & fc*2^(1/12) > 1)(:);
+	r = struct ('f', f, 'P_mean', P, 'P_coh', P, 'excited', tb+1, 'unit', 'FS', 'f_analyse_high', 24000, 'band_f', fc);
+	hm = mataa_plot_multitone (r);
+	xg = get (hm.grass, 'xdata'); yg = get (hm.grass, 'ydata');
+	i = xg > 1100 & xg < 17000;
+	__check (max (yg(i)) < -155 && min (yg(i)) > -175, sprintf ('plot_multitone: grass line at the tops of the grass, not on the skirts of the tones (%.1f ... %.1f dB-FS)', min (yg(i)), max (yg(i))));
+
 	% --- impedance plot: magnitude and phase (#114):
 	close all
 	f = logspace (1, 4, 50)';
