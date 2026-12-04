@@ -64,7 +64,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRec'''
 	'		__n_rec = __n_rec + 1;'
 	'		out = page_data .* __loopback_gain(min (__n_rec, end), 1:columns (page_data));'
-	'		if ~isempty (__delay) && __delay > 0, out = [zeros(__delay, columns (out)) ; out(1:end-__delay,:)]; end % latency (samples)'
+	'		if ~isempty (__delay), for k = 1:columns (out), dk = __delay(min (k, end)); if dk > 0, out(:,k) = [zeros(dk, 1) ; out(1:end-dk,k)]; end, end, end % latency (samples), one value for all channels or one per channel'
 	'		if ~isempty (__fir), out = conv2 (out, __fir(:), ''same''); end % zero-phase (linear-phase, centred) filter: responds before the bulk latency, like the filters of an audio interface'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
@@ -191,8 +191,12 @@ unwind_protect
 	vis = get (0, 'defaultfigurevisible'); set (0, 'defaultfigurevisible', 'off');
 	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__check (isfield (dut, 'P_mean') && abs (sum (dut.P_mean(dut.excited)) / sum (dut.P_mean) - 1) < 1e-6 && dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3, sprintf ('measure_multitone: linear loopback (D_mtn %g, rms %g)', dut.D_mtn_mean, dut.rms));
+	% without cal_REF the reference channel is still recorded, uncalibrated:
+	__check (__n_rec == 1 && isequal (__play.inch, [1 2]) && isfield (ref, 'P_mean') && ref.D_mtn_mean < 1e-4 && abs (ref.rms - 0.1) < 1e-3, 'measure_multitone: reference recorded without cal_REF');
 	hp = mataa_plot_multitone (dut);
 	__check (isfield (hp, 'spectrum') && ishghandle (hp.spectrum), 'plot_multitone: spectrum drawn');
+	[hp, hr] = mataa_plot_multitone (dut, ref);
+	__check (isfield (hr, 'spectrum') && ishghandle (hr.spectrum), 'plot_multitone: reference spectrum drawn');
 	close all; set (0, 'defaultfigurevisible', vis);
 	% mataa_measure_multitone with a linear-phase filter in the loopback (#18, #118): the filter responds before the bulk latency, so without a tail after the analysed periods the last period contains the end of the stimulus (RTX6001: D_mtn of a loopback -73 dB instead of the noise floor). Windowed-sinc low-pass, cut-off 0.45*fs, 65 taps; the tones (200 Hz ... 10 kHz) pass with a gain within 1e-3 of 1:
 	k = (-32:32)'; __fir = 0.9 * sinc (0.9*k) .* (0.54 + 0.46*cos (pi*k/32)); __fir = __fir / sum (__fir);
@@ -200,6 +204,19 @@ unwind_protect
 	evalc ('dut = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__fir = [];
 	__check (dut.D_mtn_mean < 1e-6, sprintf ('measure_multitone: linear-phase filter in the loopback, no end of the stimulus in the analysed periods (D_mtn %g)', dut.D_mtn_mean));
+	% mataa_measure_multitone with the device channel delayed by 3000 samples (62.5 ms, about 21 m of sound travel) relative to the reference, longer than the tail (2400 samples): the start is found in each channel, so neither block contains the end of its stimulus:
+	__n_rec = 0; __delay = [3000 0];
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.1, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	__delay = 0;
+	__check (dut.D_mtn_mean < 1e-6 && ref.D_mtn_mean < 1e-6, sprintf ('measure_multitone: device delayed relative to the reference (D_mtn device %g, reference %g)', dut.D_mtn_mean, ref.D_mtn_mean));
+	% nothing connected to the reference channel: no error, the device result is unchanged, the reference holds no stimulus:
+	__loopback_gain = [1 0]; __n_rec = 0;
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	__check (dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3 && isfield (ref, 'P_mean') && ref.rms == 0, sprintf ('measure_multitone: silent reference channel (device D_mtn %g, reference rms %g)', dut.D_mtn_mean, ref.rms));
+	% param.reference = false: only the device channel is recorded, ref = struct():
+	__loopback_gain = [1 1]; __n_rec = 0;
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2, ''reference'', false));');
+	__check (isequal (__play.inch, 1) && isequal (__play.outch, 1) && isempty (fieldnames (ref)) && dut.D_mtn_mean < 1e-4, 'measure_multitone: reference = false records the device channel only');
 
 	% mataa_deConvolve undoes mataa_convolve (#114):
 	x = [1 ; 0.5 ; zeros(14,1)]; y = randn (16,1);

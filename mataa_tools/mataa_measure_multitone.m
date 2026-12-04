@@ -3,7 +3,8 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, latency, cal_DUT, cal_REF, param)
 %
 % DESCRIPTION:
-% One-shot sparse multitone distortion measurement. The function builds the stimulus, plays one settling period, the analysed periods and a short tail (the first 50 ms of a period, so the anti-aliasing and reconstruction filters of the audio interface do not see the end of the stimulus inside the last analysed period), and returns a result struct for the device. When cal_REF is given, the reference channel is recorded in the same take and returned the same way. The reference is not subtracted from the device and is not used as a divisor.
+% One-shot sparse multitone distortion measurement. The function builds the stimulus, plays one settling period, the analysed periods and a short tail (the first 50 ms of a period, so the anti-aliasing and reconstruction filters of the audio interface do not see the end of the stimulus inside the last analysed period), and returns a result struct for the device. The reference channel (mataa_settings('channel_REF')) is recorded in the same take and returned the same way, unless param.reference = false. The reference is not subtracted from the device and is not used as a divisor.
+% The start of the stimulus is found separately in each channel by cross-correlation with the signal sent to the DAC, so a delay of the device channel relative to the reference (e.g. the sound travelling from the speaker to the microphone) does not shift the analysed periods. If no stimulus is found in the reference channel (nothing connected), the reference is analysed at the position of the device channel and contains noise only; a warning is given.
 %
 % INPUT:
 % setup: 'acoustic', 'electronic', or 'user'.
@@ -16,14 +17,15 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % unit: unit of level, passed to mataa_measure_signal_response ('digital', 'V', ...).
 % latency (optional): see mataa_measure_signal_response. Default [].
 % cal_DUT (optional): calibration of the device channel. A file name or a cal struct. Default [].
-% cal_REF (optional): calibration of the reference channel. Empty skips that channel, warns, and returns a ref struct without fields. A single device calibration is not copied onto the reference.
+% cal_REF (optional): calibration of the reference channel. A file name or a cal struct. Default []: the reference channel is recorded but not calibrated (raw data). A device calibration is not copied onto the reference.
 % param (optional): struct of generator and acquisition overrides. For setup 'user' it is required. Fields:
 %   spacing ('octave' or 'phi12r'), tones_per_octave, shaping ('equal', 'eia426b', or an Hz/dB matrix), phases ('iec' or a vector),
-%   N (samples per period; default fs, so the period is 1 s), n_settle (default 1), n_analyse (default 8), f_analyse_high (default min(fs/2, 2*f2)).
+%   N (samples per period; default fs, so the period is 1 s), n_settle (default 1), n_analyse (default 8), f_analyse_high (default min(fs/2, 2*f2)),
+%   reference (default true; false records only the device channel, e.g. with an audio interface that has a single input, and returns ref = struct()).
 %   'eia426b' is the ARTA import used to match published loudspeaker tests, not the normative EIA-426-B table.
 %
 % OUTPUT:
-% dut, ref: one struct per channel. ref is a struct without fields (struct()) when cal_REF is empty. Fields:
+% dut, ref: one struct per channel (ref = struct() if param.reference = false). Fields:
 %   f, P_mean, P_coh: frequency (Hz) and one-sided mean-square spectra. The sum of each spectrum equals the mean square of its waveform.
 %   excited: indices into f of the stimulus bins inside the analysis band.
 %   band_f, band_P_mean, band_P_coh: 1/6-octave centres and the unexcited power in each band.
@@ -93,6 +95,7 @@ end
 
 p.n_settle = 1;
 p.n_analyse = 8;
+p.reference = true;
 if isstruct(param)
 	fn = fieldnames(param);
 	for i = 1:length(fn)
@@ -140,32 +143,30 @@ played = repmat(period, p.n_settle + p.n_analyse, 1);
 % Tail after the analysed periods: the (linear-phase) filters of the DAC and ADC respond before the bulk latency, so without a tail the last samples of the last analysed period contain the end of the stimulus. On an RTX6001 this put 5.6 mV RMS into the last 25 samples and raised D_mtn of a loopback to -73 dB instead of -92 dB (the noise floor) (#18, #118):
 n_tail = min(N, ceil(0.05 * fs));
 played = [played ; period(1:n_tail)];
-have_ref = __cal_present(cal_REF);
-if ~have_ref
-	warning('mataa_measure_multitone: cal_REF is empty. The loopback channel is not recorded, and ref is empty.');
-	channels = mataa_settings('channel_DUT');
-	X0 = played;
-	cal = __load_cal(cal_DUT);
-else
+% An empty cal leaves that channel uncalibrated (raw data), as in mataa_measure_signal_response:
+if p.reference
 	channels = [mataa_settings('channel_DUT') mataa_settings('channel_REF')];
 	X0 = [played played];
 	cal = { __load_cal(cal_DUT), __load_cal(cal_REF) };
+else
+	channels = mataa_settings('channel_DUT');
+	X0 = played;
+	cal = { __load_cal(cal_DUT) };
 end
 
 [y, ~, ~, y_unit] = mataa_measure_signal_response(X0, fs, latency, 1, channels, cal, unit);
 
-dut = __analyse_channel(y(:, 1), played, period, info, fs, f_high, __unit_of(y_unit, 1), p.n_settle, p.n_analyse, 'device');
-if have_ref
-	ref = __analyse_channel(y(:, 2), played, period, info, fs, f_high, __unit_of(y_unit, 2), p.n_settle, p.n_analyse, 'reference');
+[dut, i0_dut] = __analyse_channel(y(:, 1), played, period, info, fs, f_high, __unit_of(y_unit, 1), p.n_settle, p.n_analyse, 'device', []);
+if p.reference
+	ref = __analyse_channel(y(:, 2), played, period, info, fs, f_high, __unit_of(y_unit, 2), p.n_settle, p.n_analyse, 'reference', i0_dut);
 else
 	ref = struct();
 end
 
-function present = __cal_present(cal)
-present = ~isempty(cal); % also covers an empty string
-
 function cal = __load_cal(cal)
-if ischar(cal) && ~isempty(cal)
+if isempty(cal)
+	cal = []; % also an empty string
+elseif ischar(cal)
 	cal = mataa_load_calibration(cal);
 end
 
@@ -179,24 +180,23 @@ if isempty(u)
 	u = '';
 end
 
-function r = __analyse_channel(y, played, period, info, fs, f_high, unit, n_settle, n_analyse, name)
+function [r, i0] = __analyse_channel(y, played, period, info, fs, f_high, unit, n_settle, n_analyse, name, i0_fallback)
 
+% i0: start of the stimulus in y, from the cross-correlation with the signal sent to the DAC. The analysed periods follow the settling period. In the steady state, any N consecutive samples hold one full period, so the spectra do not depend on the exact position of the block, as long as it lies after the settling period and before the end of the stimulus.
+% i0_fallback: start used if the stimulus is not found in y (e.g. nothing connected to the reference channel: the cross-correlation of noise or zeros gives a meaningless position).
 y = y(:);
 N = length(period);
 i0 = __xcorr_onset(y, played);
-if n_settle > 0
-	i_after = i0 + n_settle * N;
-	if i_after > length(y)
-		error('mataa_measure_multitone: the settling period ends past the recording.');
-	end
-	i_rel = __xcorr_onset(y(i_after:end), repmat(period, n_analyse, 1));
-	i1 = i_after - 1 + i_rel;
-else
-	i1 = i0;
-end
+i1 = i0 + n_settle * N;
 i2 = i1 + n_analyse * N - 1;
-if i1 < 1 || i2 > length(y)
-	error('mataa_measure_multitone: the analysed periods do not lie inside the recording.');
+if i0 < 1 || i2 > length(y)
+	if isempty(i0_fallback)
+		error(sprintf('mataa_measure_multitone: the analysed periods of the %s channel do not lie inside the recording.', name));
+	end
+	warning(sprintf('mataa_measure_multitone: no stimulus found in the %s channel. It is analysed at the position of the device channel and contains noise only.', name));
+	i0 = i0_fallback;
+	i1 = i0 + n_settle * N;
+	i2 = i1 + n_analyse * N - 1;
 end
 block = y(i1:i2);
 periods = reshape(block, N, n_analyse);
