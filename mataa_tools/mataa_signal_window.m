@@ -82,6 +82,8 @@ end
 
 if len > 0 % fade-in and fade-out with unchanged part in between
 
+	s = s0; % unchanged if there are no samples in the fade range (NF = 0)
+
 	if ~ishalf % fade-in and fade-out
 		NF = round (N*(1-len)/2); % number of samples in fade-in and fade-out range
 		if NF > 0

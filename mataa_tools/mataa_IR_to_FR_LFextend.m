@@ -9,12 +9,12 @@ function [mag,phase,f,unit] = mataa_IR_to_FR_LFextend (h,t,t1,t2,t3,N,smooth_int
 % h: impulse response (in volts)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % t1, t2, t3: time ranges of the anechoic and the following echoic parts, relative to the first value in t. [t1,t2] is the time range used to calculate the anechoic frequency response, [t1,t3] the time range used to extend the frequency response towards lower frequencies (echoic part).
-% N: number of frequency-response values to calculate in echoic frequency range
+% N: number of frequency-response values to calculate in echoic frequency range (N = 0: anechoic part only)
 % smooth_interval (optional): if specified, the frequency response is smoothed over the octave interval smooth_interval.
 % unit: see mataa_IR_to_FR
 %
 % OUTPUT:
-% mag: magnitude of frequency response (in dB)
+% mag: magnitude of frequency response (in dB, column vector; also phase and f)
 % phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.)
 % f: frequency coordinates of mag and phase
 % unit: see mataa_IR_to_FR
@@ -62,7 +62,7 @@ t3 = t3 + t(1);
 i = find (t >= t1 & t <= t2);
 s = h(i); ts = t(i);
 s = s - mean(s); % remove DC component
-[m1,p1,f1] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
+[m1,p1,f1,unit_mag] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
 
 % frequency response including the echoic part
 f2 = logspace (log10(1/(t3-t1)),log10(f1(1)),N+1);
@@ -73,13 +73,14 @@ for k = 1:N
 	i = find (t >= t1 & t <=t1+ 1/f2(k));
 	s = h(i); ts = t(i);
 	s = s - mean(s); % remove DC component
-	[mm,pp,ff,unit_m] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
+	[mm,pp,ff] = mataa_IR_to_FR (s,ts,smooth_interval,unit);
 	f2(k) = ff(1);
 	m2(k) = mm(1);
 	p2(k) = pp(1);
 end
 
-f = [ f2(:) ; f1(:) ]';
-mag = [ m2(:) ; m1(:) ]';
-phase = [ p2(:) ; p1(:) ]';
-unit = unit_m;
+% column vectors, like mataa_IR_to_FR (unit from the anechoic part, also defined for N = 0):
+f = [ f2(:) ; f1(:) ];
+mag = [ m2(:) ; m1(:) ];
+phase = [ p2(:) ; p1(:) ];
+unit = unit_mag;

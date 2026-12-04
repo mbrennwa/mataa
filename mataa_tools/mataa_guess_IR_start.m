@@ -10,7 +10,7 @@ function [t_start,t_rise] = mataa_guess_IR_start (h,t,fc,verbose)
 % INPUT:
 % h: impulse response
 % t: time-values vector of impulse response samples (vector, in seconds), or, alternatively, the sampling frequency of h(t) (scalar, in Hz, the first sample in h is assumed to correspond to time t(1)=0).
-% fc (optional): cut-off frequency of high pass filter applied to h(t) before finding the impulse. This is useful if h(t) is masked by low-frequency noise. If fc is not empty, a 4th order Butterworth high-pass filter will be applied to h(t) to remove low-frequency noise.
+% fc (optional): cut-off frequency of high pass filter applied to h(t) before finding the impulse. This is useful if h(t) is masked by low-frequency noise. If fc is not empty and fc > 0, a 4th order Butterworth high-pass filter will be applied to h(t) to remove low-frequency noise (this needs the Octave signal package).
 % verbose (optional): if verbose=0, no user feedback is given. If not specified, verbose ~= 0 is assumed.
 %
 % OUTPUT:
@@ -60,7 +60,8 @@ else
 	fs = 1 / mean (diff(t));
 end
 
-if ~isempty (fc) % apply high-pass filter to remove low-frequency noise
+if ~isempty (fc) && fc > 0 % apply high-pass filter to remove low-frequency noise (fc = 0: no filter)
+	pkg load signal % butter
 	fn = fs/2; % Nyquist frequency
 	[b,a] = butter (4,fc/fn,'high'); % 4th order high-pass Butterworth filter
 	h = filter(b,a,h);

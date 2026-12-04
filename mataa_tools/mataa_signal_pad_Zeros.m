@@ -5,9 +5,9 @@ function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 % DESCRIPTION:
 % This function pads a signal s0(t0) with zeroes, i.e. replaces signal s0(t0) with s(t), where...
 % ...s(t=t0) = s0(t0)
-% ...s(t>max(t0) and t<T) = 0
+% ...s(t>max(t0) and t<=t0(1)+T) = 0
 %
-% The new signal s(t) therefore has length T
+% The new signal s(t) therefore has length T (from t0(1) to t0(1)+T)
 %
 % If s0 is already longer than T, a warning is shown and s0(t0) is returned unchanged.
 %
@@ -45,21 +45,19 @@ function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if (max(t0)-min(t0)) > T
-	warning('Signal is longer than desired length after zero padding. No zero padding applied.')
+	warning('mataa_signal_pad_Zeros: signal is longer than desired length after zero padding. No zero padding applied.')
 	s = s0;
 	t = t0;
 else
 	dt = t0(2)-t0(1);
 
 	% make sure we've got column vectors:
-	t0 = reshape(t0,length(t0),1);
-	s0 = reshape(s0,length(s0),1);
+	t0 = t0(:);
+	s0 = s0(:);
 
-	% make sure T is multiple of dt:
-	T = round(T/dt)*dt;
-
-	% pad the signal
-	T = [t0(end)+dt:dt:T]';
-	t = [ t0 ; T ];
-	s = [ s0 ; repmat(0,length(T),1) ];
+	% pad zeros up to t0(1) + T (T is a duration, also if t0 does not start at 0, #109):
+	n = round (T/dt) + 1; % number of samples from t0(1) to t0(1)+T
+	npad = max (0, n - length(t0));
+	t = [ t0 ; t0(end) + [1:npad]'*dt ];
+	s = [ s0 ; zeros(npad,1) ];
 end

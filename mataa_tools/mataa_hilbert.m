@@ -8,10 +8,10 @@ function y = mataa_hilbert (x)
 % This code was modelled after the Hilbert transform function 'hilbert.m' available from Octave-Forge
 %
 % INPUT:
-% x: input signal (column vector). If x contains complex values, only the real part of these values will be used.
+% x: input signal (vector, or matrix with one channel per column). If x contains complex values, only the real part of these values will be used.
 %
 % OUTPUT:
-% y: hilbert transform of x
+% y: hilbert transform of x (same size as x)
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -44,19 +44,20 @@ transpose = size(x,1)==1;
 if transpose
 	x = x';
 end
-r = length(x);
-n=2^nextpow2(r);
-if r < n
-	x = [ x ; zeros(n-r, 1) ];
-end
-y = fft(x);
 
-y = ifft([y(1,:) ; 2*y(2:n/2,:) ; y(n/2+1,:) ; zeros(n/2-1,1)]);
-if r < n
-	y(r+1:n,:) = [];
+% analytic signal by the FFT method on the full length of x (one column per channel), as hilbert of the Octave signal package (no zero padding, so the transform is circular on the N samples of x):
+N = rows (x);
+w = zeros (N,1); % weights of the spectrum: 1 at DC (and Nyquist for even N), 2 for positive, 0 for negative frequencies
+if N > 0
+	w(1) = 1;
+	if mod (N,2) == 0
+		w(2:N/2) = 2;
+		w(N/2+1) = 1;
+	else
+		w(2:(N+1)/2) = 2;
+	end
 end
-
-y = imag(y);
+y = imag (ifft (fft (x) .* w));
 
 if transpose
 	y = y';

@@ -40,7 +40,10 @@ function [etc,t] = mataa_IR_to_ETC (h,t)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if isscalar(t)
-	t = [0:1/t:(length(h)-1)/t];
+	t = [0:length(h)-1]'/t;
+	if isrow (h)
+		t = t'; % same orientation as h
+	end
 end
 
 etc = abs( h + i*mataa_hilbert(h));

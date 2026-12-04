@@ -12,7 +12,7 @@ function [m,t,f] = mataa_signal_spectrogram (s,t,dt,smooth)
 % smooth (optional): if specified, the data is smoothed in the frequency domain over the octave interval smooth_interval.
 %
 % OUTPUT:
-% m: magnitude values in dB (matrix)
+% m: magnitude values in dB (matrix, one column per time value): a sine with amplitude A (zero-to-peak, in the units of s) at a frequency in f gives 20*log10(A) dB, independent of dt (Hann window, corrected for its coherent gain). With s in FS units, these are dB-FS levels of the sine amplitude (0 dB = full-scale sine).
 % t: time values
 % f: frequency values
 %
@@ -72,7 +72,8 @@ for i = 1:length(tt)-1
 	j = find ( t >= tt(i)  &  t < tt(i+1) );
 	x = s(j); x = x(:);
 	x = detrend (x);
-	x = mataa_signal_window (x,'hann');
+	w = mataa_signal_window (ones(size(x)),'hann');
+	x = x .* w * 2/sum(w) * sqrt(0.5); % amplitude scaling (#109): a sine with amplitude A gives 20*log10(A) dB, independent of dt (mataa_IR_to_FR gives dB re. sqrt(0.5) FS)
 	if length(x) < nt % pad zeros
 		x = [ x ; repmat(0,nt-length(x),1) ];
 	end

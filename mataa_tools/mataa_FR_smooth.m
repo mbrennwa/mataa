@@ -16,6 +16,7 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % mag: smoothed frequency response (magnitude)
 % phase: smoothed frequency response (phase)
 % f: frequency values of smoothed frequency response data
+% (mag, phase and f have the same orientation as the input f: column or row vectors)
 %
 % EXAMPLE:
 %   [h,t] = mataa_IR_demo;
@@ -43,6 +44,9 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % Contact: mbrennwa@gmail.com
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
+
+is_col = iscolumn (f); % output with the same orientation as the input
+f = f(:)'; mag = mag(:)'; phase = phase(:)'; % row vectors for the code below
 
 % fractional octave between last and second-last data point:
 Nf  = log2 (f(end)/f(end-1));
@@ -87,4 +91,8 @@ if exist('Ndownsample', 'var')
 		mag = mag(idx);
 		phase = phase(idx);
 	end
+end
+
+if is_col
+	f = f(:); mag = mag(:); phase = phase(:);
 end
