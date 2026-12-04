@@ -45,13 +45,6 @@ catch
 end
 
 try
-	disp('Files and directories in the MATAA main path:')
-	dir(mataa_path('main'))
-catch
-	disp(sprintf('** ERROR: %s',lasterr));
-end
-
-try
 	p = mataa_path('signals');
 	if exist(p,'dir');
 		disp(sprintf('MATAA test-signals path is %s.',p))
@@ -109,20 +102,6 @@ catch
 end
 
 try
-	disp('Your MATAA tools are (files and directories in the MATAA tools path):')
-	dir(mataa_path('tools'))
-catch
-	disp(sprintf('** ERROR: %s',lasterr));
-end
-
-try
-	disp('Your MATAA scripts are (files and directories in the MATAA scripts path):')
-	dir(mataa_path('mataa_scripts'))
-catch
-	disp(sprintf('** ERROR: %s',lasterr));
-end
-
-try
 	disp('Testing sound input/output...')
 	a = mataa_audio_info;
 	disp(['  The audio device that will be used for audio output is: ' , a.output.name ]);
@@ -151,17 +130,21 @@ try
 	disp(sprintf('     sampling rate = %i Hz',fs))
 	disp('     amplitude = 50% of full scale')
 	out = 0.5 * mataa_signal_generator('sine',fs,T,f0); % half scale: a loopback with equal output and input ranges does not clip
+	chan = 1:min ([2 a.input.channels a.output.channels]); % stereo devices: both channels (e.g. DUT and REF), the signal is played on all of them
+	disp(sprintf('     channels = %s (the signal is played on output channel(s) %s and recorded on the input channel(s) with the same numbers)',mat2str(chan),mat2str(chan)))
 	disp('  Starting sound I/O...')
 	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s).
 	% verbose = 0: no 'Repeat the measurement?' prompt if the input clips (the self-test must run without user input, e.g. in evalc from mataa_install); clipping is reported below.
-	in = mataa_measure_signal_response(out,fs,0.3,0);
+	in = mataa_measure_signal_response(repmat(out,1,numel(chan)),fs,0.3,0,chan);
 	disp('   ...sound input/output done.')
 	disp('   You may have noticed a short beep at the output of your sound output device.')
+	m = max(abs(in),[],1);
 	for k=1:size(in,2)
-		m = max(abs(in(:,k)));
-		disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',k,round(m*100)))
-		if m >= 0.95
-			disp(sprintf('   ** WARNING: the input signal in channel %i is clipped. The audio input/output works, but reduce the output level or increase the input range (e.g. the input range / attenuator of an audio analyser) before measuring.',k))
+		disp(sprintf('   The max. amplitude of the input signal in channel %i is %i%%',chan(k),round(m(k)*100)))
+		if m(k) >= 0.95
+			disp(sprintf('   ** WARNING: the input signal in channel %i is clipped. The audio input/output works, but reduce the output level or increase the input range (e.g. the input range / attenuator of an audio analyser) before measuring.',chan(k)))
+		elseif m(k) < 0.01 && any(m >= 0.01)
+			disp(sprintf('   ** WARNING: no signal in channel %i (but in another channel). Connect a loopback cable from output %i to input %i to test this channel too.',chan(k),chan(k),chan(k)))
 		end
 	end
 	disp('   (these values will depend on the setup of your audio device(s) and the connections to it.)')

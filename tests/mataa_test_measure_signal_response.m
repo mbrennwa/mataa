@@ -205,7 +205,12 @@ unwind_protect
 	__check (~isempty (strfind (out, 'testing of sound input/output completed')) && ~isempty (strfind (out, 'is clipped')) && isempty (strfind (out, '** ERROR')) && __n_rec == 1, 'selftest: clipping loopback completes without a prompt and reports clipping');
 	__loopback_gain = [1 1]; __n_rec = 0;
 	out = evalc ('mataa_selftest');
-	__check (~isempty (strfind (out, 'channel 1 is 50%')) && isempty (strfind (out, 'is clipped')), 'selftest: unity loopback at 50% without clipping');
+	__check (~isempty (strfind (out, 'channel 1 is 50%')) && ~isempty (strfind (out, 'channel 2 is 50%')) && isempty (strfind (out, 'is clipped')) && isequal (__play.outch, [1 2]) && isequal (__play.inch, [1 2]), 'selftest: unity loopback on channels 1 and 2 at 50% without clipping');
+	__check (isempty (strfind (out, 'no calibration data')) && isempty (regexp (out, '^mataa_\w+\.m$', 'lineanchors', 'once')), 'selftest: no calibration message and no file listings');
+	% loopback cable on channel 1 only: warning for channel 2:
+	__loopback_gain = [1 0]; __n_rec = 0;
+	out = evalc ('mataa_selftest');
+	__check (~isempty (strfind (out, 'no signal in channel 2')) && isempty (strfind (out, 'no signal in channel 1')) && ~isempty (strfind (out, 'testing of sound input/output completed')), 'selftest: no loopback on channel 2 is reported');
 
 	% mataa_measure_impedance: no sample rate above 2*fHigh gives a clear error (#70):
 	try

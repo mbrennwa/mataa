@@ -470,7 +470,9 @@ while do_try_audio_IO
 				% calibrate k-th channel
 
 				if isempty(cal{k})
-					disp (sprintf('mataa_measure_signal_response: no calibration data available for channel %i. Returning raw, uncalibrated data!',k))
+					if verbose
+						disp (sprintf('mataa_measure_signal_response: no calibration data available for channel %i. Returning raw, uncalibrated data!',k))
+					end
 					dut_out_unit{k} = '???';
 					dut_in_unit{k}  = '???';
 				else

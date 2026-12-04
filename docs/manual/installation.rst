@@ -259,14 +259,16 @@ systems without PlayRec; select them with
 Testing the installation
 ------------------------
 
-Connect the sound card output directly to its input with a cable, start
+Connect the sound card output directly to its input with a cable (on a stereo
+device: both channels, output 1 to input 1 and output 2 to input 2), start
 Octave, and run::
 
    mataa_selftest
 
-It shows the Octave version, the platform and the MATAA paths, lists the
-available tools, and plays and records a short sine signal. A failed test
-does not necessarily mean that you cannot use MATAA.
+It shows the Octave version, the platform and the MATAA paths, and plays and
+records a short sine signal (at 50% of full scale) on channels 1 and 2 (only
+channel 1 on a mono device). A failed test does not necessarily mean that you
+cannot use MATAA.
 
 - "PlayRec is not available": PlayRec is not installed or not on the search
   path.
@@ -276,7 +278,12 @@ does not necessarily mean that you cannot use MATAA.
 - The self-test hangs at "Starting sound I/O...": the devices go through the
   sound server (``default``, ``pipewire``); select direct ``hw:`` devices.
 - The test runs, but the input amplitude is close to 0%: check the loopback
-  cable, the selected devices and the levels.
+  cable, the selected devices and the levels. "no signal in channel 2 (but in
+  another channel)": only one channel has a loopback cable.
+- "the input signal in channel ... is clipped": the audio input and output
+  work, but the output level is too high for the input range. Reduce the
+  output level or increase the input range (e.g. the input range switch of an
+  audio analyser).
 - Octave cannot find ``mataa_selftest``: the MATAA folders are not on the
   search path. Check ``~/.octaverc``; ``path`` shows the current search path.
 
