@@ -447,7 +447,7 @@ d = __devices ();
 if isempty (d)
 	error ('PlayRec finds no audio devices. Devices in use by another program (e.g. the sound server) may be missing.');
 end
-% direct ALSA devices (hw:) are listed without channels while PipeWire uses their sound card: reserve the cards (released at the end of this step).
+% direct ALSA devices (hw:) are listed without the channels in use, or left out, while PipeWire uses their sound card (see mataa_audio_reserve): reserve the cards (released at the end of this step).
 % All cards only if the user picks from the list; otherwise only the cards of the given or current devices (e.g. not the built-in card if an external interface is used):
 hw = ~cellfun (@isempty, regexp ({d.name}, '\(hw:\d+,\d+\)', 'once'));
 if interactive && (isempty (input_device) || isempty (output_device))

@@ -5,8 +5,8 @@ function mataa_audio_record_open (fs, channels)
 % DESCRIPTION:
 % Open PlayRec for capture only (play device -1). The first call scans ALSA
 % and initialises PortAudio, which is slow. Later calls return immediately
-% when PlayRec is already open at this sample rate with no play device and
-% enough input channels. Call this before asking the user to start playback,
+% when PlayRec is already open with the capture device from the settings, at
+% this sample rate, with no play device and enough input channels. Call this before asking the user to start playback,
 % then call mataa_audio_record, which only queues the capture.
 %
 % mataa_settings('audio_IO_method') must already be PlayRec. This function
@@ -69,12 +69,12 @@ if ~exist('playrec', 'file')
 	error('mataa_audio_record_open: PlayRec is not available.');
 end
 
-if __capture_already_open(fs, channels)
+[~, devs] = mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first (a device ID can change if PlayRec is reloaded for this; nothing to do if the card is already reserved)
+input_id = __input_id(devs{1});
+
+if __capture_already_open(fs, channels, input_id)
 	return
 end
-
-[~, devs] = mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first (a device ID can change if PlayRec is reloaded for this)
-input_id = __input_id(devs{1});
 
 % Drop a previous full-duplex init. Opening play and capture together can
 % hang (seen with PipeWire behind a default device) and never finish.
@@ -85,7 +85,7 @@ end
 % was 104 frames and the callback then ran at about half the sample rate:
 % 5 s of samples took about 10 s of real time. 1024 frames matches a typical
 % PipeWire quantum and keeps the capture clock at fs.
-playrec('init', fs, -1, input_id, 1, max(channels), 1024);
+mataa_playrec_init(fs, -1, input_id, 1, max(channels), 1024); % playrec ('init', ...), with a hint if a reserved card is in the way
 if ~playrec('isInitialised')
 	error('mataa_audio_record_open: could not configure PlayRec for capture.');
 end
@@ -93,7 +93,7 @@ if playrec('getRecMaxChannel') < max(channels)
 	error(sprintf('mataa_audio_record_open: capture device does not provide channel %d.', max(channels)));
 end
 
-function ready = __capture_already_open (fs, channels);
+function ready = __capture_already_open (fs, channels, input_id);
 
 ready = false;
 if ~playrec('isInitialised')
@@ -113,6 +113,10 @@ end
 play_id = playrec('getPlayDevice');
 % Capture-only init uses play device -1.
 if isempty(play_id) || play_id ~= -1
+	return
+end
+% Same capture device (audio_InputDeviceName may have changed since it was opened, #112):
+if playrec('getRecDevice') ~= input_id
 	return
 end
 ready = true;

@@ -17,7 +17,9 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 %
 % OUTPUT:
 % reserved: numbers of the sound cards that are reserved by mataa_audio_reserve (vector)
-% devs: the devices dev1, dev2, ... (cell array), with the PlayRec device IDs updated if PlayRec was reloaded. After a new reservation, PlayRec is reloaded to read the device list again; PortAudio leaves out devices without channels (e.g. those of a card in use by PipeWire), so the device IDs can change. Use devs instead of numeric device IDs that were obtained before the call.
+% devs: the devices dev1, dev2, ... (cell array), with the PlayRec device IDs updated if PlayRec was reloaded. After a new reservation, PlayRec is reloaded to read the device list again. PortAudio reads the list when PlayRec is loaded: it lists a device without the channels that are in use by another program (e.g. PipeWire recording from the card), and leaves out a device that has no free channels at all. So the device IDs can change when PlayRec is reloaded. Use devs instead of numeric device IDs that were obtained before the call.
+%
+% NUMERIC DEVICE IDS: a numeric ID (e.g. in the MATAA settings) refers to the device list from before the reservation. When PlayRec is reloaded for a reservation, mataa_audio_reserve remembers the name of the device with this ID, and maps the same ID to the same device in all later calls (until Octave exits, or mataa_audio_reserve ('release')). Device names (see mataa_audio_list_devices) do not have this problem and are recommended in the settings.
 %
 % EXAMPLE:
 % * Reserve the card of the device with PlayRec ID 0, and get its ID after the reservation:
@@ -47,10 +49,13 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-persistent cards pids % reserved card numbers and the process IDs of their pw-reserve processes
+persistent cards pids id_map % reserved card numbers, the process IDs of their pw-reserve processes, and the numeric device IDs from before a PlayRec reload with their device names
 if isempty (cards)
 	cards = zeros (1,0);
 	pids  = zeros (1,0);
+end
+if isempty (id_map)
+	id_map = struct ('id', {}, 'name', {});
 end
 
 % forget reservations whose pw-reserve process is gone:
@@ -74,6 +79,9 @@ if nargin >= 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
 	end
 	cards = cards(~rel);
 	pids  = pids(~rel);
+	if isempty (cards)
+		id_map = struct ('id', {}, 'name', {}); % no reservation left: numeric IDs refer to the current device list again
+	end
 	reserved = cards;
 	devs = {};
 	return
@@ -82,6 +90,7 @@ end
 reserved = cards;
 devs = varargin;
 names = cell (size (varargin)); % full names of the devices given by numeric ID
+mapped = false (size (varargin)); % numeric ID from before an earlier reload (in id_map)
 if ~isunix () || ismac () || isempty (varargin)
 	return
 end
@@ -95,17 +104,23 @@ for k = 1:numel (varargin)
 		if isempty (dev) || dev < 0
 			continue
 		end
-		if isempty (d)
-			if exist ('playrec') ~= 3
-				return
+		m = find ([id_map.id] == dev, 1);
+		if ~isempty (m) % ID from before an earlier reload: the same device as then
+			dev = id_map(m).name;
+			mapped(k) = true;
+		else
+			if isempty (d)
+				if exist ('playrec') ~= 3
+					return
+				end
+				d = playrec ('getDevices');
 			end
-			d = playrec ('getDevices');
+			i = find ([d.deviceID] == dev, 1);
+			if isempty (i)
+				continue
+			end
+			dev = undo_string_escapes (d(i).name);
 		end
-		i = find ([d.deviceID] == dev, 1);
-		if isempty (i)
-			continue
-		end
-		dev = undo_string_escapes (d(i).name);
 		names{k} = dev;
 	end
 	if ~ischar (dev) || isempty (dev) || strcmpi (dev, 'unknown')
@@ -123,14 +138,11 @@ for k = 1:numel (varargin)
 	end
 end
 need = setdiff (unique (need), cards);
+need = need(:)'; % row (setdiff can return a 0x1 array, and "for" runs once over an empty column)
 reloaded = false;
-if isempty (need)
-	return
-end
-
 % only with PipeWire and pw-reserve:
-if system ('pgrep -x pipewire >/dev/null 2>&1') ~= 0 || system ('command -v pw-reserve >/dev/null 2>&1') ~= 0
-	return
+if ~isempty (need) && (system ('pgrep -x pipewire >/dev/null 2>&1') ~= 0 || system ('command -v pw-reserve >/dev/null 2>&1') ~= 0)
+	need = zeros (1,0);
 end
 
 for card = need
@@ -167,7 +179,7 @@ for card = need
 	if ok
 		cards(end+1) = card;
 		pids(end+1)  = pid;
-		% PlayRec reads the device list only once (when it is loaded), and lists the devices of the card without channels while PipeWire uses it. Unload PlayRec, so that it reads the list again:
+		% PlayRec reads the device list only once (when it is loaded); while PipeWire uses the card, the devices of the card are listed without the channels in use, or left out. Unload PlayRec, so that it reads the list again:
 		if exist ('playrec') == 3
 			if playrec ('isInitialised')
 				playrec ('reset');
@@ -192,11 +204,22 @@ for card = need
 end
 reserved = cards;
 
-% device IDs in the new device list of the reloaded PlayRec:
-if reloaded && any (~cellfun (@isempty, names))
+% numeric device IDs: remember the device names of the IDs from before the reload, so that later calls select the same devices (#112):
+if reloaded
+	for k = find (~cellfun (@isempty, names) & ~mapped)
+		if ~any ([id_map.id] == varargin{k})
+			id_map(end+1) = struct ('id', varargin{k}, 'name', names{k});
+		end
+	end
+end
+
+% device IDs in the current device list (new after a reload, or from an earlier reload):
+k_map = find (~cellfun (@isempty, names) & (reloaded | mapped));
+if ~isempty (k_map) && exist ('playrec') == 3
 	d = playrec ('getDevices');
-	for k = find (~cellfun (@isempty, names))
-		i = find (strcmp (cellfun (@undo_string_escapes, {d.name}, 'UniformOutput', false), names{k}), 1);
+	dn = cellfun (@undo_string_escapes, {d.name}, 'UniformOutput', false);
+	for k = k_map
+		i = find (strcmp (dn, names{k}), 1);
 		if isempty (i)
 			warning ('mataa_audio_reserve: the device <%s> is missing from the PlayRec device list after reserving its sound card.', names{k});
 		else

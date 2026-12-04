@@ -121,9 +121,9 @@ elseif strcmp(upper(audio_IO_method),'TESTTONE')
 			infoFile = mataa_tempfile;
 
 			if strcmp(plat,'PCWIN')
-				system(sprintf('"%s" > %s',TestDevices,infoFile)); % the ' are needed if the paths contain spaces
+				system(sprintf('"%s" > "%s"',TestDevices,infoFile)); % quoted: the paths may contain spaces
 			else
-				system(sprintf('"%s" > %s 2>/dev/null',TestDevices,infoFile)); % the ' are needed if the paths contain spaces
+				system(sprintf('"%s" > "%s" 2>/dev/null',TestDevices,infoFile)); % quoted: the paths may contain spaces
 			end
 
 			fid=fopen(infoFile,'rt');
@@ -151,7 +151,7 @@ if ~exist ('playrec')
 	return
 end
 
-% direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, its devices may be listed without channels):
+% direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, PortAudio lists its devices without the channels in use, or leaves them out; see mataa_audio_reserve):
 % (a device ID in the settings can change if PlayRec is reloaded for this, so take the updated one):
 [~, devs] = mataa_audio_reserve (mataa_settings ('audio_OutputDeviceName'), mataa_settings ('audio_InputDeviceName'));
 
@@ -203,20 +203,18 @@ end
 function dev = __playrec_device (field, kind, device)
 % PlayRec device selected by the MATAA settings field (device: its value; empty with a warning if there is no such device)
 
-dev = mataa_audio_find_device (device);
+% the same lookup as mataa_audio_init and mataa_audio_record_open (with kind), so this describes the device they open. Example: 'HDA Intel PCH' matches an output-only HDMI device and the analog input; without kind, the first match is used for both (#112):
+dev = mataa_audio_find_device (device, kind);
 if isempty (dev)
+	any_dev = mataa_audio_find_device (device); % device without channels of this kind?
+	if ~isempty (any_dev)
+		warning (sprintf ('mataa_audio_info: the PlayRec device <%s> selected by the %s setting has no %s channels.', any_dev.name, field, kind))
+		return
+	end
 	if ~ischar (device)
 		device = num2str (device);
 	end
 	warning (sprintf ('mataa_audio_info: no PlayRec %s device matches the %s setting <%s>. See mataa_audio_list_devices for the available devices, and use mataa_settings to select one. Note that devices in use by another program may be missing from the list.', kind, field, device))
-	return
-end
-if strcmp (kind, 'input') && dev.inputChans < 1
-	warning (sprintf ('mataa_audio_info: the PlayRec device <%s> selected by the %s setting has no input channels.', dev.name, field))
-	dev = [];
-elseif strcmp (kind, 'output') && dev.outputChans < 1
-	warning (sprintf ('mataa_audio_info: the PlayRec device <%s> selected by the %s setting has no output channels.', dev.name, field))
-	dev = [];
 end
 
 
