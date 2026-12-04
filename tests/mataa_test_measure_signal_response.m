@@ -3,7 +3,7 @@ function mataa_test_measure_signal_response
 % function mataa_test_measure_signal_response
 %
 % DESCRIPTION:
-% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __loopback_gain __answers __n_rec
+global __loopback_gain __answers __n_rec __play __init
 home0 = getenv ('HOME');
 home = tempname ();
 mkdir (home);
@@ -51,11 +51,15 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __loopback_gain __n_rec'
+	'global __loopback_gain __n_rec __play'
 	'persistent page_data is_init'
 	'switch cmd'
-	'	case ''playrec'''
-	'		page_data = varargin{1}(:, 1:numel (varargin{4}));'
+	'	case ''playrec'' % loopback: input channel c records output channel c (zero if output c is not played)'
+	'		d = varargin{1}; outch = varargin{2}; inch = varargin{4};'
+	'		if columns (d) ~= numel (outch), error (''playrec stub: %i data channels for %i output channels'', columns (d), numel (outch)); end'
+	'		__play = struct (''outch'', outch, ''inch'', inch);'
+	'		page_data = zeros (rows (d), numel (inch));'
+	'		for k = 1:numel (inch), j = find (outch == inch(k)); if ~isempty (j), page_data(:,k) = d(:,j); end, end'
 	'		out = 1;'
 	'	case ''getRec'''
 	'		__n_rec = __n_rec + 1;'
@@ -73,6 +77,8 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'end'});
 __write (fullfile (stubs, 'mataa_audio_init.m'), {
 	'function ok = mataa_audio_init (varargin)'
+	'global __init'
+	'__init = varargin;'
 	'ok = true;'});
 __write (fullfile (stubs, 'input.m'), {
 	'function a = input (prompt, varargin)'
@@ -134,6 +140,25 @@ unwind_protect
 	[~,k] = max (L(:,1));
 	__check (numel (f) == 2400 && abs (f(k) - 1000) < 1e-6 && L0 > 0, 'sine distortion: non-integer T*fs');
 
+	% DAC output channels (#105): a single-channel signal is played on outputs 1 ... max(channels), so channel_DUT = 2 gets the signal:
+	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
+	evalc ('[y,in,t] = mataa_measure_signal_response (x, fs, 0.01, 1, 2);');
+	__check (isequal (__play.outch, [1 2]) && isequal (__play.inch, 2) && max (abs (y - in)) < 1e-12 && max (abs (y)) > 0.4, 'single channel, ADC channel 2: signal on outputs 1 and 2, input 2 recorded');
+	__check (__init{4} == 2 && __init{5} == 2, 'single channel, ADC channel 2: PlayRec with 2 outputs and 2 inputs');
+	% two signals on DAC outputs 1 and 2, recorded on ADC inputs 3 and 4 (2 DACs, 4 ADCs, header example):
+	evalc ('mataa_measure_signal_response ([x x], fs, 0.01, 1, [3 4]);');
+	__check (isequal (__play.outch, [1 2]) && isequal (__play.inch, [3 4]) && __init{4} == 2 && __init{5} == 4, 'two channels on outputs 1, 2, inputs 3, 4');
+	% no cal (cal = []) with two channels:
+	evalc ('[y,in,t,uout] = mataa_measure_signal_response ([x x], fs, 0.01, 1, [1 2], []);');
+	__check (columns (y) == 2, 'two channels with cal = []');
+
+	% mataa_measure_IR with loopback and one cal for both channels (#105):
+	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+	s = mataa_signal_generator ('pink', fs, 0.1);
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1);');
+	[~,k] = max (abs (h));
+	__check (k == 1 && strcmp (uh, 'V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
+
 	% mataa_measure_impedance: no sample rate above 2*fHigh gives a clear error (#70):
 	try
 		evalc ('mataa_measure_impedance (10, 1e6, 10);');
@@ -149,7 +174,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __loopback_gain __answers __n_rec
+	clear -global __loopback_gain __answers __n_rec __play __init
 end
 
 disp ('mataa_test_measure_signal_response: all checks passed.');

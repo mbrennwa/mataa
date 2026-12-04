@@ -72,6 +72,9 @@ By default, MATAA records the DUT on the left channel and the reference on
 the right channel. On a 3.5 mm jack, the left channel is the tip, the right
 channel the ring, and ground the sleeve. Change the allocation with
 ``mataa_settings ('channel_DUT', ...)`` and ``mataa_settings ('channel_REF', ...)``.
+These settings select the input channels. A single test signal is played on
+all outputs from 1 up to the highest input channel used, so with
+``channel_DUT = 2`` the signal is on outputs 1 and 2.
 
 .. figure:: figures/Jack.png
    :class: only-light

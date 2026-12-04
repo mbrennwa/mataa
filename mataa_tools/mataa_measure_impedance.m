@@ -28,7 +28,6 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 % cal (optional): calibration data (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details). This is required only if the signal amplitude used for the measurement needs to be set to a specific level.
 % amplitude (optional): amplitude of the test signal, in the unit given by 'unit' (default: amplitude = 1)
 % unit (optional): unit of 'amplitude' (default: unit = 'digital', i.e. relative to the full-scale range of the DAC). Any other unit (e.g. 'V') requires cal data with a DAC field.
-% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). These parameters are used only if 'cal' is specified. Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'.
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 %
 % OUTPUT:

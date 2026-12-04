@@ -1,6 +1,6 @@
-function [L,f,fi,L0,unit] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg)
+function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg)
 
-% function [L,f,fi,L0,unit] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg);
+% function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,amplitude,unit,window,N_avg);
 %
 % DESCRIPTION:
 % Play sine signals with frequencies fi and return the spectrum of the resulting signal in the DUT channel (e.g., measure harmonic distortion spectrum, or intermodulation distortion spectrum).
@@ -24,6 +24,7 @@ function [L,f,fi,L0,unit] = mataa_measure_sine_distortion (fi,T,fs,latency,cal,a
 % fi: frequency value(s) of fundamental(s) (they may have been adjusted to align with the frequency resolution of the spectrum to avoid frequency leakage)
 % L0: signal level of fundamental(s) (useful for normalising plots)
 % unit: unit of data in L and L0.
+% enbw: equivalent noise bandwidth of the window in frequency bins (n*sum(w.^2)/sum(w)^2, 1 without a window). The amplitudes in L are correct for sine tones; to get the RMS of noise or of a sum over many bins (e.g. THD+N), divide the sum of the squared amplitudes by enbw.
 %
 % EXAMPLES:
 % (distortion spectrum from 1000 Hz fundamental, with 1.0 V-pk amplitude test signal):
@@ -127,6 +128,7 @@ for k = 1:N_avg
 	if length(y) < n % pad zeros to maintain frequency resolution
 		y = [ y ; zeros(n-length(y),1) ];
 	end
+	enbw = length (y) * sum (w.^2) / sum (w)^2; % equivalent noise bandwidth of the window (in frequency bins)
 	t = [0:length(y)-1]'/fs;
 
 	% calculate signal spectrum (voltages!)

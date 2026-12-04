@@ -7,11 +7,11 @@ function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_sign
 % See also note on channel numbers and allocation of DAC, ADC and cal channel numbers below!
 %
 % INPUT:
-% X0: test signal with values ranging from -1...+1. For a single signal (same signal for all DAC output channels), X0 is a vector. For different signals, X0 is a matrix, with each column corresponding to one channel
+% X0: test signal with values ranging from -1...+1. For a single signal (same signal for all DAC output channels), X0 is a vector. For different signals, X0 is a matrix, with each column corresponding to one channel (column k is played on DAC output k, see NOTES)
 % fs: the sampling rate to be used for the audio input / output (in Hz). Only sample rates supported by the hardware (or its driver software) are supported.
 % latency: the signal data in X0 are padded with zeros at the beginning and end to avoid cutting off the test signals early due to the latency of the sound input/output device(s). 'latency' is the length of the zero signals padded to the beginning and the end of the test signal (in seconds).C
 % verbose (optional): If verbose=0, no information or feedback is displayed. Otherwise, mataa_measure_signal_response prints feedback on the progress of the sound in/out. If verbose is not specified, verbose ~= 0 is assumed.
-% channels (optional): index to data channels obtained from the ADC that should be processed and returned. If not specified, all data channels are returned.
+% channels (optional): index to the ADC (input) channels that are recorded and returned, one for each column of X0. If not specified, channels = [1:size(X0,2)].
 % cal (optional): calibration data for the full analysis chain DAC / SENSOR / ADC (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details). If different audio channels are used with different hardware (e.g., a microphone in the DUT channel and a loopback without microphone in the REF channel), separate structs describing the hardware of each channel can be provided in a cell array. If no cal is given or cal = [], the data will not be calibrated.
 % X0_unit (optional): unit of test signal data in X0 (string):
 %	If unit = 'digital' (default): X0 signal is given in digital domain. The X0 values are sent to the DAC without any amplitude conversion. X0 values are allowed to range from -1 to +1, corresponding to the min. and max. value of the analogue signal at the DAC output.
@@ -31,6 +31,7 @@ function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_sign
 % (1) As a general rule, the number of DAC channels (X0) and the number of ADC channels ('channels' index) must be the same:
 % * In many situations the optional 'channels' index for the ADC channels can be omitted or left empty (channels=[]). The index will then be set automatically to channels = [1:size(X0,2)] (i.e., the ADC channel numbers correspond to the DAC channel numbers).
 % * Some audio interfaces have more ADC channels than DAC channels, so it is necessary to explicitly specify which ADC channels are used. Example for an audio interface with 2 DACs and 4 ADCs: using X0 with two channels (size(X0,2)=2) requires two ADC channels. If channels = [], ADC channels 1 and 2 will be used automatically. To use ADC channels 3 and 4 instead, set channels=[3,4].
+% * DAC (output) channels: column k of X0 is played on DAC output k, independent of 'channels'. A single-channel X0 (vector) is played on all DAC outputs from 1 to max(channels) (at most the number of outputs of the device), so the signal is also on the DAC output with the number of the ADC channel. Example: with mataa_settings('channel_DUT') = 2, a single-channel measurement plays the signal on outputs 1 and 2 and records input 2.
 % * If cal data is specified, each channel needs its own cal data, so length(cal) = size(X0,2). If cal is not specified, the cal data for each channel will be set to cal{k}=[], and the data will remain uncalibrated.
 %
 % (2) If the DAC output is specified as "digital" (no physical unit for X0 data), the signal samples may range from -1.0 to +1.0.
@@ -102,7 +103,7 @@ catch
 	audio_IO_method = 'PlayRec';
 end
 plat = mataa_computer;
-if ( ~strcmp(plat,'MAC') && ~strcmp(plat,'PCWIN') && ~strcmp(plat,'LINUX_X86-32') && ~strcmp(plat,'LINUX_X86-64') && ~strcmp(plat,'LINUX_PPC')  && ~strcmp(plat,'LINUX_ARM_GNUEABIHF') )
+if ~any (strcmp (plat, {'MAC', 'PCWIN', 'LINUX_X86-32', 'LINUX_X86-64', 'LINUX_PPC', 'LINUX_ARM_GNUEABIHF', 'LINUX_ARM_AARCH64'}))
 	if strcmp(upper(audio_IO_method),'TESTTONE')
 		error('mataa_measure_signal_response: Sorry, this computer platform is not (yet) supported by the TestTone program.');
 	end
@@ -126,12 +127,14 @@ switch plat
 		desired_API = 'ALSA';
 	case 'LINUX_ARM_AARCH64'
 		desired_API = 'ALSA';
+	otherwise % other platforms (e.g. LINUX_UNKNOWN): no recommendation
+		desired_API = '';
 end
-if ~strcmp (audioInfo.input.API,desired_API)
+if ~isempty (desired_API) && ~strcmp (audioInfo.input.API,desired_API)
 	warning (sprintf('mataa_measure_signal_response: The recommended sound API on your computer platform (%s) is %s, but your default input device uses another API (%s). Please see the MATAA manual.',plat,desired_API,audioInfo.input.API));
 end
-if ~strcmp (audioInfo.output.API,desired_API)
-	warning (sprintf('mataa_measure_signal_response: The recommended sound API on your computer platform (%s) is %s, but you default output device uses another API (%s). Please see the MATAA manual.',plat,desired_API,audioInfo.output.API));
+if ~isempty (desired_API) && ~strcmp (audioInfo.output.API,desired_API)
+	warning (sprintf('mataa_measure_signal_response: The recommended sound API on your computer platform (%s) is %s, but your default output device uses another API (%s). Please see the MATAA manual.',plat,desired_API,audioInfo.output.API));
 end
 
 if strcmp(audioInfo.input.name,'(UNKNOWN)')
@@ -173,6 +176,9 @@ if ischar(cal) % name of calibration file instead of cal struct
 	else
 		cal = mataa_load_calibration (cal);
 	end
+end
+if ~iscell (cal) && isempty (cal) % no calibration for any channel
+	cal = cell (1, size (X0,2));
 end
 
 cal_ini = cal;
@@ -294,9 +300,9 @@ while do_try_audio_IO
 			TestTone = sprintf('%s%s%s',mataa_path('TestTone'),'TestTonePA19',extension);
 
 			if strcmp(plat,'PCWIN')
-				command = sprintf('"%s" %s %s > %s',TestTone,num2str(fs),in_path,out_path); % the ' are needed in case the paths contain spaces
+				command = sprintf('"%s" %s "%s" > "%s"',TestTone,num2str(fs),in_path,out_path); % the quotes are needed in case the paths contain spaces
 			else
-				command = sprintf('"%s" %s %s > %s 2>/dev/null',TestTone,num2str(fs),in_path,out_path); % the ' are needed in case the paths contain spaces
+				command = sprintf('"%s" %s "%s" > "%s" 2>/dev/null',TestTone,num2str(fs),in_path,out_path); % the quotes are needed in case the paths contain spaces
 			end
 			[output,status] = system(command);
 
@@ -382,7 +388,14 @@ while do_try_audio_IO
 			if isempty (ID_in)
 				ID_in = 0;
 			end
-			if ~mataa_audio_init(fs, ID_out, ID_in, max(channels), max(channels))
+			% DAC output channels: column k of X0 goes to output k; a single-column X0 is played on all outputs up to the highest ADC channel (capped at the outputs of the device), so that the DUT channel gets the signal also if it is not channel 1 (#105):
+			if size (X0,2) == 1
+				nOut = max (1, min (max(channels), numOutputChannels));
+			else
+				nOut = size (X0,2);
+			end
+
+			if ~mataa_audio_init(fs, ID_out, ID_in, nOut, max(channels))
 				error('mataa_measure_signal_response: could not configure PlayRec as needed.')
 			end
 
@@ -391,7 +404,7 @@ while do_try_audio_IO
 			dut_in = [ z ; X0 ; z ];
 
 			% Start audio input / output (with zero padding for latency):
-			pageNumber = playrec('playrec', dut_in, 1:max(channels), -1, channels );
+			pageNumber = playrec('playrec', repmat (dut_in, 1, nOut/size(dut_in,2)), 1:nOut, -1, channels );
 
 			% Wait until audio input / output is done (not playrec('block'), which waits forever if the audio devices do not process the samples, e.g. a device that delivers no input data):
 			timeout = rows(dut_in)/fs + 5; % signal duration plus margin (s)
