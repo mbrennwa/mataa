@@ -192,6 +192,14 @@ if command -v apt-get >/dev/null 2>&1 && command -v dpkg-query >/dev/null 2>&1; 
 		fi
 	fi
 	if [ -n "$MISSING" ] && [ "$UPDATE" = 1 ]; then
+		# check sudo first (password), so that a sudo failure is not reported as an apt-get failure:
+		if [ -n "$SUDO" ] && ! sudo -v; then
+			[ -z "$MISSING_REQUIRED" ] || die "sudo failed (wrong password, sudo not installed, or this user may not use sudo). Install the packages as an administrator: apt-get install$MISSING, then run the installer again." "#octave"
+			info "sudo failed, the optional packages are not installed:$MISSING (install them later as an administrator: apt-get install$MISSING)."
+			MISSING="" # only optional packages: continue without them
+		fi
+	fi
+	if [ -n "$MISSING" ] && [ "$UPDATE" = 1 ]; then
 		$SUDO apt-get update || die "apt-get update failed." "#octave"
 		# the package lists may have been empty or old when OCTAVE_DEV was chosen above: check again
 		if [ "$OCTAVE_DEV" = octave-dev ] && ! apt-cache show octave-dev >/dev/null 2>&1 && apt-cache show liboctave-dev >/dev/null 2>&1; then
