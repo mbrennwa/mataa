@@ -109,7 +109,6 @@ audioInfo.input.name = '(UNKNOWN)';
 audioInfo.input.channels = [];
 audioInfo.input.sampleRates = [];
 audioInfo.input.API = 'UNKNOWN';
-audioInfo.output.API = 'UNKNOWN';
 audioInfo.output = audioInfo.input;
 
 function __check (cond, msg)

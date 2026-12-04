@@ -46,6 +46,7 @@ home0 = getenv ('HOME');
 home = [tempname() ' with space'];
 mkdir (home);
 setenv ('HOME', home);
+w0 = warning (); % the whole warning state, restored at the end (#114)
 unwind_protect
 	file = fullfile (home, '.mataa_settings.mat');
 
@@ -60,7 +61,7 @@ unwind_protect
 	__check (strcmp (load (file).mataa_settings.plotColor, 'r'), 'value saved in the file');
 
 	% unknown field:
-	warning ('off', 'all', 'local');
+	warning ('off', 'all'); % restored in unwind_protect_cleanup (warning ('off', 'all', 'local') switched all warnings on afterwards, also those that are off by default)
 	__check (isempty (mataa_settings ('no_such_field')), 'unknown field gives []');
 
 	% reset:
@@ -73,6 +74,7 @@ unwind_protect
 	info = mataa_audio_info ();
 	__check (mataa_settings ('audioinfo_skipcheck') == 0, 'audioinfo_skipcheck unchanged by mataa_audio_info');
 unwind_protect_cleanup
+	warning (w0);
 	setenv ('HOME', home0);
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (home, 's');

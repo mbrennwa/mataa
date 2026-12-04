@@ -168,6 +168,36 @@ unwind_protect
 	mataa_settings ('channel_DUT', 1);
 	__check (abs (lat*fs - 240) <= 10, sprintf ('audio_guess_latency: latency %g samples, expected 240 (start of the impulse found by mataa_guess_IR_start, a few samples early)', lat*fs));
 
+	% mataa_measure_IR without loopback (#114): the loopback gain 0.5 gives an impulse response 0.5 at the first sample (deconvolution from the test signal), with and without cal:
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	s = mataa_signal_generator ('pink', fs, 0.2);
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 2, 0.01, 0);');
+	__check (__n_rec == 2 && abs (h(1) - 0.5) < 1e-3 && max (abs (h(2:end))) < 1e-3 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, '???'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g', h(1)));
+	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+	__n_rec = 0;
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	% DUT output (V) = 0.5 * digital / ADC sensitivity, DUT input (V) = digital * DAC sensitivity; h is scaled by the RMS of the DUT input (V):
+	h1 = 0.5 / (cal1.ADC.sensitivity * cal1.DAC.sensitivity) * sqrt (mean ((0.5*s*cal1.DAC.sensitivity).^2));
+	__check (strcmp (uh, 'V') && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*abs (h(1)), sprintf ('measure_IR: no loopback with cal (h(1) = %g, expected %g, unit %s)', h(1), h1, uh));
+
+	% mataa_measure_impedance, measurement path (#114): DUT channel gain 0.5, REF channel gain 1 -> Z = R0 * 0.5/(1-0.5) = R0 at all frequencies:
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	evalc ('[Zmag,Zphase,fZ] = mataa_measure_impedance (100, 5000, 8, fs, 0, [], 0.5);'); % amplitude 0.5: full scale would trigger the clipping check (and its prompt)
+	__check (numel (fZ) > 10 && min (fZ) >= 100 && max (fZ) <= 5000 && max (abs (Zmag - 8)) < 1e-6 && max (abs (Zphase)) < 1e-6, sprintf ('measure_impedance: flat 8 Ohm (got %g ... %g Ohm)', min (Zmag), max (Zmag)));
+
+	% mataa_measure_multitone and mataa_plot_multitone with a linear loopback (#114): no distortion, the excited bins carry the power:
+	__loopback_gain = [1 1]; __n_rec = 0;
+	vis = get (0, 'defaultfigurevisible'); set (0, 'defaultfigurevisible', 'off');
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	__check (isfield (dut, 'P_mean') && abs (sum (dut.P_mean(dut.excited)) / sum (dut.P_mean) - 1) < 1e-6 && dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3, sprintf ('measure_multitone: linear loopback (D_mtn %g, rms %g)', dut.D_mtn_mean, dut.rms));
+	hp = mataa_plot_multitone (dut);
+	__check (isfield (hp, 'spectrum') && ishghandle (hp.spectrum), 'plot_multitone: spectrum drawn');
+	close all; set (0, 'defaultfigurevisible', vis);
+
+	% mataa_deConvolve undoes mataa_convolve (#114):
+	x = [1 ; 0.5 ; zeros(14,1)]; y = randn (16,1);
+	__check (max (abs (mataa_deConvolve (mataa_convolve (x, y), x) - y)) < 1e-12, 'deConvolve: inverse of convolve');
+
 	% mataa_measure_impedance: no sample rate above 2*fHigh gives a clear error (#70):
 	try
 		evalc ('mataa_measure_impedance (10, 1e6, 10);');
