@@ -278,4 +278,4 @@ else
 fi
 
 info ""
-info "MATAA is installed in $MATAA_DIR. Start Octave and run mataa_selftest to check it (loopback cable)."
+info "MATAA is installed in $MATAA_DIR."

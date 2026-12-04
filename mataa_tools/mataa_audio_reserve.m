@@ -2,6 +2,7 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 
 % function [reserved, devs] = mataa_audio_reserve (dev1, dev2, ...)
 % function mataa_audio_reserve ('release')
+% function mataa_audio_reserve ('release', cards)
 %
 % DESCRIPTION:
 % Reserve the sound cards of direct ALSA devices from PipeWire, so that PlayRec can open them. On Linux with PipeWire, PipeWire uses the sound cards, and PlayRec cannot open their direct ALSA devices (names with '(hw:N,M)', e.g. 'sof-hda-dsp: - (hw:0,0)'). The devices that go through PipeWire ('default', 'pipewire', 'sysdefault') can be opened, but playing and recording at the same time may hang there, and the signals are resampled and mixed. mataa_audio_reserve asks PipeWire to release the card with pw-reserve (device reservation, org.freedesktop.ReserveDevice1), like a professional audio program does. The card stays reserved until Octave exits (also if Octave crashes) or until mataa_audio_reserve ('release') is called; then PipeWire uses it again. While the card is reserved, other programs cannot play or record sound with it.
@@ -11,6 +12,8 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 % INPUT:
 % dev1, dev2, ...: PlayRec device IDs (integer, -1 is ignored) or (partial) device names as in the MATAA settings (strings, see mataa_audio_list_devices)
 % 'release': release all sound cards reserved by mataa_audio_reserve, after resetting PlayRec
+% mataa_audio_reserve ('release', cards): release only the given sound cards (numbers, see output 'reserved')
+% mataa_audio_reserve (): no reservation, only return the cards that are reserved
 %
 % OUTPUT:
 % reserved: numbers of the sound cards that are reserved by mataa_audio_reserve (vector)
@@ -55,18 +58,22 @@ alive = arrayfun (@(p) system (sprintf ('kill -0 %d 2>/dev/null', p)) == 0, pids
 cards = cards(alive);
 pids  = pids(alive);
 
-if nargin == 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
-	if ~isempty (pids)
+if nargin >= 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
+	rel = true (size (cards)); % all cards, or only the given ones:
+	if nargin >= 2
+		rel = ismember (cards, varargin{2});
+	end
+	if any (rel)
 		if exist ('playrec') == 3 && playrec ('isInitialised')
 			playrec ('reset'); % close the devices before PipeWire takes the cards back
 		end
-		for k = 1:numel (pids)
-			system (sprintf ('kill %d 2>/dev/null', pids(k)));
+		for p = pids(rel)
+			system (sprintf ('kill %d 2>/dev/null', p));
 		end
-		printf ('mataa_audio_reserve: sound card(s) %s released to PipeWire.\n', num2str (cards));
+		printf ('mataa_audio_reserve: sound card(s) %s released to PipeWire.\n', num2str (cards(rel)));
 	end
-	cards = zeros (1,0);
-	pids  = zeros (1,0);
+	cards = cards(~rel);
+	pids  = pids(~rel);
 	reserved = cards;
 	devs = {};
 	return
