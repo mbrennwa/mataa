@@ -74,11 +74,13 @@ catch
 end
 
 try
-	p = mataa_path('TestTone');
-	if exist(p,'dir');
-		disp(sprintf('MATAA TestTone path is %s.',p))
-	else
-		disp(sprintf('** ERROR: MATAA TestTone path does not exist (%s). This may be no problem, if audio I/O does not rely on TestTone (see MATAA manual).',p))
+	if strcmpi (mataa_settings ('audio_IO_method'), 'TestTone') % TestTone is needed only with this audio I/O method (the default is PlayRec)
+		p = mataa_path('TestTone');
+		if exist(p,'dir');
+			disp(sprintf('MATAA TestTone path is %s.',p))
+		else
+			disp(sprintf('** ERROR: MATAA TestTone path does not exist (%s), but audio_IO_method is TestTone (see MATAA manual).',p))
+		end
 	end
 catch
 	disp(sprintf('** ERROR: %s',lasterr));
@@ -122,7 +124,6 @@ end
 
 try
 	disp('Testing sound input/output...')
-	% tryLatencyTest = 1;
 	a = mataa_audio_info;
 	disp(['  The audio device that will be used for audio output is: ' , a.output.name ]);
 	disp(['  The audio host API is (output): ' , a.output.API ]);
@@ -152,7 +153,6 @@ try
 	disp('  Starting sound I/O...')
 	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s):
 	in = mataa_measure_signal_response(out,fs,0.3);
-	% delete(testfile);
 	disp('   ...sound input/output done.')
 	disp('   You may have noticed a short beep at the output of your sound output device.')
 	for k=1:size(in,2)
@@ -162,17 +162,6 @@ try
 	disp('...testing of sound input/output completed.')
 catch
 	disp(sprintf('** ERROR: %s',lasterr));
-	% tryLatencyTest = 0;
 end
-
-% if tryLatencyTest % don't try to do the latency test if the audio-info stuff did not work.
-%     disp(sprintf('Guessing latency of your audio set up (sampling rate: %i Hz). Connect sound output to sound input for this test...',fs))
-%     try
-%         lat = mataa_audio_guess_latency(fs,1.0);
-%         disp(sprintf('...done: latency = %f s',lat))
-%     catch
-%         disp('** ERROR: could not determine latency (is your audio hardware set up correctly? Is the audio output connected to the input?')
-%     end
-% end
 
 disp('****** MATAA self test completed ******')

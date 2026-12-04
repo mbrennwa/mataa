@@ -109,7 +109,7 @@ subplot (3,1,1)
 plot ((t-t(1))*1000,h,style);
 title ('Impulse response')
 xlabel ('Time (ms)')
-ylabel ('Amplitude (Pa)')
+ylabel (sprintf ('Amplitude (%s)',X.unit)) % Pa for acoustic data, V for electronic data
 axis (1000*[0,T]);
 hold on
 
@@ -117,20 +117,17 @@ subplot (3,1,2)
 plot ((ts-ts(1))*1000,s,style);
 title ('Step response')
 xlabel ('Time (ms)')
-ylabel ('Amplitude (Pa)')
+ylabel (sprintf ('Amplitude (%s)',X.unit))
 axis (1000*[0,T]);
 hold on
 
 subplot (3,1,3)
 semilogx(f,mag,style);
-title ('SPL response')
+title ('Frequency response')
 xlabel ('Frequency (Hz)')
-ylabel ('SPL (dB-SPL)')
+ylabel (unit_mag) % dB-SPL for acoustic data, dB-V(rms) for electronic data
 axis ([1/T,f(end)]);
 grid on
-hold on
-
-title ('SPL response')
 hold on
 
 % Ask to save TMD file (impulse response):

@@ -1,6 +1,7 @@
 % DESCRIPTION:
 % Use this script for acoustic measurements of impulse response
 % (step response and SPL response are also calculated and plotted on screen, but not saved to disk).
+% The script asks for the measurement parameters and the calibration file(s). Parameters that are already set as variables in the workspace (e.g. fs, sig, T, U0rms, loopback, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -55,7 +56,10 @@ switch (sig)
 		% MLS
 	case 'MLS'
 		if ~exist('nMLS','var')
-			nMLS = input ('Number of MLS taps n (MLS length = 2^n-1 samples): ');
+			nMLS = input ('Number of MLS taps n (MLS length = 2^n-1 samples, leave empty for n = 16): ');
+		end
+		if isempty (nMLS)
+			nMLS = 16;
 		end
 		disp (sprintf('Number of MLS taps n = %i',nMLS))
 		s0 = mataa_signal_generator ('MLS',fs,0,nMLS); % MLS of length 2^n-1
@@ -65,7 +69,10 @@ switch (sig)
 		% sine sweep:
 	otherwise
 		if ~exist('T','var')
-			T = input ('Test signal length (s): ');
+			T = input ('Test signal length (s, leave empty for T = 1 s): ');
+		end
+		if isempty (T)
+			T = 1;
 		end
 
 		switch sig
@@ -137,19 +144,35 @@ if ~exist('loopback','var')
 		loopback = 0;
 	end
 end
+% calibration files (a calfile variable that is already set is used without asking, e.g. calfile = 'extras/MB_RTX_AUTOSCALING_LEFT.txt'):
+if ~exist('calfile','var')
+	if loopback
+		calfile = input ('Calibration file for the DUT channel (leave empty for GENERIC_CHAIN_ACOUSTIC.txt): ','s');
+		if isempty (calfile)
+			calfile = 'GENERIC_CHAIN_ACOUSTIC.txt';
+		end
+		x = input ('Calibration file for the REF channel (leave empty for GENERIC_CHAIN_DIRECT.txt): ','s');
+		if isempty (x)
+			x = 'GENERIC_CHAIN_DIRECT.txt';
+		end
+		calfile = {calfile x}; % in the order DUT, REF (as the channels in mataa_measure_IR)
+	else
+		calfile = input ('Calibration file (leave empty for GENERIC_CHAIN_ACOUSTIC.txt): ','s');
+		if isempty (calfile)
+			calfile = 'GENERIC_CHAIN_ACOUSTIC.txt';
+		end
+	end
+end
 if loopback
-	kDUT = mataa_settings('channel_DUT');
-	kREF = mataa_settings('channel_REF');
-
-	calfile = {};
-	calfile{kDUT} = 'MB_ACOUSTIC_CHAIN_DUT.txt';
-	calfile{kREF} = 'MB_ACOUSTIC_CHAIN_REF.txt';
-
-	disp (sprintf('DUT --> channel %i, calibration file %s',kDUT,calfile{kDUT}));
-	disp (sprintf('REF --> channel %i, calibration file %s',kREF,calfile{kREF}));
-
+	if ~iscell (calfile)
+		calfile = {calfile calfile}; % same file for DUT and REF
+	end
+	disp (sprintf('DUT --> channel %i, calibration file %s',mataa_settings('channel_DUT'),calfile{1}));
+	disp (sprintf('REF --> channel %i, calibration file %s',mataa_settings('channel_REF'),calfile{2}));
 else
-	calfile = 'MB_ACOUSTIC_CHAIN_DUT.txt';
+	if iscell (calfile)
+		calfile = calfile{1}; % e.g. from an earlier run with loopback: DUT file
+	end
 	disp (sprintf('DUT --> channel %i',mataa_settings('channel_DUT')));
 	disp (sprintf('Calibration file = %s',calfile))
 end
@@ -181,10 +204,10 @@ end
 if ~exist('col','var')
 	col = input ('Plot colour (char: k, r, g, b, c, m, y): ','s');
 end
-if isempty(cell2mat(strfind(col,{'k', 'R', 'g', 'b', 'c', 'm', 'y'})))
+col = tolower (strtrim (col));
+if ~any (strcmp (col, {'k', 'r', 'g', 'b', 'c', 'm', 'y'}))
 	col = 'r';
 end
-col = tolower(col);
 disp (sprintf('Plot color col = %s',col))
 style = sprintf('%s-',col);
 
@@ -227,7 +250,7 @@ grid on
 title ('SPL response')
 hold on
 
-% always save to "LastMeasurement.mat":
+% always save to "LastMeasurementIMPULSERESPONSE.mat" (in the current folder; mataa_acoustic_measure and mataa_electronic_measure use the same file):
 save ('-V7','LastMeasurementIMPULSERESPONSE.mat','h','t','unit','fL','fH','fs','T','calfile','loopback','U0rms','sig','Nrepeat');
 
 % Ask to save file:

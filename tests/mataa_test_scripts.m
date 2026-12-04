@@ -3,7 +3,7 @@ function mataa_test_scripts
 % function mataa_test_scripts
 %
 % DESCRIPTION:
-% Runs the processing scripts mataa_acoustic_process and mataa_impedance_process with synthetic measurement data (issue #56). The file dialogs (uigetfile, uiputfile) and the user prompts (input) are replaced by test functions. Checks that the exported files are written to the chosen folder, that the step-response file contains the step response, and that the exported impulse response keeps the time values of the measurement. Plots are drawn into invisible figures.
+% Runs the processing scripts mataa_acoustic_process and mataa_impedance_process with synthetic measurement data (issue #56). The file dialogs (uigetfile, uiputfile) and the user prompts (input) are replaced by test functions. Checks that the exported files are written to the chosen folder, that the step-response file contains the step response, and that the exported impulse response keeps the time values of the measurement. Plots are drawn into invisible figures. Also (#110): the measurement scripts mataa_acoustic_measure, mataa_electronic_measure and mataa_impedance_measure with recording test functions for the measurement functions (calibration prompts and defaults, DUT/REF order with loopback, defaults, plot colour).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -101,6 +101,59 @@ unwind_protect
 	evalc ('mataa_impedance_process');
 	[fi,magi,phasei] = mataa_import_FRD (fullfile (__dir, 'out5.FRD'));
 	__check (numel (fi) == 50 && ~any (isna (magi) | isnan (magi)) && ~any (isna (phasei) | isnan (phasei)) && fi(1) >= 20 && fi(end) <= 5000, 'impedance_process: no NA with f1, f2 and n given');
+
+	% --- measurement scripts (#110): calibration file prompts with generic defaults, DUT/REF order with loopback, defaults for empty answers, plot colour. The measurement functions and mataa_settings are replaced by test functions that record their arguments. Each script runs in its own workspace (__run), so no variables are preset.
+	global __calls __chan
+	stubs2 = fullfile (tmp, 'stubs2');
+	mkdir (stubs2);
+	__write (fullfile (stubs2, 'mataa_measure_IR.m'), {
+		'function [h,t,unit] = mataa_measure_IR (s0, fs, N, latency, loopback, cal, unit_in)'
+		'global __calls'
+		'__calls{end+1} = struct (''fun'', ''IR'', ''n'', numel (s0), ''fs'', fs, ''loopback'', loopback, ''cal'', {cal}, ''unit'', unit_in);'
+		't = (0:4799)''/fs; h = zeros (size (t)); h(481:end) = exp (-(0:4319)''/50) .* cos (2*pi*2000*(0:4319)''/fs); unit = ''Pa'';'});
+	__write (fullfile (stubs2, 'mataa_measure_impedance.m'), {
+		'function [Zmag,Zphase,f] = mataa_measure_impedance (fL, fH, R0, fs, res, cal, amplitude, unit)'
+		'global __calls'
+		'__calls{end+1} = struct (''fun'', ''Z'', ''fs'', fs, ''R0'', R0, ''cal'', {cal}, ''amplitude'', amplitude, ''unit'', unit);'
+		'f = logspace (log10 (fL), log10 (fH), 50)''; Zmag = 6 + 0*f; Zphase = 0*f;'});
+	__write (fullfile (stubs2, 'mataa_settings.m'), {
+		'function v = mataa_settings (field, varargin)'
+		'global __chan'
+		'switch field'
+		'	case ''channel_DUT'''
+		'		v = __chan(1);'
+		'	case ''channel_REF'''
+		'		v = __chan(2);'
+		'	otherwise'
+		'		v = [];'
+		'end'});
+	addpath (stubs2);
+	unwind_protect
+		% acoustic, sweep, loopback, DUT on channel 2 and REF on channel 1, default cal files, colour 'R':
+		__chan = [2 1]; __calls = {};
+		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'Y', '', '', [], [], 'R', '', 'N'};
+		v = __run ('mataa_acoustic_measure');
+		c = __calls{1};
+		__check (isempty (__answers) && numel (__calls) == 1 && c.loopback == 1 && isequal (c.cal, {'GENERIC_CHAIN_ACOUSTIC.txt', 'GENERIC_CHAIN_DIRECT.txt'}), 'acoustic_measure: loopback, cal files in the order DUT, REF (generic defaults)');
+		__check (c.fs == 44100 && c.n == 44100 && strcmp (c.unit, 'V') && strcmp (v.col, 'r'), 'acoustic_measure: default fs and T = 1 s, colour R -> r');
+
+		% electronic, MLS with the default order, no loopback, cal file typed in, invalid colour:
+		__chan = [1 2]; __calls = {};
+		__answers = {[], 'M', [], 0.5, [], 'n', 'MY_CHAIN.txt', [], 'q', '', 'N'};
+		v = __run ('mataa_electronic_measure');
+		c = __calls{1};
+		__check (isempty (__answers) && c.loopback == 0 && strcmp (c.cal, 'MY_CHAIN.txt') && c.n == 2^16-1 && strcmp (v.col, 'r'), 'electronic_measure: MLS default n = 16, cal file typed in, invalid colour -> r');
+
+		% impedance, default cal file:
+		__calls = {};
+		__answers = {[], 20, 1000, 0.5, 8, [], 'g', '', '', 'N'};
+		v = __run ('mataa_impedance_measure');
+		c = __calls{1};
+		__check (isempty (__answers) && strcmp (c.cal, 'GENERIC_CHAIN_DIRECT.txt') && abs (c.amplitude - 0.5*sqrt(2)) < 1e-12 && strcmp (c.unit, 'V') && c.R0 == 8 && strcmp (v.col, 'g'), 'impedance_measure: default cal file, amplitude, colour');
+	unwind_protect_cleanup
+		rmpath (stubs2);
+		clear -global __calls __chan
+	end
 unwind_protect_cleanup
 	cd (cwd);
 	rmpath (stubs);
@@ -113,6 +166,17 @@ unwind_protect_cleanup
 end
 
 disp ('mataa_test_scripts: all checks passed.');
+
+function v = __run (script)
+% run a script in a clean workspace (no preset variables); returns its variables as a struct
+evalc (script);
+clear script
+v = struct ();
+for n = who ()'
+	if ~strcmp (n{1}, 'v')
+		v.(n{1}) = eval (n{1}); % names from who (), not data
+	end
+end
 
 function __write (file, lines)
 fid = fopen (file, 'wt');

@@ -134,9 +134,13 @@ Ready-made scripts
 ------------------
 
 The scripts in ``mataa_scripts/`` combine these steps for typical
-measurements. They ask for the measurement parameters and save the data. They
-use the maintainer's calibration files by name, so adapt the file names to
-your hardware first.
+measurements. They ask for the measurement parameters and the calibration
+file(s), and save the data. Leave the calibration prompt empty to use the
+generic chain (``GENERIC_CHAIN_ACOUSTIC.txt`` for acoustic,
+``GENERIC_CHAIN_DIRECT.txt`` for electronic and impedance measurements), or
+type the name of the chain file that describes your hardware (see
+:doc:`calibration`). Variables that are already set in the workspace, for
+example ``calfile``, are used without asking.
 
 .. list-table::
    :header-rows: 1

@@ -1,5 +1,6 @@
 % DESCRIPTION:
 % Use this script for impedance measurements.
+% The script asks for the measurement parameters and the calibration file. Parameters that are already set as variables in the workspace (e.g. fs, fL, fH, U0rms, R0, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -71,17 +72,22 @@ end
 
 % Plot colour:
 if ~exist('col','var')
-	col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
+	col = input ('Plot colour (char: k, r, g, b, c, m, y): ','s');
 end
-if isempty (col)
+col = tolower (strtrim (col));
+if ~any (strcmp (col, {'k', 'r', 'g', 'b', 'c', 'm', 'y'}))
 	col = 'r';
 end
-col = tolower(col);
 disp (sprintf('Plot color col = %s',col))
 style = sprintf('%s-',col);
 
-% calibration file:
-calfile = 'MB_ELECTRONIC_CHAIN_SEout.txt'; % RTX6001, single-ended output (autoscaling)
+% calibration file (used for the DUT and REF channels; a calfile variable that is already set is used without asking, e.g. calfile = 'MB_ELECTRONIC_CHAIN_SEout.txt'):
+if ~exist('calfile','var')
+	calfile = input ('Calibration file (leave empty for GENERIC_CHAIN_DIRECT.txt): ','s');
+	if isempty (calfile)
+		calfile = 'GENERIC_CHAIN_DIRECT.txt';
+	end
+end
 disp (sprintf('Calibration file = %s',calfile))
 
 % Ready? Input ok?
@@ -94,7 +100,7 @@ input ('Ready to start? Press ENTER...');
 semilogx (f,Zmag,style)
 
 
-% always save to "LastMeasurement.mat":
+% always save to "LastMeasurementIMPEDANCE.mat" (in the current folder):
 save ('-V7','LastMeasurementIMPEDANCE.mat','f','Zmag','Zphase','fL','fH','R0','fs','res','calfile','U0rms');
 
 % Ask to save file:
