@@ -5,7 +5,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 % DESCRIPTION:
 % Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows three lines:
 %   thin solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
-%   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line.
+%   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line, with a dot at each tone.
 %   thick line along the tops of the grass: distortion and noise. A running maximum along the bins between the tones, over the width of the tone peaks including their tails. This width is the frequency resolution of the measurement and may change with frequency; it is taken from the data: for each tone and its neighbours, the median level at each distance (in bins) from the tones is followed down until it stays within 1 dB of the grass (the median level halfway between the tones), and a power law of frequency is fitted through these widths. The tone bins and their tails are not part of the grass. The lower this line relative to the tones, the cleaner the channel. D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
 % Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
@@ -223,7 +223,7 @@ function h = __draw(ax, f, L, fp, Lp, fg, Lg, color)
 rgb = struct('b', [0 0 1], 'r', [1 0 0]).(color);
 h.spectrum = line(ax, f, L, 'Color', 0.55 + 0.45 * rgb, 'LineStyle', '-');
 h.grass = line(ax, fg, Lg, 'Color', color, 'LineStyle', '-', 'LineWidth', 2); % solid: dashes could hide narrow features
-h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', 1.5);
+h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', 1.5, 'Marker', '.', 'MarkerSize', 12); % a '.' marker is drawn much smaller than MarkerSize: this gives a dot slightly wider than the line
 
 function [span, pad, Lmax, Rmax] = __span(L_d, L_r)
 Ld = L_d(isfinite(L_d));
