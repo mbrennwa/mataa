@@ -19,6 +19,9 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 %
 % EXAMPLE:
 %   [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
+% The device and the reference are drawn on two axes on top of each other. To zoom both together (xlim, zoom tool), link their x axes:
+%   linkaxes (findall (gcf, 'type', 'axes'), 'x');
+%   xlim ([1000 20000]);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
