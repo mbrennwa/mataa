@@ -153,7 +153,7 @@ end
 
 % direct ALSA devices: get the sound card from PipeWire first (while PipeWire uses the card, PortAudio lists its devices without the channels in use, or leaves them out; see mataa_audio_reserve):
 % (a device ID in the settings can change if PlayRec is reloaded for this, so take the updated one):
-[~, devs] = mataa_audio_reserve (mataa_settings ('audio_OutputDeviceName'), mataa_settings ('audio_InputDeviceName'));
+[~, devs] = mataa_audio_reserve ({mataa_settings('audio_OutputDeviceName'), 'output'}, {mataa_settings('audio_InputDeviceName'), 'input'}); % with the kinds: the cards of the devices selected below (#120)
 
 dev_in  = __playrec_device ('audio_InputDeviceName', 'input', devs{2});
 dev_out = __playrec_device ('audio_OutputDeviceName', 'output', devs{1});
