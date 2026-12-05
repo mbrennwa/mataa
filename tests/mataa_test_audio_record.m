@@ -98,7 +98,10 @@ __write (fullfile (stubs, 'mataa_audio_reserve.m'), {
 	'function [reserved, devs] = mataa_audio_reserve (varargin)'
 	'global __reserved'
 	'reserved = __reserved;'
-	'devs = varargin;'});
+	'global __reserve_args'
+	'__reserve_args = varargin;'
+	'devs = varargin;'
+	'for k = 1:numel (devs), if iscell (devs{k}), devs{k} = devs{k}{1}; end, end % {dev, kind} (#120)'});
 __reserved = zeros (1,0);
 w = warning ('off', 'all');
 addpath (stubs);

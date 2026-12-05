@@ -10,20 +10,23 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 % MATAA calls this function before it opens the audio devices with PlayRec (mataa_audio_init, mataa_audio_info, mataa_audio_record_open), so there is usually no need to call it directly. It does nothing for devices that are not direct ALSA devices, if PipeWire is not running, if pw-reserve is not installed, and on systems other than Linux.
 %
 % INPUT:
-% dev1, dev2, ...: PlayRec device IDs (integer, -1 is ignored) or (partial) device names as in the MATAA settings (strings, see mataa_audio_list_devices)
+% dev1, dev2, ...: PlayRec device IDs (integer, -1 is ignored) or (partial) device names as in the MATAA settings (strings, see mataa_audio_list_devices). A device can also be given with its kind as {dev, 'input'} or {dev, 'output'}: a partial name then selects the first matching device with channels of this kind, as in mataa_audio_init (e.g. 'HDA Intel PCH' matches an output-only HDMI device and the analog input). If no device with channels of this kind matches (while PipeWire uses the card, PortAudio may list its devices without the channels in use), the first matching device is used (#120).
 % 'release': release all sound cards reserved by mataa_audio_reserve, after resetting PlayRec
 % mataa_audio_reserve ('release', cards): release only the given sound cards (numbers, see output 'reserved')
 % mataa_audio_reserve (): no reservation, only return the cards that are reserved
 %
 % OUTPUT:
 % reserved: numbers of the sound cards that are reserved by mataa_audio_reserve (vector)
-% devs: the devices dev1, dev2, ... (cell array), with the PlayRec device IDs updated if PlayRec was reloaded. After a new reservation, PlayRec is reloaded to read the device list again. PortAudio reads the list when PlayRec is loaded: it lists a device without the channels that are in use by another program (e.g. PipeWire recording from the card), and leaves out a device that has no free channels at all. So the device IDs can change when PlayRec is reloaded. Use devs instead of numeric device IDs that were obtained before the call.
+% devs: the devices dev1, dev2, ... (cell array, without the kinds), with the PlayRec device IDs updated if PlayRec was reloaded. After a new reservation, PlayRec is reloaded to read the device list again. PortAudio reads the list when PlayRec is loaded: it lists a device without the channels that are in use by another program (e.g. PipeWire recording from the card), and leaves out a device that has no free channels at all. So the device IDs can change when PlayRec is reloaded. Use devs instead of numeric device IDs that were obtained before the call.
 %
 % NUMERIC DEVICE IDS: a numeric ID (e.g. in the MATAA settings) refers to the device list from before the reservation. When PlayRec is reloaded for a reservation, mataa_audio_reserve remembers the name of the device with this ID, and maps the same ID to the same device in all later calls (until Octave exits, or mataa_audio_reserve ('release')). Device names (see mataa_audio_list_devices) do not have this problem and are recommended in the settings.
 %
 % EXAMPLE:
 % * Reserve the card of the device with PlayRec ID 0, and get its ID after the reservation:
 %   [~, devs] = mataa_audio_reserve (0); id = devs{1};
+%
+% * Reserve the cards of the output and input devices from the settings, with their kinds (as mataa_audio_init does):
+%   mataa_audio_reserve ({mataa_settings('audio_OutputDeviceName'), 'output'}, {mataa_settings('audio_InputDeviceName'), 'input'});
 %
 % * Give the card back to PipeWire, e.g. to listen to music between measurements:
 %   mataa_audio_reserve ('release')
@@ -88,6 +91,17 @@ if nargin >= 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
 end
 
 reserved = cards;
+% devices given with their kind, {dev, 'input'} or {dev, 'output'}:
+kinds = repmat ({''}, size (varargin));
+for k = 1:numel (varargin)
+	if iscell (varargin{k})
+		if numel (varargin{k}) ~= 2 || ~any (strcmp (varargin{k}{2}, {'input', 'output'}))
+			error ('mataa_audio_reserve: a device with its kind must be given as {dev, ''input''} or {dev, ''output''}.');
+		end
+		kinds{k} = varargin{k}{2};
+		varargin{k} = varargin{k}{1};
+	end
+end
 devs = varargin;
 names = cell (size (varargin)); % full names of the devices given by numeric ID
 mapped = false (size (varargin)); % numeric ID from before an earlier reload (in id_map)
@@ -127,8 +141,13 @@ for k = 1:numel (varargin)
 		continue
 	end
 	t = regexp (dev, '\(hw:(\d+),\d+\)', 'tokens', 'once');
-	if isempty (t) % (partial) name as in the MATAA settings, e.g. 'RTX6001': name of the matching device
-		ds = mataa_audio_find_device (dev);
+	if isempty (t) % (partial) name as in the MATAA settings, e.g. 'RTX6001': name of the matching device, with channels of the given kind if possible (the same device as mataa_audio_init opens, #120). The callers warn about multiple matches themselves:
+		wm = warning ('off', 'mataa:audio_find_device:multiple');
+		ds = mataa_audio_find_device (dev, kinds{k});
+		if isempty (ds) && ~isempty (kinds{k})
+			ds = mataa_audio_find_device (dev);
+		end
+		warning (wm);
 		if ~isempty (ds)
 			t = regexp (ds.name, '\(hw:(\d+),\d+\)', 'tokens', 'once');
 		end

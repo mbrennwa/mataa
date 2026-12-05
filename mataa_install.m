@@ -456,6 +456,7 @@ else
 	want = {input_device, output_device};
 	cur = {mataa_settings('audio_InputDeviceName'), mataa_settings('audio_OutputDeviceName')};
 	want(cellfun (@isempty, want)) = cur(cellfun (@isempty, want));
+	want = {{want{1}, 'input'}, {want{2}, 'output'}}; % with the kinds: the cards of the devices that MATAA opens (#120)
 end
 before = mataa_audio_reserve ();
 if any (hw) && ~isempty (want)

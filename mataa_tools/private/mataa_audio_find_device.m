@@ -3,7 +3,7 @@ function dev = mataa_audio_find_device (device, kind)
 % function dev = mataa_audio_find_device (device, kind)
 %
 % DESCRIPTION:
-% Private helper for mataa_audio_info, mataa_audio_init and mataa_audio_record_open. It is not on the user path. Find a PlayRec audio device from a device setting, such as the values of audio_InputDeviceName and audio_OutputDeviceName in the MATAA settings. A number selects the device with this PlayRec ID. A string first selects the devices whose full name is the string, or whose name starts with the string followed by ':' (e.g. 'RTX6001' for 'RTX6001: USB Audio (hw:1,0)'). Only if there is no such device, the devices whose name contains the string are selected. This way, 'default' selects the 'default' device and not 'sysdefault'. If more than one device matches, the first one is used and a warning is shown.
+% Private helper for mataa_audio_info, mataa_audio_init and mataa_audio_record_open. It is not on the user path. Find a PlayRec audio device from a device setting, such as the values of audio_InputDeviceName and audio_OutputDeviceName in the MATAA settings. A number selects the device with this PlayRec ID. A string first selects the devices whose full name is the string, or whose name starts with the string followed by ':' (e.g. 'RTX6001' for 'RTX6001: USB Audio (hw:1,0)'). Only if there is no such device, the devices whose name contains the string are selected. This way, 'default' selects the 'default' device and not 'sysdefault'. If more than one device matches, the first one is used and a warning is shown (identifier 'mataa:audio_find_device:multiple') that names it.
 %
 % INPUT:
 % device: (partial) device name (string) or PlayRec device ID (integer)
@@ -78,7 +78,11 @@ if ischar (device)
 		end
 	end
 	if numel (v) > 1
-		warning (sprintf ('mataa_audio_find_device: found multiple PlayRec devices that match <%s> string. Using the first one...', device))
+		if isempty (kind)
+			warning ('mataa:audio_find_device:multiple', 'mataa_audio_find_device: found multiple PlayRec devices that match <%s>. Using the first one: <%s>.', device, d(v(1)).name)
+		else
+			warning ('mataa:audio_find_device:multiple', 'mataa_audio_find_device: found multiple PlayRec devices with %s channels that match <%s>. Using the first one: <%s>.', kind, device, d(v(1)).name)
+		end
 	end
 else
 	v = find ([d.deviceID] == device);

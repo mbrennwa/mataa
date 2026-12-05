@@ -3,7 +3,7 @@ function mataa_test_audio_info_playrec
 % function mataa_test_audio_info_playrec
 %
 % DESCRIPTION:
-% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112), and mataa_audio_info and mataa_audio_init pass the kinds of the devices to mataa_audio_reserve; the real mataa_audio_reserve (with pw-reserve and pgrep replaced by scripts, Linux only) reserves the card of the first matching device with channels of the given kind, falls back to the first match, and returns the devices without their kinds (#120); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,7 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __pr
+global __pr __reserve_args
 __pr.devs = struct ( ...
 	'deviceID', {0, 1, 2, 3, 4}, ...
 	'name', {'Built-in Audio (hw:0,0)', 'USB Interface (hw:1,0)', 'HDMI (hw:0,3)', 'sysdefault', 'default'}, ...
@@ -94,10 +94,14 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		if numel (__pr.state) >= 6, out = __pr.state{6}; else out = 0; end'
 	'end'});
 % the test devices have direct ALSA names (hw:N,M): without this stub, mataa_audio_reserve would take the real sound cards of the computer from PipeWire (#112):
-__write (fullfile (stubs, 'mataa_audio_reserve.m'), {
+reserve_stub = {
 	'function [reserved, devs] = mataa_audio_reserve (varargin)'
 	'reserved = zeros (1,0);'
-	'devs = varargin;'});
+	'global __reserve_args'
+	'__reserve_args{end+1} = varargin; % all calls'
+	'devs = varargin;'
+	'for k = 1:numel (devs), if iscell (devs{k}), devs{k} = devs{k}{1}; end, end % {dev, kind} (#120)'};
+__write (fullfile (stubs, 'mataa_audio_reserve.m'), reserve_stub);
 w = warning ('off', 'all');
 addpath (stubs);
 unwind_protect
@@ -157,9 +161,52 @@ unwind_protect
 	__pr.devs = __pr.devs([3 1 2 4 5]); % HDMI (hw:0,3) before Built-in Audio (hw:0,0)
 	mataa_settings ('audio_InputDeviceName', 'hw:0,');
 	mataa_settings ('audio_OutputDeviceName', 'hw:0,');
+	__reserve_args = {};
 	info = mataa_audio_info ();
+	__check (any (cellfun (@(a) isequal (a, {{'hw:0,', 'output'}, {'hw:0,', 'input'}}), __reserve_args)), 'partial name: mataa_audio_info reserves the devices with their kinds (#120)');
 	__check (strcmp (info.input.name, 'Built-in Audio (hw:0,0)') && info.input.channels == 2 && strcmp (info.output.name, 'HDMI (hw:0,3)'), sprintf ('partial name: input device with input channels (got <%s>, <%s>)', info.input.name, info.output.name));
+	__reserve_args = {};
 	__check (mataa_audio_init (48000, 'hw:0,', 'hw:0,', 2, 2) && isequal (__pr.state(2:3), {2, 0}), 'partial name: mataa_audio_init opens the same devices');
+	__check (isequal (__reserve_args, {{{'hw:0,', 'output'}, {'hw:0,', 'input'}}}), 'partial name: mataa_audio_init reserves the devices with their kinds (#120)');
+
+	% the real mataa_audio_reserve: a partial name that matches an output-only device on card 0 first ('HDMI (hw:0,3)') and a device with inputs on card 1 ('USB Interface (hw:1,0)') reserves card 1 for the input and card 0 for the output (#120). pw-reserve and pgrep are replaced by scripts, so no sound card of the computer is reserved (Linux only):
+	if isunix () && ~ismac ()
+		playrec ('reset');
+		__pr.devs = devs0([3 2 1 4 5]); % HDMI (hw:0,3), USB Interface (hw:1,0), Built-in Audio (hw:0,0), ...
+		bin = tempname ();
+		mkdir (bin);
+		__write (fullfile (bin, 'pgrep'), {'#!/bin/sh', 'exit 0'});
+		__write (fullfile (bin, 'pw-reserve'), {'#!/bin/sh', 'echo acquired', 'exec sleep 600'});
+		system (sprintf ('chmod +x "%s"/*', bin));
+		path0 = getenv ('PATH');
+		setenv ('PATH', [bin ':' path0]);
+		delete (fullfile (stubs, 'mataa_audio_reserve.m')); % use the real function
+		clear mataa_audio_reserve
+		rehash ();
+		unwind_protect
+			r = __reserved_cards ({'I', 'input'});
+			__check (isequal (r, 1), sprintf ('reserve: input device by partial name reserves the card of the device with inputs (got %s)', mat2str (r)));
+			r = __reserved_cards ({'I', 'output'});
+			__check (isequal (r, 0), sprintf ('reserve: output device by partial name reserves the card of the first match (got %s)', mat2str (r)));
+			r = __reserved_cards ({'I', 'output'}, {'I', 'input'});
+			__check (isequal (sort (r), [0 1]), sprintf ('reserve: output and input on different cards (got %s)', mat2str (r)));
+			r = __reserved_cards ({'HDMI', 'input'});
+			__check (isequal (r, 0), sprintf ('reserve: no device with inputs matches, the first match is used (got %s)', mat2str (r)));
+			r = __reserved_cards ('I');
+			__check (isequal (r, 0), sprintf ('reserve: without kind, the first match is used (got %s)', mat2str (r)));
+			[~, devs] = mataa_audio_reserve ({'I', 'input'}, {2, 'output'});
+			__check (isequal (devs, {'I', 2}), 'reserve: devices are returned without their kinds');
+			mataa_audio_reserve ('release');
+		unwind_protect_cleanup
+			evalc ('mataa_audio_reserve (''release'');');
+			setenv ('PATH', path0);
+			confirm_recursive_rmdir (false, 'local');
+			rmdir (bin, 's');
+			__write (fullfile (stubs, 'mataa_audio_reserve.m'), reserve_stub);
+			clear mataa_audio_reserve
+			rehash ();
+		end
+	end
 	playrec ('reset');
 	__pr.devs = devs0;
 
@@ -218,7 +265,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __pr
+	clear -global __pr __reserve_args
 	clear mataa_audio_info % forget the test results for the test devices
 end
 
@@ -228,6 +275,11 @@ function __write (file, lines)
 fid = fopen (file, 'wt');
 fprintf (fid, '%s\n', lines{:});
 fclose (fid);
+
+function r = __reserved_cards (varargin)
+% cards reserved by the real mataa_audio_reserve for the given devices (released again)
+evalc ('r = mataa_audio_reserve (varargin{:});');
+evalc ('mataa_audio_reserve (''release'');');
 
 function __check (cond, msg)
 if ~cond

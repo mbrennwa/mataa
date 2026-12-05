@@ -69,7 +69,7 @@ if ~exist('playrec', 'file')
 	error('mataa_audio_record_open: PlayRec is not available.');
 end
 
-[~, devs] = mataa_audio_reserve(mataa_settings('audio_InputDeviceName')); % direct ALSA device: get the sound card from PipeWire first (a device ID can change if PlayRec is reloaded for this; nothing to do if the card is already reserved)
+[~, devs] = mataa_audio_reserve({mataa_settings('audio_InputDeviceName'), 'input'}); % direct ALSA device: get the sound card from PipeWire first (a device ID can change if PlayRec is reloaded for this; nothing to do if the card is already reserved)
 input_id = __input_id(devs{1});
 
 if __capture_already_open(fs, channels, input_id)
