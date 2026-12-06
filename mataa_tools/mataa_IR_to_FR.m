@@ -4,7 +4,7 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 %
 % DESCRIPTION:
 % Calculate frequency response (magnitude in dB and phase in degrees) of a system with impulse response h(t)
-% h is the discrete-time impulse response (the response to one input sample of unit size; for impulse responses from mataa_measure_IR the unit is the ratio output/input, e.g. Pa/V). The frequency response is the discrete Fourier transform of h, without a factor of the sampling interval (see the theory page 'The impulse response and its unit' of the manual).
+% h is the discrete-time impulse response (the response to one input sample of unit size; for impulse responses from mataa_measure_IR the unit is the ratio output/input, e.g. Pa/V). The frequency response is the discrete Fourier transform of h, without a factor of the sampling interval (see the theory page 'The impulse response and convolution' of the manual).
 %
 % INPUT:
 % h: impulse response (in Pa/V, V/V, FS/FS, etc., or the signal unit V, Pa, FS, etc.)
