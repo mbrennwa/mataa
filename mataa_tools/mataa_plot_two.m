@@ -55,6 +55,7 @@ color = mataa_settings ('plotColor');
 if ~isempty(figNum)
 	figure (figNum);
 end
+mataa_plot_style (gcf);
 
 if length (y2) > 0
 	subplot(2,1,1);

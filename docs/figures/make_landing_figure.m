@@ -46,23 +46,10 @@ T.font = 'Arial'; % needs the Arial font (Debian: ttf-mscorefonts-installer); th
 T.size = 13;
 end
 
-function style_axes (ax, T)
-% full frame; grid below the data
-set (ax, 'box', 'on', 'color', hex2rgb (T.bg), 'xcolor', hex2rgb (T.fg), 'ycolor', hex2rgb (T.fg), ...
-	'fontname', T.font, 'fontsize', T.size, 'linewidth', 1.2, 'tickdir', 'in', 'ticklength', [0.012 0.012], ...
-	'gridcolor', hex2rgb (T.border), 'gridalpha', 1, 'minorgridlinestyle', 'none', 'gridlinestyle', '-', 'layer', 'bottom', ...
-	'xminortick', 'off', 'yminortick', 'off');
-grid (ax, 'on');
-end
-
-function label (ax, T, xl, yl)
-h = xlabel (ax, xl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
-h = ylabel (ax, yl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
-end
-
 function freq_ticks (ax, f)
 names = containers.Map ({100, 200, 500, 1000, 2000, 5000, 10000, 20000}, {'100', '200', '500', '1k', '2k', '5k', '10k', '20k'});
-set (ax, 'xtick', f, 'xticklabel', cellfun (@(x) names(x), num2cell (f), 'uniformoutput', false));
+% log scale set here, as in mataa_plot_two_logX (semilogx would add minor ticks)
+set (ax, 'xscale', 'log', 'xtick', f, 'xticklabel', cellfun (@(x) names(x), num2cell (f), 'uniformoutput', false));
 end
 
 function [f, mag] = polar_spl (datadir, angle)
@@ -88,7 +75,10 @@ sz = [10 6.6];
 fig = figure ('visible', 'off', 'color', bg, 'inverthardcopy', 'off', 'units', 'inches', 'position', [0 0 sz], ...
 	'paperunits', 'inches', 'papersize', sz, 'paperposition', [0 0 sz]);
 W = 0.40; H = 0.355; X = [0.08 0.58]; Y = [0.595 0.105];
-set (groot, 'defaultlinelinewidth', 1.6, 'defaultlinelinejoin', 'round');
+% colours of the theme, on top of the common style of the MATAA plots
+mataa_plot_style (fig, struct ('fontName', T.font, 'fontSize', T.size, 'lineWidth', 1.6));
+set (fig, 'defaultaxescolor', hex2rgb (T.bg), 'defaultaxesxcolor', hex2rgb (T.fg), 'defaultaxesycolor', hex2rgb (T.fg), ...
+	'defaultaxesgridcolor', hex2rgb (T.border), 'defaulttextcolor', hex2rgb (T.fg));
 
 % --- (1) impulse response ---------------------------------------------
 ax = axes ('position', [X(1) Y(1) W H]);
@@ -98,7 +88,7 @@ t0 = t_start - 0.1e-3;
 plot ((t - t0) * 1e3, h, 'color', hex2rgb (T.green));
 axis ([0 1.5 -0.25 0.4]);
 set (ax, 'xtick', 0:0.5:1.5, 'ytick', -0.2:0.2:0.4);
-style_axes (ax, T); label (ax, T, 'Time (ms)', 'Impulse Response (Pa/V)');
+xlabel ('Time (ms)'); ylabel ('Impulse Response (Pa/V)');
 
 % --- (2) SPL curves -------------------------------------------------------
 ax = axes ('position', [X(2) Y(1) W H]);
@@ -106,28 +96,27 @@ angles = [0 60]; colours = {brand, hex2rgb(T.red)};
 for k = 1:numel (angles)
 	[f, mag] = polar_spl (datadir, angles(k));
 	col = colours{k};
-	semilogx (f, mag, 'color', col); hold on
+	plot (f, mag, 'color', col); hold on
 	if angles(k) == 0  % label above the curve at 12 kHz
 		fl = 12000; yl = interp1 (f, mag, fl) + 3; va = 'bottom';
 	else               % label below the curve near 8 kHz
 		fl = 8000; yl = min (mag(f > 6500 & f < 9500)) - 1.5; va = 'top';
 	end
-	text (fl, yl, sprintf ('%d°', angles(k)), 'color', col, 'fontname', T.font, ...
-		'fontsize', T.size, 'horizontalalignment', 'center', 'verticalalignment', va);
+	text (fl, yl, sprintf ('%d°', angles(k)), 'color', col, 'horizontalalignment', 'center', 'verticalalignment', va);
 end
 hold off
 axis ([500 16000 80 120]);
-style_axes (ax, T); freq_ticks (ax, [500 1000 2000 5000 10000]); set (ax, 'ytick', 80:10:120);
-label (ax, T, 'Frequency (Hz)', 'SPL (dB-SPL)');
+freq_ticks (ax, [500 1000 2000 5000 10000]); set (ax, 'ytick', 80:10:120);
+xlabel ('Frequency (Hz)'); ylabel ('SPL (dB-SPL)');
 
 % --- (3) impedance ----------------------------------------------------
 ax = axes ('position', [X(1) Y(2) W H]);
 [f, mag] = mataa_import_FRD (fullfile (datadir, 'impedance.frd'));
-semilogx (f, mag, 'color', hex2rgb (T.pink));
+plot (f, mag, 'color', hex2rgb (T.pink));
 axis ([100 20000 0 45]);
-style_axes (ax, T); freq_ticks (ax, [100 200 500 1000 2000 5000 10000 20000]);
+freq_ticks (ax, [100 200 500 1000 2000 5000 10000 20000]);
 set (ax, 'ytick', 0:10:40);
-label (ax, T, 'Frequency (Hz)', 'Impedance (Ω)');
+xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ω)');
 
 % --- (4) directivity ----------------------------------------------------
 ax = axes ('position', [X(2) Y(2) W H]);
@@ -147,11 +136,11 @@ levels = -31.5:3:1.5;                         % 3 dB bands centred on 0, -3, -6,
 colormap (ax, jet (numel (levels) - 1));
 contourf (fg, A, D, levels, 'linestyle', 'none'); hold on
 contour (fg, A, D, levels(1:end-1), 'linecolor', [0 0 0], 'linewidth', 0.6); hold off
-set (ax, 'xscale', 'log'); caxis ([levels(1) levels(end)]);
+caxis ([levels(1) levels(end)]);
 axis ([min(fg) max(fg) -90 90]);
-style_axes (ax, T); grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000]);
+grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000]);
 set (ax, 'ytick', -90:45:90, 'yticklabel', arrayfun (@(a) sprintf ('%d°', a), -90:45:90, 'uniformoutput', false), 'layer', 'top');
-label (ax, T, 'Frequency (Hz)', 'Angle');
+xlabel ('Frequency (Hz)'); ylabel ('Angle');
 
 % frame on top of the data: an empty, transparent axes over each panel
 for ax = findobj (fig, 'type', 'axes')'

@@ -63,6 +63,8 @@ end
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_CSD'));
+clf; % the slices are drawn with patch, which would add them to an earlier plot
+style = mataa_plot_style (gcf);
 
 % make sure we've got column vectors:
 f = f(:);
@@ -111,6 +113,7 @@ if ~any (strcmp (opts,{'contours','contours2','shaded2'})) && ~strcmp (tolower(g
 	set(gca,'YDir','reverse')
 	grid on
 	view(12,30)
+	set(gca,'Position',[0.12 0.11 0.75 0.815]); % leave room for the delay label on the right
 
 	% axis limits:
 	f1 = min(f); f2 = max(f);
@@ -120,11 +123,11 @@ if ~any (strcmp (opts,{'contours','contours2','shaded2'})) && ~strcmp (tolower(g
 	axis(r);
 
 	% plot 'frame in the back':
-	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k');
-	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
-	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k');
+	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
+	l=line([r(1) r(1)], [r(3) r(4)], [r(6) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
+	l=line([r(1) r(1)], [r(3) r(4)], [r(5) r(5)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
+	l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
+	l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
 
 else
 	% mesh / contour plots (opts given, or gnuplot graphics toolkit):

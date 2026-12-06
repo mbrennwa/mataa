@@ -3,7 +3,7 @@ function mataa_test_settings
 % function mataa_test_settings
 %
 % DESCRIPTION:
-% Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67); 'reset' with a value and a setting name that is not a string are errors (#112). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
+% Tests mataa_settings and the settings handling in mataa_audio_info: reading, writing and resetting settings in a settings directory whose path contains a space, and that mataa_audio_info with the PlayRec method leaves audioinfo_skipcheck unchanged (issues #60, #67); 'reset' with a value and a setting name that is not a string are errors (#112); settings missing in the file have their default values (#122). The test uses a temporary HOME directory, so the user's settings file is not touched. Linux and macOS only (on Windows the settings are stored in userpath).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -75,6 +75,11 @@ unwind_protect
 	__check (ok, 'setting name that is not a string');
 	evalc ('mataa_settings (''reset'');');
 
+	% settings missing in the file (older MATAA versions) have their default values (#122):
+	__save_old (file, struct ('plotColor', 'm'));
+	__check (strcmp (mataa_settings ('plotColor'), 'm') && mataa_settings ('plotLineWidth') == 1.6 && isfield (mataa_settings (), 'plotFontName'), 'defaults for missing settings');
+	evalc ('mataa_settings (''reset'');');
+
 	% mataa_audio_info with PlayRec must not change audioinfo_skipcheck (#60):
 	mataa_settings ('audio_IO_method', 'PlayRec');
 	mataa_settings ('audioinfo_skipcheck', 0);
@@ -88,6 +93,10 @@ unwind_protect_cleanup
 end
 
 disp ('mataa_test_settings: all checks passed.');
+
+function __save_old (file, mataa_settings)
+% write a settings file with the given settings only (the variable in the file is called mataa_settings)
+save ('-mat', file, 'mataa_settings');
 
 function __check (cond, msg)
 if ~cond
