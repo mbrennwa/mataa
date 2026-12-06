@@ -1,9 +1,9 @@
-function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
+function pieces = mataa_HD_farina_extract (h, t, tN, tL, t_pre, t_next)
 
-% function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
+% function pieces = mataa_HD_farina_extract (h, t, tN, tL, t_pre, t_next)
 %
 % DESCRIPTION:
-% Private helper for mataa_measure_IR_HD. It is not on the user path.
+% Private helper for mataa_measure_HD_farina. It is not on the user path.
 % Cut the fundamental and each harmonic out of an impulse response that was
 % obtained with the Farina inverse filter. The Farina times fix the spacing:
 % harmonic k lies tN(k) before the fundamental. That grid is slid across the
@@ -37,7 +37,7 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
 %
 % EXAMPLE:
 %   dt = 1/48000; t = (0:1000)'*dt; h = zeros(size(t)); h(500) = 1;
-%   p = mataa_IR_HD_extract(h, t, 0, 0.005);
+%   p = mataa_HD_farina_extract(h, t, 0, 0.005);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -61,7 +61,7 @@ function pieces = mataa_IR_HD_extract (h, t, tN, tL, t_pre, t_next)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 if tL <= 0
-	error('mataa_IR_HD_extract: tL must be greater than 0');
+	error('mataa_HD_farina_extract: tL must be greater than 0');
 end
 if ~exist('t_pre', 'var') || isempty(t_pre)
 	t_pre = 0;
@@ -70,7 +70,7 @@ if ~exist('t_next', 'var')
 	t_next = [];
 end
 if any(t_pre < 0)
-	error('mataa_IR_HD_extract: t_pre must not be negative');
+	error('mataa_HD_farina_extract: t_pre must not be negative');
 end
 
 h = h(:);
@@ -78,17 +78,17 @@ t = t(:);
 tN = tN(:);
 N = length(tN);
 if length(h) ~= length(t)
-	error('mataa_IR_HD_extract: h and t must have the same length');
+	error('mataa_HD_farina_extract: h and t must have the same length');
 end
 if N < 1
-	error('mataa_IR_HD_extract: tN must contain one time per harmonic');
+	error('mataa_HD_farina_extract: tN must contain one time per harmonic');
 end
 if isscalar(t_pre)
 	t_pre = repmat(t_pre, N, 1);
 end
 t_pre = t_pre(:);
 if length(t_pre) ~= N
-	error('mataa_IR_HD_extract: t_pre must be a scalar or have one value per harmonic');
+	error('mataa_HD_farina_extract: t_pre must be a scalar or have one value per harmonic');
 end
 
 dt = median(diff(t));
@@ -113,7 +113,7 @@ for k = N:-1:1
 	if t_ps < t_block
 		t_ps = t_block;
 		u.t_pre_fit = false;
-		warning(sprintf('mataa_IR_HD_extract: harmonic %d keeps %g s before its beginning instead of %g s, to keep clear of the previous harmonic. Its low-frequency end is less accurate. Use a longer T or a shorter tL.', k, t_start(k) - t_ps, t_lead));
+		warning(sprintf('mataa_HD_farina_extract: harmonic %d keeps %g s before its beginning instead of %g s, to keep clear of the previous harmonic. Its low-frequency end is less accurate. Use a longer T or a shorter tL.', k, t_start(k) - t_ps, t_lead));
 	end
 
 	t_pe = t_start(k) + tL;
@@ -123,17 +123,17 @@ for k = N:-1:1
 		if t_pe > t_limit
 			t_pe = t_limit;
 			u.tL_fit = false;
-			warning(sprintf('mataa_IR_HD_extract: harmonic %d ends before tL because harmonic %d arrives.', k, k-1));
+			warning(sprintf('mataa_HD_farina_extract: harmonic %d ends before tL because harmonic %d arrives.', k, k-1));
 		end
 	end
 	if t_pe <= t_ps
-		error(sprintf('mataa_IR_HD_extract: harmonic %d has no room between its neighbors.', k));
+		error(sprintf('mataa_HD_farina_extract: harmonic %d has no room between its neighbors.', k));
 	end
 	t_block = t_pe;
 
 	i = find((t >= t_ps) & (t <= t_pe));
 	if isempty(i)
-		error(sprintf('mataa_IR_HD_extract: harmonic %d piece (%g s .. %g s) contains no samples.', k, t_ps, t_pe));
+		error(sprintf('mataa_HD_farina_extract: harmonic %d piece (%g s .. %g s) contains no samples.', k, t_ps, t_pe));
 	end
 	t_abs = t(i);
 	% Unity gain from the middle of the part before the beginning. With t_pre = 0 this is t_start - t_rise.
@@ -172,7 +172,7 @@ t_lo = max(t_lo, t(1) + tN(end));
 t_hi = min(t_hi, t(end));
 i = find((t >= t_lo) & (t <= t_hi));
 if length(i) < 8
-	warning('mataa_IR_HD_extract: the Farina grid does not fit this record. Using the Farina times.');
+	warning('mataa_HD_farina_extract: the Farina grid does not fit this record. Using the Farina times.');
 	return
 end
 
@@ -209,7 +209,7 @@ elseif raw_ok
 	[~, ip] = max(abs(h(i)));
 	t_peak = t(i(ip));
 else
-	warning('mataa_IR_HD_extract: the Farina grid does not match the impulse response. Using the Farina times.');
+	warning('mataa_HD_farina_extract: the Farina grid does not match the impulse response. Using the Farina times.');
 	t_rise = 8 * dt;
 	return
 end
@@ -231,7 +231,7 @@ if t_rise < dt
 	t_rise = 8 * dt;
 end
 if t_rise < t_rise_fit
-	warning(sprintf('mataa_IR_HD_extract: rise time %g s does not fit the harmonic grid. Using %g s.', t_rise_fit, t_rise));
+	warning(sprintf('mataa_HD_farina_extract: rise time %g s does not fit the harmonic grid. Using %g s.', t_rise_fit, t_rise));
 end
 
 % Keep every peak in the flat middle of its piece.

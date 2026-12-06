@@ -252,7 +252,7 @@ Using calibration in measurements
 The measurement functions take the calibration as an argument called ``cal``,
 usually followed by the amplitude and unit of the test signal, for example
 :mat:func:`mataa_measure_IR`, :mat:func:`mataa_measure_HD_noise`,
-:mat:func:`mataa_measure_sine_distortion`, :mat:func:`mataa_measure_IR_HD`,
+:mat:func:`mataa_measure_sine_distortion`, :mat:func:`mataa_measure_HD_farina`,
 :mat:func:`mataa_measure_impedance` and the underlying
 :mat:func:`mataa_measure_signal_response`. ``cal`` can be the name of a
 calibration file or a struct loaded with :mat:func:`mataa_load_calibration`.

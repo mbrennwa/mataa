@@ -1,13 +1,13 @@
-function mataa_test_measure_IR_HD
+function mataa_test_measure_HD_farina
 
-% function mataa_test_measure_IR_HD
+% function mataa_test_measure_HD_farina
 %
 % DESCRIPTION:
-% Tests mataa_measure_IR_HD end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_HD_farina end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
-%   mataa_test_measure_IR_HD
+%   mataa_test_measure_HD_farina
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -38,7 +38,7 @@ addpath (fullfile (fileparts (script_dir), 'mataa_tools'));
 more ('off');
 
 if strcmp (mataa_computer, 'PCWIN')
-	disp ('mataa_test_measure_IR_HD: skipped on Windows.');
+	disp ('mataa_test_measure_HD_farina: skipped on Windows.');
 	return
 end
 
@@ -93,23 +93,28 @@ unwind_protect
 	__dut_a2 = 0.04; __dut_a3 = 0.08;
 	A = 0.5;
 	P = 8;
-	evalc ('hi = mataa_measure_IR_HD (P, 2, fs, 3, 0.03, 0.1, [], A);'); % assignment inside evalc: [~, x] = evalc (...) needs Octave >= 9
-	__check (all ([hi.onset_found]) && all ([hi.t_pre_fit]), 'P=8: grid or pre-window not fitted');
+	evalc ('[hi, info] = mataa_measure_HD_farina (P, 2, fs, 3, 0.03, 0.1, [], A);'); % assignment inside evalc: [~, x] = evalc (...) needs Octave >= 9
+	__check (info.onset_found && all ([hi.t_pre_fit]), 'P=8: grid or pre-window not fitted');
 	fLo = fs / 2^P;
 	fHi = (fs/2) * 2^(-1/24);
 	a1 = A * (1 + 0.75*__dut_a3*A^2);
 	% No calibration: unit 'FS', so mag is in dB-FS (AES17: a sine of amplitude a1 FS is at 20*log10(a1) dB-FS).
-	__check (strcmp (hi(1).mag_unit, 'dB-FS'), sprintf ('P=8: unexpected unit %s', hi(1).mag_unit));
+	__check (strcmp (info.mag_unit, 'dB-FS') && strcmp (info.h_unit, 'FS'), sprintf ('P=8: unexpected units %s, %s', info.mag_unit, info.h_unit));
+	% per-harmonic data only; the data common to all harmonics are in info (#119):
+	__check (all (ismember ({'mag','phase','percent','f','h','t','t_start','t_ref','tL_fit','t_pre_fit'}, fieldnames (hi))) && ~any (ismember ({'mag_unit','h_unit','onset_found'}, fieldnames (hi))), 'P=8: fields of hd');
+	% drive level (A is the peak of the sweep, no cal and unit digital: FS), actual sweep duration, accurate range:
+	__check (abs (info.drive_rms - A/sqrt (2)) < 1e-12 && strcmp (info.drive_unit, 'FS'), 'P=8: drive level in info');
+	__check (abs (info.T - 2) < 0.1 && abs (info.f_lo - fs/2^P) < 1e-9 && abs (info.f_hi - (fs/2) * 2^(-1/24)) < 1e-9, sprintf ('P=8: sweep duration %g s, accurate range %g ... %g Hz', info.T, info.f_lo, info.f_hi));
 	L1 = 20*log10 (a1);
 	% The simulated DUT has no anti-aliasing filter: its x^2 and x^3 products of sweep
 	% frequencies above fs/6 alias into the band. The full band is checked with the linear DUT below.
 	fMax = fs / 6;
 	f = hi(1).f; i = (f >= 1.1*fLo) & (f <= fMax);
 	__check (max (abs (hi(1).mag(i) - L1)) < 0.02, sprintf ('P=8: fundamental level off by %g dB', max (abs (hi(1).mag(i) - L1))));
-	hd = [__dut_a2*A^2/2 __dut_a3*A^3/4] / a1 * 100;
+	hd_exp = [__dut_a2*A^2/2 __dut_a3*A^3/4] / a1 * 100;
 	for k = 2:3
 		f = hi(k).f; i = (f >= 1.1*fLo) & (f <= min (fMax, fHi / k / 1.1));
-		err = max (abs (hi(k).percent(i) / hd(k-1) - 1));
+		err = max (abs (hi(k).percent(i) / hd_exp(k-1) - 1));
 		__check (err < 0.02, sprintf ('P=8: HD%d off by %g %% of its value', k, 100*err));
 	end
 	% Phase refers to the beginning of each impulse: group delay is small and positive (the peak follows the beginning). A wrong sign or a bad unwrap gives a large or erratic group delay.
@@ -121,16 +126,26 @@ unwind_protect
 	% The pre-window does not fit here (harmonic 2 is too close), the level must still be right.
 	__dut_a2 = 0; __dut_a3 = 0;
 	P = 10;
-	evalc ('hi = mataa_measure_IR_HD (P, 1, fs, 1, 0.03, 0.1);');
+	evalc ('hi = mataa_measure_HD_farina (P, 1, fs, 1, 0.03, 0.1);');
 	fLo = fs / 2^P;
 	f = hi(1).f; i = (f >= 500) & (f <= fHi / 1.1);
 	L1 = 0; % full-scale sine: 0 dB-FS
 	__check (max (abs (hi(1).mag(i) - L1)) < 0.03, sprintf ('P=10: fundamental level off by %g dB', max (abs (hi(1).mag(i) - L1))));
 	__gd (hi(1), 500, fHi / 1.1, 'P=10, fundamental');
 
+	% deprecated name: warns and returns the old layout (mag_unit, h_unit and onset_found in every element), same values (#119):
+	__dut_a2 = 0.04; __dut_a3 = 0.08;
+	warning ('on', 'all');
+	msg = evalc ('hw = mataa_measure_IR_HD (8, 2, fs, 3, 0.03, 0.1, [], A);');
+	warning ('off', 'all');
+	evalc ('[hn, in] = mataa_measure_HD_farina (8, 2, fs, 3, 0.03, 0.1, [], A);');
+	__check (~isempty (strfind (msg, 'mataa_measure_IR_HD: deprecated, use mataa_measure_HD_farina instead')), 'mataa_measure_IR_HD: warning');
+	__check (numel (hw) == 3 && all (ismember ({'mag_unit','h_unit','onset_found'}, fieldnames (hw))) && all (strcmp ({hw.mag_unit}, in.mag_unit)) && all (strcmp ({hw.h_unit}, in.h_unit)) && all ([hw.onset_found] == in.onset_found), 'mataa_measure_IR_HD: old layout with mag_unit, h_unit and onset_found in every element');
+	__check (max (abs (hw(1).mag - hn(1).mag)) < 1e-9 && max (abs (hw(2).percent - hn(2).percent)) < 1e-9, 'mataa_measure_IR_HD: same values as mataa_measure_HD_farina');
+
 	% T too short for P: error instead of a silent (all-zero) sweep.
 	try
-		evalc ('mataa_measure_IR_HD (14, 1, fs, 1, 0.01, 0.1);');
+		evalc ('mataa_measure_HD_farina (14, 1, fs, 1, 0.01, 0.1);');
 		ok = false;
 	catch err
 		ok = ~isempty (strfind (err.message, 'too short'));
@@ -146,7 +161,7 @@ unwind_protect_cleanup
 	clear -global __dut_a2 __dut_a3 __dut_delay
 end
 
-disp ('mataa_test_measure_IR_HD: all checks passed.');
+disp ('mataa_test_measure_HD_farina: all checks passed.');
 
 function __gd (u, f1, f2, what)
 % Straight line through the phase: the slope is the delay from the beginning to the peak (u.f is already divided by the harmonic number, so the slope is k times that delay). It is small and positive. A wrong sign of the t_ref correction gives about -2*t_ref, a bad unwrap gives jumps of 360 degrees.
@@ -155,7 +170,7 @@ c = polyfit (u.f(i), u.phase(i), 1);
 gd = -c(1) / 360;
 res = max (abs (u.phase(i) - polyval (c, u.f(i))));
 if gd < 0 || gd > 1e-3 || res > 90
-	error (sprintf ('mataa_test_measure_IR_HD: %s: phase delay %g s (expected 0 .. 1 ms), deviation from a straight line %g deg.', what, gd, res));
+	error (sprintf ('mataa_test_measure_HD_farina: %s: phase delay %g s (expected 0 .. 1 ms), deviation from a straight line %g deg.', what, gd, res));
 end
 
 function __write (file, lines)
@@ -165,5 +180,5 @@ fclose (fid);
 
 function __check (cond, msg)
 if ~cond
-	error (sprintf ('mataa_test_measure_IR_HD: %s.', msg));
+	error (sprintf ('mataa_test_measure_HD_farina: %s.', msg));
 end

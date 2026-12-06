@@ -4,7 +4,7 @@ The Farina method
 =================
 
 *Measuring impulse response and harmonic distortion with exponential sine
-sweeps.* MATAA uses this method in :mat:func:`mataa_measure_IR_HD`.
+sweeps.* MATAA uses this method in :mat:func:`mataa_measure_HD_farina`.
 
 The familiar linear case
 ------------------------
@@ -154,8 +154,8 @@ temporal separation. The phase offset and finite-band effects can affect the
 detailed shape of the extracted response, but not the nominal offset
 :math:`-L\ln n`.
 
-What is a harmonic impulse response?
-------------------------------------
+What is a harmonic response?
+----------------------------
 
 A simplified model with nonlinear terms followed by linear filters is
 
@@ -216,11 +216,11 @@ rather than by frequency filtering.
 In MATAA
 --------
 
-:mat:func:`mataa_measure_IR_HD` plays an exponential sweep that spans an
+:mat:func:`mataa_measure_HD_farina` plays an exponential sweep that spans an
 integer number of octaves :math:`P` and ends exactly at the Nyquist frequency.
 The sweep starts and ends at phase zero, so its length is adjusted slightly from
 the requested ``T`` (the actual length is printed). The function deconvolves the
-response with the inverse filter and cuts out the impulse responses of the
+response with the inverse filter and cuts out the responses of the
 fundamental and the harmonics at their offsets :math:`L\ln n`. The recovered
 impulses are band-limited, so they ring before their peak as well as after it,
 down to the lowest accurate frequency :math:`f_\mathrm{Lo} = f_s/2^P`. Each
@@ -233,6 +233,17 @@ sweep or a shorter ``tL`` helps. The phase of each piece refers to the
 beginning of its impulse. The result contains the frequency response of the
 fundamental and of each harmonic, and the harmonic levels relative to the
 fundamental.
+
+The results belong to the drive level of the measurement. The function returns
+it in the second output (``info.drive_rms``, in ``info.drive_unit``), together
+with the actual sweep duration and the range of accurate frequencies. The
+pieces are harmonic responses, not the kernels :math:`h_k(t)`: their levels grow
+roughly as :math:`A^k` with the drive amplitude :math:`A`, and the odd orders
+also contribute to the fundamental, so they cannot be scaled to another drive
+level. Only if the harmonics are small compared with the fundamental is the
+fundamental piece divided by the drive level a good approximation of the
+linear impulse response in output/input units (for example Pa/V), which
+:mat:func:`mataa_measure_IR` measures directly.
 
 References
 ----------
