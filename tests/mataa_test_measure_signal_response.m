@@ -184,16 +184,16 @@ unwind_protect
 
 	% h does not depend on the level of the test signal (#119): same h at two drive levels, with and without cal:
 	__loopback_gain = [0.5 1]; __n_rec = 0;
-	evalc ('[ha,tha,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0);');
-	evalc ('[hb,thb,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0);');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0);');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0);');
 	__check (strcmp (uha, 'FS/FS') && strcmp (uhb, 'FS/FS') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)) && abs (ha(1)/0.5 - 1) < 1e-3, 'measure_IR: same h at two drive levels (no cal)');
-	evalc ('[ha,tha,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
-	evalc ('[hb,thb,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0, cal1, ''digital'');');
 	__check (strcmp (uha, 'V/V') && strcmp (uhb, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with cal, DUT input in V)');
 	% with loopback:
 	__loopback_gain = [1 1]; __n_rec = 0;
-	evalc ('[ha,tha,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1, ''digital'');');
-	evalc ('[hb,thb,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 1, cal1, ''digital'');');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1, ''digital'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 1, cal1, ''digital'');');
 	__check (strcmp (uha, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with loopback)');
 
 	% mataa_measure_impedance, measurement path (#114): DUT channel gain 0.5, REF channel gain 1 -> Z = R0 * 0.5/(1-0.5) = R0 at all frequencies:

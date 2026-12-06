@@ -69,8 +69,8 @@ close all
 [hd,td,ud] = mataa_IR_demo;
 [hf,tf,uf] = mataa_IR_demo ('FE108');
 [hi,ti,ui] = mataa_IR_demo ('DIRAC');
-[he,te,ue] = mataa_IR_demo ('EXP');
-assert (strcmp (u12,'Pa/V') && strcmp (uc,'Pa/V') && strcmp (uf,'FS/FS') && strcmp (ui,'FS/FS') && strcmp (ue,'FS/FS'));
+[hx,tx,ux] = mataa_IR_demo ('EXP');
+assert (strcmp (u12,'Pa/V') && strcmp (uc,'Pa/V') && strcmp (uf,'FS/FS') && strcmp (ui,'FS/FS') && strcmp (ux,'FS/FS'));
 assert (isequal (hd,h12) && isequal (td,t12) && strcmp (ud,u12));   % DEFAULT is 12PR320
 [magi,~,~,uu] = mataa_IR_to_FR (hi,ti,[],ui);
 assert (strcmp (uu,'dB-FS/FS'));
