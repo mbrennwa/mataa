@@ -263,14 +263,53 @@ the digital level. MATAA warns if the requested voltage exceeds what the DAC
 can deliver. With ``unit = 'digital'`` (the default), the amplitude is
 a fraction of digital full scale.
 
-**Levels in dB.** All absolute amplitude levels (dB-V, dB-SPL and dB-FS) are
-expressed in terms of RMS amplitudes. The reference amplitudes are 1 V,
-20 µPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively.
-A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at
-+3.01 dB-FS). Uncalibrated data are in digital full scale (unit ``'FS'``) and
-their levels are in dB-FS. Other units have no dB reference and give an
-error. The conversions are done by :mat:func:`mataa_lin_to_dB` and
-:mat:func:`mataa_dB_to_lin`.
+**Levels in dB.** There are two kinds of dB values. A *level* is a physical
+quantity relative to a commonly accepted reference. A *ratio* is the
+dimensionless ratio of two physical values, with reference 1 (for example the
+gain of an amplifier, or the sound pressure per volt of a loudspeaker).
+All levels (dB-V, dB-SPL and dB-FS) are expressed in terms of RMS amplitudes.
+The reference amplitudes are 1 V, 20 µPa and the RMS amplitude of a full-scale
+sinusoid (AES17), respectively. A full-scale sine is therefore at 0 dB-FS (and
+a full-scale square wave at +3.01 dB-FS). The conversions are done by
+:mat:func:`mataa_lin_to_dB` and :mat:func:`mataa_dB_to_lin`:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 30 50
+
+   * - Unit
+     - dB unit
+     - Reference
+   * - ``V``
+     - ``dB-V``
+     - 1 V RMS
+   * - ``Pa``
+     - ``dB-SPL``
+     - 20 µPa RMS
+   * - ``FS``
+     - ``dB-FS``
+     - 1/√2 FS RMS (full-scale sine)
+   * - ``Pa/V``
+     - ``dB-SPL @ 1 Vrms``
+     - 20 µPa per V: the sound pressure level at a drive level of 1 V RMS
+   * - any other ratio ``X/Y`` (``V/V``, ``FS/FS``, ``Pa/FS``, ...)
+     - ``dB-X/Y`` (``dB-V/V``, ``dB-FS/FS``, ``dB-Pa/FS``, ...)
+     - 1
+   * - any other single unit ``X``
+     - ``dB-X``
+     - 1
+
+A ratio has no sine reference: ``dB-FS/FS`` and ``dB-FS/V`` use the reference 1,
+while ``dB-FS`` uses 1/√2. Uncalibrated data are in ``FS`` (levels in dB-FS) or,
+for impulse responses from :mat:func:`mataa_measure_IR`, in ``FS/FS``. A unit
+that contains ``???`` (the units of the calibration data do not match) or an
+empty unit has no dB reference and gives an error. A bare ``dB`` is read as
+``dB-V/V``, with a warning.
+
+The impulse response of a loudspeaker is in Pa/V and does not depend on the
+drive level. To get the sound pressure level at a drive level of *U* volts RMS,
+multiply the impulse response by *U* and use the unit ``Pa``:
+``mataa_IR_to_FR (h * U, t, [], 'Pa')`` gives dB-SPL at *U* V RMS.
 
 .. code-block:: octave
 
@@ -288,14 +327,15 @@ REF channel:
    fs = 48000;
    s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
    cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
-   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa'
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa/V'
 
 :mat:func:`mataa_measure_impedance` uses the same chain for both of its
 channels, so it takes a single ``cal``.
 
 **Without calibration.** If ``cal`` is not given (or empty), the data are not
-calibrated: the results are in digital full scale, and the returned unit is
-``'FS'`` (levels in dB-FS, see above).
+calibrated: the results are in digital full scale. The returned unit of an
+impulse response from :mat:func:`mataa_measure_IR` is ``'FS/FS'`` (levels in
+dB-FS/FS, see above), and that of a level measurement is ``'FS'`` (dB-FS).
 
 .. _calibration-autoscaling:
 

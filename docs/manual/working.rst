@@ -18,7 +18,8 @@ A first analysis (no hardware needed)
 MATAA includes a measured impulse response, so you can try the analysis tools
 straight away: the tweeter of the `CAFMEH <https://github.com/mbrennwa/cafmeh>`_
 loudspeaker, measured on axis at 1 m in a normal room, with a test signal of
-0.1414 V RMS. The data are calibrated in pascals.
+0.1414 V RMS. The data are in Pa/V: the sound pressure per volt of drive,
+so they do not depend on the level of the test signal.
 
 Load the impulse response and plot it:
 
@@ -39,12 +40,22 @@ response:
    :end-before: % [gate-end]
 
 Calculate the frequency response, smoothed to 1/12 octave, and plot it. Because
-the data are in pascals, the magnitude is in dB-SPL:
+the data are in Pa/V, the magnitude is in dB-SPL @ 1 Vrms, the sound pressure
+level for a drive level of 1 V RMS:
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
    :start-after: % [response]
    :end-before: % [response-end]
+
+To get the sound pressure at another drive level, for example 2.83 V RMS (1 W
+into 8 Ω), multiply the impulse response by the drive level and give the unit
+of the result (Pa):
+
+.. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
+   :language: octave
+   :start-after: % [drive]
+   :end-before: % [drive-end]
 
 Other views of the same data, for example the step response and the
 energy-time curve:
@@ -78,20 +89,23 @@ Measure the impulse response of the cable with a one-second sine sweep at
 
    fs = 48000;
    s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   [h,t] = mataa_measure_IR (s, fs, 1, 0.2);
-   [mag,phase,f] = mataa_IR_to_FR (h, t, 1/24);
-   mataa_plot_FR (mag, phase, f, 'loopback');
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2);
+   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);
+   mataa_plot_FR (mag, phase, f, 'loopback', [], 0, unit_mag);
 
-The frequency response should be flat over most of the audio range. Roll-off
-at the low and high ends comes from the sound card. Without calibration, the
-result is relative to the test signal. To get volts, give a calibration file
-that describes your sound card, and the test signal amplitude in volts (here
-0.5 V, see :ref:`data-calibration`):
+The impulse response is the ratio of the output signal of the device to its
+input signal, so it does not depend on the level of the test signal. Without
+calibration, the unit is ``FS/FS`` (digital full scale per digital full scale)
+and the magnitude is the gain in dB-FS/FS. The frequency response should be flat
+over most of the audio range. Roll-off at the low and high ends comes from the
+sound card. To get the gain in V/V, give a calibration file that describes
+your sound card (see :ref:`data-calibration`). The amplitude of the test signal
+(here 0.5 V) sets the level of the measurement, but not the result:
 
 .. code-block:: octave
 
    [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'MY_ELECTRONIC_CHAIN.txt', 'V');
-   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % in dB-V
+   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % unit is 'V/V', gain in dB-V/V
 
 The same commands measure amplifiers, filters and other electronic devices:
 put the DUT between the output and the input.
@@ -101,14 +115,15 @@ Measuring a loudspeaker
 
 For a loudspeaker, the chain is amplifier, loudspeaker and measurement
 microphone with its preamplifier (see :ref:`measurement-setup`). With
-a calibration file for this chain, the impulse response comes out in pascals
-and the frequency response in dB-SPL:
+a calibration file for this chain, the impulse response comes out in Pa/V (sound
+pressure per volt of drive at the loudspeaker) and the frequency response in
+dB-SPL @ 1 Vrms:
 
 .. code-block:: octave
 
    fs = 48000;
    s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % 1 V at the speaker
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % unit is 'Pa/V'
 
 Gate the impulse response before the first reflection, as in the first
 analysis (look at the plot to find where it arrives), and calculate the
@@ -120,7 +135,15 @@ frequency response:
    [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
    h = mataa_signal_window (h, 'hann_half');
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
-   mataa_plot_FR (mag, phase, f, 'on axis, 1 m', [], 0, unit_mag);
+   mataa_plot_FR (mag, phase, f, 'on axis, 1 m', [], 0, unit_mag);   % dB-SPL @ 1 Vrms
+
+The result does not depend on the amplitude of the test signal. To get the
+sound pressure level at a given drive level, for example 2.83 V RMS, multiply
+the impulse response by the drive level and give the unit of the result:
+
+.. code-block:: octave
+
+   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h * 2.83, t, 1/12, 'Pa');   % dB-SPL at 2.83 V RMS
 
 For the background on gating and its limits, see *How Loudspeaker Impulse
 Responses Become Sound Pressure Level (SPL) Plots* in the reading list below.
