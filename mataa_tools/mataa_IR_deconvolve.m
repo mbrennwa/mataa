@@ -5,14 +5,15 @@ function h = mataa_IR_deconvolve (dut, ref, rms)
 % DESCRIPTION:
 % Deconvolve dut by ref using the same end-ramp, frequency-domain division,
 % DC removal, and real-part cleanup as mataa_measure_IR, then multiply by rms.
+% The result is the ratio dut/ref, so its unit is the unit of dut divided by the unit of ref. Callers that need no extra scaling pass rms = 1.
 % There is no loopback branch. mataa_deConvolve is not used: it has no end-ramp.
 % mataa_measure_IR is left unchanged and does not call this function.
 %
 % INPUT:
 % dut: recorded signal (vector), same length as ref.
 % ref: reference signal (vector), same length as dut.
-% rms: scale factor applied after deconvolution (scalar). For an external
-%      stimulus this is the RMS of the bare digital stimulus.
+% rms: scale factor applied after deconvolution (scalar). Use 1 to get the plain
+%      ratio dut/ref (e.g. Pa/FS for a calibrated recording and a digital stimulus).
 %
 % OUTPUT:
 % h: impulse response (column), same length as dut.

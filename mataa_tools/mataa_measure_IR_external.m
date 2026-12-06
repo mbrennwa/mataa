@@ -22,9 +22,9 @@ function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 % cal (optional): see mataa_measure_signal_response_external.
 %
 % OUTPUT:
-% h: impulse response, in the unit of the calibrated recording.
+% h: impulse response, the ratio of the calibrated recording to the digital stimulus. It does not depend on the playback level, which is not known to MATAA (the voltage at the DUT input is unknown). Multiply h by the stimulus level if it is known.
 % t: time vector (seconds).
-% unit: unit of h. FS when cal is omitted. Pascals for a measurement microphone.
+% unit: unit of h: unit of the calibrated recording divided by FS (digital full scale of the stimulus), i.e. FS/FS when cal is omitted, Pa/FS for a measurement microphone.
 %
 % EXAMPLE:
 %   [s,t] = mataa_signal_generator('sweep',48000,1,[50 20000]);
@@ -77,9 +77,9 @@ for i = 1:N
 		disp(sprintf('mataa_measure_IR_external: take %d of %d.', i, N));
 	end
 	if isempty(cal)
-		[out, in, t_i, out_unit, in_unit, X0_RMS] = mataa_measure_signal_response_external(file, fudge);
+		[out, in, t_i, out_unit, in_unit] = mataa_measure_signal_response_external(file, fudge);
 	else
-		[out, in, t_i, out_unit, in_unit, X0_RMS] = mataa_measure_signal_response_external(file, fudge, cal);
+		[out, in, t_i, out_unit, in_unit] = mataa_measure_signal_response_external(file, fudge, cal);
 	end
 	if iscell(in_unit)
 		in_unit = in_unit{1};
@@ -95,7 +95,7 @@ for i = 1:N
 	n_pad = round(0.01 / dt);
 	out_d = [ zeros(n_pad, 1) ; out(:, 1) ];
 	in_d = [ in(:, 1) ; zeros(n_pad, 1) ];
-	takes{i} = mataa_IR_deconvolve(out_d, in_d, mean(X0_RMS));
+	takes{i} = mataa_IR_deconvolve(out_d, in_d, 1);
 	times{i} = t_i(1) + (0:length(out_d) - 1)' * dt;
 	if iscell(out_unit)
 		units{i} = out_unit{1};
@@ -114,4 +114,4 @@ for i = 1:N
 	h = h + takes{i}(1:nmin) / N;
 end
 t = times{1}(1:nmin);
-unit = units{1};
+unit = sprintf('%s/%s', units{1}, in_unit);
