@@ -10,7 +10,17 @@ function val = mataa_settings (field,value)
 % mataa_settings(field,val) sets the value of the setting 'field' to 'val'.
 % mataa_settings('reset') resets the settings to default values
 %
-% The settings are stored in the file .mataa_settings.mat in the directory given by mataa_path ('settings'). The file is created with the default settings if it does not exist.
+% The settings are stored in the file .mataa_settings.mat in the directory given by mataa_path ('settings'). The file is created with the default settings if it does not exist. Settings that are missing in the file have their default values.
+%
+% Settings for the appearance of the plots (see mataa_plot_style):
+%
+% plotColor: colour of the data lines (default: 'b')
+%
+% plotFontName: name of the font (default: '', which means Arial)
+%
+% plotFontSize: font size in points (default: 10)
+%
+% plotLineWidth: width of the data lines in points; the axes and grid lines are drawn with 3/4 of this width (default: 1.6)
 %
 % INPUT:
 % field (optional): name of the setting (string), or 'reset' to reset all settings to their default values
@@ -69,27 +79,7 @@ end
 
 if reset_to_def
 	% create / reset to default settings:
-	settings.plotColor = 'b';
-	settings.plotWindow_IR = 1;
-	settings.plotWindow_SR = 2;
-	settings.plotWindow_FR = 3;
-	settings.plotWindow_CSD = 4;
-	settings.plotWindow_ETC = 5;
-	settings.plotWindow_HD = 6;
-	settings.plotWindow_impedance = 7;
-	settings.plotWindow_TBES = 8;
-
-	settings.channel_DUT = 1;
-	settings.channel_REF = 2;
-
-	settings.audio_IO_method = 'PlayRec';
-
-	settings.audio_InputDeviceName  = 'unknown';
-	settings.audio_OutputDeviceName = 'unknown';
-
-	settings.interchannel_delay = 0;
-
-	settings.audioinfo_skipcheck = 0; % don't test the supported sample rates in mataa_audio_info (PlayRec: return the standard rates untested; TestTone: return generic audio info for a typical audio interface, stereo, full duplex). This is useful for audio interfaces which do nasty things when the sample rates are tested (such as the RTX-6001 which goes crazy with relays clicking)
+	settings = __defaults ();
 
 	disp (sprintf ('Creating / resetting to MATAA default settings (file: %s)...', file));
 	__save (file, settings);
@@ -98,6 +88,13 @@ if reset_to_def
 	disp ('...done.');
 else
 	settings = load (file).mataa_settings;
+	% settings that are missing in the file (e.g. a file written by an older version of MATAA) have their default values:
+	def = __defaults ();
+	for name = fieldnames (def)'
+		if ~isfield (settings, name{1})
+			settings.(name{1}) = def.(name{1});
+		end
+	end
 end
 
 if nargin == 0 % return all settings
@@ -114,6 +111,33 @@ else % set the field to the specified value and save the settings file
 	__save (file, settings);
 	val = value;
 end
+
+function settings = __defaults ()
+% default values of the settings
+settings.plotColor = 'b';
+settings.plotFontName = ''; % empty: Arial
+settings.plotFontSize = 10;
+settings.plotLineWidth = 1.6;
+settings.plotWindow_IR = 1;
+settings.plotWindow_SR = 2;
+settings.plotWindow_FR = 3;
+settings.plotWindow_CSD = 4;
+settings.plotWindow_ETC = 5;
+settings.plotWindow_HD = 6;
+settings.plotWindow_impedance = 7;
+settings.plotWindow_TBES = 8;
+
+settings.channel_DUT = 1;
+settings.channel_REF = 2;
+
+settings.audio_IO_method = 'PlayRec';
+
+settings.audio_InputDeviceName  = 'unknown';
+settings.audio_OutputDeviceName = 'unknown';
+
+settings.interchannel_delay = 0;
+
+settings.audioinfo_skipcheck = 0; % don't test the supported sample rates in mataa_audio_info (PlayRec: return the standard rates untested; TestTone: return generic audio info for a typical audio interface, stereo, full duplex). This is useful for audio interfaces which do nasty things when the sample rates are tested (such as the RTX-6001 which goes crazy with relays clicking)
 
 function __save (file, mataa_settings)
 % the variable in the file is called mataa_settings, as in existing settings files

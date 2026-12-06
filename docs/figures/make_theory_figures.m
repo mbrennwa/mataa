@@ -47,21 +47,8 @@ T.font = 'Arial';
 T.size = 13;
 end
 
-function style_axes (ax, T)
-set (ax, 'box', 'on', 'color', hex2rgb (T.bg), 'xcolor', hex2rgb (T.fg), 'ycolor', hex2rgb (T.fg), ...
-	'fontname', T.font, 'fontsize', T.size, 'linewidth', 1.2, 'tickdir', 'in', 'ticklength', [0.012 0.012], ...
-	'gridcolor', hex2rgb (T.border), 'gridalpha', 1, 'minorgridlinestyle', 'none', 'gridlinestyle', '-', 'layer', 'bottom', ...
-	'xminortick', 'off', 'yminortick', 'off');
-grid (ax, 'on');
-end
-
-function label (ax, T, xl, yl)
-h = xlabel (ax, xl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
-h = ylabel (ax, yl); set (h, 'color', hex2rgb (T.fg), 'fontname', T.font, 'fontsize', T.size);
-end
-
-function note (ax, T, x, y, txt, col, align)
-text (ax, x, y, txt, 'color', col, 'fontname', T.font, 'fontsize', T.size, 'horizontalalignment', align);
+function note (ax, x, y, txt, col, align)
+text (ax, x, y, txt, 'color', col, 'horizontalalignment', align);
 end
 
 function freq_axis (ax)
@@ -74,8 +61,11 @@ function [fig, ax] = new_figure (T, sz)
 % same size on screen and on paper, otherwise the text is rendered for one shape and stretched to the other
 fig = figure ('visible', 'off', 'color', hex2rgb (T.bg), 'inverthardcopy', 'off', 'units', 'inches', 'position', [0 0 sz], ...
 	'paperunits', 'inches', 'papersize', sz, 'paperposition', [0 0 sz]);
+% colours of the theme, on top of the common style of the MATAA plots
+mataa_plot_style (fig, struct ('fontName', T.font, 'fontSize', T.size, 'lineWidth', 1.6));
+set (fig, 'defaultaxescolor', hex2rgb (T.bg), 'defaultaxesxcolor', hex2rgb (T.fg), 'defaultaxesycolor', hex2rgb (T.fg), ...
+	'defaultaxesgridcolor', hex2rgb (T.border), 'defaulttextcolor', hex2rgb (T.fg));
 ax = axes ('position', [0.12 0.22 0.84 0.72]);
-set (groot, 'defaultlinelinewidth', 1.6, 'defaultlinelinejoin', 'round');
 end
 
 function save_figure (fig, T, outfile)
@@ -134,8 +124,8 @@ for name = {'light', 'dark'}
 	plot (tm(i1), h0(i1)*1e3, 'color', hex2rgb (T_.light), tm(i2), h0(i2)*1e3, 'color', hex2rgb (T_.brand), ...
 		tm(i3), h0(i3)*1e3, 'color', hex2rgb (T_.light));
 	axis ([0 15.5 -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V)');
-	note (ax, T_, (t_start + T/2)*1e3, 108, 'gate', hex2rgb (T_.brand), 'center');
+	xlabel ('Time (ms)'); ylabel ('Amplitude (mPa/V)');
+	note (ax, (t_start + T/2)*1e3, 108, 'gate', hex2rgb (T_.brand), 'center');
 	save_figure (fig, T_, out ('ir'));
 
 	% (2) SPL of the gated impulse response: data points and bins ---------------
@@ -144,7 +134,7 @@ for name = {'light', 'dark'}
 	plot (x, y, 'color', hex2rgb (T_.light), 'linewidth', 2.4); hold on
 	plot (f, mag, '.', 'color', hex2rgb (T_.brand), 'markersize', 9); hold off
 	axis ([100 22e3 40 100]); freq_axis (ax);
-	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL @ 1 Vrms)');
+	xlabel ('Frequency (Hz)'); ylabel ('SPL (dB-SPL @ 1 Vrms)');
 	save_figure (fig, T_, out ('gated'));
 
 	% (3) periodic continuation implied by the Fourier transform -----------------
@@ -156,7 +146,7 @@ for name = {'light', 'dark'}
 	end
 	plot (tg, h*1e3, 'color', hex2rgb (T_.brand)); hold off
 	axis ([-5 8 -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V)');
+	xlabel ('Time (ms)'); ylabel ('Amplitude (mPa/V)');
 	save_figure (fig, T_, out ('periodic'));
 
 	% (4) window -----------------------------------------------------------------
@@ -164,21 +154,21 @@ for name = {'light', 'dark'}
 	w = mataa_signal_window (ones (size (h)), 'hann_half', [], 1/3);
 	plot (tg, h*1e3, 'color', hex2rgb (T_.light), tg, 100*w, 'color', hex2rgb (T_.red), tg, hw*1e3, 'color', hex2rgb (T_.brand));
 	axis ([0 tg(end) -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V) / window (%)');
-	note (ax, T_, 0.55*tg(end), 102, 'window', hex2rgb (T_.red), 'left');
+	xlabel ('Time (ms)'); ylabel ('Amplitude (mPa/V) / window (%)');
+	note (ax, 0.55*tg(end), 102, 'window', hex2rgb (T_.red), 'left');
 	save_figure (fig, T_, out ('window'));
 
 	% (5) result: reference, gated, windowed and zero-padded ---------------------
 	[fig, ax] = new_figure (T_, [7 3.6]);
 	fmin = 1/T; k1 = f_p >= fmin; k2 = f_p <= fmin;
-	semilogx (f_ref, mag_ref, 'color', hex2rgb (T_.red)); hold on
+	plot (f_ref, mag_ref, 'color', hex2rgb (T_.red)); hold on
 	plot (f, mag, '.', 'color', hex2rgb (T_.fg2), 'markersize', 7);
 	plot (f_p(k1), mag_p(k1), 'color', hex2rgb (T_.brand));
 	plot (f_p(k2), mag_p(k2), '--', 'color', hex2rgb (T_.brand)); hold off
 	axis ([30 22e3 40 100]); freq_axis (ax);
-	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL @ 1 Vrms)');
-	note (ax, T_, 40, 57, 'reference (15.5 ms)', hex2rgb (T_.red), 'left');
-	note (ax, T_, 40, 51, 'gated (3.15 ms)', hex2rgb (T_.fg2), 'left');
-	note (ax, T_, 40, 45, 'windowed and zero-padded', hex2rgb (T_.brand), 'left');
+	xlabel ('Frequency (Hz)'); ylabel ('SPL (dB-SPL @ 1 Vrms)');
+	note (ax, 40, 57, 'reference (15.5 ms)', hex2rgb (T_.red), 'left');
+	note (ax, 40, 51, 'gated (3.15 ms)', hex2rgb (T_.fg2), 'left');
+	note (ax, 40, 45, 'windowed and zero-padded', hex2rgb (T_.brand), 'left');
 	save_figure (fig, T_, out ('result'));
 end

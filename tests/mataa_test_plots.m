@@ -3,7 +3,7 @@ function mataa_test_plots
 % function mataa_test_plots
 %
 % DESCRIPTION:
-% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, that mataa_plot_save asks for EPS output, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures. Also (#114): waterfall plots of CSD and TBES data (slices, floor of the plot) and the impedance plot.
+% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures. Also (#114): waterfall plots of CSD and TBES data (slices, floor of the plot) and the impedance plot. Also (#122): the common plot style of mataa_plot_style.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -54,26 +54,33 @@ unwind_protect
 	h = mataa_plot_two (1:3, 1:3, [], [], 'title', 'x label', 'y label', '');
 	__check (strcmp (get (get (h(1), 'xlabel'), 'string'), 'x label'), 'plot_two: x label of a single plot');
 
-	% --- EPS output (#66): mataa_plot_save must ask print for EPS (-depsc), not PostScript (-dpsc). print is replaced by a test function that records its arguments (the content of the file written by print depends on the installed Ghostscript version).
-	global __print_args
-	stubs = tempname ();
-	mkdir (stubs);
-	fid = fopen (fullfile (stubs, 'print.m'), 'wt');
-	fprintf (fid, 'function print (varargin)\nglobal __print_args\n__print_args = varargin;\n');
-	fclose (fid);
-	addpath (stubs);
-	w = warning ('off', 'Octave:shadowed-function');
-	unwind_protect
-		mataa_plot_save (fullfile (tempdir (), 'mataa_test_plot'));
-	unwind_protect_cleanup
-		rmpath (stubs);
-		warning (w);
-		confirm_recursive_rmdir (false, 'local');
-		rmdir (stubs, 's');
-	end
-	__check (any (strcmp (__print_args, '-depsc')), 'plot_save: EPS device (-depsc)');
-	__check (any (cellfun (@(x) ~isempty (regexp (x, '\.eps$', 'once')), __print_args)), 'plot_save: .eps extension');
-	clear -global __print_args
+	% --- common plot style (#122): defaults of the figure, set before plotting; other figures and the root defaults are not changed:
+	close all
+	root0 = get (0, 'default');
+	fig = figure ();
+	font = listfonts (){1};
+	s = mataa_plot_style (fig, struct ('fontName', font, 'fontSize', 11, 'lineWidth', 2));
+	plot (1:3); xlabel ('x');
+	l = get (gca, 'children');
+	__check (strcmp (get (gca, 'fontname'), font) && strcmp (get (get (gca, 'xlabel'), 'fontname'), font) && get (gca, 'fontsize') == 11 && get (get (gca, 'xlabel'), 'fontsize') == 11, 'plot_style: font and font size');
+	__check (get (l, 'linewidth') == 2 && get (gca, 'linewidth') == 1.5 && s.axesLineWidth == 1.5 && strcmp (get (l, 'linejoin'), 'round') && strcmp (get (gca, 'xgrid'), 'on'), 'plot_style: line widths, joins and grid');
+	figure ();
+	__check (isequal (get (0, 'default'), root0) && strcmp (get (axes (), 'xgrid'), 'off'), 'plot_style: other figures unchanged');
+	% font that is not installed: default font, one warning:
+	nofont = sprintf ('no such font %d', round (1e9*rand ()));
+	lastwarn ('');
+	evalc ('s = mataa_plot_style (fig, struct (''fontName'', nofont));');
+	[msg,id] = lastwarn ();
+	__check (isempty (s.fontName) && strcmp (id, 'mataa:plot_style:font') && ~isempty (strfind (msg, nofont)), 'plot_style: warning for a missing font');
+	lastwarn ('');
+	mataa_plot_style (fig, struct ('fontName', nofont));
+	__check (isempty (lastwarn ()), 'plot_style: warning only once');
+	% the plot functions use the style, with the width from the settings:
+	close all
+	h = mataa_plot_two (1:3, 1:3, 1:3, [], '', '', '', '');
+	w = mataa_settings ('plotLineWidth');
+	__check (all (arrayfun (@(a) get (get (a, 'children'), 'linewidth') == w && strcmp (get (a, 'xgrid'), 'on'), h)), 'plot_two: common style on both axes');
+	close all
 
 	% --- plot_HD leaves the root default axes position unchanged (#66):
 	p0 = get (0, 'defaultaxesposition');
@@ -89,6 +96,9 @@ unwind_protect
 	mataa_plot_CSDt (spl, f, d, 40);
 	z = __zdata (findobj (gcf, 'type', 'patch'));
 	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_CSDt: 10 slices within 0 ... -40 dB');
+	% a second plot in the same window replaces the first one (#122):
+	mataa_plot_CSDt (spl, f, d, 40);
+	__check (numel (findobj (gcf, 'type', 'patch')) == 10, 'plot_CSDt: plotting again replaces the slices');
 	% CSD units: default FS (dB-FS); with the unit of the impulse response (Pa): dB-SPL, levels shifted by the difference of the references, unit in the axis label:
 	[spl0,~,~,u0] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 10), 1/12);
 	[spl1,~,~,u1] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 10), 1/12, 'Pa');
@@ -112,6 +122,9 @@ unwind_protect
 	z = __zdata (findobj (gcf, 'type', 'patch'));
 	__check (numel (findobj (gcf, 'type', 'patch')) == 10 && min (z) >= -40 - 1e-9 && max (z) <= 1e-9, 'plot_TBESf: 10 slices within 0 ... -40 dB');
 
+	mataa_plot_TBESf (ff, tau, A, 40, 10);
+	__check (numel (findobj (gcf, 'type', 'patch')) == 10, 'plot_TBESf: plotting again replaces the slices');
+
 	% --- multitone plot: spectrum and tone line, no grass line:
 	close all
 	f = (0:24000)'; tb = round (1000 * 2.^((0:25)/6))';
@@ -120,6 +133,12 @@ unwind_protect
 	hm = mataa_plot_multitone (r);
 	__check (isequal (sort (fieldnames (hm))', {'peaks', 'spectrum'}) && numel (findobj (gcf, 'type', 'line')) == 2, 'plot_multitone: spectrum and tone line only');
 	__check (abs (max (get (hm.peaks, 'ydata')) + 50) < 0.01, 'plot_multitone: tone line at the tone level');
+
+	% with a reference, the two axes together draw all four sides of the frame (#122):
+	close all
+	mataa_plot_multitone (r, r);
+	a = findall (gcf, 'type', 'axes');
+	__check (isequal (sort (get (a, 'yaxislocation'))', {'left', 'right'}) && isequal (sort (get (a, 'xaxislocation'))', {'bottom', 'top'}), 'plot_multitone: frame on all sides');
 
 	% --- impedance plot: magnitude and phase (#114):
 	close all

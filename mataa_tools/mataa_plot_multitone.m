@@ -58,16 +58,17 @@ end
 have_ref = isstruct(ref) && isfield(ref, 'f') && ~isempty(ref.f);
 
 % Fixed axes positions with room for the tick labels and the axis labels on both sides (the two axes of a reference plot lie on top of each other, so automatic placement of the labels can overlap the tick labels):
-figure;
+style = mataa_plot_style(figure);
 h_ref = struct();
 if have_ref
 	[f_r, L_r, fp_r, Lp_r] = __curves(ref, which);
 	[span, pad, Lmax, Rmax] = __span(L_d, L_r);
 	f_lim = __flim([f_d ; f_r]);
 	pos = [0.13 0.12 0.74 0.82];
-	ax_ref = axes('Position', pos, 'YAxisLocation', 'right', 'XScale', 'log', 'Box', 'off');
+	% frame: the reference axes draw the right and top sides (x axis without ticks), the device axes the left and bottom sides. 'Box' 'on' would repeat the y ticks of one axis on the side of the other:
+	ax_ref = axes('Position', pos, 'YAxisLocation', 'right', 'XAxisLocation', 'top', 'XScale', 'log', 'Box', 'off', 'XGrid', 'off', 'YGrid', 'off'); % only the grid of the device axis
 	hold(ax_ref, 'on');
-	h_ref = __draw(ax_ref, f_r, L_r, fp_r, Lp_r, 'r');
+	h_ref = __draw(ax_ref, f_r, L_r, fp_r, Lp_r, 'r', style.lineWidth);
 	xlim(ax_ref, f_lim);
 	ylim(ax_ref, [Rmax - span, Rmax + pad]);
 	set(ax_ref, 'XTick', []);
@@ -87,7 +88,7 @@ else
 end
 
 hold(ax_dut, 'on');
-h_dut = __draw(ax_dut, f_d, L_d, fp_d, Lp_d, 'b');
+h_dut = __draw(ax_dut, f_d, L_d, fp_d, Lp_d, 'b', style.lineWidth);
 xlim(ax_dut, f_lim);
 ylim(ax_dut, [Lmax - span, Lmax + pad]);
 grid(ax_dut, 'on');
@@ -136,11 +137,11 @@ function lab = __ylab(name, unit)
 [~, dB_unit] = mataa_lin_to_dB(1, unit);
 lab = sprintf('%s (%s)', name, dB_unit);
 
-function h = __draw(ax, f, L, fp, Lp, color)
+function h = __draw(ax, f, L, fp, Lp, color, lw)
 % spectrum in a light shade of the channel colour, so the tone line on top of it stays visible:
 rgb = struct('b', [0 0 1], 'r', [1 0 0]).(color);
-h.spectrum = line(ax, f, L, 'Color', 0.55 + 0.45 * rgb, 'LineStyle', '-', 'LineWidth', 1);
-h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', 1.5, 'Marker', '.', 'MarkerSize', 12); % a '.' marker is drawn much smaller than MarkerSize: this gives a dot slightly wider than the line
+h.spectrum = line(ax, f, L, 'Color', 0.55 + 0.45 * rgb, 'LineStyle', '-', 'LineWidth', 0.625 * lw);
+h.peaks = line(ax, fp, Lp, 'Color', color, 'LineStyle', '-', 'LineWidth', lw, 'Marker', '.', 'MarkerSize', 7.5 * lw); % a '.' marker is drawn much smaller than MarkerSize: this gives a dot slightly wider than the line
 
 function [span, pad, Lmax, Rmax] = __span(L_d, L_r)
 Ld = L_d(isfinite(L_d));

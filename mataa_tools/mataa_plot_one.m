@@ -50,6 +50,7 @@ color = mataa_settings ('plotColor');
 if ~isempty(figNum)
 	figure (figNum);
 end
+mataa_plot_style (gcf);
 
 plot (x,y,color)
 title (plottit);
