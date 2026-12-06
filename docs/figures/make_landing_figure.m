@@ -101,7 +101,7 @@ t0 = t_start - 0.1e-3;
 plot ((t - t0) * 1e3, h, 'color', hex2rgb (T.green));
 axis ([0 1.5 -0.25 0.4]);
 set (ax, 'xtick', 0:0.5:1.5, 'ytick', -0.2:0.2:0.4);
-style_axes (ax, T); label (ax, T, 'Time (ms)', 'Amplitude (Pa/V)');
+style_axes (ax, T); label (ax, T, 'Time (ms)', 'Impulse Response (Pa/V)');
 
 % --- (2) SPL curves -------------------------------------------------------
 ax = axes ('position', [X(2) Y(1) W H]);
