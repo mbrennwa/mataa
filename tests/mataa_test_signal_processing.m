@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin: RMS references (dB-FS after AES17, dB-V, dB-SPL), error for any other unit, mean squares, the older spellings with '(rms)', and the round trip.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -228,6 +228,16 @@ for uu = {'FS','V','Pa','Pa/V','V/V','FS/FS','Pa/FS','FS/V','A'}
 	end
 end
 __check (ok, 'lin_to_dB / dB_to_lin: round trip for FS, V, Pa, Pa/V, V/V, FS/FS, Pa/FS, FS/V, A, rms and power');
+% mataa_IR_to_FR and mataa_FR_to_IR with the new units: the impulse response comes back unchanged (#119):
+fs_ = 48000; t_ = (0:2047)'/fs_; h_ = exp (-t_*500) .* sin (2*pi*1000*t_);
+ok = true;
+for uu = {'Pa/V','V/V','FS/FS','Pa/FS','FS','Pa','V'}
+	[mg,ph,ff,ud] = mataa_IR_to_FR (h_, t_, [], uu{1});
+	[h2,t2,u2] = mataa_FR_to_IR (mg, ph, ff, ud, numel (h_));
+	[h2,t2,u2] = mataa_FR_to_IR (mg, ph, ff, ud, numel (h_));
+	ok = ok && strcmp (u2, uu{1}) && max (abs (h2(:) - (h_ - mean (h_)))) < 1e-9;
+end
+__check (ok, 'IR_to_FR / FR_to_IR: round trip for Pa/V, V/V, FS/FS, Pa/FS, FS, Pa, V');
 % bare dB: V/V with a warning with its own identifier:
 lastwarn ('', '');
 evalc ('[xb,ub] = mataa_dB_to_lin (20, ''dB'');'); % (evalc: do not show the warning)
