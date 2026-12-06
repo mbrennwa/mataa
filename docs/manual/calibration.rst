@@ -263,10 +263,38 @@ the digital level. MATAA warns if the requested voltage exceeds what the DAC
 can deliver. With ``unit = 'digital'`` (the default), the amplitude is
 a fraction of digital full scale.
 
+.. code-block:: octave
+
+   % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
+   [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
+
+**Two channels (DUT and REF).** If two channels are recorded, each needs its
+own calibration, given as a cell array in the order of the channels: the
+DUT channel first, then the REF channel. A typical case is a loudspeaker
+measurement with a microphone in the DUT channel and a loopback cable in the
+REF channel:
+
+.. code-block:: octave
+
+   fs = 48000;
+   s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
+   cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa/V'
+
+:mat:func:`mataa_measure_impedance` uses the same chain for both of its
+channels, so it takes a single ``cal``.
+
+**Without calibration.** If ``cal`` is not given (or empty), the data are not
+calibrated: the results are in digital full scale. The returned unit of an
+impulse response from :mat:func:`mataa_measure_IR` is ``'FS/FS'`` (levels in
+dB-FS/FS, see below), and that of a level measurement is ``'FS'`` (dB-FS).
 
 .. _calibration-levels-in-db:
 
-**Levels in dB.** There are two kinds of dB values. A *level* is a physical
+Absolute levels, ratios, and dB units in MATAA
+----------------------------------------------
+
+There are two kinds of dB values. A *level* is a physical
 quantity relative to a commonly accepted reference. A *ratio* is one physical
 quantity divided by another, for example the output voltage of an amplifier
 divided by its input voltage (unit V/V), or the sound pressure of a loudspeaker
@@ -323,32 +351,6 @@ The impulse response of a loudspeaker is in Pa/V and does not depend on the
 drive level (see :doc:`/theory/impulse_response`). To get the sound pressure level at a drive level of *U* volts RMS,
 multiply the impulse response by *U* and use the unit ``Pa``:
 ``mataa_IR_to_FR (h * U, t, [], 'Pa')`` gives dB-SPL at *U* V RMS.
-
-.. code-block:: octave
-
-   % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
-   [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
-
-**Two channels (DUT and REF).** If two channels are recorded, each needs its
-own calibration, given as a cell array in the order of the channels: the
-DUT channel first, then the REF channel. A typical case is a loudspeaker
-measurement with a microphone in the DUT channel and a loopback cable in the
-REF channel:
-
-.. code-block:: octave
-
-   fs = 48000;
-   s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
-   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa/V'
-
-:mat:func:`mataa_measure_impedance` uses the same chain for both of its
-channels, so it takes a single ``cal``.
-
-**Without calibration.** If ``cal`` is not given (or empty), the data are not
-calibrated: the results are in digital full scale. The returned unit of an
-impulse response from :mat:func:`mataa_measure_IR` is ``'FS/FS'`` (levels in
-dB-FS/FS, see above), and that of a level measurement is ``'FS'`` (dB-FS).
 
 .. _calibration-autoscaling:
 

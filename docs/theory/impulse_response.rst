@@ -20,10 +20,10 @@ Each output sample is a weighted sum of the present and past input samples, and
 :math:`h[k]` are the weights. Once ``h`` is known, the output of the system for
 any input can be calculated.
 
-Why *impulse* response? If the input is a single sample of 1 V and all other
-samples are zero, then :math:`y[n] = h[n]`. So ``h`` is the response to one input
-sample of 1 V (the *impulse*). This is what MATAA calls the impulse response (for
-example the output ``h`` of :mat:func:`mataa_measure_IR`).
+If the input is a single sample of 1 V and all other samples are zero (a 1 V
+*impulse*), then
+:math:`y[n] = h[n] \times 1\,\mathrm{V}`. Therefore, ``h`` is the response to a
+1 V impulse, and is called the impulse response.
 
 Unit of the impulse response
 ----------------------------
