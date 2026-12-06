@@ -28,8 +28,8 @@ example the output ``h`` of :mat:func:`mataa_measure_IR`).
 Unit of the impulse response
 ----------------------------
 
-The sum has no other factors, so ``h`` is a ratio of the output unit to the
-input unit:
+According to the above convolution equation, the unit of ``h`` is a ratio of the
+output unit to the input unit:
 
 - Loudspeaker (input in V, output sound pressure in Pa): Pa/V.
 - Amplifier (input and output in V): V/V.
@@ -71,13 +71,14 @@ Drive level
 Because ``h`` is a ratio of output to input, it does not depend on the level of
 the test signal (for a linear system). To get the output for a given input,
 convolve it with the input. To get the frequency response for a drive signal
-with an RMS voltage of :math:`U`, whatever its form, multiply ``h`` by :math:`U`:
+with an RMS voltage of :math:`U`, whatever its form, multiply ``h`` by :math:`U`. For example, with a drive signal
+of 2.83 Vrms:
 
 .. code-block:: octave
 
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h * 2.83, t, [], 'Pa');   % dB-SPL at 2.83 V RMS
 
-The unit of ``h * 2.83`` is Pa, so the result is in dB-SPL.
+The unit of ``h * 2.83`` is Pa, so ``mag`` is in dB-SPL.
 
 This holds for the linear part of the response only. A nonlinear system does not
 have one impulse response, and the harmonics measured with the Farina method
