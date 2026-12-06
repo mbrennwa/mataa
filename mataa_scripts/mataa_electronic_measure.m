@@ -1,6 +1,7 @@
 % DESCRIPTION:
 % Use this script for electronic measurements of impulse response and transfer functions
 % (step response and gain/frequency response are calculated and plotted on screen, but not saved to disk).
+% The impulse response is the ratio of the DUT output to the DUT input signal (unit V/V with calibration data), independent of the amplitude of the test signal (U0rms). The frequency response is the gain in dB (dB-V/V).
 % The script asks for the measurement parameters and the calibration file(s). Parameters that are already set as variables in the workspace (e.g. fs, sig, T, U0rms, loopback, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
 %
 % DISCLAIMER:
@@ -205,10 +206,10 @@ style = sprintf('%s-',col);
 % Ready? Input ok?
 input ('Ready to start? Press ENTER...');
 
-% measure impulse response:
+% measure impulse response (h is in V/V, the ratio of the DUT output to the DUT input signal):
 [h,t,unit] = mataa_measure_IR (s0,fs,Nrepeat,0.2,loopback,calfile,'V');
 
-% SPL response:
+% gain / frequency response (in dB-V/V):
 if isempty(res)
 	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,fs,[],unit);
 else
