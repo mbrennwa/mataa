@@ -9,7 +9,8 @@ The line drawings are rendered from their vector sources in
 docs/figures/sources/ (needs pdftocairo, from poppler-utils). The dark
 version maps white to the background and black to the text colour of the dark
 theme of the manual. Screenshots get their brightness inverted, but keep their
-hues. Needs Pillow.
+hues. Needs Pillow. All text in the sources must be set in Arial; the script
+stops if a source embeds another font (check with: pdffonts <source>.pdf).
 
     python3 docs/figures/make_manual_figures.py
 """
@@ -37,7 +38,16 @@ FIGURES = {
 }
 
 
+def check_fonts(pdf):
+    out = subprocess.run(["pdffonts", pdf], check=True, capture_output=True, text=True).stdout
+    names = [line.split()[0].split("+")[-1] for line in out.splitlines()[2:] if line.strip()]
+    bad = [n for n in names if not n.startswith("Arial")]
+    if bad:
+        raise SystemExit("%s: text is not set in Arial (fonts: %s)" % (os.path.basename(pdf), ", ".join(bad)))
+
+
 def render_pdf(pdf, width):
+    check_fonts(pdf)
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "page")
         subprocess.run(["pdftocairo", "-png", "-singlefile", "-scale-to-x", str(width),

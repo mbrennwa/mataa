@@ -84,6 +84,16 @@ svg = [tempname() '.svg'];
 print (fig, svg, '-dsvg');
 close (fig);
 txt = fileread (svg);
+% all text must be set in Arial (otherwise a substitute font was used silently)
+fam = regexp (txt, 'font-family="([^"]*)"', 'tokens');
+fam = unique (cellfun (@(c) c{1}, fam, 'UniformOutput', false));
+if ! isempty (setdiff (fam, {'Arial'}))
+	error ('%s: text is not set in Arial (found: %s). Install the Arial font (Debian: ttf-mscorefonts-installer) and set fontname Arial for all text.', mfilename (), strjoin (fam, ', '));
+end
+[st, out] = system ('fc-list Arial');
+if st || isempty (strtrim (out))
+	error ('%s: the Arial font is not installed (Debian: ttf-mscorefonts-installer).', mfilename ());
+end
 txt = regexprep (txt, 'stroke-linecap="[a-z]+"', 'stroke-linecap="round"');
 txt = regexprep (txt, 'stroke-linejoin="[a-z]+"', 'stroke-linejoin="round"');
 fid = fopen (svg, 'w'); fputs (fid, txt); fclose (fid);
