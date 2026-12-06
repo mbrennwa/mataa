@@ -67,15 +67,12 @@ end
 
 function [f, mag] = polar_spl (datadir, angle)
 % SPL at 2.83 V rms from the impulse response measured at 'angle'. All angles come from
-% the same files in datadir (impulse responses in Pa, measured with a 0.1414 V rms test
-% signal, see README.txt). They are processed as in CAFMEH (PROTOTYPE-2/measurements/polars/
-% polarplots.m): 3.6 ms gate, divided by the drive level of the measurement (Pa/V),
-% multiplied by 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms gives a fine
+% the same files in datadir (outdoor measurements with a 1 V rms test signal, so the
+% impulse responses are in Pa/V, see README.txt): gate up to 8.4 ms (5 ms after the
+% arrival of the sound), multiplied by 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms gives a fine
 % frequency grid, so the smoothed curve has no straight segments.
-U0 = sqrt (2) / 10;   % drive level (V rms) of the measurements
 [t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
-[h, t] = mataa_signal_crop (h, t, 0, 3.6e-3);
-h = h / U0;   % impulse response in Pa/V (independent of the drive level)
+[h, t] = mataa_signal_crop (h, t, 0, 8.4e-3);
 h = h * 2.83; % sound pressure at 2.83 V rms, in Pa
 [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);
 [mag, ph, f] = mataa_IR_to_FR (h, t, 0, 'Pa');

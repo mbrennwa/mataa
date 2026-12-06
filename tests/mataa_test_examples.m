@@ -43,7 +43,7 @@ set(0, 'defaultfigurevisible', 'off');
 % Working with MATAA: first analysis
 mataa_example_getting_started;
 assert (strcmp (unit,'Pa/V'));
-assert (t(1) == 0 && abs (t(end) - 0.0035) < 1e-4);   % 3.5 ms gate
+assert (t(1) == 0 && abs (t(end) - 0.005) < 1e-4);   % 5 ms gate
 assert (strcmp (unit_mag,'dB-SPL @ 1 Vrms') && strcmp (unit283,'dB-SPL'));
 assert (all (isfinite (mag)));
 L1k = interp1 (f,mag,1000);

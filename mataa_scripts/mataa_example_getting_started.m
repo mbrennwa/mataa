@@ -1,5 +1,5 @@
 % DESCRIPTION:
-% Example from the 'Working with MATAA' page of the manual: analysis of a measured loudspeaker impulse response (mataa_IR_demo ('CAFMEH')). Loads the impulse response, gates it before the first room reflection, and plots the frequency response in dB-SPL @ 1 Vrms (and calculates it in dB-SPL at 2.83 V RMS), the step response and the energy-time curve. No audio hardware is needed. The manual includes the blocks between the % [name] and % [name-end] markers.
+% Example from the 'Working with MATAA' page of the manual: analysis of a measured loudspeaker impulse response (mataa_IR_demo ('CAFMEH')). Loads the impulse response, gates it to the first 5 ms of the sound, and plots the frequency response in dB-SPL @ 1 Vrms (and calculates it in dB-SPL at 2.83 V RMS), the step response and the energy-time curve. No audio hardware is needed. The manual includes the blocks between the % [name] and % [name-end] markers.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -29,7 +29,7 @@ mataa_plot_IR (h,t,'CAFMEH, 1 m');
 
 % [gate]
 [t_start,t_rise] = mataa_guess_IR_start (h,t);    % where the impulse begins
-[h,t] = mataa_signal_crop (h,t,t_start,t_start+0.0035);   % 3.5 ms, before the first reflection
+[h,t] = mataa_signal_crop (h,t,t_start,t_start+0.005);   % keep 5 ms
 h = mataa_signal_window (h,'hann_half');          % fade out smoothly at the end
 mataa_plot_IR (h,t,'gated');
 % [gate-end]

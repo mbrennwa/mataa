@@ -17,9 +17,9 @@ A first analysis (no hardware needed)
 
 MATAA includes a measured impulse response, so you can try the analysis tools
 straight away: the tweeter of the `CAFMEH <https://github.com/mbrennwa/cafmeh>`_
-loudspeaker, measured on axis at 1 m in a normal room, with a test signal of
-0.1414 V RMS. The data are in Pa/V: the sound pressure per volt of drive,
-so they do not depend on the level of the test signal.
+loudspeaker, measured outdoors on axis at 1 m, with a test signal of 1 V RMS.
+The data are in Pa/V: the sound pressure per volt of drive, so they do not
+depend on the level of the test signal.
 
 Load the impulse response and plot it:
 
@@ -28,11 +28,11 @@ Load the impulse response and plot it:
    :start-after: % [load]
    :end-before: % [load-end]
 
-The plot shows the direct sound from the tweeter, followed by reflections from
-the floor, walls and objects in the room; the first one arrives about 3.5 ms
-after the direct sound. Keep only the part before it (*gating*), and fade out
+The plot shows the direct sound from the tweeter, followed by a long, weak tail
+with noise and reflections. Keep only the first 5 ms (*gating*), and fade out
 the end with a half window so the cut does not cause ripple in the frequency
-response:
+response. In a room, end the gate before the first reflection from the floor,
+walls or objects:
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_getting_started.m
    :language: octave
@@ -68,8 +68,8 @@ energy-time curve:
 All these commands are in the script ``mataa_example_getting_started``; run it
 to see the plots.
 
-The 3.5 ms gate limits the frequency resolution: below about 300 Hz
-(1/3.5 ms) the result is not reliable. The script ``mataa_demo_loudspeaker``
+The 5 ms gate limits the frequency resolution: below about 200 Hz
+(1/5 ms) the result is not reliable. The script ``mataa_demo_loudspeaker``
 runs a similar analysis step by step and adds a cumulative spectral decay
 (waterfall) plot.
 

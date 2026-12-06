@@ -12,7 +12,7 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 %
 % FE108: impulse response of a Fostex FE108Sigma full-range driver, sampled at a rate of 96 kHz. This is an uncalibrated measurement: the level of the test signal and the sensitivity of the microphone are not known, so the data are in 'FS/FS' (digital full scale per digital full scale) and the level is arbitrary. Do not use it for absolute levels (SPL).
 %
-% CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured on axis at 1 m distance in a normal room with a test signal of 0.1414 V RMS (the data are divided by this level, so the unit is Pa/V). Sampled at 48 kHz, 50 ms long. The data include the reflections from the room (the first arrives after about 3.5 ms).
+% CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured outdoors on axis at 1 m from the horn mouth, 2.3 m above ground, with a test signal of 1 V RMS (unit Pa/V). This is the tweeter alone, without crossover or equalisation. Sampled at 48 kHz, 50 ms long. The time axis starts at about 2.1 ms (loopback measurement), and the sound arrives at about 3.4 ms.
 %
 % 12PR320: impulse response of a 12PR320 woofer, measured on axis at 1 m without room reflections, with a test signal of 1 V RMS (unit Pa/V). Sampled at 44.1 kHz, 100 ms long; the sound arrives after about 3 ms. Used in the article 'How Loudspeaker Impulse Responses Become Sound Pressure Level (SPL) Plots' (https://github.com/mbrennwa/how-impulse-responses-become-spl-plots).
 %
@@ -76,7 +76,7 @@ switch IRtype
 	case 'CAFMEH'
 		f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', 'CAFMEH_SPL_0deg_100cm.tmd');
 		[t,h] = mataa_import_TMD (f, 10);
-		h = h / (sqrt(2)/10); % test signal of 0.1414 V RMS
+		h = h / 1; % test signal of 1 V RMS
 		unit = 'Pa/V';
 	case 'FE108'
 		h = [
