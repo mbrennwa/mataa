@@ -263,6 +263,9 @@ the digital level. MATAA warns if the requested voltage exceeds what the DAC
 can deliver. With ``unit = 'digital'`` (the default), the amplitude is
 a fraction of digital full scale.
 
+
+.. _calibration-levels-in-db:
+
 **Levels in dB.** There are two kinds of dB values. A *level* is a physical
 quantity relative to a commonly accepted reference. A *ratio* is the
 dimensionless ratio of two physical values, with reference 1 (for example the
@@ -307,7 +310,7 @@ empty unit has no dB reference and gives an error. A bare ``dB`` is read as
 ``dB-V/V``, with a warning.
 
 The impulse response of a loudspeaker is in Pa/V and does not depend on the
-drive level. To get the sound pressure level at a drive level of *U* volts RMS,
+drive level (see :doc:`/theory/impulse_response`). To get the sound pressure level at a drive level of *U* volts RMS,
 multiply the impulse response by *U* and use the unit ``Pa``:
 ``mataa_IR_to_FR (h * U, t, [], 'Pa')`` gives dB-SPL at *U* V RMS.
 

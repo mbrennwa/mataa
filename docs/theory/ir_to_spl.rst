@@ -22,7 +22,8 @@ The impulse response
 The example data are the impulse response of a 12PR320 woofer, measured on
 axis at 1 m with a test signal of 1 V RMS and without room reflections. The
 data are in Pa/V (sound pressure per volt of drive; at 1 V RMS, this is the
-same number as the sound pressure in Pa).
+same number as the sound pressure in Pa). See :doc:`impulse_response` for the
+unit of the impulse response.
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_IR_to_SPL.m
    :language: octave

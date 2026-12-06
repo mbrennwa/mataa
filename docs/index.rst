@@ -41,6 +41,7 @@ Contents
 - :doc:`manual/setup`
 - :doc:`manual/working`
 - :doc:`manual/calibration`
+- :doc:`theory/impulse_response`
 - :doc:`theory/ir_to_spl`
 - :doc:`theory/farina`
 - :doc:`reference/index`
@@ -70,6 +71,7 @@ Contents
    :maxdepth: 2
    :caption: Theory
 
+   theory/impulse_response
    theory/ir_to_spl
    theory/farina
 

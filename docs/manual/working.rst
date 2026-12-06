@@ -137,7 +137,8 @@ frequency response:
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
    mataa_plot_FR (mag, phase, f, 'on axis, 1 m', [], 0, unit_mag);   % dB-SPL @ 1 Vrms
 
-The result does not depend on the amplitude of the test signal. To get the
+The result does not depend on the amplitude of the test signal (see
+:doc:`/theory/impulse_response` for the unit of the impulse response). To get the
 sound pressure level at a given drive level, for example 2.83 V RMS, multiply
 the impulse response by the drive level and give the unit of the result:
 
