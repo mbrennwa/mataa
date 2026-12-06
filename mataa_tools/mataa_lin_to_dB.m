@@ -4,15 +4,21 @@ function [L, dB_unit, ref] = mataa_lin_to_dB (x, unit, kind)
 %
 % DESCRIPTION:
 % Convert RMS values or mean squares in a linear unit to levels in dB, with the dB reference that belongs to the unit. This is the one place where MATAA defines its dB references and dB unit names; mataa_dB_to_lin is the inverse.
-% All absolute amplitude levels (dB-V, dB-SPL and dB-FS) are expressed in terms of RMS amplitudes. The reference amplitudes are 1 V, 20 uPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively. A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at +3.01 dB-FS).
+% There are two kinds of dB values. A LEVEL is a physical quantity relative to a commonly accepted reference (e.g. a voltage relative to 1 V). A RATIO is the dimensionless ratio of two physical values (e.g. the gain of an amplifier in V/V, or a loudspeaker impulse response in Pa/V), with reference 1.
+% All levels (dB-V, dB-SPL and dB-FS) are expressed in terms of RMS amplitudes. The reference amplitudes are 1 V, 20 uPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively. A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at +3.01 dB-FS).
 %   unit = 'FS' (digital full scale, samples from -1 to +1) --> 'dB-FS', reference 1/sqrt(2) FS (RMS amplitude of a full-scale sine, AES17).
 %   unit = 'V'   --> 'dB-V',   reference 1 V RMS.
 %   unit = 'Pa'  --> 'dB-SPL', reference 20 uPa RMS.
-%   Any other unit (also '???' or empty) gives an error: a level in dB needs a defined reference. Uncalibrated data are in 'FS'.
+% Ratios of a quantity in the output of a device and the input of the device are written 'X/Y':
+%   unit = 'Pa/V' (e.g. impulse response of a loudspeaker) --> 'dB-SPL @ 1 Vrms', reference 20 uPa/V. This is the sound pressure level at a drive level of 1 V RMS. The 'dB-SPL' part is for the level (in Pa), the '@ 1 Vrms' part says that the data are per volt of drive. Multiply the impulse response (or frequency response) by the drive level U (in V RMS) to get the SPL at that drive level, with unit 'Pa'.
+%   any other unit 'X/Y' (e.g. 'V/V', 'FS/FS', 'Pa/FS') --> 'dB-X/Y' (e.g. 'dB-V/V', 'dB-FS/FS', 'dB-Pa/FS'), reference 1.
+%   any other single unit 'X' (e.g. 'A') --> 'dB-X', reference 1.
+% Note that a ratio has no sine reference: the label 'dB-FS/FS' (reference 1) is not the same as 'dB-FS' (reference 1/sqrt(2)), and 'dB-FS/V' uses reference 1 as well. MATAA does not produce units like 'FS/V' at present.
+% A unit with '???' (the units of the calibration data do not match, see mataa_signal_calibrate_DUTout) or an empty unit gives an error: a level in dB needs a reference. Uncalibrated data are in 'FS' or 'FS/FS'.
 %
 % INPUT:
 % x: RMS values (kind = 'rms') or mean squares (kind = 'power'), in the unit given by 'unit'. For kind = 'rms', the sign is ignored (abs(x)).
-% unit: unit of x: 'FS', 'V' or 'Pa' (for kind = 'power': the unit of the RMS value, e.g. 'V' for mean squares in V^2).
+% unit: unit of x, e.g. 'FS', 'V', 'Pa', 'Pa/V', 'V/V' (for kind = 'power': the unit of the RMS value, e.g. 'V' for mean squares in V^2).
 % kind (optional): 'rms' (default): L = 20*log10(abs(x)/ref). 'power': L = 10*log10(x/ref^2).
 %
 % OUTPUT:
@@ -23,6 +29,8 @@ function [L, dB_unit, ref] = mataa_lin_to_dB (x, unit, kind)
 % EXAMPLE:
 %   [L, u] = mataa_lin_to_dB (1/sqrt(2), 'FS')   % full-scale sine: L = 0, u = 'dB-FS'
 %   [L, u] = mataa_lin_to_dB (0.5, 'FS', 'power') % same, from its mean square
+%   [L, u] = mataa_lin_to_dB (0.05, 'Pa/V')       % loudspeaker with 50 mPa per volt: L = 67.96, u = 'dB-SPL @ 1 Vrms'
+%   [L, u] = mataa_lin_to_dB (10, 'V/V')          % amplifier with gain of 10: L = 20, u = 'dB-V/V'
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -65,8 +73,15 @@ switch unit
 	case 'Pa'
 		ref = 20E-6;
 		dB_unit = 'dB-SPL';
+	case 'Pa/V'
+		ref = 20E-6;
+		dB_unit = 'dB-SPL @ 1 Vrms';
 	otherwise
-		error (sprintf ('mataa_lin_to_dB: no dB reference for unit ''%s'' (known units: FS, V, Pa). Uncalibrated data are in ''FS''; ''???'' means the units of the calibration data do not match (see mataa_signal_calibrate_DUTout).', unit));
+		if all (isspace (unit)) || ~isempty (strfind (unit, '???'))
+			error (sprintf ('mataa_lin_to_dB: no dB reference for unit ''%s''. Uncalibrated data are in ''FS'' or ''FS/FS''; ''???'' means the units of the calibration data do not match (see mataa_signal_calibrate_DUTout).', unit));
+		end
+		ref = 1; % named unit or ratio of units: reference is 1
+		dB_unit = ['dB-' unit];
 end
 
 switch lower (kind)
