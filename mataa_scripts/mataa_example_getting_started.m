@@ -1,5 +1,5 @@
 % DESCRIPTION:
-% Example from the 'Working with MATAA' page of the manual: analysis of a measured loudspeaker impulse response (mataa_IR_demo ('CAFMEH')). Loads the impulse response, gates it before the first room reflection, and plots the frequency response in dB-SPL, the step response and the energy-time curve. No audio hardware is needed. The manual includes the blocks between the % [name] and % [name-end] markers.
+% Example from the 'Working with MATAA' page of the manual: analysis of a measured loudspeaker impulse response (mataa_IR_demo ('CAFMEH')). Loads the impulse response, gates it before the first room reflection, and plots the frequency response in dB-SPL @ 1 Vrms (and calculates it in dB-SPL at 2.83 V RMS), the step response and the energy-time curve. No audio hardware is needed. The manual includes the blocks between the % [name] and % [name-end] markers.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -23,7 +23,7 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 % [load]
-[h,t,unit] = mataa_IR_demo ('CAFMEH');   % tweeter, on axis at 1 m, in pascals
+[h,t,unit] = mataa_IR_demo ('CAFMEH');   % tweeter, on axis at 1 m, in Pa/V (sound pressure per volt of drive)
 mataa_plot_IR (h,t,'CAFMEH, 1 m');
 % [load-end]
 
@@ -35,9 +35,13 @@ mataa_plot_IR (h,t,'gated');
 % [gate-end]
 
 % [response]
-[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,1/12,unit);   % in dB-SPL, smoothed to 1/12 octave
+[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,1/12,unit);   % in dB-SPL @ 1 Vrms, smoothed to 1/12 octave
 mataa_plot_FR (mag,phase,f,'CAFMEH, gated',[],0,unit_mag);
 % [response-end]
+
+% [drive]
+[mag283,~,f283,unit283] = mataa_IR_to_FR (h*2.83,t,1/12,'Pa');   % SPL at 2.83 V RMS drive: scale h by the drive level, the unit is then Pa (dB-SPL)
+% [drive-end]
 
 % [more]
 s = mataa_IR_to_SR (h,t);           % step response

@@ -8,11 +8,11 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag,N)
 % If f is not a regular grid starting at f = 0, mag and phase are resampled to a regular grid with the mean frequency step (with a warning). The phase is unwrapped before resampling. If f = 0 is missing, mag = -Inf dB is assumed at f = 0, and the magnitude between f = 0 and the lowest given frequency is interpolated linearly in natural units (a gentle roll-off towards f = 0, not a brick-wall cut that would make the impulse response ring); the phase is extrapolated linearly.
 %
 % INPUT:
-% mag: magnitude (in dB-SPL, dB-V, dB-FS)
+% mag: magnitude (in dB-SPL @ 1 Vrms, dB-SPL, dB-V, dB-V/V, dB-FS, etc.)
 % phase: phase (in deg.)
 % f: frequency coordinates of mag and phase data (vector, in Hz)
 % unit_mag (optional): unit of mag. If no unit is given, unit = 'dB-FS' is assumed.
-%	Known units: the units returned by mataa_IR_to_FR ('dB-V', 'dB-SPL', 'dB-FS'), and the older spellings with '(rms)', e.g. 'dB-V(rms)'. See mataa_dB_to_lin.
+%	Known units: the units returned by mataa_IR_to_FR ('dB-V', 'dB-SPL', 'dB-FS', 'dB-SPL @ 1 Vrms', 'dB-X/Y', 'dB-X'), and the older spellings with '(rms)', e.g. 'dB-V(rms)'. See mataa_dB_to_lin.
 % N (optional): number of samples of h. With the frequencies f = 0 ... f(end) on a regular grid (Nf values), N can be 2*(Nf-1) or 2*(Nf-1)+1. If N is not given, N is guessed from the spectrum: an odd N is chosen only if the imaginary part at the highest frequency is not zero. This guess is wrong for odd N if the spectrum at the highest frequency is real (e.g., a band-limited signal), so give N if it is known (e.g., the length of the impulse response that was used with mataa_IR_to_FR).
 %
 % OUTPUT:

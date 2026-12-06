@@ -274,6 +274,11 @@ __check (isequal (size (m), [numel(fm) numel(tm)]), 'spectrogram: size with smoo
 f = (10:10:200)';
 mag = 100 - 40*log10 (f/10);
 __check (isequal (mataa_FR_inbox_convert (mag, f, 50), mataa_FR_inbox_convert (mag, f, 50, 1)), 'FR_inbox_convert: r defaults to 1 m');
+% dB-SPL @ 1 Vrms (Pa/V) in, same conversion, unit carried through (#119):
+[m1,u1] = mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-SPL @ 1 Vrms');
+[m2,u2] = mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-SPL');
+__check (max (abs (m1 - m2)) < 1e-12 && strcmp (u1, 'dB-SPL @ 1 Vrms') && strcmp (u2, 'dB-SPL'), 'FR_inbox_convert: dB-SPL @ 1 Vrms is converted like dB-SPL, unit carried through');
+__check (__fails (@() mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-V')), 'FR_inbox_convert: error for other units');
 
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);

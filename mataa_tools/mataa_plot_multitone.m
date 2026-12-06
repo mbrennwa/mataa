@@ -7,7 +7,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 %   solid line (light blue / light red): spectrum, the level of each FFT bin (bin width fs/N, 1 Hz for the default period of 1 s). With which = 'mean' it is the average of the power spectra of the analysed periods (P_mean); with which = 'coh' it is the power spectrum of the averaged period (P_coh), where noise that is not synchronous with the stimulus drops by the number of analysed periods and distortion stays.
 %   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line, with a dot at each tone.
 % D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
-% Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), or dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
+% Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
 %
 % INPUT:
 % dut: device result struct.

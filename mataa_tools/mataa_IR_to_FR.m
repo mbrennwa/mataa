@@ -9,22 +9,26 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 % h: impulse response (in volts, Pa, FS, etc.)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % smooth_interval (optional): if specified, the frequency response is smoothed over the octave interval smooth_interval.
-% unit (optional): unit of h, e.g. 'V' (Volt), 'Pa' (Pascal), or 'FS' (digital full scale, values ranging from -1 to +1). If no unit is given, unit = 'FS' is assumed.
+% unit (optional): unit of h, e.g. 'V' (Volt), 'Pa' (Pascal), 'FS' (digital full scale, values ranging from -1 to +1), or a ratio of units like 'Pa/V', 'V/V' or 'FS/FS'. Impulse responses measured with mataa_measure_IR are in the ratio of the output unit to the input unit (e.g. 'Pa/V' for a loudspeaker, 'V/V' for an electronic device). If no unit is given, unit = 'FS' is assumed.
 %
 % OUTPUT:
 % mag: magnitude of frequency response (in dB, RMS levels). The dB reference depends on the unit of h (see mataa_lin_to_dB):
 %	input unit = 'V'   ---> output unit = 'dB-V'     // a sine wave with a RMS level of 1 V corresponds to 0 dB-V
 %	input unit = 'Pa'  ---> output unit = 'dB-SPL'   // a sine wave with a RMS level of 20 uPa corresponds to 0 dB-SPL
 %	input unit = 'FS'  ---> output unit = 'dB-FS'    // AES17: a sine wave with peaks at full scale (RMS level 0.707 FS) corresponds to 0 dB-FS
-%	other units: error (no dB reference, see mataa_lin_to_dB)
+%	input unit = 'Pa/V' ---> output unit = 'dB-SPL @ 1 Vrms' // sound pressure level at a drive level of 1 V RMS (e.g. for a loudspeaker impulse response from mataa_measure_IR). To get the SPL at another drive level U (in V RMS), multiply h by U and use unit 'Pa': mataa_IR_to_FR (h*U,t,[],'Pa') gives dB-SPL at U V RMS.
+%	input unit = 'V/V' ---> output unit = 'dB-V/V'  // gain in dB (e.g. for an electronic device)
+%	other ratios of units 'X/Y' (e.g. 'FS/FS', 'Pa/FS') ---> output unit = 'dB-X/Y', reference 1; other single units 'X' ---> 'dB-X', reference 1 (see mataa_lin_to_dB)
+%	unit with '???' or empty unit: error (no dB reference, see mataa_lin_to_dB)
 % phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.)
 % f: frequency coordinates of mag and phase
 % unit: unit of mag (see above). mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
 %
 % EXAMPLE:
-%   [h,t,unit_h] = mataa_IR_demo ('FE108'); % load demo IR (Fostex FE-108 speaker)
+%   [h,t,unit_h] = mataa_IR_demo ('12PR320'); % load demo IR (12PR320 woofer, unit Pa/V)
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR(h,t,1/12,unit_h); % calculate magnitude(f) and phase(f), smoothed to 1/12 octave resolution
-%   subplot (2,1,1); semilogx (f,mag); ylabel (sprintf('SPL (%s)',unit_mag)); % plot magnitude response
+%   subplot (2,1,1); semilogx (f,mag); ylabel (sprintf('SPL (%s)',unit_mag)); % plot magnitude response (dB-SPL @ 1 Vrms)
+%   [mag,phase,f,unit_mag] = mataa_IR_to_FR(h*2.83,t,1/12,'Pa'); % SPL at 2.83 V RMS drive (dB-SPL)
 %   subplot (2,1,2); semilogx (f,phase); ylabel ('Phase (deg.)'); xlabel ('Frequency (Hz)'); % plot phase response
 %
 % SEE ALSO:

@@ -17,7 +17,7 @@ function min_phase = mataa_minimum_phase (mag,f,fs)
 %
 % EXAMPLE:
 % (minimum phase of a measured frequency response; fs given explicitly so this works for any length of h):
-%   [h,t,unit] = mataa_IR_demo ('FE108'); % load impulse response
+%   [h,t,unit] = mataa_IR_demo ('12PR320'); % load impulse response
 %   [mag,phase,f] = mataa_IR_to_FR (h,t,[],unit); % convert to frequency domain
 %   min_phase = mataa_minimum_phase (mag,f,1/(t(2)-t(1)));
 %

@@ -12,7 +12,7 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap,unit_mag)
 % annote (optional): text note to be added to the plot title. If you don't want to add a note, but other optional arguments below are required, use annote = ''.
 % fNorm (optional): frequency to which the magnitude plot is normalised. If you don't want to normalise the plot, but other optional arguments below are required, use fNorm = [].
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
-% unit_mag (optional): dB unit of mag (e.g. 'dB-SPL' or 'dB-V', as returned by mataa_IR_to_FR), shown in the axis label. Not shown if the plot is normalised (fNorm).
+% unit_mag (optional): dB unit of mag (e.g. 'dB-SPL @ 1 Vrms', 'dB-SPL', 'dB-V' or 'dB-V/V', as returned by mataa_IR_to_FR), shown in the axis label. Not shown if the plot is normalised (fNorm).
 %
 % EXAMPLES:
 %   [h,t,unit] = mataa_IR_demo;
