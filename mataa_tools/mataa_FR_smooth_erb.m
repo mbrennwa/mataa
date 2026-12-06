@@ -23,7 +23,7 @@ function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 % f_s: frequency values of mag_s and phase_s (the original f, as a column vector)
 %
 % EXAMPLE:
-%   [h,t,unit] = mataa_IR_demo ('FE108');
+%   [h,t,unit] = mataa_IR_demo ('12PR320');
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit);
 %   [mag_s,phase_s,f_s] = mataa_FR_smooth_erb (mag,phase,f,1); % 1 ERB
 %   semilogx (f,mag,f_s,mag_s); xlabel ('Frequency (Hz)'); ylabel (unit_mag)

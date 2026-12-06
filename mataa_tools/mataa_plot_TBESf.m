@@ -12,10 +12,12 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % annote (optional): annotations to the plot title (string)
 %
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo ('FE108');
+%   [h,t] = mataa_IR_demo ('12PR320');
+%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
+%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time
 %   f = logspace (2,4,50);
 %   [A,tau,f] = mataa_IR_to_TBES (h,t,f);
-%   mataa_plot_TBESf (f,tau,A,40,8,'FE108');
+%   mataa_plot_TBESf (f,tau,A,40,8,'12PR320');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

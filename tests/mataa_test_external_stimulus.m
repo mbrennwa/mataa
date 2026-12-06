@@ -123,6 +123,11 @@ unwind_protect
 	__check(h(i_peak + 1) < 0, 'second tap sign was reversed');
 	__check(abs(h(i_peak) / rms - 1) < 0.05, sprintf('first tap is %g, expected about %g', h(i_peak), rms));
 	__check(abs(h(i_peak + 1) / rms + 0.5) < 0.05, sprintf('second tap is %g, expected about %g', h(i_peak + 1), -0.5 * rms));
+	% mataa_measure_IR_external passes rms = 1 (#119): h is the plain ratio of the recording to the stimulus, it does not depend on the stimulus level:
+	h_unit = mataa_IR_deconvolve(y_crop, x_ref, 1);
+	__check(abs(h_unit(i_peak) - 1) < 0.05 && abs(h_unit(i_peak + 1) + 0.5) < 0.05, sprintf('with rms = 1 the taps are %g and %g, expected 1 and -0.5', h_unit(i_peak), h_unit(i_peak + 1)));
+	h_half = mataa_IR_deconvolve(0.5 * y_crop, 0.5 * x_ref, 1);
+	__check(max(abs(h_half - h_unit)) < 1e-6 * max(abs(h_unit)), 'the deconvolution depends on the stimulus level');
 
 	% Whole stimulus file, with fudge before and after so the file can sit
 	% early or late. The crop is the file only. A long lead-in and a negative

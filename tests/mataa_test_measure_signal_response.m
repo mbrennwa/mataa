@@ -159,7 +159,7 @@ unwind_protect
 	s = mataa_signal_generator ('pink', fs, 0.1);
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1);');
 	[~,k] = max (abs (h));
-	__check (k == 1 && strcmp (uh, 'V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
+	__check (k == 1 && strcmp (uh, 'V/V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
 
 	% mataa_audio_guess_latency with a loopback latency of 240 samples and channel_DUT = 2 (#113):
 	mataa_settings ('channel_DUT', 2);
@@ -169,18 +169,32 @@ unwind_protect
 	mataa_settings ('channel_DUT', 1);
 	__check (abs (lat*fs - 240) <= 10, sprintf ('audio_guess_latency: latency %g samples, expected 240 (start of the impulse found by mataa_guess_IR_start, a few samples early)', lat*fs));
 
-	% mataa_measure_IR without loopback (#114): the loopback gain 0.5 gives an impulse response at the first sample only (deconvolution from the test signal), with and without cal. Without cal, h is in FS, scaled by the RMS of the digital test signal (as with cal, where it is scaled by the RMS at the DUT input):
+	% mataa_measure_IR without loopback (#114, #119): the loopback gain 0.5 gives an impulse response at the first sample only (deconvolution from the test signal), with and without cal. h is the ratio of the DUT output to the DUT input, in units of FS/FS without cal and V/V with cal; it is not scaled by the RMS of the test signal.
 	__loopback_gain = [0.5 1]; __n_rec = 0;
 	s = mataa_signal_generator ('pink', fs, 0.2);
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 2, 0.01, 0);');
-	h1 = 0.5 * sqrt (mean ((0.5*s).^2));
-	__check (__n_rec == 2 && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*h1 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, 'FS'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g, expected %g, unit %s', h(1), h1, uh));
+	h1 = 0.5;
+	__check (__n_rec == 2 && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*h1 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, 'FS/FS'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g, expected %g, unit %s', h(1), h1, uh));
 	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
 	__n_rec = 0;
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
-	% DUT output (V) = 0.5 * digital / ADC sensitivity, DUT input (V) = digital * DAC sensitivity; h is scaled by the RMS of the DUT input (V):
-	h1 = 0.5 / (cal1.ADC.sensitivity * cal1.DAC.sensitivity) * sqrt (mean ((0.5*s*cal1.DAC.sensitivity).^2));
-	__check (strcmp (uh, 'V') && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*abs (h(1)), sprintf ('measure_IR: no loopback with cal (h(1) = %g, expected %g, unit %s)', h(1), h1, uh));
+	% DUT output (V) = 0.5 * digital / ADC sensitivity, DUT input (V) = digital * DAC sensitivity; h is the ratio (V/V):
+	h1 = 0.5 / (cal1.ADC.sensitivity * cal1.DAC.sensitivity);
+	__check (strcmp (uh, 'V/V') && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*abs (h(1)), sprintf ('measure_IR: no loopback with cal (h(1) = %g, expected %g, unit %s)', h(1), h1, uh));
+
+	% h does not depend on the level of the test signal (#119): same h at two drive levels, with and without cal:
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0);');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0);');
+	__check (strcmp (uha, 'FS/FS') && strcmp (uhb, 'FS/FS') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)) && abs (ha(1)/0.5 - 1) < 1e-3, 'measure_IR: same h at two drive levels (no cal)');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	__check (strcmp (uha, 'V/V') && strcmp (uhb, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with cal, DUT input in V)');
+	% with loopback:
+	__loopback_gain = [1 1]; __n_rec = 0;
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1, ''digital'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 1, cal1, ''digital'');');
+	__check (strcmp (uha, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with loopback)');
 
 	% mataa_measure_impedance, measurement path (#114): DUT channel gain 0.5, REF channel gain 1 -> Z = R0 * 0.5/(1-0.5) = R0 at all frequencies:
 	__loopback_gain = [0.5 1]; __n_rec = 0;

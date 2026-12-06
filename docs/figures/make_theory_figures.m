@@ -124,7 +124,7 @@ for name = {'light', 'dark'}
 	plot (tm(i1), h0(i1)*1e3, 'color', hex2rgb (T_.light), tm(i2), h0(i2)*1e3, 'color', hex2rgb (T_.brand), ...
 		tm(i3), h0(i3)*1e3, 'color', hex2rgb (T_.light));
 	axis ([0 15.5 -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Pressure (mPa)');
+	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V)');
 	note (ax, T_, (t_start + T/2)*1e3, 108, 'gate', hex2rgb (T_.brand), 'center');
 	save_figure (fig, T_, out ('ir'));
 
@@ -134,7 +134,7 @@ for name = {'light', 'dark'}
 	plot (x, y, 'color', hex2rgb (T_.light), 'linewidth', 2.4); hold on
 	plot (f, mag, '.', 'color', hex2rgb (T_.brand), 'markersize', 9); hold off
 	axis ([100 22e3 40 100]); freq_axis (ax);
-	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL)');
+	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL @ 1 Vrms)');
 	save_figure (fig, T_, out ('gated'));
 
 	% (3) periodic continuation implied by the Fourier transform -----------------
@@ -146,7 +146,7 @@ for name = {'light', 'dark'}
 	end
 	plot (tg, h*1e3, 'color', hex2rgb (T_.brand)); hold off
 	axis ([-5 8 -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Pressure (mPa)');
+	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V)');
 	save_figure (fig, T_, out ('periodic'));
 
 	% (4) window -----------------------------------------------------------------
@@ -154,7 +154,7 @@ for name = {'light', 'dark'}
 	w = mataa_signal_window (ones (size (h)), 'hann_half', [], 1/3);
 	plot (tg, h*1e3, 'color', hex2rgb (T_.light), tg, 100*w, 'color', hex2rgb (T_.red), tg, hw*1e3, 'color', hex2rgb (T_.brand));
 	axis ([0 tg(end) -70 120]);
-	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Pressure (mPa) / window (%)');
+	style_axes (ax, T_); label (ax, T_, 'Time (ms)', 'Amplitude (mPa/V) / window (%)');
 	note (ax, T_, 0.55*tg(end), 102, 'window', hex2rgb (T_.red), 'left');
 	save_figure (fig, T_, out ('window'));
 
@@ -166,7 +166,7 @@ for name = {'light', 'dark'}
 	plot (f_p(k1), mag_p(k1), 'color', hex2rgb (T_.brand));
 	plot (f_p(k2), mag_p(k2), '--', 'color', hex2rgb (T_.brand)); hold off
 	axis ([30 22e3 40 100]); freq_axis (ax);
-	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL)');
+	style_axes (ax, T_); label (ax, T_, 'Frequency (Hz)', 'SPL (dB-SPL @ 1 Vrms)');
 	note (ax, T_, 40, 57, 'reference (15.5 ms)', hex2rgb (T_.red), 'left');
 	note (ax, T_, 40, 51, 'gated (3.15 ms)', hex2rgb (T_.fg2), 'left');
 	note (ax, T_, 40, 45, 'windowed and zero-padded', hex2rgb (T_.brand), 'left');

@@ -1,6 +1,9 @@
 % DESCRIPTION:
 % Use this script to process impulse response measurements from mataa_acoustic_measure.m
 % (Calculate step response and SPL response, and save data to TMD and FRD files).
+% The impulse response from mataa_acoustic_measure is in Pa/V (sound pressure per volt of drive), independent of the drive level of the measurement. The SPL response is then in dB-SPL @ 1 Vrms. To get the sound pressure at another drive level (e.g. 2.83 V-RMS), the script asks for the drive level and multiplies the impulse response by it (unit Pa, SPL response in dB-SPL).
+% Data files from older versions of MATAA have a unit without '/' (Pa) and contain the RMS drive level of the measurement (U0rms). For these files, the drive level asked for replaces U0rms (h / U0rms * drive level). The script does not convert old files otherwise: you decide what the data are.
+% The unit and the drive level are written to the comment lines of the exported TMD and FRD files.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -49,13 +52,34 @@ else
 	disp (sprintf('Time-domain gating / cut-off frequency fc = %g Hz',fc))
 end
 
-% Normalisation to signal level:
-u0 = input ('Normalise impulse response to drive level (RMS voltage, leave empty to skip normalisation): ');
-if isempty (u0)
-	disp ('Level normalisation turned off.')
+% Drive level (the impulse response is per volt of drive if the unit ends with '/V'):
+per_volt = numel (X.unit) > 2 && strcmp (X.unit(end-1:end),'/V');
+old_style = isempty (strfind (X.unit,'/')) && isfield (X,'U0rms'); % unit without '/' and drive level of the measurement known (file from older version)
+drive_info = ''; % drive level text for the comment lines of the exported files
+if per_volt
+	disp (sprintf('The impulse response is in %s (per volt of drive), independent of the drive level of the measurement.',X.unit))
+	u0 = input (sprintf('Drive level (RMS voltage) for the results (leave empty to keep %s, i.e. SPL at 1 V-RMS): ',X.unit));
+	if isempty (u0)
+		disp (sprintf('Drive level scaling turned off, results in %s.',X.unit))
+	else
+		disp (sprintf('Scaling impulse response to %g V-RMS drive level (unit %s).',u0,X.unit(1:end-2)))
+		X.h = X.h * u0;
+		X.unit = X.unit(1:end-2);
+		drive_info = sprintf ('Drive level: %g V-RMS',u0);
+	end
+elseif old_style
+	disp (sprintf('The impulse response is in %s, for a drive level of %g V-RMS (file from an older version of MATAA).',X.unit,X.U0rms))
+	u0 = input ('Normalise impulse response to drive level (RMS voltage, leave empty to skip normalisation): ');
+	if isempty (u0)
+		disp ('Level normalisation turned off.')
+		drive_info = sprintf ('Drive level: %g V-RMS',X.U0rms);
+	else
+		disp (sprintf('Normalising impulse response to %g V-RMS drive level.',u0))
+		X.h = X.h / X.U0rms * u0;
+		drive_info = sprintf ('Drive level: %g V-RMS',u0);
+	end
 else
-	disp (sprintf('Normalising impulse response to %g V-RMS drive level.',u0))
-	X.h = X.h / X.U0rms * u0;
+	disp (sprintf('The impulse response is in %s. The drive level of the data is not known, so no scaling to a drive level is possible.',X.unit))
 end
 
 % SPL smoothing / resolution:
@@ -109,7 +133,7 @@ subplot (3,1,1)
 plot ((t-t(1))*1000,h,style);
 title ('Impulse response')
 xlabel ('Time (ms)')
-ylabel (sprintf ('Amplitude (%s)',X.unit)) % Pa for acoustic data, V for electronic data
+ylabel (sprintf ('Amplitude (%s)',X.unit)) % Pa/V for acoustic data (Pa for data scaled to a drive level)
 axis (1000*[0,T]);
 hold on
 
@@ -125,7 +149,7 @@ subplot (3,1,3)
 semilogx(f,mag,style);
 title ('Frequency response')
 xlabel ('Frequency (Hz)')
-ylabel (unit_mag) % dB-SPL for acoustic data, dB-V for electronic data
+ylabel (unit_mag) % dB-SPL @ 1 Vrms for acoustic data (dB-SPL for data scaled to a drive level)
 axis ([1/T,f(end)]);
 grid on
 hold on
@@ -140,7 +164,7 @@ if upper(x) == 'Y'
 	if ischar(fn)
 		fn = fullfile (fp,fn);
 		info = input ('Enter impulse response data description: ','s');
-		mataa_export_TMD (t,h,info,fn);
+		mataa_export_TMD (t,h,{info; sprintf('Unit: %s',X.unit); drive_info},fn);
 		disp (sprintf('Exported impulse response data to file %s.',fn));
 	else
 		disp ('File not saved.')
@@ -158,7 +182,7 @@ if upper(x) == 'Y'
 	if ischar(fn)
 		fn = fullfile (fp,fn);
 		info = input ('Enter step response data description: ','s');
-		mataa_export_TMD (ts,s,info,fn);
+		mataa_export_TMD (ts,s,{info; sprintf('Unit: %s',X.unit); drive_info},fn);
 		disp (sprintf('Exported step response data to file %s.',fn));
 	else
 		disp ('File not saved.')
@@ -176,7 +200,7 @@ if upper(x) == 'Y'
 	if ischar(fn)
 		fn = fullfile (fp,fn);
 		info = input ('Enter SPL response data description: ','s');
-		mataa_export_FRD (f,mag,phase,info,fn);
+		mataa_export_FRD (f,mag,phase,{info; sprintf('Magnitude unit: %s',unit_mag); drive_info},fn);
 		disp (sprintf('Exported SPL response data to file %s.',fn));
 	else
 		disp ('File not saved.')

@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin: RMS references (dB-FS after AES17, dB-V, dB-SPL), error for any other unit, mean squares, the older spellings with '(rms)', and the round trip.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -199,17 +199,59 @@ __check (abs (L) < 1e-12 && strcmp (u, 'dB-FS'), 'lin_to_dB: mean square of a fu
 __check (L == 0 && strcmp (u, 'dB-V'), 'lin_to_dB: 1 V RMS is 0 dB-V');
 [L,u] = mataa_lin_to_dB (1, 'Pa');
 __check (abs (L - 93.9794) < 1e-4 && strcmp (u, 'dB-SPL'), 'lin_to_dB: 1 Pa RMS is 94 dB-SPL');
-__check (__fails (@() mataa_lin_to_dB (1, '???')) && __fails (@() mataa_lin_to_dB (1, '')) && __fails (@() mataa_lin_to_dB (1, 'A')) && __fails (@() mataa_lin_to_dB (1, 'Pa/V')) && __fails (@() mataa_dB_to_lin (0, 'dB-NOREF')) && __fails (@() mataa_dB_to_lin (0, 'dB re 1 A')), 'lin_to_dB / dB_to_lin: error for unknown units');
+__check (__fails (@() mataa_lin_to_dB (1, '???')) && __fails (@() mataa_lin_to_dB (1, '')) && __fails (@() mataa_lin_to_dB (1, '???/V')) && __fails (@() mataa_lin_to_dB (1, 'V/???')) && __fails (@() mataa_dB_to_lin (0, 'dB-???')) && __fails (@() mataa_dB_to_lin (0, 'dB-')) && __fails (@() mataa_dB_to_lin (0, 'dB FS')) && __fails (@() mataa_dB_to_lin (0, 'dB V')) && __fails (@() mataa_dB_to_lin (0, 'dB-Pa')) && __fails (@() mataa_dB_to_lin (0, 'dB-Pa/V')) && __fails (@() mataa_dB_to_lin (0, 'dB re 1 A')) && __fails (@() mataa_dB_to_lin (0, 'NOREF')), 'lin_to_dB / dB_to_lin: errors for unknown or ambiguous units and labels');
+% Pa/V: SPL at 1 V RMS drive (reference 20 uPa/V):
+[L,u,r] = mataa_lin_to_dB (0.02, 'Pa/V');
+__check (abs (L - 60) < 1e-9 && strcmp (u, 'dB-SPL @ 1 Vrms') && r == 20E-6, 'lin_to_dB: Pa/V gives dB-SPL @ 1 Vrms, reference 20 uPa/V');
+% ratios and named units have reference 1; labels dB-X/Y and dB-X:
+[L,u,r] = mataa_lin_to_dB (10, 'V/V');
+__check (abs (L - 20) < 1e-12 && strcmp (u, 'dB-V/V') && r == 1, 'lin_to_dB: V/V gain of 10 is 20 dB-V/V');
+[L,u,r] = mataa_lin_to_dB (1, 'FS/FS');
+__check (L == 0 && strcmp (u, 'dB-FS/FS') && r == 1, 'lin_to_dB: FS/FS has reference 1, not 1/sqrt(2)');
+[L,u] = mataa_lin_to_dB (1, 'FS/V');
+__check (L == 0 && strcmp (u, 'dB-FS/V'), 'lin_to_dB: FS/V has reference 1 (a ratio has no sine reference)');
+[L,u] = mataa_lin_to_dB (1, 'Pa/FS');
+__check (L == 0 && strcmp (u, 'dB-Pa/FS'), 'lin_to_dB: Pa/FS gives dB-Pa/FS');
+[L,u] = mataa_lin_to_dB (0.1, 'A');
+__check (abs (L + 20) < 1e-12 && strcmp (u, 'dB-A'), 'lin_to_dB: other named unit gives dB-X');
+% FS (level) and FS/FS (ratio) must not be confused:
+[x1,u1] = mataa_dB_to_lin (0, 'dB-FS');
+[x2,u2] = mataa_dB_to_lin (0, 'dB-FS/FS');
+__check (abs (x1 - 1/sqrt(2)) < 1e-12 && strcmp (u1, 'FS') && x2 == 1 && strcmp (u2, 'FS/FS'), 'dB_to_lin: dB-FS (1/sqrt(2) FS) and dB-FS/FS (1 FS/FS) are different');
 x = [1e-3 0.3 2];
 ok = true;
-for uu = {'FS','V','Pa'}
+for uu = {'FS','V','Pa','Pa/V','V/V','FS/FS','Pa/FS','FS/V','A'}
 	for kk = {'rms','power'}
 		[L,du] = mataa_lin_to_dB (x, uu{1}, kk{1});
 		[x2,u2] = mataa_dB_to_lin (L, du, kk{1});
 		ok = ok && max (abs (x2./x - 1)) < 1e-12 && strcmp (u2, uu{1});
 	end
 end
-__check (ok, 'lin_to_dB / dB_to_lin: round trip for FS, V, Pa, rms and power');
+__check (ok, 'lin_to_dB / dB_to_lin: round trip for FS, V, Pa, Pa/V, V/V, FS/FS, Pa/FS, FS/V, A, rms and power');
+% mataa_IR_to_FR and mataa_FR_to_IR with the new units: the impulse response comes back unchanged (#119):
+fs_ = 48000; t_ = (0:2047)'/fs_; h_ = exp (-t_*500) .* sin (2*pi*1000*t_);
+ok = true;
+for uu = {'Pa/V','V/V','FS/FS','Pa/FS','FS','Pa','V'}
+	[mg,ph,ff,ud] = mataa_IR_to_FR (h_, t_, [], uu{1});
+	[h2,t2,u2] = mataa_FR_to_IR (mg, ph, ff, ud, numel (h_));
+	[h2,t2,u2] = mataa_FR_to_IR (mg, ph, ff, ud, numel (h_));
+	ok = ok && strcmp (u2, uu{1}) && max (abs (h2(:) - (h_ - mean (h_)))) < 1e-9;
+end
+__check (ok, 'IR_to_FR / FR_to_IR: round trip for Pa/V, V/V, FS/FS, Pa/FS, FS, Pa, V');
+% bare dB: V/V with a warning with its own identifier:
+lastwarn ('', '');
+evalc ('[xb,ub] = mataa_dB_to_lin (20, ''dB'');'); % (evalc: do not show the warning)
+[~, wid] = lastwarn ();
+__check (abs (xb - 10) < 1e-12 && strcmp (ub, 'V/V') && strcmp (wid, 'mataa:dB_to_lin:bare_dB'), 'dB_to_lin: bare dB is V/V with warning');
+warning ('off', 'mataa:dB_to_lin:bare_dB');
+msg = evalc ('mataa_dB_to_lin (20, ''dB'');');
+warning ('on', 'mataa:dB_to_lin:bare_dB');
+__check (isempty (msg), 'dB_to_lin: warning for bare dB can be switched off by its identifier');
+% the labels produced by lin_to_dB never produce a warning:
+lastwarn ('', '');
+mataa_dB_to_lin (0, 'dB-V/V');
+[~, wid] = lastwarn ();
+__check (isempty (wid), 'dB_to_lin: no warning for dB-V/V');
 [x2,u2] = mataa_dB_to_lin (0, 'dB-V(rms)');
 [x3,u3] = mataa_dB_to_lin (0, 'dB-FS(rms)');
 __check (x2 == 1 && strcmp (u2, 'V') && abs (x3 - 1/sqrt(2)) < 1e-12 && strcmp (u3, 'FS'), 'dB_to_lin: legacy spellings with (rms)');
@@ -242,6 +284,11 @@ __check (isequal (size (m), [numel(fm) numel(tm)]), 'spectrogram: size with smoo
 f = (10:10:200)';
 mag = 100 - 40*log10 (f/10);
 __check (isequal (mataa_FR_inbox_convert (mag, f, 50), mataa_FR_inbox_convert (mag, f, 50, 1)), 'FR_inbox_convert: r defaults to 1 m');
+% dB-SPL @ 1 Vrms (Pa/V) in, same conversion, unit carried through (#119):
+[m1,u1] = mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-SPL @ 1 Vrms');
+[m2,u2] = mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-SPL');
+__check (max (abs (m1 - m2)) < 1e-12 && strcmp (u1, 'dB-SPL @ 1 Vrms') && strcmp (u2, 'dB-SPL'), 'FR_inbox_convert: dB-SPL @ 1 Vrms is converted like dB-SPL, unit carried through');
+__check (__fails (@() mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-V')), 'FR_inbox_convert: error for other units');
 
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);

@@ -1,7 +1,8 @@
 % DESCRIPTION:
 % Use this script for acoustic measurements of impulse response
 % (step response and SPL response are also calculated and plotted on screen, but not saved to disk).
-% The script asks for the measurement parameters and the calibration file(s). Parameters that are already set as variables in the workspace (e.g. fs, sig, T, U0rms, loopback, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
+% The impulse response is measured in Pa/V (sound pressure per volt of drive) and does not depend on the amplitude of the test signal (U0rms). The SPL response is then shown in dB-SPL @ 1 Vrms. If a drive level is given (e.g. Udrive = 2.83 V-RMS), the impulse response is multiplied by it for the plots, so the SPL response is the sound pressure at this drive level (unit Pa, dB-SPL). The raw data saved to file are always in Pa/V.
+% The script asks for the measurement parameters and the calibration file(s). Parameters that are already set as variables in the workspace (e.g. fs, sig, T, U0rms, Udrive, loopback, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -200,6 +201,16 @@ else
 	disp (sprintf('SPL response smoothing 1/res = 1/%i octave',res))
 end
 
+% Drive level for the plots (the impulse response is in Pa/V, independent of the test signal amplitude):
+if ~exist('Udrive','var')
+	Udrive = input ('Drive level for the plots (V-RMS, leave empty for SPL at 1 V-RMS, i.e. unit Pa/V): ');
+end
+if isempty (Udrive)
+	disp ('No drive level scaling, results per volt of drive (SPL at 1 V-RMS).')
+else
+	disp (sprintf('Drive level for the plots Udrive = %g V-RMS',Udrive))
+end
+
 % Plot colour:
 if ~exist('col','var')
 	col = input ('Plot colour (char: k, r, g, b, c, m, y): ','s');
@@ -227,20 +238,32 @@ else
 end
 hh = detrend (hh);
 
+% scale to the drive level for the plots (h is per volt of drive if the unit ends with '/V'):
+unit_plot = unit;
+if ~isempty (Udrive)
+	if numel (unit) > 2 && strcmp (unit(end-1:end),'/V')
+		hh = hh * Udrive;
+		unit_plot = unit(1:end-2);
+	else
+		warning ('mataa_acoustic_measure: unit %s is not per volt, the drive level is not applied.',unit);
+	end
+end
+
 % step response:
 [s,ts] = mataa_IR_to_SR (hh,th);
 
 % SPL response:
 if isempty(res)
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,[],unit);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,[],unit_plot);
 else
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,1/res,unit);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,1/res,unit_plot);
 end
 
 
 figure(1)
 plot (ts,s,style);
 title ('Step response')
+ylabel (sprintf ('Amplitude (%s)',unit_plot))
 hold on
 
 figure(2)

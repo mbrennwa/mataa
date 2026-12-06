@@ -17,7 +17,9 @@ function [A,tau,f] = mataa_IR_to_TBES (h,t,f)
 % f: frequency values (same values as in input, useful for plotting TBES results)
 %
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo ('FE108');
+%   [h,t] = mataa_IR_demo ('12PR320');
+%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
+%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time
 %   f = logspace (2,4,50);
 %   [A,tau,f] = mataa_IR_to_TBES (h,t,f);
 %

@@ -33,7 +33,7 @@ function ok = mataa_run_tests
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-tests = {'mataa_test_examples', 'mataa_test_multitone', 'mataa_test_IR_HD', 'mataa_test_measure_IR_HD', ...
+tests = {'mataa_test_examples', 'mataa_test_multitone', 'mataa_test_HD_farina_extract', 'mataa_test_measure_HD_farina', ...
 	'mataa_test_audio_info', 'mataa_test_audio_info_playrec', 'mataa_test_external_stimulus', 'mataa_test_settings', 'mataa_test_calibration', 'mataa_test_measure_signal_response', 'mataa_test_signal_processing', 'mataa_test_plots', 'mataa_test_import_export', 'mataa_test_scripts', 'mataa_test_impedance_fit', 'mataa_test_distortion', 'mataa_test_spectrum_analyser', 'mataa_test_audio_record', 'mataa_test_install'};
 failed = {};
 for k = 1:numel(tests)

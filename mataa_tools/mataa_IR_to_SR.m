@@ -6,11 +6,11 @@ function [s,t] = mataa_IR_to_SR (h,t)
 % calculates the step response of a system with impulse response h(t)
 %
 % INPUT:
-% h: impulse response (units: Pa, V, etc.)
+% h: impulse response (units: Pa/V, V/V, Pa, V, etc.)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 %
 % OUTPUT:
-% s: step response (same unit as h, i.e.: Pa, V, etc.)
+% s: step response (same unit as h, i.e.: Pa/V, V/V, Pa, V, etc.)
 % t: time (seconds)
 %
 % DISCLAIMER:

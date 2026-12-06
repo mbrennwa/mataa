@@ -17,7 +17,9 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
 % unit_spl (optional): dB unit of spl (fourth output of mataa_IR_to_CSD), shown in the axis label.
 %
 % EXAMPLE:
-%   [h,t,unit] = mataa_IR_demo ('FE108');
+%   [h,t,unit] = mataa_IR_demo ('12PR320'); % woofer, in Pa/V
+%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
+%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time
 %   T = [0:1E-4:4E-3];
 %   [spl,f,t,u] = mataa_IR_to_CSD (h,t,T,1/24,unit);
 %   mataa_plot_CSDt (spl,f,t,50,'','',u);

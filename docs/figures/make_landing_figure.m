@@ -66,17 +66,17 @@ set (ax, 'xtick', f, 'xticklabel', cellfun (@(x) names(x), num2cell (f), 'unifor
 end
 
 function [f, mag] = polar_spl (datadir, angle)
-% SPL at 2.83 V rms from the impulse response measured at 'angle', processed as in
-% CAFMEH (PROTOTYPE-2/measurements/polars/polarplots.m): 3.6 ms gate, scaled from the
-% 0.1414 V rms test signal to 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms
-% gives a fine frequency grid, so the smoothed curve has no straight segments.
-if angle == 0   % the on-axis response is the demo impulse response of MATAA
-	[h, t] = mataa_IR_demo ('CAFMEH');
-else
-	[t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
-end
+% SPL at 2.83 V rms from the impulse response measured at 'angle'. All angles come from
+% the same files in datadir (impulse responses in Pa, measured with a 0.1414 V rms test
+% signal, see README.txt). They are processed as in CAFMEH (PROTOTYPE-2/measurements/polars/
+% polarplots.m): 3.6 ms gate, divided by the drive level of the measurement (Pa/V),
+% multiplied by 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms gives a fine
+% frequency grid, so the smoothed curve has no straight segments.
+U0 = sqrt (2) / 10;   % drive level (V rms) of the measurements
+[t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
 [h, t] = mataa_signal_crop (h, t, 0, 3.6e-3);
-h = h / (sqrt (2) / 10) * 2.83;
+h = h / U0;   % impulse response in Pa/V (independent of the drive level)
+h = h * 2.83; % sound pressure at 2.83 V rms, in Pa
 [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);
 [mag, ph, f] = mataa_IR_to_FR (h, t, 0, 'Pa');
 [mag, ~, f] = mataa_FR_smooth (mag, ph, f, 1/12);
@@ -101,7 +101,7 @@ t0 = t_start - 0.1e-3;
 plot ((t - t0) * 1e3, h, 'color', hex2rgb (T.green));
 axis ([0 1.5 -0.25 0.4]);
 set (ax, 'xtick', 0:0.5:1.5, 'ytick', -0.2:0.2:0.4);
-style_axes (ax, T); label (ax, T, 'Time (ms)', 'Pressure (Pa)');
+style_axes (ax, T); label (ax, T, 'Time (ms)', 'Amplitude (Pa/V)');
 
 % --- (2) SPL curves -------------------------------------------------------
 ax = axes ('position', [X(2) Y(1) W H]);

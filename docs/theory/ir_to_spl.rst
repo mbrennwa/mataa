@@ -21,7 +21,8 @@ The impulse response
 
 The example data are the impulse response of a 12PR320 woofer, measured on
 axis at 1 m with a test signal of 1 V RMS and without room reflections. The
-data are in pascals.
+data are in Pa/V (sound pressure per volt of drive; at 1 V RMS, this is the
+same number as the sound pressure in Pa).
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_IR_to_SPL.m
    :language: octave
@@ -50,8 +51,9 @@ Time gating
 Gating".*
 
 Cut out the direct sound and calculate its SPL curve. Without the ``unit``
-argument, :mat:func:`mataa_IR_to_FR` would not know that the data are in
-pascals; with ``'Pa'`` it returns dB-SPL.
+argument, :mat:func:`mataa_IR_to_FR` would not know the unit of the data;
+with ``'Pa/V'`` it returns dB-SPL @ 1 Vrms, the sound pressure level at 1 V RMS
+drive.
 
 .. literalinclude:: ../../mataa_scripts/mataa_example_IR_to_SPL.m
    :language: octave

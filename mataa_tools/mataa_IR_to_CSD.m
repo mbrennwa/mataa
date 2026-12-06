@@ -10,16 +10,18 @@ function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
 % T: desired delay times (should be evenly spaced)
 % smooth_interval (optional): if supplied (and not empty), the SPL curves are smoothed over this octave interval (see mataa_IR_to_FR)
-% unit (optional): unit of h, e.g. 'Pa', 'V' or 'FS' (see mataa_IR_to_FR). Default: 'FS'.
+% unit (optional): unit of h, e.g. 'Pa', 'Pa/V', 'V', 'V/V' or 'FS' (see mataa_IR_to_FR). Default: 'FS'.
 %
 % OUTPUT:
 % spl: CSD data (RMS levels in dB, in the dB unit unit_spl that belongs to the unit of h, see mataa_lin_to_dB)
 % f: frequency (Hz)
 % d: delay of CSD data (seconds)
-% unit_spl: dB unit of spl (e.g. 'dB-SPL', 'dB-V', 'dB-FS')
+% unit_spl: dB unit of spl (e.g. 'dB-SPL @ 1 Vrms', 'dB-SPL', 'dB-V', 'dB-V/V', 'dB-FS')
 %
 % EXAMPLE:
-%   [h,t,unit] = mataa_IR_demo ('FE108');
+%   [h,t,unit] = mataa_IR_demo ('12PR320'); % woofer, in Pa/V
+%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
+%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time
 %   T = [0:1E-4:4E-3];
 %   [spl,f,t,u] = mataa_IR_to_CSD (h,t,T,1/24,unit);
 %   mataa_plot_CSDt (spl,f,t,50,'','',u);

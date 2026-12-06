@@ -10,22 +10,22 @@ function [h,t,unit] = mataa_IR_demo (IRtype)
 %
 % valid choices for 'IRtype':
 %
-% FE108: impulse response of a Fostex FE108Sigma full-range driver, sampled at a rate of 96 kHz.
+% FE108: impulse response of a Fostex FE108Sigma full-range driver, sampled at a rate of 96 kHz. This is an uncalibrated measurement: the level of the test signal and the sensitivity of the microphone are not known, so the data are in 'FS/FS' (digital full scale per digital full scale) and the level is arbitrary. Do not use it for absolute levels (SPL).
 %
-% CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured on axis at 1 m distance in a normal room with a test signal of 0.1414 V RMS. Unit Pa, sampled at 48 kHz, 50 ms long. The data include the reflections from the room (the first arrives after about 3.5 ms).
+% CAFMEH: impulse response of the DFM2535 tweeter of the CAFMEH loudspeaker (https://github.com/mbrennwa/cafmeh), measured on axis at 1 m distance in a normal room with a test signal of 0.1414 V RMS (the data are divided by this level, so the unit is Pa/V). Sampled at 48 kHz, 50 ms long. The data include the reflections from the room (the first arrives after about 3.5 ms).
 %
-% 12PR320: impulse response of a 12PR320 woofer, measured on axis at 1 m without room reflections, with a test signal of 1 V RMS. Unit Pa, sampled at 44.1 kHz, 100 ms long; the sound arrives after about 3 ms. Used in the article 'How Loudspeaker Impulse Responses Become Sound Pressure Level (SPL) Plots' (https://github.com/mbrennwa/how-impulse-responses-become-spl-plots).
+% 12PR320: impulse response of a 12PR320 woofer, measured on axis at 1 m without room reflections, with a test signal of 1 V RMS (unit Pa/V). Sampled at 44.1 kHz, 100 ms long; the sound arrives after about 3 ms. Used in the article 'How Loudspeaker Impulse Responses Become Sound Pressure Level (SPL) Plots' (https://github.com/mbrennwa/how-impulse-responses-become-spl-plots).
 %
-% DIRAC: dirac impulse (first sample is 1, all others are zero), with a length of 1 second, sampled at 44.1 kHz.
+% DIRAC: dirac impulse (first sample is 1, all others are zero), with a length of 1 second, sampled at 44.1 kHz. A digital transfer function (unit FS/FS) with unity gain (0 dB) at all frequencies.
 %
-% EXP: exponential decay ( f(t) = exp(-t/tau), with tau=1E-2 seconds), with a length of 1 second, sampled at 44.1 kHz.
+% EXP: exponential decay ( f(t) = exp(-t/tau), with tau=1E-2 seconds), with a length of 1 second, sampled at 44.1 kHz. A digital transfer function (unit FS/FS).
 %
-% DEFAULT: same as 'FE108'.
+% DEFAULT: same as '12PR320'.
 %
 % OUTPUT:
 % h: impulse response samples
 % t: time coordinates of samples
-% unit: unit of data in h
+% unit: unit of data in h. The impulse responses of the measured loudspeakers (CAFMEH, 12PR320) are in Pa/V (sound pressure per volt of drive, independent of the drive level of the measurement). Multiply h by the drive level (in V RMS) to get the sound pressure in Pa, e.g. h * 2.83 for the sound pressure at 2.83 V RMS.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -55,7 +55,7 @@ end
 IRtype = upper(IRtype);
 
 if strcmp(IRtype,'DEFAULT')
-	IRtype = 'FE108';
+	IRtype = '12PR320';
 end
 
 switch IRtype
@@ -63,19 +63,21 @@ switch IRtype
 		t = [0:44100-1]/44100;
 		h = repmat(0,1,44100);
 		h(1)=1;
-		unit = 'FS'; % digital Full Scale
+		unit = 'FS/FS'; % digital transfer function
 	case 'EXP'
 		t = [0:44100-1]/44100;
 		h = exp(-t/1E-2);
-		unit = 'FS'; % digital Full Scale
+		unit = 'FS/FS'; % digital transfer function
 	case '12PR320'
 		f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', '12PR320_1m_onaxis.tmd');
 		[t,h] = mataa_import_TMD (f, 10);
-		unit = 'Pa';
+		h = h / 1; % test signal of 1 V RMS
+		unit = 'Pa/V';
 	case 'CAFMEH'
 		f = fullfile (fileparts (mfilename ('fullpath')), 'demo_data', 'CAFMEH_SPL_0deg_100cm.tmd');
 		[t,h] = mataa_import_TMD (f, 10);
-		unit = 'Pa';
+		h = h / (sqrt(2)/10); % test signal of 0.1414 V RMS
+		unit = 'Pa/V';
 	case 'FE108'
 		h = [
 			0
@@ -401,7 +403,7 @@ switch IRtype
 
 		t = [0:1/96000:(length(h)-1)/96000]';
 
-		unit = 'FS'; % digital Full Scale
+		unit = 'FS/FS'; % uncalibrated, see help text
 
 	otherwise
 		error(sprintf('mataa_IR_demo: unknown type %s.',IRtype))

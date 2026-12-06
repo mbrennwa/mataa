@@ -4,7 +4,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 %
 % DESCRIPTION:
 % This function measures the impulse response h(t) of a system using sample rate fs. The sampling rate must be supported by the audio device (see mataa_audio_info). See also mataa_measure_signal_response. h(t) is determined from the deconvolution of the DUT's response and the original input signal (if no loopback is used) or the REF channel (with loopback). The allocation of the DUT (and REF) channel is determined using mataa_settings ('channel_DUT') (and mataa_settings ('channel_REF')).
-% Note that the deconvolution result is normalised to the level of signal at the DUT input / DAC(+BUFFER) output. In order to remove this normalisation of the impulse response (h), the function multiplies the deconvolution result by the RMS signal level of the signal at the DUT input (if the DUT input signal level is available from the calibration process).
+% The deconvolution result h is the ratio of the DUT output signal to the DUT input signal (or REF signal with loopback), so the unit of h is the ratio of the two units (e.g. Pa/V for a loudspeaker, V/V for an electronic device). The result does not depend on the level of the test signal (for a linear system). To obtain the DUT output for a given input signal level U (in V RMS), multiply h by U. For example, the SPL of a loudspeaker at 2.83 V RMS is obtained from h * 2.83 (unit Pa).
 %
 % INPUT:
 % test_signal: test signal, vector of signal samples (can be a chirp, MLS, pink noise, Dirac, etc.).
@@ -13,12 +13,12 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % latency: see mataa_measure_signal_response
 % loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified) is loopback = 0.
 % cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout). With loopback, a cell array with the cal data of the DUT and REF channels; a single cal (not a cell array, or a cell array with one element) is used for both channels.
-% unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input.
+% unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input. The amplitude does not change the result (h and its unit).
 %
 % OUTPUT:
 % h: impulse response
 % t: time
-% unit: unit of data in h ('FS' without calibration: h is then the response in digital full scale to the digital test signal)
+% unit: unit of data in h, the ratio of the unit of the DUT output to the unit of the DUT input ('Pa/V' for a loudspeaker with microphone, 'V/V' for an electronic device, 'FS/FS' without calibration data).
 %
 % EXAMPLE:
 %
@@ -83,12 +83,12 @@ for i = 1:N
 	% do the sound I/O
 	if exist ('cal','var')
 		if exist ('unit','var')
-			[out,in,t,out_unit,in_unit,X0_RMS] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal,unit);
+			[out,in,t,out_unit,in_unit] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal,unit);
 		else
-			[out,in,t,out_unit,in_unit,X0_RMS] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal);
+			[out,in,t,out_unit,in_unit] = mataa_measure_signal_response (test_signal,fs,latency,1,channels,cal);
 		end
 	else
-		[out,in,t,out_unit,in_unit,X0_RMS] = mataa_measure_signal_response (test_signal,fs,latency,1,channels);
+		[out,in,t,out_unit,in_unit] = mataa_measure_signal_response (test_signal,fs,latency,1,channels);
 	end
 
 	% deconvolve in and out signals to yield h:
@@ -128,11 +128,5 @@ for i = 1:N
 	end
 end
 
-if any (isna (X0_RMS)) % X0_RMS has one value per DAC channel (two with loopback)
-	warning ('mataa_measure_IR: DUT input voltage level is unknown, IR result is relative to DUT input signal level!')
-	unit = sprintf ('%s/%s',dut_unit,ref_unit);
-else
-	% remove normalisation to amplitude of DUT input signal due to deconvolution:
-	h = h * mean(X0_RMS);
-	unit = dut_unit; % 'FS' without calibration
-end
+% h is the ratio of the DUT output to the DUT input (or REF) signal, in units of dut_unit/ref_unit (e.g. Pa/V, V/V, FS/FS). It does not depend on the level of the test signal.
+unit = sprintf ('%s/%s',dut_unit,ref_unit);
