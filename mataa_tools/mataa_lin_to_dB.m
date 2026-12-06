@@ -4,17 +4,17 @@ function [L, dB_unit, ref] = mataa_lin_to_dB (x, unit, kind)
 %
 % DESCRIPTION:
 % Convert RMS values or mean squares in a linear unit to levels in dB, with the dB reference that belongs to the unit. This is the one place where MATAA defines its dB references and dB unit names; mataa_dB_to_lin is the inverse.
-% There are two kinds of dB values. A LEVEL is a physical quantity relative to a commonly accepted reference (e.g. a voltage relative to 1 V). A RATIO is the dimensionless ratio of two physical values (e.g. the gain of an amplifier in V/V, or a loudspeaker impulse response in Pa/V), with reference 1.
+% There are two kinds of dB values. A LEVEL is a physical quantity relative to a commonly accepted reference (e.g. a voltage relative to 1 V). A RATIO is one physical quantity divided by another, e.g. the output voltage of an amplifier divided by its input voltage (unit V/V), or the sound pressure of a loudspeaker divided by its drive voltage (unit Pa/V).
 % All levels (dB-V, dB-SPL and dB-FS) are expressed in terms of RMS amplitudes. The reference amplitudes are 1 V, 20 uPa and the RMS amplitude of a full-scale sinusoid (AES17), respectively. A full-scale sine is therefore at 0 dB-FS (and a full-scale square wave at +3.01 dB-FS).
 %   unit = 'FS' (digital full scale, samples from -1 to +1) --> 'dB-FS', reference 1/sqrt(2) FS (RMS amplitude of a full-scale sine, AES17).
 %   unit = 'V'   --> 'dB-V',   reference 1 V RMS.
 %   unit = 'Pa'  --> 'dB-SPL', reference 20 uPa RMS.
 % Ratios of a quantity in the output of a device and the input of the device are written 'X/Y':
 %   unit = 'Pa/V' (e.g. impulse response of a loudspeaker) --> 'dB-SPL @ 1 Vrms', reference 20 uPa/V. This is the sound pressure level at a drive level of 1 V RMS. The 'dB-SPL' part is for the level (in Pa), the '@ 1 Vrms' part says that the data are per volt of drive. Multiply the impulse response (or frequency response) by the drive level U (in V RMS) to get the SPL at that drive level, with unit 'Pa'.
-%   any other unit 'X/Y' (e.g. 'V/V', 'FS/FS', 'Pa/FS') --> 'dB-X/Y' (e.g. 'dB-V/V', 'dB-FS/FS', 'dB-Pa/FS'), reference 1.
-%   any other single unit 'X' (e.g. 'A') --> 'dB-X', reference 1.
-% For a ratio of a value in unit 'X' to a value in unit 'Y', the dB reference is 1 X per 1 Y, so 0 dB means that the value of the ratio is 1 (also if X and Y are different units, e.g. 0 dB-FS/V is 1 FS per V). Values are in base units (V, Pa, FS), not mV etc. A ratio has no sine reference: only 'dB-FS' uses 1/sqrt(2) FS, whereas 'dB-FS/FS' uses 1 FS/FS (a signal of 1 FS RMS is +3.01 dB-FS, a gain of 1 FS/FS is 0 dB-FS/FS). The exception is 'Pa/V', which uses the dB-SPL reference of 20 uPa/V (1 Pa/V is about 94 dB-SPL @ 1 Vrms). MATAA does not produce units like 'FS/V' at present.
-% A unit with '???' (the units of the calibration data do not match, see mataa_signal_calibrate_DUTout) or an empty unit gives an error: a level in dB needs a reference. Uncalibrated data are in 'FS' or 'FS/FS'.
+%   any other unit 'X/Y' (e.g. 'V/V', 'FS/FS', 'Pa/FS') --> 'dB-X/Y' (e.g. 'dB-V/V', 'dB-FS/FS', 'dB-Pa/FS'), reference 1 X/Y.
+%   any other single unit 'X' (e.g. 'A') --> 'dB-X', reference 1 X.
+% A ratio of two values with the same unit is dimensionless and could be labelled just 'dB'. MATAA uses 'dB-X/X' instead (e.g. 'dB-V/V', 'dB-FS/FS'), so that mataa_dB_to_lin can recover the linear unit.
+% The dB reference of a ratio with unit 'X/Y' is 1 X/Y (e.g. 0 dB-V/V means an output of 1 V for an input of 1 V). The exception is 'Pa/V', which uses the dB-SPL reference of 20 uPa/V. Output and input are RMS amplitudes. For a sine wave, the ratio is the same with zero-to-peak or peak-to-peak amplitudes, as long as both use the same one. Values are in base units (V, Pa, FS), not mV etc. The full-scale sine reference applies only to 'dB-FS', not to ratios: 0 dB-FS/FS is a gain of 1.
 %
 % INPUT:
 % x: RMS values (kind = 'rms') or mean squares (kind = 'power'), in the unit given by 'unit'. For kind = 'rms', the sign is ignored (abs(x)).

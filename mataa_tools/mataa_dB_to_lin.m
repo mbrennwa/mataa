@@ -9,9 +9,9 @@ function [x, unit] = mataa_dB_to_lin (L, dB_unit, kind)
 %   'dB-V'   --> unit 'V'  (0 dB-V = 1 V RMS)
 %   'dB-SPL' --> unit 'Pa' (0 dB-SPL = 20 uPa RMS)
 %   'dB-SPL @ 1 Vrms' --> unit 'Pa/V' (0 dB = 20 uPa/V)
-%   'dB-X/Y' --> unit 'X/Y' (reference 1), e.g. 'dB-V/V' --> 'V/V', 'dB-FS/FS' --> 'FS/FS' (0 dB = 1 FS/FS, not 1/sqrt(2)), 'dB-Pa/FS' --> 'Pa/FS'
-%   'dB-X'   --> unit 'X' (reference 1), e.g. 'dB-A' --> 'A'
-%   'dB'     --> unit 'V/V' (reference 1) with a warning (the label does not say what the ratio is; use 'dB-X/Y' to state it).
+%   'dB-X/Y' --> unit 'X/Y' (0 dB = 1 X/Y), e.g. 'dB-V/V' --> 'V/V', 'dB-FS/FS' --> 'FS/FS' (0 dB = 1 FS/FS, not 1/sqrt(2)), 'dB-Pa/FS' --> 'Pa/FS'
+%   'dB-X'   --> unit 'X' (0 dB = 1 X), e.g. 'dB-A' --> 'A'
+%   'dB'     --> unit 'V/V' (0 dB = 1 V/V) with a warning (the label does not say what the ratio is; use 'dB-X/Y' to state it).
 % The older spellings 'dB-FS(rms)', 'dB-V(rms)' and 'dB-SPL(rms)' (returned by older versions of mataa_IR_to_FR) are accepted.
 % Labels with a space instead of a hyphen (e.g. 'dB FS'), the label 'dB-Pa' (Pa is 'dB-SPL') or 'dB-Pa/V' (Pa/V is 'dB-SPL @ 1 Vrms'), and labels with '???' or without a unit ('dB-') give an error.
 %

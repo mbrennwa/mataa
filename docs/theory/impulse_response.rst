@@ -60,7 +60,7 @@ output to the input amplitude. Its level in dB depends on the unit:
 
 - Loudspeaker (Pa/V): with the reference 20 µPa per V, the level is the sound
   pressure level for 1 V RMS drive, ``dB-SPL @ 1 Vrms``.
-- Amplifier (V/V): with the reference 1, the level is the gain in dB,
+- Amplifier (V/V): with the reference 1 V/V, the level is the gain in dB,
   ``dB-V/V``.
 
 See :ref:`the dB units <calibration-levels-in-db>`.

@@ -267,9 +267,10 @@ a fraction of digital full scale.
 .. _calibration-levels-in-db:
 
 **Levels in dB.** There are two kinds of dB values. A *level* is a physical
-quantity relative to a commonly accepted reference. A *ratio* is the
-dimensionless ratio of two physical values, with reference 1 (for example the
-gain of an amplifier, or the sound pressure per volt of a loudspeaker).
+quantity relative to a commonly accepted reference. A *ratio* is one physical
+quantity divided by another, for example the output voltage of an amplifier
+divided by its input voltage (unit V/V), or the sound pressure of a loudspeaker
+divided by its drive voltage (unit Pa/V).
 All levels (dB-V, dB-SPL and dB-FS) are expressed in terms of RMS amplitudes.
 The reference amplitudes are 1 V, 20 µPa and the RMS amplitude of a full-scale
 sinusoid (AES17), respectively. A full-scale sine is therefore at 0 dB-FS (and
@@ -297,22 +298,22 @@ a full-scale square wave at +3.01 dB-FS). The conversions are done by
      - 20 µPa per V: the sound pressure level at a drive level of 1 V RMS
    * - any other ratio ``X/Y`` (``V/V``, ``FS/FS``, ``Pa/FS``, ...)
      - ``dB-X/Y`` (``dB-V/V``, ``dB-FS/FS``, ``dB-Pa/FS``, ...)
-     - 1
+     - 1 ``X/Y``
    * - any other single unit ``X``
      - ``dB-X``
-     - 1
+     - 1 ``X``
 
-For a ratio of a value in unit ``X`` to a value in unit ``Y``, the dB reference
-is 1 ``X`` per 1 ``Y``, so 0 dB means that the value of the ratio is 1. This also
-holds if X and Y are different units: 0 dB-V/V is a gain of 1 V per V, and
-0 dB-FS/V is 1 FS per V. Values are in the base units
-(V, Pa, FS), never in mV or similar: a gain of 2 mV/V is 0.002 V/V, which is
-−54 dB-V/V. A ratio has no sine reference. Only ``dB-FS`` uses 1/√2 FS (RMS of
-a full-scale sine); ``dB-FS/FS`` uses 1 FS/FS. For example, a signal of 1 FS RMS is at
-+3.01 dB-FS, while a gain of 1 FS/FS is at 0 dB-FS/FS. The one exception is
-``Pa/V``, which is a sound pressure per volt and is referred to 20 µPa per V (the
-dB-SPL reference): a loudspeaker with 1 Pa/V is at about 94 dB-SPL @ 1 Vrms, not
-at 0 dB. Uncalibrated data are in ``FS`` (levels in dB-FS) or,
+A ratio of two values with the same unit is dimensionless and could be labelled
+just ``dB``. MATAA uses ``dB-X/X`` instead (for example ``dB-V/V``,
+``dB-FS/FS``), so that :mat:func:`mataa_dB_to_lin` can recover the linear unit.
+
+The dB reference of a ratio with unit ``X/Y`` is 1 ``X/Y`` (for example,
+0 dB-V/V means an output of 1 V for an input of 1 V). The exception is ``Pa/V``,
+which uses the dB-SPL reference of 20 µPa per V. Output and input are RMS
+amplitudes. For a sine wave, the ratio is the same with zero-to-peak or
+peak-to-peak amplitudes, as long as both use the same one. Values are in base
+units (V, Pa, FS), not mV etc. The full-scale sine reference applies only to
+``dB-FS``, not to ratios: 0 dB-FS/FS is a gain of 1. Uncalibrated data are in ``FS`` (levels in dB-FS) or,
 for impulse responses from :mat:func:`mataa_measure_IR`, in ``FS/FS``. A unit
 that contains ``???`` (the units of the calibration data do not match) or an
 empty unit has no dB reference and gives an error. A bare ``dB`` is read as
