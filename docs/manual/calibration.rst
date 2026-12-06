@@ -302,8 +302,17 @@ a full-scale square wave at +3.01 dB-FS). The conversions are done by
      - ``dB-X``
      - 1
 
-A ratio has no sine reference: ``dB-FS/FS`` and ``dB-FS/V`` use the reference 1,
-while ``dB-FS`` uses 1/√2. Uncalibrated data are in ``FS`` (levels in dB-FS) or,
+For a ratio of a value in unit ``X`` to a value in unit ``Y``, the dB reference
+is 1 ``X`` per 1 ``Y``, so 0 dB means that the value of the ratio is 1. This also
+holds if X and Y are different units: 0 dB-V/V is a gain of 1 V per V, and
+0 dB-FS/V is 1 FS per V. Values are in the base units
+(V, Pa, FS), never in mV or similar: a gain of 2 mV/V is 0.002 V/V, which is
+−54 dB-V/V. A ratio has no sine reference. Only ``dB-FS`` uses 1/√2 FS (RMS of
+a full-scale sine); ``dB-FS/FS`` uses 1 FS/FS. For example, a signal of 1 FS RMS is at
++3.01 dB-FS, while a gain of 1 FS/FS is at 0 dB-FS/FS. The one exception is
+``Pa/V``, which is a sound pressure per volt and is referred to 20 µPa per V (the
+dB-SPL reference): a loudspeaker with 1 Pa/V is at about 94 dB-SPL @ 1 Vrms, not
+at 0 dB. Uncalibrated data are in ``FS`` (levels in dB-FS) or,
 for impulse responses from :mat:func:`mataa_measure_IR`, in ``FS/FS``. A unit
 that contains ``???`` (the units of the calibration data do not match) or an
 empty unit has no dB reference and gives an error. A bare ``dB`` is read as
