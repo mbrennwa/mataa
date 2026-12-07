@@ -3,7 +3,7 @@ function mataa_test_audio_info_playrec
 % function mataa_test_audio_info_playrec
 %
 % DESCRIPTION:
-% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112), and mataa_audio_info and mataa_audio_init pass the kinds of the devices to mataa_audio_reserve; the real mataa_audio_reserve (with pw-reserve and pgrep replaced by scripts, Linux only) reserves the card of the first matching device with channels of the given kind, falls back to the first match, and returns the devices without their kinds (#120); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; stderr messages of the sample-rate test are not shown (Linux and macOS); restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112), and mataa_audio_info and mataa_audio_init pass the kinds of the devices to mataa_audio_reserve; the real mataa_audio_reserve (with pw-reserve and pgrep replaced by scripts, Linux only) reserves the card of the first matching device with channels of the given kind, falls back to the first match, and returns the devices without their kinds (#120); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -55,6 +55,7 @@ __pr.init = false;
 __pr.state = {};
 __pr.n_init = 0;
 __pr.last_init = {};
+__pr.noisy = false; % write a message to stderr in playrec ('init', ...)
 
 home0 = getenv ('HOME');
 home = tempname ();
@@ -75,6 +76,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'		if __pr.init, error (''playrec: already initialised''); end'
 	'		__pr.n_init = __pr.n_init + 1;'
 	'		__pr.last_init = varargin;'
+	'		if __pr.noisy, system (''echo PORTAUDIO_NOISE >&2''); end % like the messages of the PortAudio C library'
 	'		if ~any (varargin{1} == __pr.rates), error (''playrec: invalid sample rate''); end'
 	'		__pr.init = true;'
 	'		__pr.state = varargin;'
@@ -126,6 +128,29 @@ unwind_protect
 	__pr.rates = [48000 192000];
 	info = mataa_audio_info ('refresh');
 	__check (__pr.n_init > n && isequal (info.input.sampleRates, [48000 192000]), 'refresh tests again');
+
+	% messages written to stderr during the sample-rate test are not shown, and stderr works again afterwards (stderr is sent to a file for this check):
+	if isunix ()
+		log_file = fullfile (home, 'stderr.log');
+		log_id = fopen (log_file, 'w');
+		saved = fopen ('/dev/null', 'w');
+		dup2 (stderr, saved);
+		dup2 (log_id, stderr);
+		unwind_protect
+			__pr.noisy = true;
+			info = mataa_audio_info ('refresh');
+			__pr.noisy = false;
+			system ('echo AFTER_TEST >&2');
+		unwind_protect_cleanup
+			dup2 (saved, stderr);
+			fclose (saved);
+			fclose (log_id);
+		end
+		txt = fileread (log_file);
+		__check (isempty (strfind (txt, 'PORTAUDIO_NOISE')), 'no stderr messages from the sample-rate test');
+		__check (~isempty (strfind (txt, 'AFTER_TEST')), 'stderr restored after the sample-rate test');
+		delete (log_file);
+	end
 
 	% a PlayRec initialisation from before the test is restored:
 	__pr.rates = [44100 48000 96000];

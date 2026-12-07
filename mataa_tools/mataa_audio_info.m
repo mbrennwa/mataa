@@ -235,6 +235,7 @@ end
 [id_out, id_in] = devs{:};
 
 rates = zeros (1,0);
+muted = __mute_stderr (); % PortAudio prints messages for each rate it rejects, directly to stderr (evalc does not catch these)
 unwind_protect
 	for fs = fs_test
 		try
@@ -254,6 +255,7 @@ unwind_protect_cleanup
 	if playrec ('isInitialised')
 		evalc ('playrec (''reset'');');
 	end
+	__restore_stderr (muted);
 	if was_init
 		try
 			playrec ('init', state{:});
@@ -261,4 +263,29 @@ unwind_protect_cleanup
 			warning (sprintf ('mataa_audio_info: could not initialise PlayRec again with the settings from before the sample-rate test (%s).', err.message))
 		end
 	end
+end
+
+
+function muted = __mute_stderr ()
+% send the stderr output of the process (including that of C libraries) to /dev/null. muted: stream IDs needed by __restore_stderr (empty if stderr was not muted, e.g. on Windows)
+muted = [];
+if ~isunix ()
+	return
+end
+saved = fopen ('/dev/null', 'w'); % becomes a copy of the original stderr
+null = fopen ('/dev/null', 'w');
+if saved >= 0 && null >= 0 && dup2 (stderr, saved) >= 0 && dup2 (null, stderr) >= 0
+	muted = [saved null];
+else
+	if saved >= 0, fclose (saved); end
+	if null >= 0, fclose (null); end
+end
+
+
+function __restore_stderr (muted)
+% undo __mute_stderr
+if ~isempty (muted)
+	dup2 (muted(1), stderr);
+	fclose (muted(1));
+	fclose (muted(2));
 end
