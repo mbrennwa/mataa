@@ -178,7 +178,7 @@ unwind_protect
 		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'Y', '', '', [], [], [], 'R', '', 'N'};
 		v = __run ('mataa_acoustic_measure');
 		c = __calls{1};
-		__check (isempty (__answers) && numel (__calls) == 1 && c.loopback == 1 && isequal (c.cal, {'GENERIC_CHAIN_ACOUSTIC.txt', 'GENERIC_CHAIN_DIRECT.txt'}), 'acoustic_measure: loopback, cal files in the order DUT, REF (generic defaults)');
+		__check (isempty (__answers) && numel (__calls) == 1 && c.loopback == 1 && isequal (c.cal, {'GENERIC_ACOUSTIC_CHAIN.txt', 'GENERIC_ELECTRONIC_CHAIN.txt'}), 'acoustic_measure: loopback, cal files in the order DUT, REF (generic defaults)');
 		__check (c.fs == 44100 && c.n == 44100 && strcmp (c.unit, 'V') && strcmp (v.col, 'r'), 'acoustic_measure: default fs and T = 1 s, colour R -> r');
 		% no drive level: Pa/V, dB-SPL @ 1 Vrms; with a drive level of 2.83 V-RMS: h * 2.83, Pa, dB-SPL (#119):
 		__check (strcmp (v.unit, 'Pa/V') && strcmp (v.unit_mag, 'dB-SPL @ 1 Vrms') && isempty (v.Udrive), 'acoustic_measure: no drive level, results in Pa/V and dB-SPL @ 1 Vrms');
@@ -201,7 +201,7 @@ unwind_protect
 		__answers = {[], 20, 1000, 0.5, 8, [], 'g', '', '', 'N'};
 		v = __run ('mataa_impedance_measure');
 		c = __calls{1};
-		__check (isempty (__answers) && strcmp (c.cal, 'GENERIC_CHAIN_DIRECT.txt') && abs (c.amplitude - 0.5*sqrt(2)) < 1e-12 && strcmp (c.unit, 'V') && c.R0 == 8 && strcmp (v.col, 'g'), 'impedance_measure: default cal file, amplitude, colour');
+		__check (isempty (__answers) && strcmp (c.cal, 'GENERIC_ELECTRONIC_CHAIN.txt') && abs (c.amplitude - 0.5*sqrt(2)) < 1e-12 && strcmp (c.unit, 'V') && c.R0 == 8 && strcmp (v.col, 'g'), 'impedance_measure: default cal file, amplitude, colour');
 	unwind_protect_cleanup
 		rmpath (stubs2);
 		clear -global __calls __chan

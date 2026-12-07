@@ -148,19 +148,19 @@ end
 % calibration files (a calfile variable that is already set is used without asking, e.g. calfile = 'extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt'):
 if ~exist('calfile','var')
 	if loopback
-		calfile = input ('Calibration file for the DUT channel (leave empty for GENERIC_CHAIN_ACOUSTIC.txt): ','s');
+		calfile = input ('Calibration file for the DUT channel (leave empty for GENERIC_ACOUSTIC_CHAIN.txt): ','s');
 		if isempty (calfile)
-			calfile = 'GENERIC_CHAIN_ACOUSTIC.txt';
+			calfile = 'GENERIC_ACOUSTIC_CHAIN.txt';
 		end
-		x = input ('Calibration file for the REF channel (leave empty for GENERIC_CHAIN_DIRECT.txt): ','s');
+		x = input ('Calibration file for the REF channel (leave empty for GENERIC_ELECTRONIC_CHAIN.txt): ','s');
 		if isempty (x)
-			x = 'GENERIC_CHAIN_DIRECT.txt';
+			x = 'GENERIC_ELECTRONIC_CHAIN.txt';
 		end
 		calfile = {calfile x}; % in the order DUT, REF (as the channels in mataa_measure_IR)
 	else
-		calfile = input ('Calibration file (leave empty for GENERIC_CHAIN_ACOUSTIC.txt): ','s');
+		calfile = input ('Calibration file (leave empty for GENERIC_ACOUSTIC_CHAIN.txt): ','s');
 		if isempty (calfile)
-			calfile = 'GENERIC_CHAIN_ACOUSTIC.txt';
+			calfile = 'GENERIC_ACOUSTIC_CHAIN.txt';
 		end
 	end
 end

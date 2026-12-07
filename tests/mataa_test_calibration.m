@@ -43,7 +43,7 @@ s = zeros (N,1); s(100) = 1;
 s2 = zeros (N,1); s2(300) = 0.5;
 
 % --- DUTin, two channels, one cal for both:
-cal = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+cal = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 [x,t,u] = mataa_signal_calibrate_DUTin ([s s2], fs, cal);
 __check (isequal (size (x), [N 2]), 'DUTin: two channels in, two channels out');
 __check (iscell (u) && numel (u) == 2, 'DUTin: one unit per channel');
@@ -61,7 +61,7 @@ __check (max (abs (y(:,2) - yy)) < 1e-12, 'DUTout: second channel uses the secon
 % --- row vectors are one channel, t is a column (#107):
 [x,t,u] = mataa_signal_calibrate_DUTin (s', fs, cal);
 __check (ischar (u) && isequal (size (x), [N 1]) && isequal (size (t), [N 1]), 'DUTin: row vector is one channel, column output and time');
-[y,t,u] = mataa_signal_calibrate_DUTout (s', fs, 'GENERIC_CHAIN_ACOUSTIC.txt');
+[y,t,u] = mataa_signal_calibrate_DUTout (s', fs, 'GENERIC_ACOUSTIC_CHAIN.txt');
 __check (ischar (u) && isequal (size (y), [N 1]) && isequal (size (t), [N 1]), 'DUTout: row vector is one channel (with a transfer function), column output and time');
 [y,t] = mataa_signal_calibrate_DUTout (s, (0:N-1)/fs, cal);
 __check (isequal (size (t), [N 1]), 'DUTout: time as a column without a transfer function');

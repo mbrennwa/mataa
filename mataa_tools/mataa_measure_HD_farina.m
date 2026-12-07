@@ -54,7 +54,7 @@ function [hd, info] = mataa_measure_HD_farina (P, T, fs, N, tL, latency, cal, A,
 %
 % EXAMPLE:
 %   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 2 V (peak-to-zero) drive voltage (2.83 V RMS):
-%   [hd, info] = mataa_measure_HD_farina (8,3,96000,3,1/300,[],'GENERIC_CHAIN_ACOUSTIC.txt',2*sqrt(2),'V');
+%   [hd, info] = mataa_measure_HD_farina (8,3,96000,3,1/300,[],'GENERIC_ACOUSTIC_CHAIN.txt',2*sqrt(2),'V');
 %   figure(1);
 %   semilogx (hd(1).f,hd(1).mag,'k-;Fundamental;' , hd(2).f,hd(2).mag,'b-;2nd;' , hd(3).f,hd(3).mag,'r-;3rd;'); % plot absolute levels
 %   xlim([300 20E3]); xlabel ('Frequency (Hz)');

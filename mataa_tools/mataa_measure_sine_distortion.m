@@ -29,7 +29,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 %
 % EXAMPLES:
 % (distortion spectrum from 1000 Hz fundamental, with 1.0 V-pk amplitude test signal):
-%   [L,f,fi,L0,unit] = mataa_measure_sine_distortion (1000,1,44100,0.2,'GENERIC_CHAIN_DIRECT.txt',1.0,'V','flattop'); % perform measurement with 1V-pk test signal
+%   [L,f,fi,L0,unit] = mataa_measure_sine_distortion (1000,1,44100,0.2,'GENERIC_ELECTRONIC_CHAIN.txt',1.0,'V','flattop'); % perform measurement with 1V-pk test signal
 %   loglog (f,L); xlabel ('Frequency (Hz)'); ylabel(sprintf('Amplitude (%s)',unit)); % plot result
 %
 % (IM distortion spectrum from 10000 // 11000 Hz fundamentals):

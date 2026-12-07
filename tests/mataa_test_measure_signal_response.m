@@ -114,7 +114,7 @@ unwind_protect
 	__check (max (abs (y(:,1))) < 0.95, 'data from the repeated measurement returned');
 
 	% signal in volts, channel 2 above the DAC limit -> ask, do not measure:
-	cal = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+	cal = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 	vmax = cal.DAC.sensitivity;
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {'N'};
 	try
@@ -155,7 +155,7 @@ unwind_protect
 	__check (columns (y) == 2, 'two channels with cal = []');
 
 	% mataa_measure_IR with loopback and one cal for both channels (#105):
-	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+	cal1 = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 	s = mataa_signal_generator ('pink', fs, 0.1);
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1);');
 	[~,k] = max (abs (h));
@@ -175,7 +175,7 @@ unwind_protect
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 2, 0.01, 0);');
 	h1 = 0.5;
 	__check (__n_rec == 2 && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*h1 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, 'FS/FS'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g, expected %g, unit %s', h(1), h1, uh));
-	cal1 = mataa_load_calibration ('GENERIC_CHAIN_DIRECT.txt');
+	cal1 = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 	__n_rec = 0;
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
 	% DUT output (V) = 0.5 * digital / ADC sensitivity, DUT input (V) = digital * DAC sensitivity; h is the ratio (V/V):

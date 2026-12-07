@@ -102,7 +102,7 @@ this order:
    folder), for example ``'~/mycal/MY_CHAIN.txt'``
 2. relative to the current folder
 3. relative to MATAA's ``calibration/`` folder, for example
-   ``'GENERIC_CHAIN_DIRECT.txt'`` or ``'extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt'``
+   ``'GENERIC_ELECTRONIC_CHAIN.txt'`` or ``'extras/RTX6001_ELECTRONIC-AUTOSCALING_CHAIN_LEFT.txt'``
 4. on the Octave search path (folders added with ``addpath``)
 
 The ``FILE`` lines of a chain file are searched for relative to the folder of
@@ -218,8 +218,8 @@ Files shipped with MATAA
 
 - **Templates:** ``GENERIC_DAC.txt``, ``GENERIC_ADC.txt``,
   ``GENERIC_EXAMPLE_MICROPHONE.txt``, ``LOOPBACK_SENSOR.txt`` (a wire,
-  1 V/V), and the chains ``GENERIC_CHAIN_ACOUSTIC.txt`` (with a microphone)
-  and ``GENERIC_CHAIN_DIRECT.txt`` (electronic, with the wire).
+  1 V/V), and the chains ``GENERIC_ACOUSTIC_CHAIN.txt`` (with a microphone)
+  and ``GENERIC_ELECTRONIC_CHAIN.txt`` (electronic, with the wire).
   ``FLAT_SOUNDCARD.txt`` and ``FLAT_MICROPHONE.txt`` describe ideal flat
   devices.
 - **Real devices:** the Behringer UMC202HD and the RTX6001 audio analyser in
@@ -240,7 +240,7 @@ Check a file by loading it:
 
 .. code-block:: octave
 
-   cal = mataa_load_calibration ('GENERIC_CHAIN_ACOUSTIC.txt')
+   cal = mataa_load_calibration ('GENERIC_ACOUSTIC_CHAIN.txt')
 
 A chain gives a struct with the fields ``DAC``, ``SENSOR`` and ``ADC``.
 
@@ -266,7 +266,7 @@ a fraction of digital full scale.
 .. code-block:: octave
 
    % 1 kHz sine with 0.5 V peak at the DUT input, harmonic distortion in volts:
-   [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_CHAIN_DIRECT.txt', 0.5, 'V');
+   [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise (1000, 1, 48000, 10, 0.2, 'GENERIC_ELECTRONIC_CHAIN.txt', 0.5, 'V');
 
 **Two channels (DUT and REF).** If two channels are recorded, each needs its
 own calibration, given as a cell array in the order of the channels: the
@@ -278,7 +278,7 @@ REF channel:
 
    fs = 48000;
    s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   cal = {'MY_ACOUSTIC_CHAIN.txt', 'GENERIC_CHAIN_DIRECT.txt'};
+   cal = {'GENERIC_ACOUSTIC_CHAIN.txt', 'GENERIC_ELECTRONIC_CHAIN.txt'};
    [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 1, cal, 'V');   % unit is 'Pa/V'
 
 :mat:func:`mataa_measure_impedance` uses the same chain for both of its

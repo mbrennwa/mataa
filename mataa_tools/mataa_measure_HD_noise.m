@@ -52,7 +52,7 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 %   xlabel ('Frequency (Hz)');
 %
 % (like the first example, but with calibrated 0.3 V test signal amplitude, Hann window, bandwidth-limit 100 to 10500 Hz, 5 averages):
-%   [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'GENERIC_CHAIN_DIRECT.txt',0.3,'V','hann',100,10500,5 );
+%   [HD,fHD,THD,THDN,L,fL,unit] = mataa_measure_HD_noise ( 1000,1,44100,10,0.2,'GENERIC_ELECTRONIC_CHAIN.txt',0.3,'V','hann',100,10500,5 );
 %   semilogy ( fL,L(:,1)/sqrt(2),'k-' , fHD,HD(1,:)/sqrt(2),'ro' )
 %   ylabel (sprintf('Amplitude (%s-RMS)',unit))
 %   xlabel ('Frequency (Hz)');

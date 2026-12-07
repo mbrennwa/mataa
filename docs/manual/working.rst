@@ -76,11 +76,11 @@ runs a similar analysis step by step and adds a cumulative spectral decay
 A first measurement: loopback
 -----------------------------
 
-Before measuring a real device, measure the sound card itself. Install PlayRec
-and select your audio device as described in :ref:`using-playrec`, then
-connect the sound card output directly to its input with a cable (left output
-to left input). ``mataa_selftest`` checks that the audio input and output
-work.
+Before measuring a real device, measure the sound card itself. Make sure PlayRec
+is installed and your audio device is selected as described in
+:ref:`using-playrec`, then connect the sound card output directly to its input
+with a cable (left output to left input). ``mataa_selftest`` checks that the
+audio input and output work.
 
 Measure the impulse response of the cable with a one-second sine sweep at
 48 kHz, allowing 0.2 s for the latency of the sound card:
@@ -93,18 +93,19 @@ Measure the impulse response of the cable with a one-second sine sweep at
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);
    mataa_plot_FR (mag, phase, f, 'loopback', [], 0, unit_mag);
 
-The impulse response is the ratio of the output signal of the device to its
-input signal, so it does not depend on the level of the test signal. Without
-calibration, the unit is ``FS/FS`` (digital full scale per digital full scale)
-and the magnitude is the gain in dB-FS/FS. The frequency response should be flat
-over most of the audio range. Roll-off at the low and high ends comes from the
-sound card. To get the gain in V/V, give a calibration file that describes
-your sound card (see :ref:`data-calibration`). The amplitude of the test signal
-(here 0.5 V) sets the level of the measurement, but not the result:
+For the impulse response and its unit, see :doc:`/theory/impulse_response`.
+Without calibration, the unit is ``FS/FS`` (digital full scale per digital full
+scale) and the magnitude is the gain in dB-FS/FS. The frequency response should
+be flat over most of the audio range. Roll-off at the low and high ends comes
+from the sound card. To get the gain in V/V, give a calibration file (see
+:ref:`data-calibration`). The example uses ``GENERIC_ELECTRONIC_CHAIN.txt``, which
+comes with MATAA. Its values are placeholders, so use a file that describes your
+sound card to get the correct gain. The amplitude of the test signal (here
+0.5 V) sets the level of the measurement, but not the result:
 
 .. code-block:: octave
 
-   [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'MY_ELECTRONIC_CHAIN.txt', 'V');
+   [h,t,unit] = mataa_measure_IR (0.5*s, fs, 1, 0.2, 0, 'GENERIC_ELECTRONIC_CHAIN.txt', 'V');
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/24, unit);   % unit is 'V/V', gain in dB-V/V
 
 The same commands measure amplifiers, filters and other electronic devices:
@@ -117,13 +118,14 @@ For a loudspeaker, the chain is amplifier, loudspeaker and measurement
 microphone with its preamplifier (see :ref:`measurement-setup`). With
 a calibration file for this chain, the impulse response comes out in Pa/V (sound
 pressure per volt of drive at the loudspeaker) and the frequency response in
-dB-SPL @ 1 Vrms:
+dB-SPL @ 1 Vrms. As above, the generic file ``GENERIC_ACOUSTIC_CHAIN.txt`` in the
+example only has placeholder values:
 
 .. code-block:: octave
 
    fs = 48000;
    s = mataa_signal_generator ('sweep', fs, 1, [20 20000]);
-   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'MY_ACOUSTIC_CHAIN.txt', 'V');   % unit is 'Pa/V'
+   [h,t,unit] = mataa_measure_IR (s, fs, 1, 0.2, 0, 'GENERIC_ACOUSTIC_CHAIN.txt', 'V');   % unit is 'Pa/V'
 
 Gate the impulse response before the first reflection, as in the first
 analysis (look at the plot to find where it arrives), and calculate the
@@ -160,8 +162,8 @@ Ready-made scripts
 The scripts in ``mataa_scripts/`` combine these steps for typical
 measurements. They ask for the measurement parameters and the calibration
 file(s), and save the data. Leave the calibration prompt empty to use the
-generic chain (``GENERIC_CHAIN_ACOUSTIC.txt`` for acoustic,
-``GENERIC_CHAIN_DIRECT.txt`` for electronic and impedance measurements), or
+generic chain (``GENERIC_ACOUSTIC_CHAIN.txt`` for acoustic,
+``GENERIC_ELECTRONIC_CHAIN.txt`` for electronic and impedance measurements), or
 type the name of the chain file that describes your hardware (see
 :doc:`calibration`). Variables that are already set in the workspace, for
 example ``calfile``, are used without asking.

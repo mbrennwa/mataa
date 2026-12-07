@@ -41,7 +41,7 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 %   semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
 %
 % (similar to above, but without smoothing and using a sweep amplitude of +/- 3.0 V-pk):
-%   [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100,0,'GENERIC_CHAIN_DIRECT.txt',3.0,'V');
+%   [Zmag,Zphase,f] = mataa_measure_impedance (10,20000,8.0,44100,0,'GENERIC_ELECTRONIC_CHAIN.txt',3.0,'V');
 %   subplot (2,1,1); semilogx (f,Zphase); ylabel ('Phase (deg.)')
 %   subplot (2,1,2); semilogx (f,Zmag); xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ohm)')
 %

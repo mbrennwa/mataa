@@ -81,11 +81,11 @@ end
 disp (sprintf('Plot color col = %s',col))
 style = sprintf('%s-',col);
 
-% calibration file (used for the DUT and REF channels; a calfile variable that is already set is used without asking, e.g. calfile = 'GENERIC_CHAIN_DIRECT.txt'):
+% calibration file (used for the DUT and REF channels; a calfile variable that is already set is used without asking, e.g. calfile = 'GENERIC_ELECTRONIC_CHAIN.txt'):
 if ~exist('calfile','var')
-	calfile = input ('Calibration file (leave empty for GENERIC_CHAIN_DIRECT.txt): ','s');
+	calfile = input ('Calibration file (leave empty for GENERIC_ELECTRONIC_CHAIN.txt): ','s');
 	if isempty (calfile)
-		calfile = 'GENERIC_CHAIN_DIRECT.txt';
+		calfile = 'GENERIC_ELECTRONIC_CHAIN.txt';
 	end
 end
 disp (sprintf('Calibration file = %s',calfile))

@@ -25,7 +25,7 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 %
 % (range of amplitudes, calibrated):
 %   ampl = logspace(-3,0,10)*5;
-%   [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'GENERIC_CHAIN_ACOUSTIC.txt',ampl,'V',3);
+%   [Gm,tf] = mataa_measure_GedLee (1000,0.3,88200,10,0.2,'GENERIC_ACOUSTIC_CHAIN.txt',ampl,'V',3);
 %   semilogx (ampl/sqrt(2),Gm)
 %   xlabel ('Signal (V-RMS)'); ylabel ('Gm value')
 %

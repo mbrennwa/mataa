@@ -21,7 +21,7 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % INPUT:
 % s: signal samples (unit: dimensionless data as obtained by ADC / soundcard). A row or column vector is one channel; a matrix has one channel per column.
 % t: time coordinates of samples in s (vector, in seconds) or sampling rate of s (scalar, in samples per second)
-% cal: name of calibration file (e.g., 'GENERIC_CHAIN_ACOUSTIC.txt') or calibration data (struct object as obtained from mataa_load_calibration). Without a SENSOR field, a sensor with 1 V/V is assumed (e.g., direct electrical measurement); without an ADC field, an ADC with 1 1/V. An ADC with an autoscaling function (sensitivity_autoscalefunction) is resolved with mataa_cal_autoscale. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
+% cal: name of calibration file (e.g., 'GENERIC_ACOUSTIC_CHAIN.txt') or calibration data (struct object as obtained from mataa_load_calibration). Without a SENSOR field, a sensor with 1 V/V is assumed (e.g., direct electrical measurement); without an ADC field, an ADC with 1 1/V. An ADC with an autoscaling function (sensitivity_autoscalefunction) is resolved with mataa_cal_autoscale. For calibration of more than one data channels, cal can be specified as a cell array, whereby each cell element is used for the corresponding data channel.
 % verbose (optional): flag to control verbosity (bool, default: verbose = false)
 %
 % OUTPUT:
@@ -30,12 +30,12 @@ function [s_cal,t,s_cal_unit] = mataa_signal_calibrate_DUTout (s,t,cal,verbose)
 % s_cal_unit: unit of s_cal (string, or cell array of strings with one unit per channel), i.e. the unit of the calibrated DUT output signal
 %
 % EXAMPLE:
-% Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_CHAIN_DIRECT.txt cal file:
+% Feed a 1 kHz sine-wave signal to the DUT and measure the raw response signal without calibration; then calibrate raw data according to GENERIC_ELECTRONIC_CHAIN.txt cal file:
 %   fs = 44100;
 %   [s,t] = mataa_signal_generator ('sine',fs,0.2,1000);
 %   [out,in,t,out_unit,in_unit] = mataa_measure_signal_response(s,fs,0.1,1,1);
-%   [X,t_X,unit_X] = mataa_signal_calibrate_DUTin (in,t,'GENERIC_CHAIN_DIRECT.txt'); % calibrate signal at DUT input / DAC(+BUFFER) output
-%   [Y,t_Y,unit_Y] = mataa_signal_calibrate_DUTout (out,t,'GENERIC_CHAIN_DIRECT.txt'); % calibrate signal at DUT out / ADC input
+%   [X,t_X,unit_X] = mataa_signal_calibrate_DUTin (in,t,'GENERIC_ELECTRONIC_CHAIN.txt'); % calibrate signal at DUT input / DAC(+BUFFER) output
+%   [Y,t_Y,unit_Y] = mataa_signal_calibrate_DUTout (out,t,'GENERIC_ELECTRONIC_CHAIN.txt'); % calibrate signal at DUT out / ADC input
 %   subplot (2,1,1); plot (t_X,X); ylabel (sprintf('Signal at DUT input (%s)',unit_X));
 %   subplot (2,1,2); plot (t_Y,Y); ylabel (sprintf('Signal at DUT output (%s)',unit_Y));
 %   xlabel ('Time (s)')

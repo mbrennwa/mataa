@@ -31,7 +31,7 @@ function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 %   mataa_stimulus_wav_write(s,48000,'stimulus.wav',2,0.5);
 %   % Load stimulus.wav into the external player. Keep this copy for MATAA.
 %   mataa_settings('audio_IO_method','PlayRec');
-%   [h,t,unit] = mataa_measure_IR_external('stimulus.wav',2,1,'GENERIC_CHAIN_ACOUSTIC.txt');
+%   [h,t,unit] = mataa_measure_IR_external('stimulus.wav',2,1,'GENERIC_ACOUSTIC_CHAIN.txt');
 %
 % DISCLAIMER:
 % This file is part of MATAA.

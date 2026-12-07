@@ -23,7 +23,7 @@ function [A,f,unit] = mataa_spectrum_analyser (chan_in,fs,N_len,N_avg,cal,T)
 %   mataa_spectrum_analyser (1, 48000, 4096, 5)
 %
 % ** same, calibrated for a microphone (in dB-SPL):
-%   mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_CHAIN_ACOUSTIC.txt')
+%   mataa_spectrum_analyser (1, 48000, 4096, 5, 'GENERIC_ACOUSTIC_CHAIN.txt')
 %
 % ** average of 100 spectra, stop after 10 seconds and return the final spectrum (no cal data):
 %   [A,f,unit] = mataa_spectrum_analyser (1, 48000, 4096, 100, [], 10);
