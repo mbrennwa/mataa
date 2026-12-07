@@ -3,7 +3,7 @@ function mataa_test_audio_info_playrec
 % function mataa_test_audio_info_playrec
 %
 % DESCRIPTION:
-% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; stderr messages of the sample-rate test are not shown (Linux and macOS); restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112), and mataa_audio_info and mataa_audio_init pass the kinds of the devices to mataa_audio_reserve; the real mataa_audio_reserve (with pw-reserve and pgrep replaced by scripts, Linux only) reserves the card of the first matching device with channels of the given kind, falls back to the first match, and returns the devices without their kinds (#120); mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_audio_info with the PlayRec audio I/O method (issue #97). PlayRec is replaced by a test function with three devices that accepts only some sample rates, so no sound device is opened. Checks: device selection by (partial) name and by PlayRec ID; name, host API and channel numbers of the selected devices; the sample-rate test (full duplex with both devices, or one device only if the other setting matches no device), which must return only the accepted rates; reuse of the test results and the 'refresh' input; stderr messages of the sample-rate test are not shown (Linux and macOS); restoring a PlayRec initialisation from before the test; audioinfo_skipcheck (no sample-rate test); devices that match no setting or have no channels in the needed direction; a partial name that matches an output-only device first selects the device with input channels as input, as in mataa_audio_init (#112), and mataa_audio_info and mataa_audio_init pass the kinds of the devices to mataa_audio_reserve; the real mataa_audio_reserve (with pw-reserve and pgrep replaced by scripts, Linux only) reserves the card of the first matching device with channels of the given kind, falls back to the first match, and returns the devices without their kinds (#120), and keeps the reservation when the function is cleared; mataa_audio_init with a device name, that a full device name is preferred over a partial match ('default', not 'sysdefault'), and for input only (no output device). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -221,7 +221,12 @@ unwind_protect
 			__check (isequal (r, 0), sprintf ('reserve: without kind, the first match is used (got %s)', mat2str (r)));
 			[~, devs] = mataa_audio_reserve ({'I', 'input'}, {2, 'output'});
 			__check (isequal (devs, {'I', 2}), 'reserve: devices are returned without their kinds');
-			mataa_audio_reserve ('release');
+			evalc ('mataa_audio_reserve (''release'');');
+			evalc ('r = mataa_audio_reserve (''USB Interface (hw:1,0)'');');
+			clear mataa_audio_reserve % as 'clear all', which would also clear the variables of this test
+			__check (~isempty (r) && isequal (mataa_audio_reserve (), r), 'reserve: the reservation is remembered after clearing the function');
+			evalc ('mataa_audio_reserve (''release'');');
+			__check (~mislocked ('mataa_audio_reserve'), 'reserve: not locked in memory after release');
 		unwind_protect_cleanup
 			evalc ('mataa_audio_reserve (''release'');');
 			setenv ('PATH', path0);

@@ -5,7 +5,7 @@ function [reserved, devs] = mataa_audio_reserve (varargin)
 % function mataa_audio_reserve ('release', cards)
 %
 % DESCRIPTION:
-% Reserve the sound cards of direct ALSA devices from PipeWire, so that PlayRec can open them. On Linux with PipeWire, PipeWire uses the sound cards, and PlayRec cannot open their direct ALSA devices (names with '(hw:N,M)', e.g. 'sof-hda-dsp: - (hw:0,0)'). The devices that go through PipeWire ('default', 'pipewire', 'sysdefault') can be opened, but playing and recording at the same time may hang there, and the signals are resampled and mixed. mataa_audio_reserve asks PipeWire to release the card with pw-reserve (device reservation, org.freedesktop.ReserveDevice1), like a professional audio program does. The card stays reserved until Octave exits (also if Octave crashes) or until mataa_audio_reserve ('release') is called; then PipeWire uses it again. While the card is reserved, other programs cannot play or record sound with it.
+% Reserve the sound cards of direct ALSA devices from PipeWire, so that PlayRec can open them. On Linux with PipeWire, PipeWire uses the sound cards, and PlayRec cannot open their direct ALSA devices (names with '(hw:N,M)', e.g. 'sof-hda-dsp: - (hw:0,0)'). The devices that go through PipeWire ('default', 'pipewire', 'sysdefault') can be opened, but playing and recording at the same time may hang there, and the signals are resampled and mixed. mataa_audio_reserve asks PipeWire to release the card with pw-reserve (device reservation, org.freedesktop.ReserveDevice1), like a professional audio program does. The card stays reserved until Octave exits (also if Octave crashes) or until mataa_audio_reserve ('release') is called; then PipeWire uses it again. While the card is reserved, other programs cannot play or record sound with it, and this function is locked in memory (mlock), so that 'clear all' does not make it forget the reservation.
 %
 % MATAA calls this function before it opens the audio devices with PlayRec (mataa_audio_init, mataa_audio_info, mataa_audio_record_open), so there is usually no need to call it directly. It does nothing for devices that are not direct ALSA devices, if PipeWire is not running, if pw-reserve is not installed, and on systems other than Linux.
 %
@@ -84,6 +84,7 @@ if nargin >= 1 && ischar (varargin{1}) && strcmpi (varargin{1}, 'release')
 	pids  = pids(~rel);
 	if isempty (cards)
 		id_map = struct ('id', {}, 'name', {}); % no reservation left: numeric IDs refer to the current device list again
+		munlock (); % nothing to remember any more
 	end
 	reserved = cards;
 	devs = {};
@@ -198,6 +199,7 @@ for card = need
 	if ok
 		cards(end+1) = card;
 		pids(end+1)  = pid;
+		mlock (); % 'clear all' must not forget the reservation: a second pw-reserve for the same card fails ("busy")
 		% PlayRec reads the device list only once (when it is loaded); while PipeWire uses the card, the devices of the card are listed without the channels in use, or left out. Unload PlayRec, so that it reads the list again:
 		if exist ('playrec') == 3
 			if playrec ('isInitialised')
