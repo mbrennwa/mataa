@@ -147,7 +147,7 @@ unwind_protect
 	__check (numel (fi) == 50 && ~any (isna (magi) | isnan (magi)) && ~any (isna (phasei) | isnan (phasei)) && fi(1) >= 20 && fi(end) <= 5000, 'impedance_process: no NA with f1, f2 and n given');
 
 	% --- measurement scripts (#110): calibration file prompts with generic defaults, DUT/REF order with loopback, defaults for empty answers, plot colour. The measurement functions and mataa_settings are replaced by test functions that record their arguments. Each script runs in its own workspace (__run), so no variables are preset.
-	global __calls __chan
+	global __calls __chan __rates
 	stubs2 = fullfile (tmp, 'stubs2');
 	mkdir (stubs2);
 	__write (fullfile (stubs2, 'mataa_measure_IR.m'), {
@@ -171,8 +171,20 @@ unwind_protect
 		'	otherwise'
 		'		v = [];'
 		'end'});
+	__write (fullfile (stubs2, 'mataa_audio_info.m'), {
+		'function info = mataa_audio_info (varargin)'
+		'global __rates'
+		'info.input.sampleRates = __rates;'
+		'info.output.sampleRates = __rates;'});
 	addpath (stubs2);
 	unwind_protect
+		% default sampling rate: 44100 Hz if supported, otherwise the closest supported rate, 44100 Hz if the rates are not known:
+		__rates = [44100 48000]; fs1 = mataa_audio_default_samplerate ();
+		__rates = [96000 48000]; fs2 = mataa_audio_default_samplerate ();
+		__rates = []; fs3 = mataa_audio_default_samplerate ();
+		__check (fs1 == 44100 && fs2 == 48000 && fs3 == 44100, 'default sampling rate from the supported rates');
+		__rates = [44100 48000];
+
 		% acoustic, sweep, loopback, DUT on channel 2 and REF on channel 1, default cal files, colour 'R':
 		__chan = [2 1]; __calls = {};
 		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'Y', '', '', [], [], [], 'R', '', 'N'};
@@ -202,9 +214,23 @@ unwind_protect
 		v = __run ('mataa_impedance_measure');
 		c = __calls{1};
 		__check (isempty (__answers) && strcmp (c.cal, 'GENERIC_ELECTRONIC_CHAIN.txt') && abs (c.amplitude - 0.5*sqrt(2)) < 1e-12 && strcmp (c.unit, 'V') && c.R0 == 8 && strcmp (v.col, 'g'), 'impedance_measure: default cal file, amplitude, colour');
+
+		% 44100 Hz not supported: the scripts use the closest supported rate by default:
+		__rates = [48000 96000]; __calls = {};
+		__answers = {[], 20, 1000, 0.5, 8, [], 'g', '', '', 'N'};
+		__run ('mataa_impedance_measure');
+		__check (isempty (__answers) && __calls{1}.fs == 48000, 'impedance_measure: default sampling rate supported by the device');
+		__chan = [1 2]; __calls = {};
+		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'n', '', [], [], [], 'r', '', 'N'};
+		__run ('mataa_acoustic_measure');
+		__check (isempty (__answers) && __calls{1}.fs == 48000, 'acoustic_measure: default sampling rate supported by the device');
+		__calls = {};
+		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'n', '', [], 'r', '', 'N'};
+		__run ('mataa_electronic_measure');
+		__check (isempty (__answers) && __calls{1}.fs == 48000, 'electronic_measure: default sampling rate supported by the device');
 	unwind_protect_cleanup
 		rmpath (stubs2);
-		clear -global __calls __chan
+		clear -global __calls __chan __rates
 	end
 unwind_protect_cleanup
 	cd (cwd);

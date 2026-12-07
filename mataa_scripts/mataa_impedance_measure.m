@@ -28,10 +28,10 @@
 
 % sample rate:
 if ~exist('fs','var')
-	fs = input ('Enter sampling rate (Hz, default = 44100): ');
+	fs = input (sprintf ('Enter sampling rate (Hz, default = %g): ', mataa_audio_default_samplerate ()));
 end
 if isempty(fs)
-	fs = 44100;
+	fs = mataa_audio_default_samplerate ();
 end
 disp (sprintf('Sampling rate fs = %g Hz',fs))
 
