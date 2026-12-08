@@ -80,13 +80,13 @@ switch (sig)
 
 			case 'sweep'
 				if ~exist('fL','var')
-					fL = input ('Sine sweep start frequency (Hz): ');
+					fL = input (sprintf ('Sine sweep start frequency (Hz, leave empty for fL = %g Hz): ', 1/T));
 				end
 				fL = max([1/T,fL]);
 				disp (sprintf('Sine sweep start frequency fL = %g Hz',fL))
 
 				if ~exist('fH','var')
-					fH = input ('Sine sweep end frequency (Hz): ');
+					fH = input (sprintf ('Sine sweep end frequency (Hz, leave empty for fH = %g Hz): ', fs/2));
 				end
 				fH = min([fs/2,fH]);
 				disp (sprintf('Sine sweep end frequency fH = %g Hz',fH))
@@ -114,6 +114,9 @@ disp (sprintf('Test signal length T = %g s',T))
 
 % Set RMS value of test signal:
 if ~exist('U0rms','var')
+	U0rms = [];
+end
+while isempty (U0rms) || U0rms <= 0 % no default: ask until a positive value is given
 	U0rms = input ('Test signal amplitude (V-RMS): ');
 end
 disp (sprintf('Test signal amplitude U0rms = %g V-RMS',U0rms))
@@ -193,7 +196,7 @@ end
 
 % Plot colour:
 if ~exist('col','var')
-	col = input ('Plot colour (char: k, r, g, b, c, m, y): ','s');
+	col = input ('Plot colour (char: k, r, g, b, c, m, y, leave empty for r): ','s');
 end
 col = tolower (strtrim (col));
 if ~any (strcmp (col, {'k', 'r', 'g', 'b', 'c', 'm', 'y'}))

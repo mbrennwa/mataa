@@ -94,7 +94,7 @@ unwind_protect
 	[~,~,ci] = mataa_import_TMD (fullfile (__dir, 'out1.TMD'));
 	[~,~,~,cf] = mataa_import_FRD (fullfile (__dir, 'out3.FRD'));
 	__check (any (strcmp (ci, 'Unit: Pa')) && any (strcmp (ci, 'Drive level: 1 V-RMS')) && any (strcmp (cf, 'Magnitude unit: dB-SPL')) && any (strcmp (cf, 'Drive level: 1 V-RMS')), 'acoustic_process: old file (unit Pa, U0rms): unit and measured drive level in the comment lines');
-	% old file with U0rms = 0.5 and drive level 2: h / U0rms * 2 as before (uiputfile numbers the files out1, out2, ...: nout is the number of the last one):
+	% old file with U0rms = 0.5 and drive level 2: impulse response per volt (h / U0rms) (uiputfile numbers the files out1, out2, ...: nout is the number of the last one):
 	nout = 3;
 	U0rms = 0.5; h = h0; t = t0; save ('-V7', fullfile (__dir, 'data.mat'), 'h', 't', 'fs', 'unit', 'U0rms', 'sig', 'Nrepeat');
 	__answers = {[], 2, [], 'r', '', 'Y', 'impulse', 'N', 'N'};
@@ -102,7 +102,7 @@ unwind_protect
 	nout = nout + 1;
 	[ti2,hi2,ci2] = mataa_import_TMD (fullfile (__dir, sprintf ('out%i.TMD', nout)));
 	k = find (abs (t0 - ti2(1)) < 1e-9);
-	__check (isempty (__answers) && max (abs (hi2 - detrend (h0(k:end)) / 0.5 * 2)) < 1e-6 && any (strcmp (ci2, 'Unit: Pa')) && any (strcmp (ci2, 'Drive level: 2 V-RMS')), 'acoustic_process: old file, drive level replaces U0rms (h / U0rms * drive level)');
+	__check (isempty (__answers) && max (abs (hi2 - detrend (h0(k:end)) / 0.5)) < 1e-6 && any (strcmp (ci2, 'Unit: Pa/V')) && ~any (strncmp (ci2, 'Drive level', 11)), 'acoustic_process: old file with drive level: impulse response per volt (h / U0rms)');
 	% new file (unit Pa/V), no drive level: stays in Pa/V, dB-SPL @ 1 Vrms:
 	unit = 'Pa/V';
 	h = h0; t = t0; save ('-V7', fullfile (__dir, 'data.mat'), 'h', 't', 'fs', 'unit', 'sig', 'Nrepeat');
@@ -113,13 +113,16 @@ unwind_protect
 	nout = nout + 2;
 	k = find (abs (t0 - ti3(1)) < 1e-9);
 	__check (isempty (__answers) && max (abs (hi3 - detrend (h0(k:end)))) < 1e-6 && any (strcmp (ci3, 'Unit: Pa/V')) && any (strcmp (cf3, 'Magnitude unit: dB-SPL @ 1 Vrms')) && ~any (strncmp (ci3, 'Drive level', 11)), 'acoustic_process: new file in Pa/V, no drive level: results per volt, unit in the comment lines');
-	% new file, drive level 2.83: h * 2.83, unit Pa, dB-SPL:
-	__answers = {[], 2.83, [], 'r', '', 'Y', 'impulse', 'N', 'Y', 'spl'};
+	% new file, drive level 2.83: SPL response at 2.83 V-RMS (dB-SPL), impulse and step responses unchanged (Pa/V):
+	__answers = {[], 2.83, [], 'r', '', 'Y', 'impulse', 'Y', 'step', 'Y', 'spl'};
 	evalc ('mataa_acoustic_process');
 	[ti4,hi4,ci4] = mataa_import_TMD (fullfile (__dir, sprintf ('out%i.TMD', nout + 1)));
-	[f4,mag4,~,cf4] = mataa_import_FRD (fullfile (__dir, sprintf ('out%i.FRD', nout + 2)));
-	nout = nout + 2;
-	__check (isempty (__answers) && max (abs (hi4 - hi3 * 2.83)) < 1e-6 && any (strcmp (ci4, 'Unit: Pa')) && any (strcmp (ci4, 'Drive level: 2.83 V-RMS')) && any (strcmp (cf4, 'Magnitude unit: dB-SPL')) && any (strcmp (cf4, 'Drive level: 2.83 V-RMS')) && max (abs (mag4 - mag3 - 20*log10 (2.83))) < 0.01, 'acoustic_process: new file, drive level 2.83 V-RMS: h * 2.83, unit Pa, dB-SPL, drive level in the comment lines');
+	[ts4,s4,cs4] = mataa_import_TMD (fullfile (__dir, sprintf ('out%i.TMD', nout + 2)));
+	[f4,mag4,~,cf4] = mataa_import_FRD (fullfile (__dir, sprintf ('out%i.FRD', nout + 3)));
+	nout = nout + 3;
+	s_ref = mataa_IR_to_SR (hi4, ti4);
+	__check (any (strcmp (cs4, 'Unit: Pa/V')) && ~any (strncmp (cs4, 'Drive level', 11)) && max (abs (s4 - s_ref(:))) < 1e-4, 'acoustic_process: step response per volt, independent of the drive level');
+	__check (isempty (__answers) && max (abs (hi4 - hi3)) < 1e-6 && any (strcmp (ci4, 'Unit: Pa/V')) && ~any (strncmp (ci4, 'Drive level', 11)) && any (strcmp (cf4, 'Magnitude unit: dB-SPL')) && any (strcmp (cf4, 'Drive level: 2.83 V-RMS')) && max (abs (mag4 - mag3 - 20*log10 (2.83))) < 0.01, 'acoustic_process: new file, drive level 2.83 V-RMS: SPL response in dB-SPL with the drive level in the comment lines, impulse response per volt');
 	% drive level not known (unit without '/' and no U0rms, or a ratio that is not per volt): no prompt, no scaling, no drive level in the comment lines:
 	for u = {'Pa', 'Pa/FS'}
 		unit = u{1};
@@ -194,11 +197,12 @@ unwind_protect
 		__check (c.fs == 44100 && c.n == 44100 && strcmp (c.unit, 'V') && strcmp (v.col, 'r'), 'acoustic_measure: default fs and T = 1 s, colour R -> r');
 		% no drive level: Pa/V, dB-SPL @ 1 Vrms; with a drive level of 2.83 V-RMS: h * 2.83, Pa, dB-SPL (#119):
 		__check (strcmp (v.unit, 'Pa/V') && strcmp (v.unit_mag, 'dB-SPL @ 1 Vrms') && isempty (v.Udrive), 'acoustic_measure: no drive level, results in Pa/V and dB-SPL @ 1 Vrms');
-		mag1 = v.mag; h1 = v.h;
+		mag1 = v.mag; h1 = v.h; s1 = v.s;
 		__chan = [2 1]; __calls = {};
 		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'Y', '', '', [], [], 2.83, 'R', '', 'N'};
 		v = __run ('mataa_acoustic_measure');
 		__check (isempty (__answers) && strcmp (v.unit, 'Pa/V') && strcmp (v.unit_mag, 'dB-SPL') && numel (v.mag) == numel (mag1) && max (abs (v.mag - mag1 - 20*log10 (2.83))) < 1e-9, 'acoustic_measure: drive level 2.83 V-RMS: unit dB-SPL, levels shifted by 20 log10 (2.83)');
+		__check (isequal (v.s, s1), 'acoustic_measure: step response independent of the drive level');
 		__check (isequal (v.h, h1) && strcmp (v.unit, 'Pa/V'), 'acoustic_measure: the data saved to file (h, unit) are not scaled by the drive level');
 
 		% electronic, MLS with the default order, no loopback, cal file typed in, invalid colour:
@@ -228,6 +232,20 @@ unwind_protect
 		__answers = {[], 'S', [], 100, 10000, 0.5, [], 'n', '', [], 'r', '', 'N'};
 		__run ('mataa_electronic_measure');
 		__check (isempty (__answers) && __calls{1}.fs == 48000, 'electronic_measure: default sampling rate supported by the device');
+
+		% values without a default are asked again after an empty or non-positive answer:
+		__calls = {};
+		__answers = {[], [], 20, 1000, [], 0, 0.5, [], 8, [], 'g', '', '', 'N'};
+		v = __run ('mataa_impedance_measure');
+		__check (isempty (__answers) && v.fL == 20 && v.U0rms == 0.5 && v.R0 == 8, 'impedance_measure: start frequency, amplitude and resistor asked again');
+		__calls = {};
+		__answers = {[], 'S', [], 100, 10000, [], 0.5, [], 'n', '', [], [], [], 'r', '', 'N'};
+		v = __run ('mataa_acoustic_measure');
+		__check (isempty (__answers) && v.U0rms == 0.5, 'acoustic_measure: amplitude asked again');
+		__calls = {};
+		__answers = {[], 'S', [], 100, 10000, -1, 0.5, [], 'n', '', [], 'r', '', 'N'};
+		v = __run ('mataa_electronic_measure');
+		__check (isempty (__answers) && v.U0rms == 0.5, 'electronic_measure: amplitude asked again');
 	unwind_protect_cleanup
 		rmpath (stubs2);
 		clear -global __calls __chan __rates

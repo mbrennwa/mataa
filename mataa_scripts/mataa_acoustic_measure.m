@@ -1,7 +1,7 @@
 % DESCRIPTION:
 % Use this script for acoustic measurements of impulse response
 % (step response and SPL response are also calculated and plotted on screen, but not saved to disk).
-% The impulse response is measured in Pa/V (sound pressure per volt of drive) and does not depend on the amplitude of the test signal (U0rms). The SPL response is then shown in dB-SPL @ 1 Vrms. If a drive level is given (e.g. Udrive = 2.83 V-RMS), the impulse response is multiplied by it for the plots, so the SPL response is the sound pressure at this drive level (unit Pa, dB-SPL). The raw data saved to file are always in Pa/V.
+% The impulse response is measured in Pa/V (sound pressure per volt of drive) and does not depend on the amplitude of the test signal (U0rms). The SPL response is then shown in dB-SPL @ 1 Vrms. If a drive level is given (e.g. Udrive = 2.83 V-RMS), the SPL response is the sound pressure level at this drive level (dB-SPL). The step response and the raw data saved to file are always in Pa/V.
 % The script asks for the measurement parameters and the calibration file(s). Parameters that are already set as variables in the workspace (e.g. fs, sig, T, U0rms, Udrive, loopback, calfile) are used without asking, so a repeated measurement asks only for the missing ones. Use 'clear' to be asked again.
 %
 % DISCLAIMER:
@@ -80,13 +80,13 @@ switch (sig)
 
 			case 'sweep'
 				if ~exist('fL','var')
-					fL = input ('Sine sweep start frequency (Hz): ');
+					fL = input (sprintf ('Sine sweep start frequency (Hz, leave empty for fL = %g Hz): ', 1/T));
 				end
 				fL = max([1/T,fL]);
 				disp (sprintf('Sine sweep start frequency fL = %g Hz',fL))
 
 				if ~exist('fH','var')
-					fH = input ('Sine sweep end frequency (Hz): ');
+					fH = input (sprintf ('Sine sweep end frequency (Hz, leave empty for fH = %g Hz): ', fs/2));
 				end
 				fH = min([fs/2,fH]);
 				disp (sprintf('Sine sweep end frequency fH = %g Hz',fH))
@@ -114,6 +114,9 @@ disp (sprintf('Test signal length T = %g s',T))
 
 % Set RMS value of test signal:
 if ~exist('U0rms','var')
+	U0rms = [];
+end
+while isempty (U0rms) || U0rms <= 0 % no default: ask until a positive value is given
 	U0rms = input ('Test signal amplitude (V-RMS): ');
 end
 disp (sprintf('Test signal amplitude U0rms = %g V-RMS',U0rms))
@@ -180,7 +183,7 @@ end
 
 % cut-off / time gate:
 if ~exist('fc','var')
-	fc = input ('Lower cut-off frequency for SPL display (--> gate time) (Hz): ');
+	fc = input ('Lower cut-off frequency for SPL display (--> gate time) (Hz, leave empty for no gating): ');
 end
 if isempty (fc)
 	disp ('Time gating turned off, fc = [].')
@@ -201,19 +204,19 @@ else
 	disp (sprintf('SPL response smoothing 1/res = 1/%i octave',res))
 end
 
-% Drive level for the plots (the impulse response is in Pa/V, independent of the test signal amplitude):
+% Drive level for the SPL plot (the impulse response is in Pa/V, independent of the test signal amplitude):
 if ~exist('Udrive','var')
-	Udrive = input ('Drive level for the plots (V-RMS, leave empty for SPL at 1 V-RMS, i.e. unit Pa/V): ');
+	Udrive = input ('Drive level for the SPL plot (V-RMS, leave empty for SPL at 1 V-RMS, i.e. unit Pa/V): ');
 end
 if isempty (Udrive)
 	disp ('No drive level scaling, results per volt of drive (SPL at 1 V-RMS).')
 else
-	disp (sprintf('Drive level for the plots Udrive = %g V-RMS',Udrive))
+	disp (sprintf('Drive level for the SPL plot Udrive = %g V-RMS',Udrive))
 end
 
 % Plot colour:
 if ~exist('col','var')
-	col = input ('Plot colour (char: k, r, g, b, c, m, y): ','s');
+	col = input ('Plot colour (char: k, r, g, b, c, m, y, leave empty for r): ','s');
 end
 col = tolower (strtrim (col));
 if ~any (strcmp (col, {'k', 'r', 'g', 'b', 'c', 'm', 'y'}))
@@ -238,12 +241,13 @@ else
 end
 hh = detrend (hh);
 
-% scale to the drive level for the plots (h is per volt of drive if the unit ends with '/V'):
-unit_plot = unit;
+% scale to the drive level for the SPL response (h is per volt of drive if the unit ends with '/V'). The step response stays per volt:
+spl_scale = 1;
+unit_spl = unit;
 if ~isempty (Udrive)
 	if numel (unit) > 2 && strcmp (unit(end-1:end),'/V')
-		hh = hh * Udrive;
-		unit_plot = unit(1:end-2);
+		spl_scale = Udrive;
+		unit_spl = unit(1:end-2);
 	else
 		warning ('mataa_acoustic_measure: unit %s is not per volt, the drive level is not applied.',unit);
 	end
@@ -254,16 +258,16 @@ end
 
 % SPL response:
 if isempty(res)
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,[],unit_plot);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,fs,[],unit_spl);
 else
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh,fs,1/res,unit_plot);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,fs,1/res,unit_spl);
 end
 
 
 figure(1)
 plot (ts,s,style);
 title ('Step response')
-ylabel (sprintf ('Amplitude (%s)',unit_plot))
+ylabel (sprintf ('Amplitude (%s)',unit))
 hold on
 
 figure(2)

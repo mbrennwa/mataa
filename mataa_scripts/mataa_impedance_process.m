@@ -33,13 +33,13 @@ if ~isfield(X,'info');
 end
 
 % cut-off frequencies (upper / lower):
-f1 = input ('Lower cut-off frequency for impedance curve (Hz): ');
+f1 = input (sprintf ('Lower cut-off frequency for impedance curve (Hz, leave empty for f1 = %g Hz): ', min (X.f)));
 if isempty (f1)
 	f1 = min(X.f);
 end
 disp (sprintf('Lower cut-off frequency f1 = %g Hz',f1))
 
-f2 = input ('Upper cut-off frequency for impedance curve (Hz): ');
+f2 = input (sprintf ('Upper cut-off frequency for impedance curve (Hz, leave empty for f2 = %g Hz): ', max (X.f)));
 if isempty (f2)
 	f2 = max(X.f);
 end
@@ -64,7 +64,7 @@ else
 end
 
 % number of data points:
-n = input ('Number of data points for impedance curve (interpolation points): ');
+n = input ('Number of data points for impedance curve (interpolation points, leave empty for no interpolation): ');
 if isempty(n)
 	disp ('Curve interpolation turned off')
 else
@@ -76,7 +76,7 @@ else
 end
 
 % Plot colour:
-col = input ('Plot colour (char: k, R, g, b, c, m, y): ','s');
+col = input ('Plot colour (char: k, r, g, b, c, m, y, leave empty for r): ','s');
 col = tolower(col);
 if isempty(cell2mat(strfind(col,{'k', 'r', 'g', 'b', 'c', 'm', 'y'})))
 	col = 'r';
