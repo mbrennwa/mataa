@@ -3,19 +3,23 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval,Ndownsample);
 %
 % DESCRIPTION:
-% Smooth frequency response in octave bands.
+% Smooth frequency response in octave bands. The data are averaged within a
+% band of width smooth_interval (octaves) around each output frequency (the
+% magnitude in dB, the unwrapped phase). The output is returned on a
+% log-spaced frequency grid with 8 points per smoothing interval, so the
+% number of output points does not depend on the number of input points.
 %
 % INPUT:
 % mag: magnitude data
 % phase: phase data
 % f: frequency
 % smooth_interval: width of octave band used for smoothing
-% Ndownsample (optional): sample interval to use (default: Ndownsample = 1 --> use every sample)
+% Ndownsample (optional): sample interval to use for the output (default: Ndownsample = 1 --> use every output point)
 %
 % OUTPUT:
 % mag: smoothed frequency response (magnitude)
 % phase: smoothed frequency response (phase)
-% f: frequency values of smoothed frequency response data
+% f: frequency values of smoothed frequency response data (log-spaced, from the first to the last input frequency > 0)
 % (mag, phase and f have the same orientation as the input f: column or row vectors)
 %
 % EXAMPLE:
@@ -46,42 +50,42 @@ function [mag,phase,f] = mataa_FR_smooth (mag,phase,f,smooth_interval, Ndownsamp
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 is_col = iscolumn (f); % output with the same orientation as the input
+idx = f > 0; % non-positive frequencies cannot be shown on a log scale
+f = f(idx); mag = mag(idx); phase = phase(idx);
 f = f(:)'; mag = mag(:)'; phase = phase(:)'; % row vectors for the code below
 
-% fractional octave between last and second-last data point:
-Nf  = log2 (f(end)/f(end-1));
+% fractional octave between last and second-last data point (finest resolution of the data):
+Nf = log2 (f(end)/f(end-1));
 
-% number of points corresponding to smooth_interval:
-Ns = round (smooth_interval / Nf);
+% smooth only if the smoothing interval is wider than the finest data resolution:
+if smooth_interval > Nf
 
-% smooth the log-f data:
-if Ns > 1 % otherwise no smoothing is required
+	% log-spaced output frequencies, with a fixed number of points per smoothing interval:
+	pts_per_interval = 8;
+	No = log2 (f(end)/f(1)); % number of octaves covered by the data
+	NL = max (2, ceil (No/smooth_interval*pts_per_interval) + 1);
+	fo = logspace (log10(f(1)),log10(f(end)),NL);
 
-	No = log2 (f(end)/f(1)); % number of octaves covered by full data set
-	NL = round (No/Nf); % number of data points required for log-interpolation to capture the original data at full resolution
+	% average of the data within [fc*2^(-w/2),fc*2^(w/2)] around each output frequency
+	% (each sample weighted by 1/f, which corresponds to uniform weighting on a log-f scale):
+	flo = max (fo * 2^(-smooth_interval/2), f(1));
+	fhi = min (fo * 2^( smooth_interval/2), f(end));
+	i1 = lookup (f,flo,'lr'); % index of the last f <= flo
+	i1 = i1 + (f(i1) < flo); % first sample index >= flo
+	i2 = lookup (f,fhi); % last sample index <= fhi
+	i2 = max (i2,1);
+	w  = 1 ./ f;
+	cw = [ 0 cumsum(w) ];
+	cm = [ 0 cumsum(w.*mag) ];
+	cp = [ 0 cumsum(w.*phase) ];
+	ok = i2 >= i1; % bands that contain samples
+	W  = cw(i2+1) - cw(i1);
+	magS   = interp1 (f,mag,fo,'linear','extrap'); % fallback if band contains no samples
+	phaseS = interp1 (f,phase,fo,'linear','extrap');
+	magS(ok)   = (cm(i2(ok)+1) - cm(i1(ok))) ./ W(ok); % average in dB
+	phaseS(ok) = (cp(i2(ok)+1) - cp(i1(ok))) ./ W(ok); % average of unwrapped phase
 
-	% interpolate to log-distributed frequency values:
-	f0    = f;
-	f     = logspace(log10(f0(1)),log10(f0(end)),NL);
-	mag   = interp1 (f0,mag,f,'extrap');
-	phase = interp1 (f0,phase,f,'extrap');
-
-	% construct sliding window W with effective width Ns:
-	W  = linspace (1/Ns,1,round(0.2*Ns));
-	W  = [ W repmat(1,1,round(0.8*Ns)) fliplr(W) ];
-	W = W / sum(W); % normalise
-	NW = length(W);
-	% convolve mag and phase with W:
-	% mag   = conv ([ repmat(mag(1),1,NW) mag repmat(mag(end),1,NW) ],W,'same')(NW+1:end-NW);
-	% phase = conv ([ repmat(phase(1),1,NW) phase repmat(phase(end),1,NW) ],W,'same')(NW+1:end-NW);
-	M0 = mag;
-	P0 = phase;
-	mag   = fftconv ([ repmat(mag(1),1,NW) mag repmat(mag(end),1,NW) ],W);
-	phase = fftconv ([ repmat(phase(1),1,NW) phase repmat(phase(end),1,NW) ],W);
-	a = round(1.5*NW);
-	b = 3*NW-a;
-	mag = mag(a:end-b);
-	phase = phase(a:end-b);
+	f = fo; mag = magS; phase = phaseS;
 end
 
 if exist('Ndownsample', 'var')
