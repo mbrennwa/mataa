@@ -121,6 +121,7 @@ if ~any (strcmp (opts,{'contours','contours2','shaded2'})) && ~strcmp (tolower(g
 	SPL1 = max(spl)-spl_range; SPL2 = max(spl);
 	r = [ f1 f2 T1 T2 SPL1 SPL2 ];
 	axis(r);
+	mataa_log_ticklabels (gca,'x');
 
 	% plot 'frame in the back':
 	l=line([r(1) r(2)], [r(3) r(3)], [r(6) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
@@ -165,6 +166,7 @@ else
 
 	set(gca,'ydir','reverse');
 	set(gca,'xscale','log');
+	mataa_log_ticklabels (gca,'x');
 	set(gca,'box','off');
 
 end % Octave plotting

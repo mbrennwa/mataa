@@ -70,6 +70,7 @@ set (ax(1),'yscale','log' );
 set (ax(2),'xtick',[],'ygrid','off'); % only the grid of the left axis
 
 r1 = [ 1.5 length(kn)+0.5 0.0001 100 ]; axis(ax(1),r1);
+mataa_log_ticklabels (ax(1),'y');
 r2 = r1; r2(3:4) = 20*log10(r1(3:4)/100); axis(ax(2),r2);
 title(['MATAA: harmonic distortion spectrum' annote]);
 ylabel(ax(1),'k_n (%)');
