@@ -4,6 +4,9 @@ function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 %
 % DESCRIPTION:
 % Smooth frequency response in ERB bands (frequency bands that match human auditory resolution).
+% The magnitude (in dB) and the unwrapped phase are smoothed separately with a Gaussian window on the
+% ERB-rate scale (like mataa_FR_smooth). The smoothed magnitude therefore does not depend on a delay
+% (e.g. flight time) in the data.
 %
 % Uses Glasberg & Moore ERB-rate scale:
 %   erbRate(f)  = 21.4 * log10(1 + 4.37e-3*f)
@@ -13,7 +16,7 @@ function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 %
 % INPUT:
 % mag: magnitude (dB)
-% phase: phase (degrees)
+% phase: phase (degrees, may be wrapped)
 % f: frequency vector (Hz), arbitrary spacing, must be > 0
 % width_erb: smoothing width in ERB-rate units (typically 0.3...3)
 %
@@ -24,8 +27,6 @@ function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 %
 % EXAMPLE:
 %   [h,t,unit] = mataa_IR_demo ('12PR320');
-%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
-%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time (with the flight time left in, the smoothed magnitude comes out far too low at high frequencies)
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit);
 %   [mag_s,phase_s,f_s] = mataa_FR_smooth_erb (mag,phase,f,1); % 1 ERB
 %   semilogx (f,mag,f_s,mag_s); xlabel ('Frequency (Hz)'); ylabel (unit_mag)
@@ -73,10 +74,12 @@ end
 mag = mag(idx);
 phase = phase(idx);
 
-% ---- build complex response from mag/phase ----
-mag_lin = 10.^(mag/20);
-ph_rad = deg2rad(phase);
-H = mag_lin .* exp(1i*ph_rad);
+% ---- magnitude (dB) and unwrapped phase (rad) ----
+% These are smoothed separately (like in mataa_FR_smooth), not as complex values: averaging complex
+% values over a window that spans several turns of the phase (delay in the data, e.g. flight time)
+% would make the average, and hence the smoothed magnitude, collapse towards zero.
+ph_rad = unwrap (deg2rad (phase)); % continuous, so that averaging the phase makes sense
+X = [mag, ph_rad]; % columns: magnitude, phase
 
 % ---- Hz -> ERB-rate ----
 erb = erb_rate(f);
@@ -86,11 +89,8 @@ erb_min = erb(1);
 erb_max = erb(end);
 erb_g = (erb_min:erb_step:erb_max).';
 
-% ---- interpolate complex response onto ERB grid ----
-% Interpolate real & imag separately (robust for arbitrary samples)
-Hr_g = interp1(erb, real(H), erb_g, 'linear', 'extrap');
-Hi_g = interp1(erb, imag(H), erb_g, 'linear', 'extrap');
-H_g = Hr_g + 1i*Hi_g;
+% ---- interpolate onto ERB grid ----
+X_g = interp1(erb, X, erb_g, 'linear', 'extrap');
 
 % ---- ERB-domain smoothing (Gaussian) ----
 % Gaussian sigma chosen so that FWHM = width_erb
@@ -103,20 +103,25 @@ g = exp(-(x.^2)/(2*sigma^2));
 g = g / sum(g);
 
 % pad to reduce edge shrinkage
-H_pad = [repmat(H_g(1), half_width, 1); H_g; repmat(H_g(end), half_width, 1)];
-H_sm_pad = conv(H_pad, g, 'same');
-H_sm_g = H_sm_pad(half_width+1:end-half_width);
+% (magnitude: repeat the end values; phase: point reflection about the end values, which keeps a
+% linear phase (delay) linear up to the ends instead of flattening it)
+n = size (X_g,1);
+hw = min (half_width, n-1); % reflection needs enough points
+X_pad = [repmat(X_g(1,:), half_width, 1); X_g; repmat(X_g(end,:), half_width, 1)];
+X_pad(half_width-hw+1:half_width,2)             = 2*X_g(1,2)   - X_g(hw+1:-1:2,2);
+X_pad(half_width+n+1:half_width+n+hw,2)         = 2*X_g(end,2) - X_g(end-1:-1:end-hw,2);
+X_pad(1:half_width-hw,2) = X_pad(half_width-hw+1,2);
+X_pad(half_width+n+hw+1:end,2) = X_pad(half_width+n+hw,2);
+X_sm_g = zeros (size (X_g));
+for k = 1:2
+	c = conv (X_pad(:,k), g, 'same');
+	X_sm_g(:,k) = c(half_width+1:end-half_width);
+end
 
 % ---- back to original f grid ----
-Hr_s = interp1(erb_g, real(H_sm_g), erb, 'linear', 'extrap');
-Hi_s = interp1(erb_g, imag(H_sm_g), erb, 'linear', 'extrap');
-H_s_sorted = Hr_s + 1i*Hi_s;
-
-% magnitude and phase
-mag_s_sorted = 20*log10(abs(H_s_sorted) + eps);
-phase_s_sorted = unwrap(angle(H_s_sorted));     % radians, continuous
-phase_s_sorted = phase_s_sorted * 180/pi;       % degrees
-
+X_s = interp1(erb_g, X_sm_g, erb, 'linear', 'extrap');
+mag_s_sorted = X_s(:,1);
+phase_s_sorted = X_s(:,2) * 180/pi; % degrees, continuous
 
 % unsort to original order
 inv_idx = zeros(size(idx));

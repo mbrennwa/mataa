@@ -6,7 +6,8 @@ function mataa_test_FR_smooth
 % Test for mataa_FR_smooth (issue #125). Checks that the number of output
 % points is limited by the smoothing width (not by the number of input
 % points), and that flat and sloped (in dB per octave) responses remain flat
-% and sloped after smoothing.
+% and sloped after smoothing. Also mataa_FR_smooth_erb (issue #127): a delay
+% in the data must not change the smoothed magnitude.
 %
 % EXAMPLE:
 % > addpath /path/to/mataa/tests
@@ -68,5 +69,26 @@ assert (isequal (fs,f(:).'), 'f changed although no smoothing was needed');
 assert (iscolumn (m) && iscolumn (p) && iscolumn (fs), 'column vectors in, column vectors out');
 [m,p,fs] = mataa_FR_smooth (mag,mag,f,w);
 assert (isrow (m) && isrow (p) && isrow (fs), 'row vectors in, row vectors out');
+
+% --- mataa_FR_smooth_erb (issue #127): a delay in the data must not change the smoothed magnitude:
+f  = (20:20:20000)';
+m0 = 6*sin (2*pi*log2 (f/100)/3) + 3*(f > 3000); % some structure in the magnitude
+tau = 3e-3; % flight time
+ph0 = 30*cos (log2 (f)); % some phase (deg.)
+phd = ph0 - 360*f*tau;   % same phase plus a pure delay (deg.)
+[ma,pa] = mataa_FR_smooth_erb (m0,ph0,f,1);
+[mb,pb] = mataa_FR_smooth_erb (m0,phd,f,1);
+assert (max (abs (mb - ma)) < 1e-9, 'smoothed magnitude depends on the delay');
+% the delay survives in the smoothed phase, including at the ends of the band (the window is symmetric in ERB, not in Hz,
+% so the smoothed phase deviates slightly from linear: < 0.5 % of the delay phase):
+assert (all (abs ((pb - pa) + 360*f*tau) < 0.005*360*f*tau + 3), 'delay lost in the smoothed phase');
+% flat response with delay stays flat, also with a wrapped input phase:
+[m,p] = mataa_FR_smooth_erb (zeros (size (f)),mod (-360*f*tau + 180,360) - 180,f,1);
+assert (max (abs (m)) < 1e-9, 'flat magnitude with delay is not flat');
+assert (all (abs (p + 360*f*tau) < 0.005*360*f*tau + 3), 'wrapped phase with delay: phase not recovered');
+% smoothing in fact smooths:
+mp = zeros (size (f)); mp(500) = 20;
+ms = mataa_FR_smooth_erb (mp,zeros (size (f)),f,1);
+assert (max (ms) < 20 && max (ms) > 0, 'narrow peak not smoothed');
 
 disp ('mataa_test_FR_smooth: OK');
