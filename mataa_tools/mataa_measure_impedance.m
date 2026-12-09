@@ -27,7 +27,7 @@ function [Zmag,Zphase,f] = mataa_measure_impedance (fLow,fHigh,R,fs,resolution,c
 % resolution (optional): frequency resolution in octaves (example: resolution = 1/24 will give 1/24 octave smoothing). Default is resolution = 1/48. If you want no smoothing at all, use resolution = 0.
 % cal (optional): calibration data (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details). This is required only if the signal amplitude used for the measurement needs to be set to a specific level.
 % amplitude (optional): amplitude of the test signal, in the unit given by 'unit' (default: amplitude = 1)
-% unit (optional): unit of 'amplitude' (default: unit = 'digital', i.e. relative to the full-scale range of the DAC). Any other unit (e.g. 'V') requires cal data with a DAC field.
+% unit (optional): unit of 'amplitude' (default: unit = 'FS', i.e. relative to the full-scale range of the DAC; 'digital' is a deprecated alias for 'FS'). Any other unit (e.g. 'V') requires cal data with a DAC field.
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 %
 % OUTPUT:
@@ -100,9 +100,10 @@ if ~exist('amplitude','var')
 end
 
 if ~exist('unit','var')
-	unit = 'digital';
+	unit = 'FS';
 end
-if isempty(cal) && ~strcmpi(unit,'digital')
+unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
+if isempty(cal) && ~strcmpi(unit,'FS')
 	error (sprintf("mataa_measure_impedance: amplitude given in unit '%s' needs cal data (with DAC) to convert it to the digital domain.",unit));
 end
 

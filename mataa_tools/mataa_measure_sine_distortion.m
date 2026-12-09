@@ -11,7 +11,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 % fs: sampling frequency in Hz
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
 % cal (optional): calibration data for data calibration (see mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout for details).
-% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'
+% amplitude, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'FS' (digital full scale; 'digital' is a deprecated alias)
 % window (optional): window function to be applied to the DUT response before calculating the spectrum (default: window = 'none'). See also mataa_signal_window(...). If the window function requires additional parameter, then window can be given as a struct with three fields corresponding to the mataa_signal_window(...) arguments as follows:
 %	window.name = 'window' input argument of mataa_signal_window(...)
 %	window.par  = 'par' input argument of mataa_signal_window(...)
@@ -75,8 +75,9 @@ if ~exist('amplitude','var')
 	amplitude = 1; % use default value
 end
 if ~exist('unit','var')
-	unit = 'digital';
+	unit = 'FS';
 end
+unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
 if ~exist('window','var')
 	window = 'none';
 end

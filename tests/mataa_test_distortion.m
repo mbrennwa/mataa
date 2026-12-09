@@ -100,7 +100,7 @@ unwind_protect
 	% amplitudes with different windows (#79):
 	for win = {'none', 'hann', 'flattop'}
 		__delays = 2400; __n_rec = 0;
-		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', win{1});');
+		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', win{1});');
 		__check (max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, sprintf ('amplitudes with window ''%s'' (got %s, expected %s)', win{1}, mat2str (HD(1,:), 4), mat2str (HD_amp, 4)));
 	end
 
@@ -108,7 +108,7 @@ unwind_protect
 	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);
 	for win = {'none', 'hann', 'flattop'}
 		__delays = 2400; __n_rec = 0;
-		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', win{1}, 100);');
+		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', win{1}, 100);');
 		__check (abs (THDN/THD_ref - 1) < 0.02 && abs (THD/THD_ref - 1) < 0.01, sprintf ('THD+N with window ''%s'' (THD+N %.5f, THD %.5f, expected %.5f)', win{1}, THDN, THD, THD_ref));
 	end
 
@@ -119,26 +119,26 @@ unwind_protect
 	THDN_ref = sqrt (THD_ref^2 + __noise^2*2*M/n / (HD_amp(1)/sqrt(2))^2);
 	for win = {'none', 'hann', 'flattop'}
 		__delays = 2400; __n_rec = 0;
-		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''digital'', win{1}, fLow, fHigh);');
+		evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''FS'', win{1}, fLow, fHigh);');
 		__check (abs (20*log10 (THDN/THDN_ref)) < 0.1, sprintf ('THD+N with noise, window ''%s'' (THD+N %.5f, expected %.5f, %+.2f dB)', win{1}, THDN, THDN_ref, 20*log10 (THDN/THDN_ref)));
 	end
 	% averaging over repeats keeps the noise level (power average; a mean of the amplitudes gave -0.6 dB with N_avg = 4):
 	__delays = 2400; __n_rec = 0;
-	evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''digital'', ''hann'', fLow, fHigh, 4);');
+	evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T_n, fs, N_h, 0.1, [], A, ''FS'', ''hann'', fLow, fHigh, 4);');
 	__check (abs (20*log10 (THDN/THDN_ref)) < 0.1, sprintf ('THD+N with noise, N_avg = 4 (THD+N %.5f, expected %.5f, %+.2f dB)', THDN, THDN_ref, 20*log10 (THDN/THDN_ref)));
 	__noise = 1e-6;
 
 	% phases relative to the fundamental, independent of the latency (#72). The fractional part of the latency shifts the phase of the fundamental (like a real DUT); the harmonics are created after the delay, so their phases relative to the fundamental stay the same:
 	for d = [2400 2417.3 2453.7]
 		__delays = d; __n_rec = 0;
-		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''hann'');');
+		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''hann'');');
 		dphi = angle (exp (1i * (HD(2,:) - HD_phase)));
 		__check (max (abs (dphi)) < 0.01, sprintf ('phases with latency %i samples (got %s, expected %s)', d, mat2str (HD(2,:), 3), mat2str (HD_phase, 3)));
 	end
 
 	% averaging over repeats with different (integer) latencies (#73): the raw phase of the 2nd harmonic is pi, and the noise makes it jump between +pi and -pi from one repeat to the next; a plain mean of the angles would give about 0:
 	__delays = [2400 2417 2453 2431 2409 2444]; __n_rec = 0;
-	evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''hann'', [], [], 6);');
+	evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''hann'', [], [], 6);');
 	__check (__n_rec == 6, 'six repeats');
 	dphi = angle (exp (1i * (HD(2,:) - HD_phase)));
 	__check (max (abs (dphi)) < 0.01 && max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, sprintf ('averaged phases and amplitudes (phases %s)', mat2str (HD(2,:), 3)));
@@ -146,9 +146,9 @@ unwind_protect
 	% settling of an AC-coupled input with window 'none' (#118): a first-order high-pass with time constant 0.01 s turns the DC offset of the DUT (a2*x^2) into a decaying step at the start of the signal. Without settling time, the step is in the analysed part and raises THD+N; with T_settle = 1 s it has decayed, and THD+N equals THD again:
 	__hp_a = exp (-1/(0.01*fs));
 	__delays = 2400; __n_rec = 0;
-	evalc ('[HD,fHD,THD,THDN0] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''none'', 20, [], 1, 0);');
+	evalc ('[HD,fHD,THD,THDN0] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''none'', 20, [], 1, 0);');
 	__n_rec = 0;
-	evalc ('[HD,fHD,THD,THDN1] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''digital'', ''none'', 20, [], 1, 1);');
+	evalc ('[HD,fHD,THD,THDN1] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''none'', 20, [], 1, 1);');
 	__hp_a = [];
 	__check (THDN0/THD_ref > 1.03, sprintf ('AC-coupled input, no settling time: THD+N too high (THD+N %.5f, THD %.5f)', THDN0, THD_ref));
 	__check (abs (THDN1/THD_ref - 1) < 0.005, sprintf ('AC-coupled input, T_settle = 1 s: THD+N %.5f, expected %.5f', THDN1, THD_ref));

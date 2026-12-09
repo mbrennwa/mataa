@@ -14,7 +14,7 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % f1, f2: lowest and highest stimulus frequencies (Hz).
 % fs: sampling rate (Hz).
 % level: RMS of one stimulus period at the DUT input, in unit.
-% unit: unit of level, passed to mataa_measure_signal_response ('digital', 'V', ...).
+% unit: unit of level, passed to mataa_measure_signal_response ('FS', 'V', ...).
 % latency (optional): see mataa_measure_signal_response. Default [].
 % cal_DUT (optional): calibration of the device channel. A file name or a cal struct. Default [].
 % cal_REF (optional): calibration of the reference channel. A file name or a cal struct. Default []: the reference channel is recorded but not calibrated (raw data). A device calibration is not copied onto the reference.
@@ -38,7 +38,7 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % A non-zero lag produces a warning. Samples are not shifted or resampled.
 %
 % EXAMPLE:
-%   [dut, ref] = mataa_measure_multitone ('acoustic', 1000, 20000, 48000, 0.1, 'digital');
+%   [dut, ref] = mataa_measure_multitone ('acoustic', 1000, 20000, 48000, 0.1, 'FS');
 %   [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
 %
 % DISCLAIMER:
@@ -131,7 +131,8 @@ gen.f2 = f2;
 T = N / fs;
 [period, ~, info] = mataa_signal_generator('multitone', fs, T, gen);
 period = period * level;
-if strcmpi(unit, 'digital') && max(abs(period)) > 1
+unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
+if strcmpi(unit, 'FS') && max(abs(period)) > 1
 	error('mataa_measure_multitone: the digital waveform exceeds full scale. Lower level.');
 end
 info.level = level;

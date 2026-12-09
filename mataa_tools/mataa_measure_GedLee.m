@@ -61,8 +61,9 @@ if ~exist('amplitude','var')
 	amplitude = 1; % use default value
 end
 if ~exist('unit','var')
-	unit = 'digital';
+	unit = 'FS';
 end
+unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
 if ~exist ('N_avg','var')
 	N_avg = 1;
 end

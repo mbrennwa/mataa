@@ -3,7 +3,7 @@ function mataa_test_measure_signal_response
 % function mataa_test_measure_signal_response
 %
 % DESCRIPTION:
-% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels.
+% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels. Also (#119): the unit 'digital' is a deprecated alias of 'FS' (same result, with a warning).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -177,7 +177,7 @@ unwind_protect
 	__check (__n_rec == 2 && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*h1 && abs (th(2) - 1/fs) < 1e-12 && strcmp (uh, 'FS/FS'), sprintf ('measure_IR: no loopback, two averages, h(1) = %g, expected %g, unit %s', h(1), h1, uh));
 	cal1 = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 	__n_rec = 0;
-	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''FS'');');
 	% DUT output (V) = 0.5 * digital / ADC sensitivity, DUT input (V) = digital * DAC sensitivity; h is the ratio (V/V):
 	h1 = 0.5 / (cal1.ADC.sensitivity * cal1.DAC.sensitivity);
 	__check (strcmp (uh, 'V/V') && abs (h(1)/h1 - 1) < 1e-3 && max (abs (h(2:end))) < 1e-3*abs (h(1)), sprintf ('measure_IR: no loopback with cal (h(1) = %g, expected %g, unit %s)', h(1), h1, uh));
@@ -187,14 +187,36 @@ unwind_protect
 	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0);');
 	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0);');
 	__check (strcmp (uha, 'FS/FS') && strcmp (uhb, 'FS/FS') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)) && abs (ha(1)/0.5 - 1) < 1e-3, 'measure_IR: same h at two drive levels (no cal)');
-	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
-	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''FS'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 0, cal1, ''FS'');');
 	__check (strcmp (uha, 'V/V') && strcmp (uhb, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with cal, DUT input in V)');
 	% with loopback:
 	__loopback_gain = [1 1]; __n_rec = 0;
-	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1, ''digital'');');
-	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 1, cal1, ''digital'');');
+	evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1, ''FS'');');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.1*s, fs, 1, 0.01, 1, cal1, ''FS'');');
 	__check (strcmp (uha, 'V/V') && max (abs (ha - hb)) < 1e-6 * max (abs (ha)), 'measure_IR: same h at two drive levels (with loopback)');
+
+	% the unit 'digital' of the test signal is a deprecated alias of 'FS' (#119): same result, with a warning (none for 'FS'):
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	warning ('error', 'mataa:deprecated_unit_digital'); % turn the warning into an error to detect it
+	got_warning = false;
+	try
+		evalc ('[ha,th_a,uha] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''FS'');');
+	catch
+		got_warning = true;
+	end
+	__check (~got_warning, 'unit ''FS'' gives no deprecation warning');
+	try
+		evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	catch err
+		got_warning = strcmp (err.identifier, 'mataa:deprecated_unit_digital');
+	end
+	warning ('on', 'mataa:deprecated_unit_digital');
+	__check (got_warning, 'unit ''digital'' warns (deprecated)');
+	warning ('off', 'mataa:deprecated_unit_digital');
+	evalc ('[hb,th_b,uhb] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 0, cal1, ''digital'');');
+	warning ('on', 'mataa:deprecated_unit_digital');
+	__check (isequal (ha, hb) && strcmp (uha, uhb), 'unit ''digital'' gives the same result as ''FS''');
 
 	% mataa_measure_impedance, measurement path (#114): DUT channel gain 0.5, REF channel gain 1 -> Z = R0 * 0.5/(1-0.5) = R0 at all frequencies:
 	__loopback_gain = [0.5 1]; __n_rec = 0;
@@ -204,7 +226,7 @@ unwind_protect
 	% mataa_measure_multitone and mataa_plot_multitone with a linear loopback (#114): no distortion, the excited bins carry the power:
 	__loopback_gain = [1 1]; __n_rec = 0;
 	vis = get (0, 'defaultfigurevisible'); set (0, 'defaultfigurevisible', 'off');
-	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__check (isfield (dut, 'P_mean') && abs (sum (dut.P_mean(dut.excited)) / sum (dut.P_mean) - 1) < 1e-6 && dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3, sprintf ('measure_multitone: linear loopback (D_mtn %g, rms %g)', dut.D_mtn_mean, dut.rms));
 	% without cal_REF the reference channel is still recorded, uncalibrated:
 	__check (__n_rec == 1 && isequal (__play.inch, [1 2]) && isfield (ref, 'P_mean') && ref.D_mtn_mean < 1e-4 && abs (ref.rms - 0.1) < 1e-3, 'measure_multitone: reference recorded without cal_REF');
@@ -221,21 +243,21 @@ unwind_protect
 	% mataa_measure_multitone with a linear-phase filter in the loopback (#18, #118): the filter responds before the bulk latency, so without a tail after the analysed periods the last period contains the end of the stimulus (RTX6001: D_mtn of a loopback -73 dB instead of the noise floor). Windowed-sinc low-pass, cut-off 0.45*fs, 65 taps; the tones (200 Hz ... 10 kHz) pass with a gain within 1e-3 of 1:
 	k = (-32:32)'; __fir = 0.9 * sinc (0.9*k) .* (0.54 + 0.46*cos (pi*k/32)); __fir = __fir / sum (__fir);
 	__n_rec = 0;
-	evalc ('dut = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	evalc ('dut = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__fir = [];
 	__check (dut.D_mtn_mean < 1e-6, sprintf ('measure_multitone: linear-phase filter in the loopback, no end of the stimulus in the analysed periods (D_mtn %g)', dut.D_mtn_mean));
 	% mataa_measure_multitone with the device channel delayed by 3000 samples (62.5 ms, about 21 m of sound travel) relative to the reference, longer than the tail (2400 samples): the start is found in each channel, so neither block contains the end of its stimulus:
 	__n_rec = 0; __delay = [3000 0];
-	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.1, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.1, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__delay = 0;
 	__check (dut.D_mtn_mean < 1e-6 && ref.D_mtn_mean < 1e-6, sprintf ('measure_multitone: device delayed relative to the reference (D_mtn device %g, reference %g)', dut.D_mtn_mean, ref.D_mtn_mean));
 	% nothing connected to the reference channel: no error, the device result is unchanged, the reference holds no stimulus:
 	__loopback_gain = [1 0]; __n_rec = 0;
-	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2));');
 	__check (dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3 && isfield (ref, 'P_mean') && ref.rms == 0, sprintf ('measure_multitone: silent reference channel (device D_mtn %g, reference rms %g)', dut.D_mtn_mean, ref.rms));
 	% param.reference = false: only the device channel is recorded, ref = struct():
 	__loopback_gain = [1 1]; __n_rec = 0;
-	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''digital'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2, ''reference'', false));');
+	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2, ''reference'', false));');
 	__check (isequal (__play.inch, 1) && isequal (__play.outch, 1) && isempty (fieldnames (ref)) && dut.D_mtn_mean < 1e-4, 'measure_multitone: reference = false records the device channel only');
 
 	% mataa_deConvolve undoes mataa_convolve (#114):

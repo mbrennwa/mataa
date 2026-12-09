@@ -260,8 +260,9 @@ calibration file or a struct loaded with :mat:func:`mataa_load_calibration`.
 **Test signal level.** With ``unit = 'V'``, the test signal amplitude is
 given in volts at the DUT input, and MATAA uses the DAC sensitivity to set
 the digital level. MATAA warns if the requested voltage exceeds what the DAC
-can deliver. With ``unit = 'digital'`` (the default), the amplitude is
-a fraction of digital full scale.
+can deliver. With ``unit = 'FS'`` (the default), the amplitude is
+a fraction of digital full scale. (The older name ``'digital'`` still works but
+is deprecated and gives a warning.)
 
 .. code-block:: octave
 

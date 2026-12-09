@@ -28,7 +28,7 @@ function [hd, info] = mataa_measure_HD_farina (P, T, fs, N, tL, latency, cal, A,
 % tL: length kept after the beginning of each harmonic, including the fundamental (seconds). This is the arrival of the first reflection, counted from that beginning.
 % latency (optional): see mataa_measure_signal_response
 % cal (optional): see mataa_measure_signal_response
-% A, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'digital'
+% A, unit (optional): amplitude and unit of test signal at DUT input (see mataa_measure_signal_response). Note that the 'unit' controls the amplitude of the analogue signal at the DUT input. Default: amplitude = 1, unit = 'FS' (digital full scale; 'digital' is a deprecated alias)
 %
 % OUTPUT:
 % hd: vector of structs with measured data (per harmonic). hd(1) corresponds to the fundamental, hd(k) to the k-th harmonic, with k = 2...N.
@@ -44,7 +44,7 @@ function [hd, info] = mataa_measure_HD_farina (P, T, fs, N, tL, latency, cal, A,
 %	hd(k).t_pre_fit: false when less than 4/fLo was kept before the beginning
 % info (optional): struct with data that are common to all harmonics:
 %	info.drive_rms: RMS value of the test signal at the DUT input (A/sqrt(2))
-%	info.drive_unit: unit of drive_rms ('V', or 'FS' for unit = 'digital')
+%	info.drive_unit: unit of drive_rms: the unit of the test signal amplitude A (the 'unit' input, e.g. 'FS' or 'V')
 %	info.mag_unit: dB unit of hd(k).mag (e.g. 'dB-SPL')
 %	info.h_unit: unit of hd(k).h (e.g. 'Pa')
 %	info.onset_found: false when the Farina grid could not be fitted and the calculated times were kept.
@@ -101,8 +101,9 @@ if ~exist('A','var')
 	A = 1; % use default value
 end
 if ~exist('unit','var')
-	unit = 'digital';
+	unit = 'FS';
 end
+unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
 
 if (N - fix(N)) ~= 0
 	error('mataa_measure_HD_farina: N must be an integer');
@@ -229,11 +230,7 @@ end
 
 % data common to all harmonics:
 info.drive_rms = A / sqrt(2);
-if strcmp (unit_in,'digital')
-	info.drive_unit = 'FS';
-else
-	info.drive_unit = 'V';
-end
+info.drive_unit = unit_in; % unit of the test signal amplitude ('FS' or, e.g., 'V')
 info.mag_unit = mag_unit;
 info.h_unit = unit;
 info.onset_found = pieces(1).onset_found;
