@@ -35,6 +35,8 @@ function h = mataa_plot_two_logX (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 h = mataa_plot_two (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit);
 
 set (h(1),'xscale','log');
+mataa_log_ticklabels (h(1),'x');
 if ~isnan (h(2))
 	set (h(2),'xscale','log');
+	mataa_log_ticklabels (h(2),'x');
 end

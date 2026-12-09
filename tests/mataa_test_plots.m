@@ -146,6 +146,15 @@ unwind_protect
 	mataa_plot_impedance (6 + 10 ./ (1 + ((f-50)/10).^2), zeros (size (f)), f, 'test');
 	ax = findobj (gcf, 'type', 'axes');
 	__check (numel (ax) >= 1 && numel (findobj (gcf, 'type', 'line')) >= 2, 'plot_impedance: magnitude and phase drawn');
+
+	% --- log axes: 10^0 and 10^1 are labelled 1 and 10, also after zooming (#124):
+	close all
+	f = logspace (-1, 5, 50)';
+	h = mataa_plot_two_logX (f, ones (size (f)), ones (size (f)), [], 't', 'f', 'a', 'b');
+	__check (isequal (get (h(1), 'xticklabel'), {'10^{-1}'; '1'; '10'; '10^{2}'; '10^{3}'; '10^{4}'; '10^{5}'}), 'plot_two_logX: labels 1 and 10');
+	__check (~isnan (h(2)) && strcmp (get (h(2), 'xticklabel'){2}, '1'), 'plot_two_logX: labels 1 and 10 on second axes');
+	set (h(1), 'xlim', [1 1000]);
+	__check (isequal (get (h(1), 'xticklabel'), {'1'; '10'; '10^{2}'; '10^{3}'}), 'plot_two_logX: labels follow xlim');
 unwind_protect_cleanup
 	close all
 	set (0, 'defaultfigurevisible', vis);

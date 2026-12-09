@@ -116,6 +116,7 @@ xlabel (timeAxes, 'Time (ms)');
 ylabel (timeAxes, sprintf ('Signal (%s)',unit));
 fftAxes = subplot (2,1,2);
 set (fftAxes, 'box', 'on', 'xscale', 'log', 'xlim', [max(10,f(1)) fs/2], 'ylim', [-160 20]);
+mataa_log_ticklabels (fftAxes, 'x');
 xlabel (fftAxes, 'Frequency (Hz)');
 % dB reference (RMS) and label (see mataa_lin_to_dB):
 [~, dB_unit, A_ref] = mataa_lin_to_dB (1, unit);
