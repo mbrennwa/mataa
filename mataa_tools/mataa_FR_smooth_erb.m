@@ -24,6 +24,8 @@ function [mag_s, phase_s, f_s] = mataa_FR_smooth_erb (mag, phase, f, width_erb)
 %
 % EXAMPLE:
 %   [h,t,unit] = mataa_IR_demo ('12PR320');
+%   t_start = mataa_guess_IR_start (h,t); % start of the impulse
+%   [h,t] = mataa_signal_crop (h,t,t_start,t(end)); % remove the flight time (with the flight time left in, the smoothed magnitude comes out far too low at high frequencies)
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit);
 %   [mag_s,phase_s,f_s] = mataa_FR_smooth_erb (mag,phase,f,1); % 1 ERB
 %   semilogx (f,mag,f_s,mag_s); xlabel ('Frequency (Hz)'); ylabel (unit_mag)
