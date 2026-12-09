@@ -24,14 +24,14 @@
 
 % [load]
 [h,t,unit] = mataa_IR_demo ('CAFMEH');   % tweeter, on axis at 1 m, in Pa/V (sound pressure per volt of drive)
-mataa_plot_IR (h,t,'CAFMEH, 1 m');
+mataa_plot_IR (h,t,'CAFMEH, 1 m',unit);
 % [load-end]
 
 % [gate]
 [t_start,t_rise] = mataa_guess_IR_start (h,t);    % where the impulse begins
 [h,t] = mataa_signal_crop (h,t,t_start,t_start+0.005);   % keep 5 ms
 h = mataa_signal_window (h,'hann_half');          % fade out smoothly at the end
-mataa_plot_IR (h,t,'gated');
+mataa_plot_IR (h,t,'gated',unit);
 % [gate-end]
 
 % [response]
@@ -45,7 +45,7 @@ mataa_plot_FR (mag,phase,f,'CAFMEH, gated',[],0,unit_mag);
 
 % [more]
 s = mataa_IR_to_SR (h,t);           % step response
-mataa_plot_SR (s,t,'CAFMEH');
+mataa_plot_SR (s,t,'CAFMEH',unit);
 [etc,t_etc] = mataa_IR_to_ETC (h,t);    % energy-time curve
 mataa_plot_ETC_dB (etc,t_etc,'CAFMEH');
 % [more-end]

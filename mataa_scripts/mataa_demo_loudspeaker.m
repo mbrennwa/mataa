@@ -36,12 +36,12 @@ disp('First, load the example impulse response (built into mataa_IR_demo), apply
 max_window_length = t(end)-t(1);
 [h,t] = mataa_signal_crop(h,t,t_start-t_rise,t_start+max_window_length); % start one rise time before the impulse, so its rise is kept
 h = mataa_signal_window(h,'hann_half');
-mataa_plot_IR(h,t,'half-Hann window');
+mataa_plot_IR(h,t,'half-Hann window',unit);
 input('...done. Hit ENTER to continue.');
 
 disp('Calculate the step response, and plot it...');
 s = mataa_IR_to_SR(h,t);
-mataa_plot_SR(s,t,'half-Hann window');
+mataa_plot_SR(s,t,'half-Hann window',unit);
 input('...done. Hit ENTER to continue.');
 
 disp('Calculate and plot the frequency response (magnitude & phase, smoothed to 1/48 octave)...');

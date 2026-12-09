@@ -116,6 +116,19 @@ unwind_protect
 	mataa_plot_FR (mag, phase, ff);
 	labs = arrayfun (@(a) get (get (a, 'ylabel'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
 	__check (any (strcmp (labs, 'Magnitude (dB)')), 'plot_FR: generic label without unit');
+	% impulse and step response plots: unit in the y-axis label (#119), generic label without it:
+	close all
+	mataa_plot_IR (h, t, '', 'Pa/V');
+	__check (strcmp (get (get (gca, 'ylabel'), 'string'), 'Impulse response (Pa/V)'), 'plot_IR: unit in the axis label');
+	close all
+	mataa_plot_IR (h, t);
+	__check (strcmp (get (get (gca, 'ylabel'), 'string'), 'Impulse response'), 'plot_IR: generic label without unit');
+	close all
+	mataa_plot_SR (mataa_IR_to_SR (h, t), t, '', 'Pa/V');
+	__check (strcmp (get (get (gca, 'ylabel'), 'string'), 'Step response (Pa/V)'), 'plot_SR: unit in the axis label');
+	close all
+	mataa_plot_SR (mataa_IR_to_SR (h, t), t);
+	__check (strcmp (get (get (gca, 'ylabel'), 'string'), 'Step response'), 'plot_SR: generic label without unit');
 	close all
 	[A,tau,ff] = mataa_IR_to_TBES (h, t, logspace (2.5, 4, 10));
 	mataa_plot_TBESf (ff, tau, A, 40, 10);

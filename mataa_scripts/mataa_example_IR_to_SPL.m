@@ -24,7 +24,7 @@
 
 % [load]
 [h0,t0,unit] = mataa_IR_demo ('12PR320');   % woofer, 1 m on axis, no reflections, in Pa/V
-mataa_plot_IR (h0,t0,'12PR320');
+mataa_plot_IR (h0,t0,'12PR320',unit);
 % [load-end]
 
 % [gate]

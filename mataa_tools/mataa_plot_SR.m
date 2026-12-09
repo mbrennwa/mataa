@@ -1,6 +1,6 @@
-function mataa_plot_SR (h,t,annote)
+function mataa_plot_SR (h,t,annote,unit)
 
-% function mataa_plot_SR (h,t,annote);
+% function mataa_plot_SR (h,t,annote,unit);
 %
 % DESCRIPTION:
 % This function plots the step response h(t).
@@ -9,11 +9,12 @@ function mataa_plot_SR (h,t,annote)
 % h: step response samples
 % t: time coordinates of response response samples (vector), or, alternatively, the sampling frequency of h(t) (scalar)
 % annote (optional): text note to be added to the plot title.
+% unit (optional): unit of h, shown in the label of the y-axis (e.g. 'Pa/V', as returned by mataa_measure_IR or mataa_IR_demo). If no unit is given, the label has no unit.
 %
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo;
-%   [h,t] = mataa_IR_to_SR(h,t);
-%   mataa_plot_SR(h,t,'demo step response');
+%   [h,t,unit] = mataa_IR_demo;
+%   s = mataa_IR_to_SR (h,t);
+%   mataa_plot_SR(s,t,'demo step response',unit);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -46,4 +47,10 @@ end
 
 annote = sprintf ('MATAA: Step response%s',annote);
 
-mataa_plot_time_signal (h,t,annote,'Step response',mataa_settings ('plotWindow_SR'));
+if ~exist('unit','var') || isempty (unit)
+	ytit = 'Step response';
+else
+	ytit = sprintf ('Step response (%s)',unit);
+end
+
+mataa_plot_time_signal (h,t,annote,ytit,mataa_settings ('plotWindow_SR'));
