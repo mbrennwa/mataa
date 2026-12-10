@@ -3,7 +3,7 @@ function mataa_test_measure_signal_response
 % function mataa_test_measure_signal_response
 %
 % DESCRIPTION:
-% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels. Also (#119): the unit 'digital' is a deprecated alias of 'FS' (same result, with a warning). Also: cal data with ADC but without SENSOR is calibrated with a 1 V/V sensor (#129); mataa_measure_multitone with a level in V and without cal_REF (#128); smoothed impedance phase across +/-180 degrees (#136).
+% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels. Also (#119): the unit 'digital' is a deprecated alias of 'FS' (same result, with a warning). Also: cal data with ADC but without SENSOR is calibrated with a 1 V/V sensor (#129); mataa_measure_multitone with a level in V and without cal_REF (#128); smoothed impedance phase across +/-180 degrees (#136); clipping is reported (warning) also with verbose = 0 (#131); loopback = [] in mataa_measure_IR is the default (#134); input checks of mataa_measure_signal_response and mataa_measure_IR (#133, #138).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -139,6 +139,25 @@ unwind_protect
 	end
 	__check (ok && __n_rec == 0, 'channel above the DAC limit stops the measurement');
 
+	% input checks (#133, #138): a row-vector X0 is one channel; NaN in X0, a negative latency and an ADC channel that the input device does not have are errors; X0_unit = [] is the default; the RMS of a silent channel is 0, not NaN:
+	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
+	evalc ('[y,in] = mataa_measure_signal_response (x'', fs, 0.01, 1, 1);');
+	__check (columns (y) == 1 && columns (in) == 1, 'row vector X0 is one channel');
+	for c = {{'NaN in X0', {[x(1:10) ; NaN ; x(12:end)], fs, 0.01, 1, 1}, 'NaN'}, {'negative latency', {x, fs, -0.01, 1, 1}, 'latency'}, {'ADC channel 9', {x, fs, 0.01, 1, 9}, 'channel 9'}}
+		try
+			evalc ('mataa_measure_signal_response (c{1}{2}{:});');
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, c{1}{3}));
+		end
+		__check (ok, sprintf ('mataa_measure_signal_response: %s is rejected', c{1}{1}));
+	end
+	evalc ('[y,in] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, [], []);');
+	__check (columns (y) == 1, 'X0_unit = [] is the default');
+	cal0 = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
+	evalc ('[y,in,t,uo,ui,rms0] = mataa_measure_signal_response ([x 0*x], fs, 0.01, 1, [1 2], {cal0 cal0});');
+	__check (isfinite (rms0(2)) && rms0(2) == 0 && abs (rms0(1) - cal0.DAC.sensitivity * sqrt (mean (x.^2))) < 1e-9, sprintf ('X0_RMS of a silent channel is %g (not NaN)', rms0(2)));
+
 	% cal data without DAC: five outputs, DUT input unit 'FS' (raw samples):
 	c = rmfield (cal, 'DAC');
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
@@ -156,6 +175,29 @@ unwind_protect
 	evalc ('[y,in,t,uout,uin] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, c);');
 	k = round (0.01*fs) + (1:rows (x));
 	__check (strcmp (uout{1}, 'V') && max (abs (y(k) - x/cal.ADC.sensitivity)) < 1e-9 * max (abs (x/cal.ADC.sensitivity)), sprintf ('cal without SENSOR: calibrated for the ADC (unit %s)', uout{1}));
+
+	% mataa_measure_IR: latency is optional, N must be an integer (#133):
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*mataa_signal_generator (''pink'', fs, 0.2), fs, 1);');
+	__check (numel (h) > 0, 'measure_IR: latency is optional');
+	try
+		evalc ('mataa_measure_IR (x, fs, 1.5, 0.01);');
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'integer'));
+	end
+	__check (ok, 'measure_IR: non-integer N is rejected');
+
+	% mataa_measure_sine_distortion with a recording of only zeros: clear error (#133):
+	__loopback_gain = [0 0]; __n_rec = 0;
+	try
+		evalc ('mataa_measure_sine_distortion (1000, 0.1, fs, 0.01, [], 0.5);');
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'recorded signal is zero'));
+	end
+	__check (ok, 'sine distortion: recording of zeros gives a clear error');
+	__loopback_gain = [1 1]; __n_rec = 0;
 
 	% mataa_measure_sine_distortion with T*fs not an integer and no latency padding (#70):
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
@@ -181,6 +223,11 @@ unwind_protect
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1);');
 	[~,k] = max (abs (h));
 	__check (k == 1 && strcmp (uh, 'V/V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
+
+	% loopback = [] is the default (no loopback), not 'loopback on' (#134): only the DUT channel is recorded:
+	__loopback_gain = [0.5 1]; __n_rec = 0;
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, []);');
+	__check (isequal (__play.inch, 1) && strcmp (uh, 'FS/FS') && abs (h(1)/0.5 - 1) < 1e-3, sprintf ('measure_IR: loopback = [] means no loopback (recorded inputs %s, unit %s)', mat2str (__play.inch), uh));
 
 	% mataa_audio_guess_latency with a loopback latency of 240 samples and channel_DUT = 2 (#113):
 	mataa_settings ('channel_DUT', 2);

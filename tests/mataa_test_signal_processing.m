@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -140,6 +140,27 @@ __check (isequal (s, [0.5 0.75 0.75 0.75]), 'IR_to_SR: first sample kept, row ve
 % --- mataa_signal_generator (#105): sweep_smooth with a duration that crashed (fade-out one sample shorter than the fade-in), MLS order out of range:
 [s,t] = mataa_signal_generator ('sweep_smooth', 48000, 48021/48000, [20 20000]);
 __check (numel (s) == 48021 && s(1) == 0 && s(end) == 0, 'signal_generator: sweep_smooth, fade-in and fade-out of the same length');
+
+% signal_generator input checks and the sawtooth (#138): a sine at fs/2 would be all zeros; a logarithmic sweep needs two different frequencies; the sawtooth restarts exactly at each period (mod of float times can land just below the period and give +1 instead of -1):
+w0 = warning ('off', 'all');
+for c = {{'sine', 24000}, {'sweep', [1000 1000]}, {'sweep', [0 1000]}}
+	try
+		mataa_signal_generator (c{1}{1}, 48000, 0.1, c{1}{2});
+		ok = false;
+	catch
+		ok = true;
+	end
+	__check (ok, sprintf ('signal_generator: %s with parameter %s is rejected', c{1}{1}, mat2str (c{1}{2})));
+end
+warning (w0);
+for fsaw = [441 1000 50]
+	fs_saw = 44100; if fsaw == 1000, fs_saw = 48000; end
+	s = mataa_signal_generator ('saw', fs_saw, 1, fsaw);
+	P = fs_saw / fsaw; % samples per period (integer here)
+	if P == fix (P)
+		__check (all (s(1:P:end) == -1) && all (s < 1) && max (abs (diff (s(1:P)) - 2/P)) < 1e-9, sprintf ('signal_generator: sawtooth %g Hz restarts exactly at -1 at each period', fsaw));
+	end
+end
 try
 	mataa_signal_generator ('mls', 48000, [], 30);
 	ok = false;

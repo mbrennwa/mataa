@@ -10,8 +10,8 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % test_signal: test signal, vector of signal samples (can be a chirp, MLS, pink noise, Dirac, etc.).
 % fs: sampling rate (Hz)
 % N (optional): the impulse response is measured N times and the mean response is calculated from these measurements. N = 1 is used by default.
-% latency: see mataa_measure_signal_response
-% loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified) is loopback = 0.
+% latency (optional): see mataa_measure_signal_response (default: latency = [])
+% loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified or empty) is loopback = 0.
 % cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout). With loopback, a cell array with the cal data of the DUT and REF channels; a single cal (not a cell array, or a cell array with one element) is used for both channels.
 % unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input. The amplitude does not change the result (h and its unit).
 % reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-10 = -100 dB re the peak of the spectrum of the test signal; reg = 0: plain division).
@@ -23,7 +23,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 %
 % EXAMPLE:
 %
-% Measure impulse response of a loudspeaker using a sweep test signal (without any data calibration):
+% Measure impulse response of a loudspeaker using a sweep test signal (with the calibration data of GENERIC_ACOUSTIC_CHAIN.txt):
 %   % measure impulse response using chirp test signal, allowing for 0.1 s latency of sound in/out
 %   fs = 44100; s = mataa_signal_generator ('sweep',fs,1,[50 20000]); % test signal
 %   [h,t,unit] = mataa_measure_IR (s,fs,1,0.1,0,'GENERIC_ACOUSTIC_CHAIN.txt');
@@ -50,13 +50,16 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-if ~exist ('N','var')
+if ~exist ('N','var') || isempty (N)
 	N=1;
-elseif N < 1
-	error(sprintf('mataa_measure_IR: number of replicates must be 1 or more: N = %g', N))
+elseif ~isscalar (N) || N < 1 || N ~= fix (N)
+	error(sprintf('mataa_measure_IR: number of replicates must be an integer, 1 or more: N = %g', N))
+end
+if ~exist ('latency','var')
+	latency = []; % default, see mataa_measure_signal_response
 end
 
-if ~exist ('loopback','var')
+if ~exist ('loopback','var') || isempty (loopback) % [] = default (~[] is empty, which would be treated as true, #134)
 	loopback = 0;
 end
 

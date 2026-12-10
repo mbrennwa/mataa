@@ -53,7 +53,7 @@ function [hd, info] = mataa_measure_HD_farina (P, T, fs, N, tL, latency, cal, A,
 % Note: earlier versions (mataa_measure_IR_HD) returned mag_unit, h_unit and onset_found in every element of hd, and no info. If only one output is requested, these data are not returned.
 %
 % EXAMPLE:
-%   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 2 V (peak-to-zero) drive voltage (2.83 V RMS):
+%   % Measure anechoic loudspeaker response (above 300 Hz) and harmonic distortions (2nd and 3rd) using P=8 octaves, T=3 s, fs=96 kHz, default latency, and 2.83 V zero-to-peak (2 V RMS) drive voltage:
 %   [hd, info] = mataa_measure_HD_farina (8,3,96000,3,1/300,[],'GENERIC_ACOUSTIC_CHAIN.txt',2*sqrt(2),'V');
 %   figure(1);
 %   semilogx (hd(1).f,hd(1).mag,'k-;Fundamental;' , hd(2).f,hd(2).mag,'b-;2nd;' , hd(3).f,hd(3).mag,'r-;3rd;'); % plot absolute levels
@@ -195,7 +195,12 @@ t = [0:length(h)-1]' ./ fs;
 
 % Put the fundamental near time zero. The grid is then slid onto the impulses.
 k = round(length(h)*0.45);
-t0 = mataa_guess_IR_start(h(k:end),t(k:end));
+try
+	t0 = mataa_guess_IR_start(h(k:end),t(k:end),[],0); % verbose = 0: no prompt in the middle of the measurement (#133)
+catch
+	[~,ip] = max(abs(h(k:end))); % no well-shaped impulse found: use the largest sample; the grid is fitted below
+	t0 = t(k+ip-1);
+end
 t = t-t0; % set pulse of fundamental to t = 0
 
 % separate the fundamental and harmonics, convert to frequency domain:
@@ -214,8 +219,8 @@ for k = 1:N
 	u.phase = u.phase + 360 * u.f * pieces(k).t_ref; % first sample is t_ref before the beginning; refer the phase to the beginning
 	% Unwrap again: before the correction the phase can turn by more than 180 degrees per bin (t_ref longer than half the piece), so the first unwrap may be wrong. The corrected phase is smooth.
 	u.phase = unwrap((mod(u.phase + 180, 360) - 180) / 180 * pi) / pi * 180;
+	kNyq = find (u.f < fs/2); % drop the bin at the Nyquist frequency (before the division by k: after it, f/k < fs/2 is always true for k > 1)
 	u.f = u.f / k;
-	kNyq = find (u.f < fs/2);
 	u.mag = u.mag(kNyq);
 	u.phase = u.phase(kNyq);
 	u.f = u.f(kNyq);

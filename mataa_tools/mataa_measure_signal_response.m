@@ -76,6 +76,9 @@ function [dut_out,dut_in,t,dut_out_unit,dut_in_unit,X0_RMS] = mataa_measure_sign
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 % check input
+if isvector (X0)
+	X0 = X0(:); % one channel (row or column vector)
+end
 if ~exist ('channels','var')
 	channels = [];
 end
@@ -96,7 +99,7 @@ if ~exist('verbose','var')
 	verbose=1;
 end
 
-if ~exist ('X0_unit','var')
+if ~exist ('X0_unit','var') || isempty (X0_unit)
 	X0_unit = 'FS';
 end
 X0_unit = mataa_unit_FS_alias (X0_unit); % 'digital' is deprecated (#119)
@@ -159,6 +162,13 @@ numOutputChannels = audioInfo.output.channels;
 
 if ischar (X0)
 	error ('mataa_measure_signal_response: use of this function with loading test signals from data files is not supported anymore. Please load the data first, then use this function with a vector or matrix containing the test signal data.')
+end
+
+if any (isnan (X0(:)))
+	error ('mataa_measure_signal_response: X0 contains NaN values.')
+end
+if ~isempty (channels) && max (channels) > numInputChannels
+	error (sprintf ('mataa_measure_signal_response: ADC channel %i requested, but the audio input device has only %i channels (see the settings channel_DUT and channel_REF).',max (channels),numInputChannels));
 end
 
 input_channels = size (X0,2);
@@ -234,12 +244,12 @@ while do_try_audio_IO
 					error (sprintf("mataa_measure_signal_response: X0 data given in %s, but analog output of DAC '%s' is in units %s.",X0_unit,cal{k}.DAC.name,cal{k}.DAC.sensitivity_unit))
 				else
 					if max(X0(:,k)) > cal{k}.DAC.sensitivity
-						disp (sprintf("mataa_measure_signal_response: max. value of X0 (%g Volts) is higher than analog output limit of DAC '%s' (%g %s)",max(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
+						disp (sprintf("mataa_measure_signal_response: max. value of X0 (%g %s) is higher than analog output limit of DAC '%s' (%g %s)",max(X0(:,k)),X0_unit,cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
 						cal_dac_out_ok = false;
 						do_try_audio_IO = retry_audio_IO ();
 						break
 					elseif min(X0(:,k)) < -cal{k}.DAC.sensitivity
-						disp (sprintf("mataa_measure_signal_response: min. value of X0 (%g Volts) is lower than analog output limit of DAC '%s' (%g %s)",min(X0(:,k)),cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
+						disp (sprintf("mataa_measure_signal_response: min. value of X0 (%g %s) is lower than analog output limit of DAC '%s' (%g %s)",min(X0(:,k)),X0_unit,cal{k}.DAC.name,cal{k}.DAC.sensitivity,cal{k}.DAC.sensitivity_unit))
 						cal_dac_out_ok = false;
 						do_try_audio_IO = retry_audio_IO ();
 						break
@@ -258,6 +268,9 @@ while do_try_audio_IO
 		default_latency = 0.1 * max([1 fs/44100]); % just from experience with Behringer UMC202HD and M-AUDIO FW-410
 		if ~exist('latency','var')
 			latency = [];
+		end
+		if ~isempty (latency) && (~isscalar (latency) || ~isfinite (latency) || latency < 0)
+			error ('mataa_measure_signal_response: latency must be a finite, non-negative scalar (seconds).')
 		end
 		if isempty (latency)
 			latency = default_latency;
@@ -325,6 +338,7 @@ while do_try_audio_IO
 				numChan = [];
 				doRead = 1;
 				while doRead % read the header
+					pos = ftell(fid); % start of this line
 					l = fgetl(fid);
 					if isempty(l)
 						error('mataa_measure_signal_response: found empty line in header, cannot continue.')
@@ -342,7 +356,7 @@ while do_try_audio_IO
 					elseif ~isempty(str2num(l));
 						% this is the first line of the data block
 						doRead = 0;
-						fseek(fid,ftell(fid)-length(l)-1); % go back to the end of the previous line so that we won't miss the first line of the data later on
+						fseek(fid,pos,'bof'); % go back to the start of this line so that we won't miss the first line of the data later on (independent of the line ending, CRLF or LF)
 					end
 				end % while doRead
 
@@ -485,12 +499,10 @@ while do_try_audio_IO
 					if isfield(cal{k},'DAC')
 
 						% calibrate signal at DUT input for DAC(+BUFFER):
-						RMS_raw = sqrt (sum(dut_in(:,k).^2 / length(dut_in(:,k))));
 						[dut_in(:,k),~,dut_in_unit{k}] = mataa_signal_calibrate_DUTin (dut_in(:,k),t,cal{k});
-						RMS_cal = sqrt (sum(dut_in(:,k).^2 / length(dut_in(:,k))));
 
-						% determine RMS amplitude of signal at DUT input (without zero padding):
-						X0_RMS(k) = RMS_cal/RMS_raw * sqrt (sum(X0(:,k).^2 / length(X0(:,k))));
+						% determine RMS amplitude of signal at DUT input (without zero padding; the calibration is the DAC sensitivity, so this is also defined for a silent channel):
+						X0_RMS(k) = cal{k}.DAC.sensitivity * sqrt (sum(X0(:,k).^2 / length(X0(:,k))));
 
 					else
 						warning (sprintf('mataa_measure_signal_response: cal data for DAC output %i has no DAC data! Skipping calibration of signal at DUT input!',k))

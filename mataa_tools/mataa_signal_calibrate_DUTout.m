@@ -204,11 +204,11 @@ else
 	f = (0:M)' / (N*dt);
 
 	% interpolate device frequency response to frequency values f (keep end values outside the range of the cal data):
-	fc = subcal.transfer.f(:);
+	[fc,ks] = sort (subcal.transfer.f(:)); % ascending frequencies (mataa_load_calibration sorts them, but a cal struct may be built by hand)
 	fi = min (max (f, fc(1)), fc(end));
-	gain = interp1 (fc, subcal.transfer.gain(:), fi);
+	gain = interp1 (fc, subcal.transfer.gain(ks)(:), fi);
 	if isfield (subcal.transfer, 'phase') % phase given explicitly (degrees), unwrapped before interpolation
-		phase = interp1 (fc, unwrap (subcal.transfer.phase(:)/180*pi), fi); % phase in radians
+		phase = interp1 (fc, unwrap (subcal.transfer.phase(ks)(:)/180*pi), fi); % phase in radians
 	else % calculate minimum phase of device on the full DFT grid
 		phase = mataa_minimum_phase (gain, f, 1/dt)/180*pi; % phase in radians
 	end

@@ -44,8 +44,8 @@ function [y_crop, x_ref, rho] = mataa_signal_align_stimulus (y, x, fs, span)
 %   or, when span is 'file', the file span only.
 % x_ref: stimulus padded with trailing zeros to length(y_crop), or x itself
 %   when span is 'file'.
-% rho: absolute correlation of x with the aligned slice (NaN if the slice
-%      does not lie in the buffer).
+% rho: absolute correlation of x with the aligned slice (an error is raised if
+%      the stimulus does not lie inside the buffer).
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -106,7 +106,6 @@ end
 i1 = i0 + length(x) - 1;
 
 if i0 < 1 || i1 > length(y)
-	disp('mataa_signal_align_stimulus: correlation with aligned stimulus = (stimulus is not inside the buffer)');
 	error('mataa_signal_align_stimulus: the stimulus does not lie fully inside the recording. Playback started too late, or the recording was shorter than the player delay plus the stimulus.');
 end
 
@@ -217,7 +216,6 @@ end
 i_sig = i0 + k(1) - 1;
 j_sig = i0 + k(end) - 1;
 if i_sig < 1 || j_sig > length(y)
-	disp('mataa_signal_align_stimulus: correlation with aligned stimulus = (stimulus is not inside the buffer)');
 	error('mataa_signal_align_stimulus: the stimulus does not lie fully inside the recording. Playback started too late, or the recording was shorter than the player delay plus the stimulus.');
 end
 x_sig = x(k(1):k(end));

@@ -111,6 +111,15 @@ unwind_protect
 	__check(x_dirac(1) == 1, 'Dirac reference was missed');
 	__check(rho_dirac > 0.99, 'Dirac correlation collapsed');
 
+	% fudge = 0 is rejected before anything is recorded (#138):
+	try
+		mataa_measure_signal_response_external(wav, 0);
+		ok = false;
+	catch err
+		ok = ~isempty(strfind(err.message, 'fudge must be'));
+	end
+	__check(ok, 'fudge = 0 was accepted');
+
 	h_true = [1; -0.5];
 	y = [ zeros(800,1) ; conv(x, h_true) ; zeros(400,1) ];
 	[y_crop, x_ref, rho] = mataa_signal_align_stimulus(y, x, fs);

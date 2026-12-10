@@ -22,7 +22,7 @@ function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure
 %
 % INPUT:
 % file: WAV copy kept for MATAA (the file the external player was given).
-% fudge: extra recording time before and after the stimulus file (seconds).
+% fudge: extra recording time before and after the stimulus file (seconds, > 0).
 %   Playback and recording are not locked, so the same margin is needed on
 %   both ends. It is not part of the deconvolution.
 % cal (optional): capture-path calibration passed to mataa_signal_calibrate_DUTout.
@@ -57,8 +57,8 @@ function [dut_out, dut_in, t, dut_out_unit, dut_in_unit, X0_RMS] = mataa_measure
 if nargin < 2
 	error('mataa_measure_signal_response_external: need file and fudge.');
 end
-if ~isscalar(fudge) || fudge < 0
-	error('mataa_measure_signal_response_external: fudge must be a duration >= 0 seconds.');
+if ~isscalar(fudge) || ~(fudge > 0)
+	error('mataa_measure_signal_response_external: fudge must be a duration > 0 seconds (the recording must be longer than the stimulus file, so playback can be early or late).');
 end
 if ~exist('cal', 'var')
 	cal = [];
@@ -119,7 +119,7 @@ while ~accepted
 end
 
 % Keep the recording that corresponds to the whole stimulus file.
-[y_crop, x_ref, rho] = mataa_signal_align_stimulus(y, s, fs, 'file');
+[y_crop, x_ref] = mataa_signal_align_stimulus(y, s, fs, 'file');
 
 if isempty(cal)
 	dut_out = y_crop;
@@ -150,17 +150,10 @@ dut_in_unit = {'FS'};
 % Zeros in the lead-in and trail add no energy. Divide by the non-zero span
 % so that padding does not scale the impulse down.
 X0_RMS = sqrt(sum(s.^2) / (ksig(end) - ksig(1) + 1));
-if length(x_ref) < 1 || ~isfinite(rho)
-	error('mataa_measure_signal_response_external: alignment did not return a reference.');
-end
 
-function ans = __retry_audio_IO()
-ans = [];
-while isempty(ans)
-	ans = upper([input('Repeat the measurement? (Y/N)', 's') 'x'])(1);
+function retry = __retry_audio_IO()
+answer = '';
+while isempty(answer)
+	answer = upper([input('Repeat the measurement? (Y/N)', 's') 'x'])(1);
 end
-if upper(ans) == 'Y'
-	ans = true;
-else
-	ans = false;
-end
+retry = (answer == 'Y');

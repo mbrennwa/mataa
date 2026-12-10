@@ -6,7 +6,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 % Play sine signals with frequencies fi and return the spectrum of the resulting signal in the DUT channel (e.g., measure harmonic distortion spectrum, or intermodulation distortion spectrum).
 %
 % INPUT:
-% fi: base frequency in Hz (if fi is a scalar), or frequency values of simultaneous sine signals (if fi is a vector).
+% fi: base frequency in Hz (if fi is a scalar), or frequency values of simultaneous sine signals (if fi is a vector; the values are sorted in ascending order and duplicates are removed, see the output fi).
 % T: length of sine signal in seconds.
 % fs: sampling frequency in Hz
 % latency (optional): see mataa_measure_signal_response (default: latency = [])
@@ -22,7 +22,7 @@ function [L,f,fi,L0,unit,enbw] = mataa_measure_sine_distortion (fi,T,fs,latency,
 % OUTPUT:
 % L: spectrum of DUT output signal at frequency values f. L(:,1) = amplitudes (zero-to-peak, corrected for the coherent gain of the window, so a sine at an FFT frequency gives its amplitude with any window), L(:,2) = phase angles (radian, phase of the cosine at the start of the analysed signal)
 % f: frequency values of spectrum (Hz).
-% fi: frequency value(s) of fundamental(s) (they may have been adjusted to align with the frequency resolution of the spectrum to avoid frequency leakage)
+% fi: frequency value(s) of fundamental(s), sorted in ascending order, without duplicates. The values are not adjusted to the frequency resolution of the spectrum (use mataa_measure_HD_noise, which adjusts f0, or choose fi as multiples of 1/T, to avoid frequency leakage).
 % L0: signal level of fundamental(s) (useful for normalising plots)
 % unit: unit of data in L and L0.
 % enbw: equivalent noise bandwidth of the window in frequency bins (n*sum(w.^2)/sum(w)^2, 1 without a window). The amplitudes in L are correct for sine tones; to get the RMS of noise or of a sum over many bins (e.g. THD+N), divide the sum of the squared amplitudes by enbw.
@@ -63,7 +63,7 @@ dt = 1/fs;
 n = round(T/dt);
 t = [0:n-1]*dt; t = t(:);
 
-f = mataa_t_to_f(t); df = f(1);
+f = mataa_t_to_f(t);
 
 if ~exist('latency','var')
 	latency = []; % use default value (best guess)
@@ -120,6 +120,9 @@ for k = 1:N_avg
 	[y,in,t,unit] = mataa_measure_signal_response(s,fs,latency,1,mataa_settings('channel_DUT'),cal,unit0);
 
 	% remove the zero padding and the settling part, and make the remaining signal length equal to length(t):
+	if ~any (y)
+		error ('mataa_measure_sine_distortion: the recorded signal is zero (no signal at the audio input?).')
+	end
 	i = find(abs(y) > 0.5*max(abs(y)));
 	i1=min(i); i2=max(i);
 	i1 = round((i1+i2)/2 - n_tot/2 + n_settle); % (i1+i2)/2: centre of the recorded signal (of length n_tot)

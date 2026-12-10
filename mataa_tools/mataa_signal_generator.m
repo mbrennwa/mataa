@@ -122,8 +122,8 @@ switch kind
 		end
 		t = [0:length(s)-1]*dt;
 	case {'sine','sin'},
-		if param > fs/2
-			error('mataa_signal_generator: required signal frequency is higher than fs/2.')
+		if param >= fs/2 % a sine at fs/2 is zero at all samples
+			error('mataa_signal_generator: required signal frequency is not lower than fs/2.')
 		end;
 		s = sin(2*pi*param*t);
 	case {'cosine','cos'},
@@ -133,6 +133,9 @@ switch kind
 		s = cos(2*pi*param*t);
 	case {'sweep','sweep_log'},
 		f1 = param(1); f2=param(2);
+		if ~(f1 > 0) || ~(f2 > 0) || f1 == f2
+			error('mataa_signal_generator: logarithmic sweep needs two different frequencies above zero.')
+		end
 		N = round(T/dt);
 		t = [0:N-1]*dt;
 		k = (f2/f1)^(1/T);
@@ -197,8 +200,7 @@ switch kind
 		i = find(s >= 0); j = find(s < 0);
 		s(i)=1; s(j)=-1;
 	case {'sawtooth','saw'},
-		t0 = 1/param;
-		s = mod(t,t0)/t0*2-1;
+		s = mod([0:N-1]*param,fs)/fs*2-1; % sample index times frequency, exact for integer param (mod(t,1/param) of float times can land just below the period at a wrap, giving a glitch)
 	case {'triangle','tri'},
 		s = mataa_signal_generator('saw',fs,T,param);
 		i = find(s > 0); s(i)=-s(i);

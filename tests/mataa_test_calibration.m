@@ -81,6 +81,18 @@ for n = [N N+1] % even and odd length
 	__check (abs (y(100) - (0.5 - 1/n)) < 1e-9, sprintf ('DUTout transfer: gain compensated (N = %i)', n));
 end
 
+% --- DUTout with an unsorted transfer table (a hand-built cal struct, #133): same result as the sorted table:
+c.SENSOR.transfer.f = [20000 ; 10 ; 1000];
+c.SENSOR.transfer.gain = 20*log10 (2) * [1 ; 1 ; 1];
+c.SENSOR.transfer.gain(2) = 0; % 10 Hz: 0 dB, to tell the entries apart
+c.SENSOR.transfer.phase = [0 ; 0 ; 0];
+x = zeros (N,1); x(100) = 1; x(300) = 1;
+y_uns = mataa_signal_calibrate_DUTout (x, fs, c);
+c.SENSOR.transfer.f = [10 ; 1000 ; 20000];
+c.SENSOR.transfer.gain = 20*log10 (2) * [0 ; 1 ; 1];
+y_srt = mataa_signal_calibrate_DUTout (x, fs, c);
+__check (max (abs (y_uns - y_srt)) < 1e-12, 'DUTout transfer: unsorted frequencies give the same result as sorted ones');
+
 % --- DUTout with a pure delay in the transfer function (phase in degrees): output is advanced by the delay:
 d = 10/fs;
 c.SENSOR.transfer.f = linspace (0, fs/2, 1000)';
