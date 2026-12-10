@@ -59,6 +59,10 @@ N = 4; % number of sine cycles in tone burst
 % initialise A, tau and ff:
 A = tau = ff = [];
 
+if exist ('xcorr') ~= 2 % xcorr is in the Octave package 'signal'
+	pkg load signal
+end
+
 for i = 1:length(f) % loop for each frequency
 
 	% calculate shaped tone burst:
