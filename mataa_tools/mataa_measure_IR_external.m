@@ -8,8 +8,12 @@ function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 % playback) and deconvolves with mataa_IR_deconvolve. The file alignment
 % leaves no flight time, so the recording is delayed by 10 ms relative to
 % the file before deconvolution. That keeps the start of the impulse off
-% the first sample. N takes are averaged. If the crops differ in length,
-% they are truncated to the shortest take.
+% the first sample. N takes are averaged. Before averaging, each take is
+% aligned to the first by cross-correlation, to a fraction of a sample: the
+% start of each take is found separately, so the takes can be shifted
+% against each other, and averaging shifted takes would lose the treble
+% (#132). If the crops differ in length, they are truncated to the shortest
+% take.
 %
 % mataa_guess_IR_start and mataa_IR_to_FR stay with the caller, as they do
 % for mataa_measure_IR. This function does not drive the playback device and
@@ -109,9 +113,52 @@ nmin = min(cellfun(@length, takes));
 if any(cellfun(@length, takes) ~= nmin)
 	warning('mataa_measure_IR_external: takes differ in length. Averaging the first shared samples only.');
 end
-h = zeros(nmin, 1);
-for i = 1:N
-	h = h + takes{i}(1:nmin) / N;
+h = takes{1}(1:nmin) / N;
+for i = 2:N
+	[x, tau] = __align_take(takes{1}(1:nmin), takes{i}(1:nmin));
+	if abs(tau) > 0.01
+		disp(sprintf('mataa_measure_IR_external: take %d shifted by %.2f samples to match take 1.', i, tau));
+	end
+	h = h + x / N;
 end
 t = times{1}(1:nmin);
 unit = sprintf('%s/%s', units{1}, in_unit);
+
+function [x, tau] = __align_take(a, b)
+% Shift b so that it matches a (#132). The lag is the peak of the circular
+% cross-correlation, refined to a fraction of a sample (parabola through the
+% peak and its neighbours, then a search on a grid of 1/64 sample). The shift
+% is applied in the frequency domain (circular).
+n = length(a);
+c = real(ifft(fft(a) .* conj(fft(b)))); % c(m+1) = sum a(k+m) b(k): b delayed by m matches a
+[~, k] = max(c);
+tau = k - 1;
+if tau > n/2
+	tau = tau - n;
+end
+y1 = c(mod(k-2, n) + 1);
+y2 = c(k);
+y3 = c(mod(k, n) + 1);
+den = y1 - 2*y2 + y3;
+if den < 0
+	tau = tau + 0.5 * (y1 - y3) / den;
+end
+% the parabola is biased by up to some 0.1 samples; refine on a grid of 1/64 sample around it (the cross-correlation at a fractional lag from the cross spectrum):
+m = (0:n-1)';
+m(m > n/2) = m(m > n/2) - n; % signed frequency index
+B = fft(b);
+C = fft(a) .* conj(B);
+for step = [1/8 1/64]
+	tg = tau + (-8:8) * step;
+	cg = zeros(size(tg));
+	for j = 1:numel(tg)
+		cg(j) = real(sum(C .* exp(1i * 2 * pi * m * tg(j) / n)));
+	end
+	[~, j] = max(cg);
+	tau = tg(j);
+end
+X = B .* exp(-1i * 2 * pi * m * tau / n);
+if mod(n, 2) == 0
+	X(n/2 + 1) = real(X(n/2 + 1)); % Nyquist bin of a real signal
+end
+x = real(ifft(X));

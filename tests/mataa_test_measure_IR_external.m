@@ -3,7 +3,7 @@ function mataa_test_measure_IR_external
 % function mataa_test_measure_IR_external
 %
 % DESCRIPTION:
-% Tests mataa_measure_IR_external without audio hardware and without playback (#119). The recording functions (mataa_audio_record_open, mataa_audio_record) and the prompt (input) are replaced by test functions: the "recording" is the stimulus file, delayed and scaled by a gain that can be set. Checks that h is not scaled by the level of the stimulus (same h for a stimulus file at two levels), the unit of h (FS/FS without cal, Pa/FS with a microphone cal file), and the size and position of the impulse. Needs xcorr (Octave package signal), as mataa_test_external_stimulus. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_IR_external without audio hardware and without playback (#119). The recording functions (mataa_audio_record_open, mataa_audio_record) and the prompt (input) are replaced by test functions: the "recording" is the stimulus file, delayed and scaled by a gain that can be set. Checks that h is not scaled by the level of the stimulus (same h for a stimulus file at two levels), the unit of h (FS/FS without cal, Pa/FS with a microphone cal file), and the size and position of the impulse. With N = 3 takes at different delays (fractions of a sample), the takes are aligned before averaging (#132). Needs xcorr (Octave package signal), as mataa_test_external_stimulus. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -43,7 +43,8 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __rec_file __rec_gain __rec_delay
+global __rec_file __rec_gain __rec_delay __rec_n
+__rec_n = 0;
 
 home0 = getenv ('HOME');
 home = tempname ();
@@ -57,11 +58,19 @@ unwind_protect
 	__write (fullfile (stubs, 'mataa_audio_record_open.m'), {'function mataa_audio_record_open (varargin)', 'end'});
 	__write (fullfile (stubs, 'mataa_audio_record.m'), {
 		'function y = mataa_audio_record (fs, T, channel)'
-		'global __rec_file __rec_gain __rec_delay'
-		's = mataa_stimulus_wav_read (__rec_file);'
+		'global __rec_file __rec_gain __rec_delay __rec_n'
+		'__rec_n = __rec_n + 1;'
+		'd = __rec_delay(min (__rec_n, end)); % delay (samples) of this take; one value for all takes or one per take'
+		's = mataa_stimulus_wav_read (__rec_file); s = s(:);'
+		'di = floor (d); fr = d - di;'
+		'if fr > 0 % fractional delay in the frequency domain (zero padded, so nothing wraps around)'
+		'	n = 2*numel (s); m = (0:n-1)''; m(m > n/2) = m(m > n/2) - n;'
+		'	S = fft ([s ; zeros(numel (s), 1)]) .* exp (-2i*pi*m*fr/n); S(n/2+1) = real (S(n/2+1));'
+		'	s = real (ifft (S));'
+		'end'
 		'y = zeros (round (T * fs), 1);'
-		'k = __rec_delay + (1:numel (s));'
-		'y(k) = __rec_gain * s(:);'
+		'k = di + (1:numel (s)); k = k(k <= numel (y));'
+		'y(k) = __rec_gain * s(1:numel (k));'
 		'end'});
 	warning ('off', 'Octave:shadowed-function');
 	addpath (stubs);
@@ -97,6 +106,21 @@ unwind_protect
 	evalc ('[h3, t3, u3] = mataa_measure_IR_external (wavs{1}, fudge, 1, ''FLAT_MICROPHONE.txt'');');
 	__check (strcmp (u3, 'Pa/FS'), sprintf ('unit with microphone cal is <%s>, expected Pa/FS', u3));
 	__check (abs (max (abs (h3)) * 0.015 / gain - 1) < 0.05, sprintf ('h peak with microphone cal is %g Pa/FS, expected about %g', max (abs (h3)), gain/0.015));
+
+	% N = 3 takes with different delays (fractions of a sample and whole samples, #132): the takes are aligned before averaging, so the average has the same frequency response as a single take (no loss of treble):
+	__rec_file = wavs{1}; __rec_gain = gain;
+	d0 = __rec_delay;
+	__rec_delay = d0; __rec_n = 0;
+	evalc ('h1 = mataa_measure_IR_external (wavs{1}, fudge, 1);');
+	__rec_delay = d0 + [0 0.5 1.3]; __rec_n = 0;
+	evalc ('h4 = mataa_measure_IR_external (wavs{1}, fudge, 3);');
+	__rec_delay = d0;
+	n = min (numel (h1), numel (h4));
+	H1 = abs (fft (h1(1:n))); H4 = abs (fft (h4(1:n)));
+	fk = (0:n-1)' * fs / n;
+	k = find (fk >= 1000 & fk <= 15000);
+	dB = 20*log10 (H4(k) ./ H1(k));
+	__check (max (abs (dB)) < 0.05, sprintf ('3 takes with different delays: average differs from a single take by up to %.2f dB (1 ... 15 kHz)', max (abs (dB))));
 unwind_protect_cleanup
 	rmpath (stubs);
 	setenv ('HOME', home0);
