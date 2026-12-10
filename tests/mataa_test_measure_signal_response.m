@@ -136,6 +136,13 @@ unwind_protect
 	evalc ('[y,in,t,uout,uin] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, c);');
 	__check (strcmp (uout{1}, 'FS') && ~strcmp (uin{1}, 'FS'), 'cal without ADC: units');
 
+	% cal data with ADC but without SENSOR (#129): calibrated for the ADC with a 1 V/V sensor, unit V (not raw FS):
+	c = rmfield (cal, 'SENSOR');
+	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
+	evalc ('[y,in,t,uout,uin] = mataa_measure_signal_response (x, fs, 0.01, 1, 1, c);');
+	k = round (0.01*fs) + (1:rows (x));
+	__check (strcmp (uout{1}, 'V') && max (abs (y(k) - x/cal.ADC.sensitivity)) < 1e-9 * max (abs (x/cal.ADC.sensitivity)), sprintf ('cal without SENSOR: calibrated for the ADC (unit %s)', uout{1}));
+
 	% mataa_measure_sine_distortion with T*fs not an integer and no latency padding (#70):
 	__loopback_gain = [1 1]; __n_rec = 0; __answers = {};
 	evalc ('[L,f,fi,L0] = mataa_measure_sine_distortion (1000, 0.1 + 0.3/fs, fs, 0, [], 0.5);');
