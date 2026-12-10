@@ -49,7 +49,7 @@ disp (sprintf('Upper cut-off frequency f2 = %g Hz',f2))
 k     = find (X.f >= f1 & X.f <= f2);
 f     = X.f(k);
 mag   = X.Zmag(k);
-phase = X.Zphase(k);
+phase = unwrap (X.Zphase(k)/180*pi)/pi*180; % unwrapped for smoothing and interpolation (averaging across a jump between +180 and -180 degrees fails, #140)
 
 % curve smoothing / resolution:
 res = input ('Curve smoothing (octave-fraction, leave empty for no smoothing): ');
@@ -74,6 +74,7 @@ else
 	phase = interp1 (f,phase,ff);
 	f     = ff; clear('ff');
 end
+phase = mod (phase + 180, 360) - 180; % wrap to -180 ... +180 degrees
 
 % Plot colour:
 col = input ('Plot colour (char: k, r, g, b, c, m, y, leave empty for r): ','s');

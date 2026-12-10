@@ -149,6 +149,18 @@ unwind_protect
 	[fi,magi,phasei] = mataa_import_FRD (fullfile (__dir, sprintf ('out%i.FRD', nout)));
 	__check (numel (fi) == 50 && ~any (isna (magi) | isnan (magi)) && ~any (isna (phasei) | isnan (phasei)) && fi(1) >= 20 && fi(end) <= 5000, 'impedance_process: no NA with f1, f2 and n given');
 
+	% phase passing -180 degrees (#140): smoothing and interpolation must not average across the jump:
+	f = logspace (2, log10 (5000), 2000)';
+	Zx = @(f) 8*0.5*exp (-2i*pi*f*6/48000) ./ (1 - 0.5*exp (-2i*pi*f*6/48000)); % phase passes -180 degrees at 4 kHz
+	Zmag = abs (Zx (f)); Zphase = angle (Zx (f))/pi*180;
+	save ('-V7', fullfile (__dir, 'data.mat'), 'f', 'Zmag', 'Zphase');
+	__answers = {[], [], 12, 300, 'r', '', 'Y', 'impedance'};
+	evalc ('mataa_impedance_process');
+	nout = nout + 1;
+	[fi,magi,phasei] = mataa_import_FRD (fullfile (__dir, sprintf ('out%i.FRD', nout)));
+	dphi = abs (angle (exp (1i*phasei/180*pi) ./ exp (1i*angle (Zx (fi))))) / pi*180;
+	__check (max (dphi) < 5 && max (abs (phasei)) <= 180, sprintf ('impedance_process: smoothed phase across +/-180 degrees (max. error %g degrees)', max (dphi)));
+
 	% --- measurement scripts (#110): calibration file prompts with generic defaults, DUT/REF order with loopback, defaults for empty answers, plot colour. The measurement functions and mataa_settings are replaced by test functions that record their arguments. Each script runs in its own workspace (__run), so no variables are preset.
 	global __calls __chan __rates
 	stubs2 = fullfile (tmp, 'stubs2');
