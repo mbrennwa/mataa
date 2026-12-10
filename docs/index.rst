@@ -52,8 +52,7 @@ Contents
 
    MATAA is free software (GPL version 3 or later). The source code is at
    https://github.com/mbrennwa/mataa. Report issues and bugs at
-   https://github.com/mbrennwa/mataa/issues. This documentation is under
-   construction.
+   https://github.com/mbrennwa/mataa/issues.
 
 .. toctree::
    :hidden:
