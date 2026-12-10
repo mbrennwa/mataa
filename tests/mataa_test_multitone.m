@@ -52,14 +52,11 @@ __check(max(abs(info.f - info.bin * fs / length(s))) < 1e-6, 'tone frequencies a
 __check(info.f(1) >= 20 && info.f(end) <= 20000, 'octave tones leave the requested band');
 __check(abs(info.phase(1) - 1) < 1e-12, 'first IEC phase is not 1 radian');
 
-a = 48271;
+% IEC phases (#137): phi(i+1) = 2*pi/m * ([a*phi(i)*m/(2*pi)] mod m) with the integer part [.], phi(1) = 1. Reference states n(i) = phi(i)*m/(2*pi) for tones 2 to 9, computed with exact integer arithmetic (floor(48271*(2^31-1)/(2*pi)) mod m with 50-digit pi, then n(i+1) = 48271*n(i) mod m):
 m = 2^31 - 1;
-phi = 1;
-for i = 1:min(8, length(info.phase)-1)
-	n = phi * m / (2 * pi);
-	n = mod(a * n, m);
-	phi = 2 * pi * n / m;
-	__check(abs(info.phase(i+1) - phi) < 1e-8, sprintf('IEC phase %i does not follow the recurrence', i+1));
+n_ref = [1220324738 818990788 477869925 1137297248 203506300 862405922 225763767 1510771979];
+for i = 1:min(numel(n_ref), length(info.phase)-1)
+	__check(abs(info.phase(i+1) - 2*pi*n_ref(i)/m) < 1e-12, sprintf('IEC phase %i does not follow the integer recurrence', i+1));
 end
 
 oct = floor(log2(info.f / info.f(1)));

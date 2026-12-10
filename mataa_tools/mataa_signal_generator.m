@@ -27,7 +27,7 @@ function [s,t,info] = mataa_signal_generator (kind,fs,T,param)
 % 'triangle','tri':   Triangle wave (param = frequency in Hz)
 % 'dirac':            Dirac signal (First sample 1, zeroes otherwise)
 % 'zero':             Zero signal ('silence')
-% 'multitone':        One period of a sparse multitone, RMS = 1. param is a struct with f1, f2 (Hz), spacing ('octave' or 'phi12r'), tones_per_octave (octave spacing), shaping ('equal', 'eia426b', or an Hz/dB matrix), and phases ('iec' or a vector of radians). info holds the tone grid, amplitudes, phases, peak and crest factor. 'eia426b' is the ARTA import used to match published loudspeaker tests, not the normative EIA-426-B table.
+% 'multitone':        One period of a sparse multitone, RMS = 1. param is a struct with f1, f2 (Hz), spacing ('octave' or 'phi12r'), tones_per_octave (octave spacing), shaping ('equal', 'eia426b', or an Hz/dB matrix), and phases ('iec': pseudo-random phases of IEC 60268-21, or a vector of radians). info holds the tone grid, amplitudes, phases, peak and crest factor. 'eia426b' is the ARTA import used to match published loudspeaker tests, not the normative EIA-426-B table.
 %
 % OUTPUT:
 % s: vector containing the signal samples (the values in s can range from -1...+1)
@@ -620,12 +620,18 @@ a_lcg = 48271;
 m_lcg = 2^31 - 1;
 phi1 = 1;
 if ~isfield(param, 'phases') || (ischar(param.phases) && strcmpi(param.phases, 'iec'))
+	% IEC 60268-21: phi(i+1) = 2*pi/m * ( [a*phi(i)*m/(2*pi)] mod m ), phi(1) = 1, where [x] is the integer part (#137).
+	% From the second tone on, the state n = phi*m/(2*pi) is an integer, so the recurrence is the exact integer LCG n(i+1) = a*n(i) mod m (a*n < 2^53, exact in double precision).
+	% Without the integer part, the recurrence would be chaotic: rounding errors grow by a factor a per tone.
 	phi = zeros(K, 1);
 	phi(1) = phi1;
-	for i = 1:K-1
-		n = phi(i) * m_lcg / (2 * pi);
-		n = mod(a_lcg * n, m_lcg);
-		phi(i+1) = 2 * pi * n / m_lcg;
+	if K > 1
+		n = mod(floor(a_lcg * phi1 * m_lcg / (2 * pi)), m_lcg);
+		phi(2) = 2 * pi * n / m_lcg;
+		for i = 2:K-1
+			n = mod(a_lcg * n, m_lcg);
+			phi(i+1) = 2 * pi * n / m_lcg;
+		end
 	end
 	phase_name = 'iec';
 elseif isnumeric(param.phases)
