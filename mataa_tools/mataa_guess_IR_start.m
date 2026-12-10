@@ -71,7 +71,6 @@ badShape = 'mataa_guess_IR_start: the signal does not look like a well-shaped im
 
 if (max(abs(h))-mean(h))/std(h) < 7
 	if verbose
-		beep
 		disp('The signal has a low crest factor and does not look like a typical impulse response (is it masked by noise?). If you continue, you should not rely on the result...');
 		input('If you want to continue, press ENTER. To abort, press CTRL-C.');
 	else

@@ -473,7 +473,6 @@ while do_try_audio_IO
 			end % if m >= m0
 		end % for chan=...
 		if clipped && verbose
-			beep
 			do_try_audio_IO = retry_audio_IO ();
 		end
 

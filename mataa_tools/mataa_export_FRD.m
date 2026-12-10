@@ -108,7 +108,6 @@ end
 
 if exist(file,'file')
 	if ~exist ('overwrite','var') || isempty (overwrite) % ask
-		beep;
 		answer = input(sprintf("File %s exists. Enter 'Y' or 'y' to overwrite, or anything else to cancel.",file),"s");
 		if ~strcmp(lower(answer),"y")
 			disp ('File not saved, user cancelled.')
