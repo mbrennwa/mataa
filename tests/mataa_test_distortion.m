@@ -169,6 +169,15 @@ unwind_protect
 		__click = [];
 		__check (max (abs (HD(1,:) ./ HD_amp2 - 1)) < 0.01, sprintf ('click before the signal (delay %g): amplitudes %s, expected %s', d, mat2str (HD(1,:), 4), mat2str (HD_amp2, 4)));
 	end
+	% two tones (IM distortion): the envelope has a beat and goes to zero, the analysed part must still be found (a search for the longest part of the envelope above a threshold finds a single beat only, #139). T longer than T_settle, and T_settle = 0. Expected: amplitude A/2 of each tone (plus the small contribution of a3), noise floor far below the tones:
+	for c = {{1, 0.5}, {0.2, 0}}
+		__delays = 2400; __n_rec = 0;
+		evalc ('[L,f,fi,L0] = mataa_measure_sine_distortion ([10000 11000], c{1}{1}, fs, 0.1, [], A, ''FS'', ''none'', 1, c{1}{2});');
+		k = (f > 15000) & (f < 18000);
+		fl = 20*log10 (median (L(k,1)) / L0);
+		L0x = A/2 + a3 * 9/4 * (A/2)^3; % y = x + a3*x^3 with two tones of amplitude A/2
+		__check (abs (L0/L0x - 1) < 0.03 && fl < -110, sprintf ('two tones, T = %g, T_settle = %g: level %.4f (expected %.4f), noise floor %.1f dB', c{1}{1}, c{1}{2}, L0, L0x, fl));
+	end
 	% no settling time and no window: the analysed part is the signal (no zero padding, nothing cut off), for latencies that are not a multiple of the period of the sine:
 	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);
 	for d = [2400.3 2400.5 2403.4 2407.37 3000.6]

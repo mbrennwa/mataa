@@ -123,19 +123,19 @@ for k = 1:N_avg
 	if ~any (y)
 		error ('mataa_measure_sine_distortion: the recorded signal is zero (no signal at the audio input?).')
 	end
-	% find the recorded signal (#133): the envelope of y (independent of the phase of the sine) above half of a robust reference level (the 90th percentile of the envelope, not the largest sample, so a click does not set the level), and only the longest contiguous part (an isolated click, e.g. the pop when an audio input opens, is not taken for the signal):
-	env = abs (mataa_signal_analytic (y(:)));
-	es = sort (env);
-	ref = es(max (1, round (0.9*numel (es))));
+	% find the recorded signal (#133, #139): the stretch of length n_tot with the highest energy. The samples are limited to a typical level of the signal (median of the n_tot largest samples), so a click (e.g. the pop when an audio input opens) does not count more than any other sample. This also works for signals with a beat (several frequencies), whose envelope goes to zero:
+	ys = sort (abs (y(:)), 'descend');
+	ref = ys(max (1, round (min (n_tot, numel (ys))/2)));
 	if ref == 0
-		ref = es(end);
+		ref = ys(1);
 	end
-	d = diff ([0 ; env > 0.5*ref ; 0]);
-	i_up = find (d == 1);
-	i_dn = find (d == -1) - 1;
-	[~,m] = max (i_dn - i_up);
-	i1 = i_up(m); i2 = i_dn(m);
-	i1 = round((i1+i2)/2 - n_tot/2 + n_settle); % (i1+i2)/2: centre of the recorded signal (of length n_tot)
+	E = [0 ; cumsum(min (abs (y(:)), ref).^2)];
+	if numel (y) > n_tot
+		[~,i0] = max (E(n_tot+1:end) - E(1:end-n_tot));
+	else
+		i0 = 1;
+	end
+	i1 = i0 + n_settle;
 	i1 = max (i1, 1);
 	i2 = min (i1+n-1, length(y));
 	i1 = max (i2-n+1, 1);
