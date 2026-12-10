@@ -34,5 +34,10 @@ function phase = mataa_phase_remove_delay (phase,f,delay)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if numel (f) ~= numel (phase)
+	error ('mataa_phase_remove_delay: phase and f must have the same length.');
+end
+f = reshape (f, size (phase)); % a row and a column would give a matrix (#145)
+
 exPhase = -360*f*delay; % excess phase in degrees, see D'Appolito, J.: Testing Loudspeakers, page 111
 phase = phase - exPhase;

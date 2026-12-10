@@ -343,6 +343,66 @@ __check (isequal (mataa_FR_inbox_convert (mag, f, 50), mataa_FR_inbox_convert (m
 __check (max (abs (m1 - m2)) < 1e-12 && strcmp (u1, 'dB-SPL @ 1 Vrms') && strcmp (u2, 'dB-SPL'), 'FR_inbox_convert: dB-SPL @ 1 Vrms is converted like dB-SPL, unit carried through');
 __check (__fails (@() mataa_FR_inbox_convert (mag, f, 50, 1, 'dB-V')), 'FR_inbox_convert: error for other units');
 
+% --- mataa_FR_extend_LF: mix of row and column vectors; f1, f2 outside one of the data sets (#142):
+fh = (200:10:5000)'; fl = (20:5:800)';
+mf = @(f) 80 + 5*log10 (f); pf = @(f) -f/20;
+[m0,p0,f0] = mataa_FR_extend_LF (fh, mf (fh), pf (fh), fl, mf (fl), pf (fl), 300, 600);
+[m1,p1,f1] = mataa_FR_extend_LF (fh, mf (fh), pf (fh)', fl', mf (fl), pf (fl), 300, 600);
+__check (max (abs (m1-m0)) < 1e-9 && max (abs (p1-p0)) < 1e-9 && isequal (f1, f0), 'FR_extend_LF: mix of rows and columns');
+w0 = warning ('off', 'all');
+fh = (100:10:5000)'; fl = (200:5:800)';
+[m1,p1,f1] = mataa_FR_extend_LF (fh, mf (fh), pf (fh), fl, mf (fl), pf (fl), 150, 400); % f1 < min (fl)
+__check (all (isfinite ([m1;p1])) && max (abs (m1 - mf (f1))) < 0.05, 'FR_extend_LF: f1 below the low-frequency data');
+fh = (200:10:350)'; fl = (10:5:800)';
+[m1,p1,f1] = mataa_FR_extend_LF (fh, mf (fh), pf (fh), fl, mf (fl), pf (fl), 250, 500); % f2 > max (fh)
+__check (all (isfinite ([m1;p1])) && max (abs (m1 - mf (f1))) < 0.05, 'FR_extend_LF: f2 above the high-frequency data');
+
+% --- signal and time vector of different lengths (#143):
+for fn = {'mataa_realFT0', 'mataa_realFT', 'mataa_IR_to_ETC', 'mataa_IR_to_SR', 'mataa_signal_autocorr'}
+	try
+		feval (fn{1}, randn (100,1), (0:79)'/1000);
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'same length'));
+	end
+	__check (ok, sprintf ('%s: different lengths of signal and time are an error', fn{1}(7:end)));
+end
+for c = {{'mataa_IR_to_FR', [], 'FS'}, {'mataa_signal_crop', 0, 0.05}, {'mataa_signal_pad_Zeros', 1}}
+	try
+		feval (c{1}{1}, randn (100,1), (0:79)'/1000, c{1}{2:end});
+		ok = false;
+	catch err
+		ok = ~isempty (strfind (err.message, 'same length'));
+	end
+	__check (ok, sprintf ('%s: different lengths of signal and time are an error', c{1}{1}(7:end)));
+end
+warning (w0);
+
+% --- mataa_IR_remove_echo: echo range up to the end of the signal (#145); in the middle as before:
+t = (0:99)'/1000;
+h1 = mataa_IR_remove_echo (ones (100,1), t, 0.0795, 1);
+__check (all (isfinite (h1)) && all (h1(1:80) == 1) && h1(100) == 0 && abs (h1(90) - 9.5/19) < 0.05, 'IR_remove_echo: echo range up to the end');
+h1 = mataa_IR_remove_echo (t, t, 0.02, 0.03);
+__check (max (abs (h1 - t)) < 1e-12, 'IR_remove_echo: linear interpolation');
+
+% --- mataa_FR_smooth: NaN and -Inf affect only the bands that contain them (#145):
+f = (10:10:20000)'; m = 3*sin (f/2000); p = -f/50;
+[m0,p0,f0] = mataa_FR_smooth (m, p, f, 1/12);
+mb = m; mb(5) = -Inf; mb(1000) = NaN; % 50 Hz, 10 kHz
+[m1,p1,f1] = mataa_FR_smooth (mb, p, f, 1/12);
+k = ~(abs (log2 (f0/50)) < 0.3) & ~(abs (log2 (f0/10000)) < 1/24 + 0.01); % bands without the bad values (50 Hz: the data are sparse, also the interpolation between neighbours is affected)
+__check (sum (k) > 900 && all (isfinite (m1(k))) && max (abs (m1(k) - m0(k))) < 1e-9 && any (~isfinite (m1)), 'FR_smooth: NaN and -Inf stay local');
+
+% --- row and column vectors mixed (#145):
+f = (100:100:2000)'; p = -360*f*1e-3;
+__check (isequal (size (mataa_phase_remove_delay (p, f', 1e-3)), size (p)) && max (abs (mataa_phase_remove_delay (p, f', 1e-3))) < 1e-9, 'phase_remove_delay: row and column');
+[p1,d1] = mataa_phase_remove_trend (p', f, 100, 2000);
+__check (isequal (size (p1), size (p')) && abs (d1 - 1e-3) < 1e-9, 'phase_remove_trend: row and column');
+__check (isequal (mataa_FR_inbox_convert (p'+800, f, 20, 1)', mataa_FR_inbox_convert (p+800, f, 20, 1)), 'FR_inbox_convert: row and column');
+for win = {'hann', 'hann_half'}
+	__check (isequal (mataa_signal_window (ones (1,100), win{1}, [], 0.5)', mataa_signal_window (ones (100,1), win{1}, [], 0.5)), sprintf ('signal_window: row vector with len (%s)', win{1}));
+end
+
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);
 s = randn (500,1) + 0.3;

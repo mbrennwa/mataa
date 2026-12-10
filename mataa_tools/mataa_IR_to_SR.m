@@ -43,6 +43,9 @@ if isscalar(t)
 end
 
 % h is the discrete-time impulse response (response to one input sample of unit size, unit: output/input, e.g. Pa/V). The step response is the running sum of h, without the sampling interval, so that s has the same unit as h (a unit impulse gives a unit step). See the theory page 'The impulse response and convolution' of the manual:
+if numel (h) ~= numel (t)
+	error ('mataa_IR_to_SR: the signal and the time vector must have the same length (%i and %i values).', numel (h), numel (t));
+end
 s = cumsum(h);
 
 % --> return s(t)

@@ -44,6 +44,9 @@ if isscalar(t) % t is the sampling frequency
 end
 
 % crop the signal:
+if numel (s) ~= numel (t)
+	error ('mataa_signal_crop: the signal and the time vector must have the same length (%i and %i values).', numel (s), numel (t));
+end
 i=find((t>=t_start) & (t<=t_end));
 t=t(i);
 if rebase_time

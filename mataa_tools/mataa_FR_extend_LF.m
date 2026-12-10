@@ -34,6 +34,14 @@ function [mag,phase,f] = mataa_FR_extend_LF (fh,mh,ph,fl,ml,pl,f1,f2)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+fh = fh(:); mh = mh(:); ph = ph(:); fl = fl(:); ml = ml(:); pl = pl(:); % column vectors (a mix of rows and columns gave wrong results, #142)
+if numel (mh) ~= numel (fh) || numel (ph) ~= numel (fh)
+	error ('mataa_FR_extend_LF: fh, mh and ph must have the same length.')
+end
+if numel (ml) ~= numel (fl) || numel (pl) ~= numel (fl)
+	error ('mataa_FR_extend_LF: fl, ml and pl must have the same length.')
+end
+
 ph = unwrap (ph/180*pi)/pi*180; % make sure ph and pl are unwrapped
 pl = unwrap (pl/180*pi)/pi*180;
 
@@ -54,6 +62,20 @@ end
 if f2 > max(fl)
 	warning ("mataa_FR_extend_LF: f2 is higher than the highest frequency of the low-frequency data set. Adjusting f2 accordingly.")
 	f2 = max(fl);
+end
+
+if f1 < min(fl)
+	warning ("mataa_FR_extend_LF: f1 is lower than the lowest frequency of the low-frequency data set. Adjusting f1 accordingly.")
+	f1 = min(fl);
+end
+
+if f2 > max(fh)
+	warning ("mataa_FR_extend_LF: f2 is higher than the highest frequency of the high-frequency data set. Adjusting f2 accordingly.")
+	f2 = max(fh);
+end
+
+if ~(f1 < f2)
+	error ("mataa_FR_extend_LF: the range f1 ... f2 does not lie in the overlap of the two data sets.")
 end
 
 % determine and subtract offset in (ml,pl) relative to (mh,ph) in [f1,f2]:

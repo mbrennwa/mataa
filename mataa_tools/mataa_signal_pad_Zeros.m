@@ -44,6 +44,9 @@ function [s,t] = mataa_signal_pad_Zeros (s0,t0,T)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if numel (s0) ~= numel (t0)
+	error ('mataa_signal_pad_Zeros: the signal and the time vector must have the same length (%i and %i values).', numel (s0), numel (t0));
+end
 if (max(t0)-min(t0)) > T
 	warning('mataa_signal_pad_Zeros: signal is longer than desired length after zero padding. No zero padding applied.')
 	s = s0;

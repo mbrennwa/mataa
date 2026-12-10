@@ -45,6 +45,11 @@ function [phase,delay] = mataa_phase_remove_trend (phase,f,f1,f2)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
+if numel (f) ~= numel (phase)
+	error ('mataa_phase_remove_trend: phase and f must have the same length.');
+end
+f = reshape (f, size (phase)); % a row and a column would give a matrix (#145)
+
 i=[];
 
 if exist('f1','var')

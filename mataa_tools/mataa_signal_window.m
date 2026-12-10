@@ -80,6 +80,14 @@ if ~exist ('len','var')
 	len = 0;
 end
 
+if len > 0 && isrow (s0) && N > 1 % the parts are combined as columns below (#145)
+	if ishalf
+		window = [window '_half'];
+	end
+	s = mataa_signal_window (s0.',window,par,len).';
+	return
+end
+
 if len > 0 % fade-in and fade-out with unchanged part in between
 
 	s = s0; % unchanged if there are no samples in the fade range (NF = 0)

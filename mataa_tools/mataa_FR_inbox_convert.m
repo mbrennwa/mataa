@@ -42,6 +42,11 @@ function [mag,unit_mag] = mataa_FR_inbox_convert (mag,f,Vb,r,unit_mag)
 % SPDX-License-Identifier: GPL-3.0-or-later
 
 % check input arguments: absolute SPL if Vb is given, otherwise normalise to 0 dB at 100 Hz
+if numel (f) ~= numel (mag)
+	error ('mataa_FR_inbox_convert: mag and f must have the same length.');
+end
+f = reshape (f, size (mag)); % a row and a column would give a matrix (#145)
+
 if nargin < 3 || isempty (Vb)
 	Vb = 1;
 	f_norm = 100;

@@ -46,4 +46,8 @@ if isscalar(t)
 	end
 end
 
+if numel (h) ~= numel (t)
+	error ('mataa_IR_to_ETC: the signal and the time vector must have the same length (%i and %i values).', numel (h), numel (t));
+end
+
 etc = abs( h + i*mataa_hilbert(h));

@@ -42,6 +42,9 @@ if ~any (size (s) == 1)
 	error ('mataa_signal_autocorr: s must be a vector.');
 end
 s = s(:); t = t(:);
+if numel (s) ~= numel (t)
+	error ('mataa_signal_autocorr: the signal and the time vector must have the same length (%i and %i values).', numel (s), numel (t));
+end
 N = length (s);
 
 % autocovariance via FFT: remove the mean, zero-pad to avoid circular wrap-around, inverse FFT of the power spectrum:

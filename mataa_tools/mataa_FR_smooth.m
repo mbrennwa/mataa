@@ -76,14 +76,21 @@ if smooth_interval > Nf
 	i2 = max (i2,1);
 	w  = 1 ./ f;
 	cw = [ 0 cumsum(w) ];
-	cm = [ 0 cumsum(w.*mag) ];
-	cp = [ 0 cumsum(w.*phase) ];
+	bad = ~isfinite (mag) | ~isfinite (phase); % NaN or -Inf (zero magnitude) would spread to all sums above (#145): left out here, see below
+	u = w.*mag;   u(bad) = 0; cm = [ 0 cumsum(u) ];
+	u = w.*phase; u(bad) = 0; cp = [ 0 cumsum(u) ];
+	cb = [ 0 cumsum(bad) ];
 	ok = i2 >= i1; % bands that contain samples
 	W  = cw(i2+1) - cw(i1);
 	magS   = interp1 (f,mag,f_out,'linear','extrap'); % fallback if band contains no samples
 	phaseS = interp1 (f,phase,f_out,'linear','extrap');
 	magS(ok)   = (cm(i2(ok)+1) - cm(i1(ok))) ./ W(ok); % average in dB
 	phaseS(ok) = (cp(i2(ok)+1) - cp(i1(ok))) ./ W(ok); % average of unwrapped phase
+	for k = find (ok & (cb(i2+1) > cb(i1))) % bands with NaN or -Inf: average as usual, so only these bands are affected
+		j = i1(k):i2(k);
+		magS(k)   = sum (w(j).*mag(j)) / W(k);
+		phaseS(k) = sum (w(j).*phase(j)) / W(k);
+	end
 
 	f = f_out; mag = magS; phase = phaseS;
 end

@@ -44,6 +44,9 @@ if isscalar(t) % sample rate given instead of time values
 end
 
 s=s(:); t=t(:);
+if numel (s) ~= numel (t)
+	error ('mataa_realFT0: the signal and the time vector must have the same length (%i and %i values).', numel (s), numel (t));
+end
 
 L = length(t);
 

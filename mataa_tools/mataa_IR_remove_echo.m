@@ -3,7 +3,7 @@ function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end)
 % function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end);
 %
 % DESCRIPTION:
-% This function removes echos from an impulse response. The echos are replaced by data calculated by linear interpolation.
+% This function removes echos from an impulse response. The echos are replaced by data calculated by linear interpolation. If the echo range reaches the end (or the start) of the signal, there are no data to interpolate to, and the impulse response is assumed to be zero at the last (first) sample.
 %
 % INPUT:
 % h: values impulse response (vector)
@@ -39,4 +39,14 @@ function [h,t] = mataa_IR_remove_echo (h,t,t_echo_start,t_echo_end)
 ii = find (t < t_echo_start | t > t_echo_end);
 
 
-h  = interp1 (t(ii),h(ii),t);
+if isempty (ii)
+	error ('mataa_IR_remove_echo: the echo range covers the whole signal.')
+end
+tt = t(ii)(:); hh = h(ii)(:);
+if ii(1) > 1 % no data before the echo: interpolate from 0 at the start of the signal
+	tt = [ t(1) ; tt ]; hh = [ 0 ; hh ];
+end
+if ii(end) < numel (t) % no data after the echo: interpolate to 0 at the end of the signal (#145)
+	tt = [ tt ; t(end) ]; hh = [ hh ; 0 ];
+end
+h  = interp1 (tt,hh,t);
