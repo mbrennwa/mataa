@@ -3,7 +3,7 @@ function mataa_test_distortion
 % function mataa_test_distortion
 %
 % DESCRIPTION:
-% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105). With white noise of known level, THD+N equals the expected value within 0.1 dB, with every window and with N_avg = 4 (#105). With an AC-coupled input (high-pass), THD+N without a window equals THD only with a settling time T_settle (#118).
+% Tests mataa_measure_sine_distortion and mataa_measure_HD_noise with a simulated nonlinear DUT, y = x + a2*x^2 + a3*x^3, whose harmonics are known exactly (issues #72, #73, #79, #105). PlayRec and its initialisation are replaced by test functions that apply a latency (in samples, the fractional part before the nonlinearity), the nonlinearity and a little noise. Checks: zero-to-peak amplitudes with the windows 'none', 'hann' and 'flattop'; harmonic phases relative to the fundamental (sine phases), independent of the latency; phase averaging over repeats with different latencies for a harmonic at +/-pi. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). THD+N equals THD (no noise to speak of) with the windows none, hann and flattop (#105). With white noise of known level, THD+N equals the expected value within 0.1 dB, with every window and with N_avg = 4 (#105). THD is NA (with a warning) if no harmonic lies within the frequency range fLow ... fHigh (#135). With an AC-coupled input (high-pass), THD+N without a window equals THD only with a settling time T_settle (#118).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -103,6 +103,12 @@ unwind_protect
 		evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', win{1});');
 		__check (max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, sprintf ('amplitudes with window ''%s'' (got %s, expected %s)', win{1}, mat2str (HD(1,:), 4), mat2str (HD_amp, 4)));
 	end
+
+	% no harmonic within the frequency range (fHigh < 2*f0, #135): THD is NA, not 0 (which reads as 'no distortion'), with a warning:
+	__delays = 2400; __n_rec = 0;
+	lastwarn ('');
+	evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''none'', 100, 1.5*f0);');
+	__check (isna (THD) && ~isempty (strfind (lastwarn (), 'no harmonic')) && isfinite (THDN) && abs (HD(1,1) / HD_amp(1) - 1) < 0.01, sprintf ('THD without harmonics in the frequency range is NA (got %g)', THD));
 
 	% THD+N with different windows (#105): without noise to speak of, THD+N equals THD; it was too high by sqrt(enbw) with a window (x1.22 with 'hann', x1.9 with 'flattop'). fLow = 100 Hz removes the DC offset of the DUT (a2*x^2), which a window spreads into the lowest bins:
 	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);

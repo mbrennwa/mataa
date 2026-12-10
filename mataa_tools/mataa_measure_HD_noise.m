@@ -26,9 +26,9 @@ function [HD,fHD,THD,THDN,L,f,unit] = mataa_measure_HD_noise ( f0,T,fs,N_h,laten
 % OUTPUT:
 % HD: amplitudes (zero-to-peak) and phase angles (radians) of the fundamental and harmonics (size(HD) = [2,N_h]). The phases are sine phases relative to the fundamental: harmonic k of the DUT output is HD(1,k)*sin(k*w*t + HD(2,k)) for a fundamental HD(1,1)*sin(w*t). HD(2,1) = 0, the other phases are in the range (-pi, pi].
 % fHD: frequency values of the fundamental and harmonics (Hz)
-% THD: total harmonic distortion ratio (THD = sqrt(sum(HD(2:end).^2))/HD(1), following the AD convention for normalisation
+% THD: total harmonic distortion ratio (THD = sqrt(sum(HD(2:end).^2))/HD(1), following the AD convention for normalisation. NA if no harmonic lies within the frequency range of the analysis (e.g. fHigh < 2*f0).
 % THDN: THD + noise (THD+N) ratio. THD+N ratio = RMS level of the measured distortion plus noise (with the fundamental removed) divided by the level of the fundamental (following the AD convention).
-% L, f: full spectrum and its frequency values (see mataa_measure_sine_distortion)
+% L, f: spectrum and its frequency values (see mataa_measure_sine_distortion), limited to the frequency range fLow ... fHigh if these are given
 % unit: unit of data in HD and L.
 %
 % NOTE:
@@ -163,7 +163,12 @@ end
 
 % determine THD (without noise):
 kTHD = find (~isna(HD(1,:))); kTHD(1) = []; % index to the harmonics
-THD = sqrt(sum(HD(1,kTHD).^2))/HD(1,1);
+if isempty (kTHD)
+	warning ('mataa_measure_HD_noise: no harmonic lies within the frequency range of the analysis (f0 < fHigh < 2*f0, or above the Nyquist frequency). THD is not available (NA).');
+	THD = NA;
+else
+	THD = sqrt(sum(HD(1,kTHD).^2))/HD(1,1);
+end
 
 % determine THD+N (spectrum without fundamental):
 
