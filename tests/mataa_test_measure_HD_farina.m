@@ -3,7 +3,7 @@ function mataa_test_measure_HD_farina
 % function mataa_test_measure_HD_farina
 %
 % DESCRIPTION:
-% Tests mataa_measure_HD_farina end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_HD_farina end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. Also an impulse response (echo) longer than the latency padding, which must not be cut by the circular convolution (#130). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,7 +42,8 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __dut_a2 __dut_a3 __dut_delay
+global __dut_a2 __dut_a3 __dut_delay __dut_echo
+__dut_echo = [];
 home0 = getenv ('HOME');
 home = tempname ();
 mkdir (home);
@@ -51,7 +52,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __dut_a2 __dut_a3 __dut_delay'
+	'global __dut_a2 __dut_a3 __dut_delay __dut_echo'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
@@ -60,6 +61,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRec'''
 	'		x = [zeros(__dut_delay, columns (page_data)) ; page_data(1:end-__dut_delay, :)];'
 	'		out = x + __dut_a2 * x.^2 + __dut_a3 * x.^3;'
+	'		if ~isempty (__dut_echo), d = __dut_echo(1); out = out + __dut_echo(2) * [zeros(d, columns (out)) ; out(1:end-d, :)]; end % echo: [delay (samples), gain]'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
 	'	case ''init'''
@@ -133,6 +135,16 @@ unwind_protect
 	__check (max (abs (hi(1).mag(i) - L1)) < 0.03, sprintf ('P=10: fundamental level off by %g dB', max (abs (hi(1).mag(i) - L1))));
 	__gd (hi(1), 500, fHi / 1.1, 'P=10, fundamental');
 
+	% impulse response longer than the latency padding (#130): a linear DUT with an echo 30 ms after the direct sound, tL = 50 ms, latency = 20 ms. The circular convolution cut the fundamental at the end of the record and lost the echo (flat response instead of the comb |1 + 0.5*exp(-i*w*0.03)|):
+	__dut_a2 = 0; __dut_a3 = 0; __dut_echo = [round(0.03*fs) 0.5];
+	P = 8;
+	evalc ('hi = mataa_measure_HD_farina (P, 2, fs, 2, 0.05, 0.02, [], 0.5);');
+	__dut_echo = [];
+	fLo = fs / 2^P;
+	f = hi(1).f; i = (f >= 1.1*fLo) & (f <= fHi / 1.1);
+	Lx = 20*log10 (0.5 * abs (1 + 0.5*exp (-2i*pi*f(i)*round(0.03*fs)/fs)));
+	__check (max (abs (hi(1).mag(i) - Lx)) < 0.1, sprintf ('IR longer than the latency: fundamental off by %g dB from the comb of the echo', max (abs (hi(1).mag(i) - Lx))));
+
 	% deprecated name: warns and returns the old layout (mag_unit, h_unit and onset_found in every element), same values (#119):
 	__dut_a2 = 0.04; __dut_a3 = 0.08;
 	warning ('on', 'all');
@@ -158,7 +170,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __dut_a2 __dut_a3 __dut_delay
+	clear -global __dut_a2 __dut_a3 __dut_delay __dut_echo
 end
 
 disp ('mataa_test_measure_HD_farina: all checks passed.');

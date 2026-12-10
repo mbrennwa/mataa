@@ -1,19 +1,32 @@
-function h = mataa_IR_deconvolve (dut, ref, rms)
+function h = mataa_IR_deconvolve (dut, ref, rms, reg)
 
-% function h = mataa_IR_deconvolve (dut, ref, rms);
+% function h = mataa_IR_deconvolve (dut, ref, rms, reg);
 %
 % DESCRIPTION:
 % Deconvolve dut by ref using the same end-ramp, frequency-domain division,
 % DC removal, and real-part cleanup as mataa_measure_IR, then multiply by rms.
 % The result is the ratio dut/ref (discrete-time impulse response, see mataa_measure_IR), so its unit is the unit of dut divided by the unit of ref. Callers that need no extra scaling pass rms = 1.
 % There is no loopback branch. mataa_deConvolve is not used: it has no end-ramp.
-% mataa_measure_IR is left unchanged and does not call this function.
+% Used by mataa_measure_IR and mataa_measure_IR_external (#130).
+% The division is regularised (Tikhonov): H = D*conj(R) / (|R|^2 + reg*max|R|^2),
+% with D and R the spectra of dut and ref (#130). Where ref has plenty of
+% energy this is the plain ratio D/R. Where ref has almost no energy (e.g.
+% outside the band of a sweep with fades, or single weak bins of a noise
+% signal), a plain division would boost the noise in dut enormously; the
+% impulse response is cut to the length of dut, which spreads that noise over
+% all frequencies, including the band of the stimulus. With the default
+% reg = 1e-10, bins more than about 100 dB below the peak of the stimulus
+% spectrum are attenuated instead. A silent reference gives h = 0 (with a
+% warning).
 %
 % INPUT:
 % dut: recorded signal (vector), same length as ref.
 % ref: reference signal (vector), same length as dut.
 % rms: scale factor applied after deconvolution (scalar). Use 1 to get the plain
 %      ratio dut/ref (e.g. Pa/FS for a calibrated recording and a digital stimulus).
+% reg (optional): regularisation, relative to the peak power of the spectrum
+%      of ref (default: reg = 1e-10, i.e. -100 dB). reg = 0 gives the plain
+%      division (bins where the spectrum of ref is exactly zero give zero).
 %
 % OUTPUT:
 % h: impulse response (column), same length as dut.
@@ -53,13 +66,28 @@ end
 if ~isscalar(rms) || ~isfinite(rms)
 	error('mataa_IR_deconvolve: rms must be a finite scalar.');
 end
+if ~exist('reg', 'var') || isempty(reg)
+	reg = 1e-10;
+end
+if ~isscalar(reg) || ~(reg >= 0) || ~isfinite(reg)
+	error('mataa_IR_deconvolve: reg must be a finite scalar >= 0.');
+end
 
-% Same ramp, division, DC removal, and real-part cleanup as mataa_measure_IR.
+% end ramp, division, DC removal, and real-part cleanup:
 l = length(dut);
 uu = flipud([1:l]' / l);
 dut = [ dut ; uu * dut(end) ];
 ref = [ ref ; uu * ref(end) ];
-H = fft(dut) ./ fft(ref);
+R = fft(ref);
+D = fft(dut);
+P = abs(R).^2;
+den = P + reg * max(P(2:end)); % Tikhonov regularisation (#130); DC is removed below
+H = zeros(size(R));
+k = (den > 0);
+if ~any(k(2:end))
+	warning('mataa_IR_deconvolve: the reference signal is zero (e.g. no loopback signal), the impulse response is zero.');
+end
+H(k) = D(k) .* conj(R(k)) ./ den(k); % with reg = 0: D./R, and bins with R = 0 stay 0
 H(1) = 0;
 dummy = ifft(H);
 dummy = dummy(1:l);

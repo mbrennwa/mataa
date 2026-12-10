@@ -1,10 +1,10 @@
-function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit)
+function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit,reg)
 
-% function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit);
+% function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,unit,reg);
 %
 % DESCRIPTION:
 % This function measures the impulse response h(t) of a system using sample rate fs. The sampling rate must be supported by the audio device (see mataa_audio_info). See also mataa_measure_signal_response. h(t) is determined from the deconvolution of the DUT's response and the original input signal (if no loopback is used) or the REF channel (with loopback). The allocation of the DUT (and REF) channel is determined using mataa_settings ('channel_DUT') (and mataa_settings ('channel_REF')).
-% The deconvolution result h is the ratio of the DUT output signal to the DUT input signal (or REF signal with loopback), so the unit of h is the ratio of the two units (e.g. Pa/V for a loudspeaker, V/V for an electronic device). The result does not depend on the level of the test signal (for a linear system). h is the discrete-time impulse response (the response to one input sample of unit size, h[k] = h(k/fs)/fs for a continuous impulse response h(t)): the output is the plain sum y[n] = sum_k h[k] x[n-k] with no sampling interval, so the unit of h has no seconds (see the theory page 'The impulse response and convolution' of the manual). To obtain the DUT output for a given input signal level U (in V RMS), multiply h by U. For example, the SPL of a loudspeaker at 2.83 V RMS is obtained from h * 2.83 (unit Pa).
+% The deconvolution result h is the ratio of the DUT output signal to the DUT input signal (or REF signal with loopback), so the unit of h is the ratio of the two units (e.g. Pa/V for a loudspeaker, V/V for an electronic device). The result does not depend on the level of the test signal (for a linear system). h is the discrete-time impulse response (the response to one input sample of unit size, h[k] = h(k/fs)/fs for a continuous impulse response h(t)): the output is the plain sum y[n] = sum_k h[k] x[n-k] with no sampling interval, so the unit of h has no seconds (see the theory page 'The impulse response and convolution' of the manual). To obtain the DUT output for a given input signal level U (in V RMS), multiply h by U. For example, the SPL of a loudspeaker at 2.83 V RMS is obtained from h * 2.83 (unit Pa). The deconvolution (mataa_IR_deconvolve) is a regularised division in the frequency domain, so frequencies where the test signal has almost no energy (e.g. outside the frequency range of a sweep with fades) do not boost the noise (#130). Use the result within the frequency range of the test signal.
 %
 % INPUT:
 % test_signal: test signal, vector of signal samples (can be a chirp, MLS, pink noise, Dirac, etc.).
@@ -14,6 +14,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified) is loopback = 0.
 % cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout). With loopback, a cell array with the cal data of the DUT and REF channels; a single cal (not a cell array, or a cell array with one element) is used for both channels.
 % unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input. The amplitude does not change the result (h and its unit).
+% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-10 = -100 dB re the peak of the spectrum of the test signal; reg = 0: plain division).
 %
 % OUTPUT:
 % h: impulse response
@@ -94,9 +95,6 @@ for i = 1:N
 	% deconvolve in and out signals to yield h:
 	more ('off');
 
-	l = length (in);
-	uu = flipud ([1:l]'/l);
-
 	if ~loopback % no loopback calibration
 		disp ('Deconvolving data using raw test signal as reference (no loopback data available)...')
 		dut = out(:,1); dut_unit = out_unit{1};
@@ -109,15 +107,10 @@ for i = 1:N
 
 	end
 
-	dut = [ dut ; uu*dut(end) ];
-	ref = [ ref ; uu*ref(end) ];
-	H = fft(dut) ./ fft(ref) ; % normalise by 'ref' signal
-
-	H(1) = 0; % remove DC
-
-	dummy = ifft (H);
-	dummy = dummy(1:l); % the other half is redundant since the signal is real
-	dummy = abs (dummy) .* sign (real(dummy)); % turn it back to the real-axis (complex part is much smaller than real part, so this works fine)
+	if ~exist ('reg','var')
+		reg = [];
+	end
+	dummy = mataa_IR_deconvolve (dut, ref(:,1), 1, reg); % ratio dut/ref (end ramp, regularised division in the frequency domain, DC removed), #130
 
 	disp ('...deconvolution done.');
 

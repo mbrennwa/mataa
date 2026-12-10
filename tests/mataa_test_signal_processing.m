@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -80,6 +80,40 @@ z = mataa_convolve (x, [1 ; zeros(N-1,1)]);
 __check (numel (z) == N && max (abs (z - x)) < 1e-12, 'convolve: odd length, unit impulse');
 z = mataa_convolve ([zeros(N-1,1) ; 1], [1 ; 2 ; zeros(N-2,1)]);
 __check (abs (z(N) - 1) < 1e-12 && abs (z(1) - 2) < 1e-12, 'convolve: circular wrap-around');
+
+% mataa_IR_deconvolve (#130): a delayed, scaled copy gives a delayed, scaled impulse; a reference that is zero (no loopback signal) gives h = 0 with a warning, not NaN:
+randn ('state', 1);
+x = [randn(240, 1) ; zeros(16, 1)]; % ends with zeros, so the delayed copy is complete and the deconvolution exact
+y = 0.5 * [zeros(3,1) ; x(1:end-3)];
+h = mataa_IR_deconvolve (y, x, 1, 0); % reg = 0: plain division, exact
+h_exp = -0.5/512 * ones (256, 1); h_exp(4) = h_exp(4) + 0.5; % 0.5 at sample 4, minus the mean over the padded length 2*256 (DC removed)
+[~, k] = max (abs (h));
+__check (k == 4 && max (abs (h - h_exp)) < 1e-9, sprintf ('IR_deconvolve: delayed impulse (peak %g at sample %i)', h(k), k));
+% regularisation (#130): sweep_smooth (100 Hz ... 10 kHz, its fades leave about -135 dB outside the band), DUT gain 0.5 with a delay of 20 samples and noise at -80 dB re 1 FS. The plain division boosts the noise outside the band, and cutting h to the length of the record spreads it over the band (IR noise floor about -24 dB, ripple about 4 dB); the default regularisation keeps the noise floor low and the band flat:
+fs = 48000;
+x = 0.5 * mataa_signal_generator ('sweep_smooth', fs, 1, [100 10000]);
+x = [zeros(4800,1) ; x(:) ; zeros(4800,1)];
+randn ('state', 3);
+y = 0.5 * [zeros(20,1) ; x(1:end-20)] + 1e-4 * randn (size (x));
+fk = (0:numel (x)-1)' * fs / numel (x);
+ib = (fk >= 200) & (fk <= 8000);
+for reg = {[], 0}
+	h = mataa_IR_deconvolve (y, x, 1, reg{1});
+	nf = 20*log10 (std (h(2000:end)) / max (abs (h))); % noise floor, far from the impulse
+	m = 20*log10 (abs (fft (h)));
+	rip = max (m(ib)) - min (m(ib));
+	if isempty (reg{1})
+		__check (nf < -45 && rip < 1, sprintf ('IR_deconvolve: default regularisation, sweep_smooth with noise (IR noise floor %.1f dB, ripple %.2f dB in 200 Hz ... 8 kHz)', nf, rip));
+	else
+		__check (nf > -40 && rip > 2, sprintf ('IR_deconvolve: reg = 0 should show the noise boost of the plain division (IR noise floor %.1f dB, ripple %.2f dB)', nf, rip));
+	end
+end
+w0 = warning ('off', 'all');
+lastwarn ('');
+h = mataa_IR_deconvolve (y, zeros (size (y)), 1);
+msg = lastwarn ();
+warning (w0);
+__check (all (h == 0) && ~isempty (strfind (msg, 'reference signal is zero')), 'IR_deconvolve: zero reference gives h = 0 and a warning');
 
 % --- irregular frequency grid with a large phase (delay): phase unwrapped before resampling (#108):
 f = (5:10:5000)'; % no f = 0, and the first step is 5 Hz instead of 10 Hz: resampled

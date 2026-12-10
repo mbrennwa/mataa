@@ -182,10 +182,10 @@ end
 % Inverse filter
 invfilter = flipud(x) .* ((2 ^ (P / Ns)) .^ (-n)) .* (P * log(2));
 L = length (responseSignal);
-invfilter = [ invfilter ; zeros(L-Ns-1,1) ]; % pad x with zeros to match the true length of the test signal (zero padding for latency)
 
-% Convolve the response with the inverse filter to get the IR and the harmonics:
-h = mataa_convolve (responseSignal,invfilter);
+% Convolve the response with the inverse filter to get the IR and the harmonics. mataa_convolve is circular: pad both to the length of the linear convolution (L + Ns), so an impulse response longer than the latency padding is not cut at the end of the record and wrapped around to its beginning (#130):
+nconv = L + Ns;
+h = mataa_convolve ([ responseSignal ; zeros(nconv-L,1) ], [ invfilter ; zeros(nconv-Ns-1,1) ]);
 h = real(h); % discard imaginary part
 % 2: restore the half-amplitude of a real sine.
 % sqrt(0.5): peak -> RMS, matching mataa_measure_IR.

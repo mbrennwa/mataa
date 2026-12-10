@@ -116,7 +116,8 @@ unwind_protect
 	[y_crop, x_ref, rho] = mataa_signal_align_stimulus(y, x, fs);
 	__check(rho > 0.2, 'convolved stimulus correlation is weak');
 	rms = sqrt(sum(x.^2) / length(x));
-	h = mataa_IR_deconvolve(y_crop, x_ref, rms);
+	% reg = 0 (plain division, #130): the stimulus is a 440 Hz sine without noise; away from 440 Hz its spectrum is mostly more than 100 dB down, which the default regularisation would suppress. Without noise, the plain division gives the exact taps:
+	h = mataa_IR_deconvolve(y_crop, x_ref, rms, 0);
 	[~, i_peak] = max(abs(h));
 	__check(i_peak <= 2, sprintf('impulse peak is at sample %d, not at the start', i_peak));
 	__check(h(i_peak) > 0, 'impulse sign was reversed');
@@ -124,9 +125,9 @@ unwind_protect
 	__check(abs(h(i_peak) / rms - 1) < 0.05, sprintf('first tap is %g, expected about %g', h(i_peak), rms));
 	__check(abs(h(i_peak + 1) / rms + 0.5) < 0.05, sprintf('second tap is %g, expected about %g', h(i_peak + 1), -0.5 * rms));
 	% mataa_measure_IR_external passes rms = 1 (#119): h is the plain ratio of the recording to the stimulus, it does not depend on the stimulus level:
-	h_unit = mataa_IR_deconvolve(y_crop, x_ref, 1);
+	h_unit = mataa_IR_deconvolve(y_crop, x_ref, 1, 0);
 	__check(abs(h_unit(i_peak) - 1) < 0.05 && abs(h_unit(i_peak + 1) + 0.5) < 0.05, sprintf('with rms = 1 the taps are %g and %g, expected 1 and -0.5', h_unit(i_peak), h_unit(i_peak + 1)));
-	h_half = mataa_IR_deconvolve(0.5 * y_crop, 0.5 * x_ref, 1);
+	h_half = mataa_IR_deconvolve(0.5 * y_crop, 0.5 * x_ref, 1, 0);
 	__check(max(abs(h_half - h_unit)) < 1e-6 * max(abs(h_unit)), 'the deconvolution depends on the stimulus level');
 
 	% Whole stimulus file, with fudge before and after so the file can sit
@@ -174,7 +175,7 @@ unwind_protect
 	__check(length(y_cal) == length(t_cal), 'calibrated time vector does not match the signal');
 	__check(strcmp(unit_cal, 'Pa'), sprintf('calibrated unit is %s, expected Pa', unit_cal));
 	x_cal = [ x(:) ; zeros(length(y_cal) - length(x), 1) ];
-	h_cal = mataa_IR_deconvolve(y_cal, x_cal, rms);
+	h_cal = mataa_IR_deconvolve(y_cal, x_cal, rms, 0); % plain division, as for the 440 Hz sine above
 	[~, i_peak_cal] = max(abs(h_cal));
 	__check(i_peak_cal <= 2, sprintf('calibrated impulse peak is at sample %d (not at the start)', i_peak_cal));
 	__check(i_peak_cal < length(h_cal) / 2, 'calibrated impulse was time-reversed');

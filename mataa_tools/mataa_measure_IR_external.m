@@ -1,6 +1,6 @@
-function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
+function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal, reg)
 
-% function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal);
+% function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal, reg);
 %
 % DESCRIPTION:
 % Measure an impulse response from a stimulus played outside MATAA.
@@ -24,6 +24,7 @@ function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal)
 % fudge: see mataa_measure_signal_response_external.
 % N (optional): number of takes to average. Default is 1.
 % cal (optional): see mataa_measure_signal_response_external.
+% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-10; reg = 0: plain division, #130).
 %
 % OUTPUT:
 % h: impulse response, the ratio of the calibrated recording to the digital stimulus. It does not depend on the playback level, which is not known to MATAA (the voltage at the DUT input is unknown). Multiply h by the stimulus level if it is known.
@@ -70,6 +71,9 @@ end
 if ~exist('cal', 'var')
 	cal = [];
 end
+if ~exist('reg', 'var')
+	reg = [];
+end
 
 more('off');
 
@@ -99,7 +103,7 @@ for i = 1:N
 	n_pad = round(0.01 / dt);
 	out_d = [ zeros(n_pad, 1) ; out(:, 1) ];
 	in_d = [ in(:, 1) ; zeros(n_pad, 1) ];
-	takes{i} = mataa_IR_deconvolve(out_d, in_d, 1);
+	takes{i} = mataa_IR_deconvolve(out_d, in_d, 1, reg);
 	times{i} = t_i(1) + (0:length(out_d) - 1)' * dt;
 	if iscell(out_unit)
 		units{i} = out_unit{1};
