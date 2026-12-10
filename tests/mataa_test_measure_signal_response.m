@@ -237,6 +237,12 @@ unwind_protect
 	__check (isfield (dut, 'P_mean') && abs (sum (dut.P_mean(dut.excited)) / sum (dut.P_mean) - 1) < 1e-6 && dut.D_mtn_mean < 1e-4 && abs (dut.rms - 0.1) < 1e-3, sprintf ('measure_multitone: linear loopback (D_mtn %g, rms %g)', dut.D_mtn_mean, dut.rms));
 	% without cal_REF the reference channel is still recorded, uncalibrated:
 	__check (__n_rec == 1 && isequal (__play.inch, [1 2]) && isfield (ref, 'P_mean') && ref.D_mtn_mean < 1e-4 && abs (ref.rms - 0.1) < 1e-3, 'measure_multitone: reference recorded without cal_REF');
+	% level in V with cal_DUT and without cal_REF (#128): the reference DAC uses the DAC data of cal_DUT, the reference recording stays raw (FS):
+	calm = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
+	Vrms = 0.1 * calm.DAC.sensitivity; % 0.1 FS RMS at the DAC
+	__n_rec = 0;
+	evalc ('[dutV,refV] = mataa_measure_multitone (''electronic'', 200, 10000, fs, Vrms, ''V'', 0.01, calm, [], struct (''N'', 4800, ''n_analyse'', 2));');
+	__check (__n_rec == 1 && strcmp (dutV.unit, 'V') && strcmp (refV.unit, 'FS') && abs (refV.rms - 0.1) < 1e-3 && abs (dutV.rms - 0.1/calm.ADC.sensitivity/calm.SENSOR.sensitivity) < 1e-3 * dutV.rms, sprintf ('measure_multitone: level in V without cal_REF (device %g %s, reference %g %s)', dutV.rms, dutV.unit, refV.rms, refV.unit));
 	hp = mataa_plot_multitone (dut);
 	__check (isfield (hp, 'spectrum') && ishghandle (hp.spectrum), 'plot_multitone: spectrum drawn');
 	[hp, hr] = mataa_plot_multitone (dut, ref);

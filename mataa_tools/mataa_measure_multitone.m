@@ -17,7 +17,7 @@ function [dut, ref] = mataa_measure_multitone (setup, f1, f2, fs, level, unit, l
 % unit: unit of level, passed to mataa_measure_signal_response ('FS', 'V', ...).
 % latency (optional): see mataa_measure_signal_response. Default [].
 % cal_DUT (optional): calibration of the device channel. A file name or a cal struct. Default [].
-% cal_REF (optional): calibration of the reference channel. A file name or a cal struct. Default []: the reference channel is recorded but not calibrated (raw data). A device calibration is not copied onto the reference.
+% cal_REF (optional): calibration of the reference channel. A file name or a cal struct. Default []: the reference channel is recorded but not calibrated (raw data). A device calibration is not copied onto the reference. Exception: if unit is not 'FS', the DAC data of cal_DUT is used for the DAC output of the reference channel (the same DAC signal), so that level can be converted to the digital domain; the recording of the reference channel stays raw (#128).
 % param (optional): struct of generator and acquisition overrides. For setup 'user' it is required. Fields:
 %   spacing ('octave' or 'phi12r'), tones_per_octave, shaping ('equal', 'eia426b', or an Hz/dB matrix), phases ('iec' or a vector),
 %   N (samples per period; default fs, so the period is 1 s), n_settle (default 1), n_analyse (default 8), f_analyse_high (default min(fs/2, 2*f2)),
@@ -148,7 +148,13 @@ played = [played ; period(1:n_tail)];
 if p.reference
 	channels = [mataa_settings('channel_DUT') mataa_settings('channel_REF')];
 	X0 = [played played];
-	cal = { __load_cal(cal_DUT), __load_cal(cal_REF) };
+	cal_D = __load_cal(cal_DUT);
+	cal_R = __load_cal(cal_REF);
+	if isempty(cal_R) && ~strcmpi(unit, 'FS') && isstruct(cal_D) && isfield(cal_D, 'DAC')
+		% level in a physical unit: the reference DAC output needs the DAC data to convert it to the digital domain. The recording of the reference stays raw (#128).
+		cal_R = struct('DAC', cal_D.DAC);
+	end
+	cal = { cal_D, cal_R };
 else
 	channels = mataa_settings('channel_DUT');
 	X0 = played;
