@@ -222,7 +222,14 @@ unwind_protect
 	s = mataa_signal_generator ('pink', fs, 0.1);
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*s, fs, 1, 0.01, 1, cal1);');
 	[~,k] = max (abs (h));
-	__check (k == 1 && strcmp (uh, 'V/V'), sprintf ('measure_IR: loopback with one cal (peak at sample %i, unit %s)', k, uh));
+	__check (abs (th(k)) < 1e-9 && abs (th(1) + 0.01) < 1e-9 && numel (th) == numel (h) && strcmp (uh, 'V/V'), sprintf ('measure_IR: loopback with one cal (peak at t = %g s, t starts at %g s, unit %s)', th(k), th(1), uh));
+	% level with loopback and a band-limited sweep (#146): the ringing before the peak must be kept, otherwise the level in the band is too low (-0.5 dB with sweep_smooth to 20 kHz):
+	evalc ('[h,th,uh] = mataa_measure_IR (0.5*mataa_signal_generator (''sweep_smooth'', fs, 1, [50 20000]), fs, 1, 0.1, 1);');
+	H = 20*log10 (abs (fft (h))); fk = (0:numel (h)-1)'*fs/numel (h); k = fk > 100 & fk < 15000;
+	__check (max (abs (H(k))) < 0.05, sprintf ('measure_IR: level with loopback and a band-limited sweep (max. error %.2f dB)', max (abs (H(k)))));
+	% phase referred to t = 0, as in the help text:
+	[~,ph,fp] = mataa_IR_to_FR (h, th, [], uh); ph = mataa_phase_remove_delay (ph, fp, -th(1)); k = fp > 100 & fp < 15000;
+	__check (max (abs (mod (ph(k)+180, 360) - 180)) < 1, 'measure_IR: phase with loopback, referred to t = 0');
 
 	% loopback = [] is the default (no loopback), not 'loopback on' (#134): only the DUT channel is recorded:
 	__loopback_gain = [0.5 1]; __n_rec = 0;

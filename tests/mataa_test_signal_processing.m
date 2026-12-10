@@ -89,7 +89,7 @@ h = mataa_IR_deconvolve (y, x, 1, 0); % reg = 0: plain division, exact
 h_exp = -0.5/512 * ones (256, 1); h_exp(4) = h_exp(4) + 0.5; % 0.5 at sample 4, minus the mean over the padded length 2*256 (DC removed)
 [~, k] = max (abs (h));
 __check (k == 4 && max (abs (h - h_exp)) < 1e-9, sprintf ('IR_deconvolve: delayed impulse (peak %g at sample %i)', h(k), k));
-% regularisation (#130): sweep_smooth (100 Hz ... 10 kHz, its fades leave about -135 dB outside the band), DUT gain 0.5 with a delay of 20 samples and noise at -80 dB re 1 FS. The plain division boosts the noise outside the band, and cutting h to the length of the record spreads it over the band (IR noise floor about -24 dB, ripple about 4 dB); the default regularisation keeps the noise floor low and the band flat:
+% regularisation (#130): sweep_smooth (100 Hz ... 10 kHz, its fades leave about -135 dB outside the band), DUT gain 0.5 with a delay of 20 samples and noise at -80 dB re 1 FS. The plain division boosts the noise outside the band, and cutting h to the length of the record spreads it over the band (IR noise floor about -24 dB, ripple about 4 dB); regularisation lowers the noise floor (reg = 1e-10: below -45 dB; default 1e-12, #146: about -30 dB) and keeps the band flat:
 fs = 48000;
 x = 0.5 * mataa_signal_generator ('sweep_smooth', fs, 1, [100 10000]);
 x = [zeros(4800,1) ; x(:) ; zeros(4800,1)];
@@ -97,13 +97,15 @@ randn ('state', 3);
 y = 0.5 * [zeros(20,1) ; x(1:end-20)] + 1e-4 * randn (size (x));
 fk = (0:numel (x)-1)' * fs / numel (x);
 ib = (fk >= 200) & (fk <= 8000);
-for reg = {[], 0}
+for reg = {1e-10, [], 0}
 	h = mataa_IR_deconvolve (y, x, 1, reg{1});
 	nf = 20*log10 (std (h(2000:end)) / max (abs (h))); % noise floor, far from the impulse
 	m = 20*log10 (abs (fft (h)));
 	rip = max (m(ib)) - min (m(ib));
-	if isempty (reg{1})
-		__check (nf < -45 && rip < 1, sprintf ('IR_deconvolve: default regularisation, sweep_smooth with noise (IR noise floor %.1f dB, ripple %.2f dB in 200 Hz ... 8 kHz)', nf, rip));
+	if isequal (reg{1}, 1e-10) % stronger than the default: lower noise floor
+		__check (nf < -45 && rip < 1, sprintf ('IR_deconvolve: reg = 1e-10, sweep_smooth with noise (IR noise floor %.1f dB, ripple %.2f dB)', nf, rip));
+	elseif isempty (reg{1})
+		__check (nf < -27 && rip < 1.5, sprintf ('IR_deconvolve: default regularisation, sweep_smooth with noise (IR noise floor %.1f dB, ripple %.2f dB in 200 Hz ... 8 kHz)', nf, rip));
 	else
 		__check (nf > -40 && rip > 2, sprintf ('IR_deconvolve: reg = 0 should show the noise boost of the plain division (IR noise floor %.1f dB, ripple %.2f dB)', nf, rip));
 	end
@@ -402,6 +404,13 @@ __check (isequal (mataa_FR_inbox_convert (p'+800, f, 20, 1)', mataa_FR_inbox_con
 for win = {'hann', 'hann_half'}
 	__check (isequal (mataa_signal_window (ones (1,100), win{1}, [], 0.5)', mataa_signal_window (ones (100,1), win{1}, [], 0.5)), sprintf ('signal_window: row vector with len (%s)', win{1}));
 end
+
+% --- mataa_IR_deconvolve, default regularisation (#146): the weak bins of pink noise must not be attenuated (reg = 1e-10 did). Loopback without noise, so the true spectrum is 0 dB in all bins:
+randn ('state', 2); rand ('state', 2);
+x = [mataa_signal_generator('pink', 48000, 1) ; zeros(4800,1)];
+h = mataa_IR_deconvolve (x, x, 1, [], 480);
+H = 20*log10 (abs (fft (h))); fk = (0:numel (h)-1)'*48000/numel (h); k = fk > 100 & fk < 15000;
+__check (max (abs (H(k))) < 0.1, sprintf ('IR_deconvolve: pink noise, max. error %.2f dB', max (abs (H(k)))));
 
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);

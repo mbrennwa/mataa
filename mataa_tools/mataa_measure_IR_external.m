@@ -24,7 +24,7 @@ function [h, t, unit] = mataa_measure_IR_external (file, fudge, N, cal, reg)
 % fudge: see mataa_measure_signal_response_external.
 % N (optional): number of takes to average. Default is 1.
 % cal (optional): see mataa_measure_signal_response_external.
-% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-10; reg = 0: plain division, #130).
+% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-12; reg = 0: plain division, #130).
 %
 % OUTPUT:
 % h: impulse response, the ratio of the calibrated recording to the digital stimulus. It does not depend on the playback level, which is not known to MATAA (the voltage at the DUT input is unknown). Multiply h by the stimulus level if it is known.

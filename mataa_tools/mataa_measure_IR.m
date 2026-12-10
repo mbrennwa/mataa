@@ -14,11 +14,12 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 % loopback (optional): flag to control the behaviour of deconvolution of the DUT and REF channels. If loopback = 0, the DUT signal is not deconvolved from the REF signal (no loopback calibration). Otherwise, the DUT signal is deconvolved from the REF channel. The allocation of the DUT and REF channels is taken from mataa_settings('channel_DUT') and mataa_settings('channel_REF'). Default value (if not specified or empty) is loopback = 0.
 % cal (optional): calibration data (struct or (cell-)string, see mataa_load_calibration, mataa_signal_calibrate_DUTin and mataa_signal_calibrate_DUTout). With loopback, a cell array with the cal data of the DUT and REF channels; a single cal (not a cell array, or a cell array with one element) is used for both channels.
 % unit (optional): unit of test_signal (see mataa_measure_signal_response). Note that this controls the amplitude of the analogue signal at the DUT input. The amplitude does not change the result (h and its unit).
-% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-10 = -100 dB re the peak of the spectrum of the test signal; reg = 0: plain division).
+% reg (optional): regularisation of the deconvolution, see mataa_IR_deconvolve (default: reg = [], i.e. 1e-12 = -120 dB re the peak of the spectrum of the test signal; reg = 0: plain division).
 %
 % OUTPUT:
 % h: impulse response
-% t: time
+% t: time (s). With loopback, t starts at -10 ms: the impulse is close to t = 0, and the part before it (ringing of the band-limited impulse) is needed for the correct level (#146). Note that mataa_IR_to_FR refers the phase to the first sample of h, so with loopback the phase includes these 10 ms. To refer it to t = 0:
+%   [mag,phase,f] = mataa_IR_to_FR (h,t,[],unit); phase = mataa_phase_remove_delay (phase,f,-t(1));
 % unit: unit of data in h, the ratio of the unit of the DUT output to the unit of the DUT input ('Pa/V' for a loudspeaker with microphone, 'V/V' for an electronic device, 'FS/FS' without calibration data).
 %
 % EXAMPLE:
@@ -113,7 +114,11 @@ for i = 1:N
 	if ~exist ('reg','var')
 		reg = [];
 	end
-	dummy = mataa_IR_deconvolve (dut, ref(:,1), 1, reg); % ratio dut/ref (end ramp, regularised division in the frequency domain, DC removed), #130
+	n_pre = 0;
+	if loopback % DUT and REF have the same latency, the impulse is close to t = 0: keep 10 ms before it (#146)
+		n_pre = min (round (0.01*fs), floor (numel (dut)/2));
+	end
+	dummy = mataa_IR_deconvolve (dut, ref(:,1), 1, reg, n_pre); % ratio dut/ref (end ramp, regularised division in the frequency domain, DC removed), #130
 
 	disp ('...deconvolution done.');
 
@@ -123,6 +128,8 @@ for i = 1:N
 		h = h + dummy / N;
 	end
 end
+
+t = t - n_pre/fs; % h(n_pre+1) is at t = 0
 
 % h is the ratio of the DUT output to the DUT input (or REF) signal, in units of dut_unit/ref_unit (e.g. Pa/V, V/V, FS/FS). It does not depend on the level of the test signal.
 unit = sprintf ('%s/%s',dut_unit,ref_unit);

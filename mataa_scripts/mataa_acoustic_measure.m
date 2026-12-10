@@ -233,11 +233,11 @@ input ('Ready to start? Press ENTER...');
 [h,t,unit] = mataa_measure_IR (s0,fs,Nrepeat,0.2,loopback,calfile,'V');
 
 % time gating:
-[t_start,t_rise] = mataa_guess_IR_start (h,fs);
+[t_start,t_rise] = mataa_guess_IR_start (h,t);
 if isempty(fc)
-	[hh,th] = mataa_signal_crop (h,fs,t_start-t_rise,t(end));
+	[hh,th] = mataa_signal_crop (h,t,t_start-t_rise,t(end));
 else
-	[hh,th] = mataa_signal_crop (h,fs,t_start-t_rise,t_start + 1/fc);
+	[hh,th] = mataa_signal_crop (h,t,t_start-t_rise,t_start + 1/fc);
 end
 hh = detrend (hh);
 
