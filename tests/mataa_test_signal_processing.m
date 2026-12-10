@@ -108,10 +108,8 @@ for reg = {[], 0}
 		__check (nf > -40 && rip > 2, sprintf ('IR_deconvolve: reg = 0 should show the noise boost of the plain division (IR noise floor %.1f dB, ripple %.2f dB)', nf, rip));
 	end
 end
-w0 = warning ('off', 'all');
-lastwarn ('');
-h = mataa_IR_deconvolve (y, zeros (size (y)), 1);
-msg = lastwarn ();
+w0 = warning ('on', 'all'); % enabled, and read from the output of evalc: lastwarn is not updated for disabled warnings in all Octave versions
+msg = evalc ('h = mataa_IR_deconvolve (y, zeros (size (y)), 1);');
 warning (w0);
 __check (all (h == 0) && ~isempty (strfind (msg, 'reference signal is zero')), 'IR_deconvolve: zero reference gives h = 0 and a warning');
 

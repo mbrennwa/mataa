@@ -106,9 +106,10 @@ unwind_protect
 
 	% no harmonic within the frequency range (fHigh < 2*f0, #135): THD is NA, not 0 (which reads as 'no distortion'), with a warning:
 	__delays = 2400; __n_rec = 0;
-	lastwarn ('');
-	evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''none'', 100, 1.5*f0);');
-	__check (isna (THD) && ~isempty (strfind (lastwarn (), 'no harmonic')) && isfinite (THDN) && abs (HD(1,1) / HD_amp(1) - 1) < 0.01, sprintf ('THD without harmonics in the frequency range is NA (got %g)', THD));
+	w0 = warning ('on', 'all'); % enabled, and read from the output of evalc: lastwarn is not updated for disabled warnings in all Octave versions
+	msg = evalc ('[HD,fHD,THD,THDN] = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', ''none'', 100, 1.5*f0);');
+	warning (w0);
+	__check (isna (THD) && ~isempty (strfind (msg, 'no harmonic')) && isfinite (THDN) && abs (HD(1,1) / HD_amp(1) - 1) < 0.01, sprintf ('THD without harmonics in the frequency range is NA (got %g)', THD));
 
 	% THD+N with different windows (#105): without noise to speak of, THD+N equals THD; it was too high by sqrt(enbw) with a window (x1.22 with 'hann', x1.9 with 'flattop'). fLow = 100 Hz removes the DC offset of the DUT (a2*x^2), which a window spreads into the lowest bins:
 	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);
