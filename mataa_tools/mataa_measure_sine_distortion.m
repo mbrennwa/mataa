@@ -123,8 +123,18 @@ for k = 1:N_avg
 	if ~any (y)
 		error ('mataa_measure_sine_distortion: the recorded signal is zero (no signal at the audio input?).')
 	end
-	i = find(abs(y) > 0.5*max(abs(y)));
-	i1=min(i); i2=max(i);
+	% find the recorded signal (#133): the envelope of y (independent of the phase of the sine) above half of a robust reference level (the 90th percentile of the envelope, not the largest sample, so a click does not set the level), and only the longest contiguous part (an isolated click, e.g. the pop when an audio input opens, is not taken for the signal):
+	env = abs (mataa_signal_analytic (y(:)));
+	es = sort (env);
+	ref = es(max (1, round (0.9*numel (es))));
+	if ref == 0
+		ref = es(end);
+	end
+	d = diff ([0 ; env > 0.5*ref ; 0]);
+	i_up = find (d == 1);
+	i_dn = find (d == -1) - 1;
+	[~,m] = max (i_dn - i_up);
+	i1 = i_up(m); i2 = i_dn(m);
 	i1 = round((i1+i2)/2 - n_tot/2 + n_settle); % (i1+i2)/2: centre of the recorded signal (of length n_tot)
 	i1 = max (i1, 1);
 	i2 = min (i1+n-1, length(y));
