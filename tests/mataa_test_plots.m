@@ -168,6 +168,10 @@ unwind_protect
 	__check (~isnan (h(2)) && strcmp (get (h(2), 'xticklabel'){2}, '1'), 'plot_two_logX: labels 1 and 10 on second axes');
 	set (h(1), 'xlim', [1 1000]);
 	__check (isequal (get (h(1), 'xticklabel'), {'1'; '10'; '10^{2}'; '10^{3}'}), 'plot_two_logX: labels follow xlim');
+	% time axis ending at 0, and all delays 0: no infinite loop (#144; a failure hangs the test):
+	mataa_plot_IR (rand (101,1), (-0.1:0.001:0)');
+	mataa_plot_SR (rand (101,1), (-0.1:0.001:0)');
+	try, mataa_plot_CSDt ([80;70;60], [100;1000;10000], [0;0;0], 30); end % a single slice cannot be drawn, but must not hang
 unwind_protect_cleanup
 	close all
 	set (0, 'defaultfigurevisible', vis);

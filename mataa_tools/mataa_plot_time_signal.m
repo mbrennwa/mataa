@@ -42,7 +42,8 @@ if isscalar(t) % t is the sampling frequency
 end
 
 scale = 0;
-while scale > ceil(log10(max(t)))
+tmax = max (abs (t(:))); % abs: the time axis may end at (or before) t = 0 (#144)
+while tmax > 0 && scale > ceil(log10(tmax))
 	scale = scale-3;
 end
 
