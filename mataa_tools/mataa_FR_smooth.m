@@ -64,12 +64,12 @@ if smooth_interval > Nf
 	pts_per_interval = 8;
 	No = log2 (f(end)/f(1)); % number of octaves covered by the data
 	NL = max (2, ceil (No/smooth_interval*pts_per_interval) + 1);
-	fo = logspace (log10(f(1)),log10(f(end)),NL);
+	f_out = logspace (log10(f(1)),log10(f(end)),NL);
 
 	% average of the data within [fc*2^(-w/2),fc*2^(w/2)] around each output frequency
 	% (each sample weighted by 1/f, which corresponds to uniform weighting on a log-f scale):
-	flo = max (fo * 2^(-smooth_interval/2), f(1));
-	fhi = min (fo * 2^( smooth_interval/2), f(end));
+	flo = max (f_out * 2^(-smooth_interval/2), f(1));
+	fhi = min (f_out * 2^( smooth_interval/2), f(end));
 	i1 = lookup (f,flo,'lr'); % index of the last f <= flo
 	i1 = i1 + (f(i1) < flo); % first sample index >= flo
 	i2 = lookup (f,fhi); % last sample index <= fhi
@@ -80,12 +80,12 @@ if smooth_interval > Nf
 	cp = [ 0 cumsum(w.*phase) ];
 	ok = i2 >= i1; % bands that contain samples
 	W  = cw(i2+1) - cw(i1);
-	magS   = interp1 (f,mag,fo,'linear','extrap'); % fallback if band contains no samples
-	phaseS = interp1 (f,phase,fo,'linear','extrap');
+	magS   = interp1 (f,mag,f_out,'linear','extrap'); % fallback if band contains no samples
+	phaseS = interp1 (f,phase,f_out,'linear','extrap');
 	magS(ok)   = (cm(i2(ok)+1) - cm(i1(ok))) ./ W(ok); % average in dB
 	phaseS(ok) = (cp(i2(ok)+1) - cp(i1(ok))) ./ W(ok); % average of unwrapped phase
 
-	f = fo; mag = magS; phase = phaseS;
+	f = f_out; mag = magS; phase = phaseS;
 end
 
 if exist('Ndownsample', 'var')
