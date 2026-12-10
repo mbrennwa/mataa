@@ -34,7 +34,7 @@ function [hd, info] = mataa_measure_HD_farina (P, T, fs, N, tL, latency, cal, A,
 % hd: vector of structs with measured data (per harmonic). hd(1) corresponds to the fundamental, hd(k) to the k-th harmonic, with k = 2...N.
 %	hd(k).mag: magnitude data at the measured drive level (dB unit info.mag_unit)
 %	hd(k).phase: phase data
-%	hd(k).percent: percentage of harmonic amplitude relative to fundamental
+%	hd(k).percent: percentage of harmonic amplitude relative to fundamental. This is NaN at frequencies below the lowest frequency of the fundamental (hd(1).f(1)), where the fundamental has no data to compare with (a few points at the low end, far outside the accurate range, see info.f_lo). Select the accurate range (info.f_lo to info.f_hi/k) before taking statistics (median and mean of the whole vector are NaN).
 %	hd(k).f: frequency values for mag, phase and percent
 %	hd(k).h: windowed Farina deconvolution piece at the measured drive level (see DRIVE LEVEL), after the half-sine window (unit info.h_unit)
 %	hd(k).t: time values for the piece. t(1) is the first sample of the piece.
