@@ -107,6 +107,13 @@ elseif nargin == 1 % read and return the value of the specified field
 		val = [];
 	end
 else % set the field to the specified value and save the settings file
+	if ~isfield (settings, field) % new name: allowed (see help text), but warn if it looks like a misspelt name of a MATAA setting (#145)
+		for name = fieldnames (__defaults ())'
+			if __edit_distance (lower (field), lower (name{1})) <= 2
+				warning ('mataa:settings:similar_name', 'mataa_settings: storing the new setting ''%s''. Did you mean ''%s''?', field, name{1});
+			end
+		end
+	end
 	settings.(field) = value;
 	__save (file, settings);
 	val = value;
@@ -138,6 +145,18 @@ settings.audio_OutputDeviceName = 'unknown';
 settings.interchannel_delay = 0;
 
 settings.audioinfo_skipcheck = 0; % don't test the supported sample rates in mataa_audio_info (PlayRec: return the standard rates untested; TestTone: return generic audio info for a typical audio interface, stereo, full duplex). This is useful for audio interfaces which do nasty things when the sample rates are tested (such as the RTX-6001 which goes crazy with relays clicking)
+
+function d = __edit_distance (a, b)
+% number of characters to insert, delete or replace to get from a to b (Levenshtein distance)
+D = zeros (numel (a)+1, numel (b)+1);
+D(:,1) = 0:numel (a);
+D(1,:) = 0:numel (b);
+for i = 1:numel (a)
+	for j = 1:numel (b)
+		D(i+1,j+1) = min ([D(i,j+1)+1, D(i+1,j)+1, D(i,j)+(a(i) ~= b(j))]);
+	end
+end
+d = D(end,end);
 
 function __save (file, mataa_settings)
 % the variable in the file is called mataa_settings, as in existing settings files

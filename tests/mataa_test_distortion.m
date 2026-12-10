@@ -178,6 +178,19 @@ unwind_protect
 		L0x = A/2 + a3 * 9/4 * (A/2)^3; % y = x + a3*x^3 with two tones of amplitude A/2
 		__check (abs (L0/L0x - 1) < 0.03 && fl < -110, sprintf ('two tones, T = %g, T_settle = %g: level %.4f (expected %.4f), noise floor %.1f dB', c{1}{1}, c{1}{2}, L0, L0x, fl));
 	end
+	% invalid window or N_avg: error before anything is played; empty values are the defaults (#145):
+	for c = {{'nowin', 1, 'window'}, {'hann', 0, 'N_avg'}, {'hann', 1.5, 'N_avg'}}
+		__delays = 2400; __n_rec = 0;
+		try
+			evalc ('mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', c{1}{1}, [], [], c{1}{2});');
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, c{1}{3}));
+		end
+		__check (ok && __n_rec == 0, sprintf ('window %s, N_avg = %g: error before the measurement', c{1}{1}, c{1}{2}));
+	end
+	evalc ('HD = mataa_measure_HD_noise (f0, T, fs, N_h, 0.1, [], A, ''FS'', [], [], [], []);');
+	__check (__n_rec == 1 && max (abs (HD(1,:) ./ HD_amp - 1)) < 0.01, 'window = [] and N_avg = [] are the defaults');
 	% no settling time and no window: the analysed part is the signal (no zero padding, nothing cut off), for latencies that are not a multiple of the period of the sine:
 	THD_ref = sqrt (sum (HD_amp(2:end).^2)) / HD_amp(1);
 	for d = [2400.3 2400.5 2403.4 2407.37 3000.6]

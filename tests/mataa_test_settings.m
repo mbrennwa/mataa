@@ -85,6 +85,13 @@ unwind_protect
 	mataa_settings ('audioinfo_skipcheck', 0);
 	info = mataa_audio_info ();
 	__check (mataa_settings ('audioinfo_skipcheck') == 0, 'audioinfo_skipcheck unchanged by mataa_audio_info');
+	% new setting names are allowed; a warning only if the name looks like a misspelt MATAA setting (#145):
+	warning ('on', 'all');
+	msg = evalc ('mataa_settings (''chanel_DUT'', 2);');
+	__check (~isempty (strfind (msg, 'Did you mean ''channel_DUT''')), 'misspelt setting: warning');
+	msg = evalc ('mataa_settings (''BirthdayOfMyGrandmother'', ''1st of April 1925''); mataa_settings (''channel_DUT'', 1);');
+	warning ('off', 'all');
+	__check (isempty (strfind (msg, 'Did you mean')) && strcmp (mataa_settings ('BirthdayOfMyGrandmother'), '1st of April 1925'), 'other new settings: stored without a warning');
 unwind_protect_cleanup
 	warning (w0);
 	setenv ('HOME', home0);

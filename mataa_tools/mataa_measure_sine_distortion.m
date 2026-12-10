@@ -78,11 +78,23 @@ if ~exist('unit','var')
 	unit = 'FS';
 end
 unit = mataa_unit_FS_alias (unit); % 'digital' is deprecated (#119)
-if ~exist('window','var')
+if ~exist('window','var') || isempty (window)
 	window = 'none';
 end
-if ~exist ('N_avg','var')
+try % check the window before the measurement, not after it (#145)
+	if isstruct (window)
+		mataa_signal_window (ones(16,1),window.name,window.par,window.len);
+	else
+		mataa_signal_window (ones(16,1),window);
+	end
+catch err
+	error ('mataa_measure_sine_distortion: invalid window (%s)', err.message);
+end
+if ~exist ('N_avg','var') || isempty (N_avg)
 	N_avg = 1;
+end
+if ~isscalar (N_avg) || ~isnumeric (N_avg) || ~(N_avg >= 1) || N_avg ~= fix (N_avg)
+	error ('mataa_measure_sine_distortion: N_avg must be an integer, 1 or more.');
 end
 if ~exist ('T_settle','var') || isempty (T_settle)
 	T_settle = 0.5;
