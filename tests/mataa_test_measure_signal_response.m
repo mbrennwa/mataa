@@ -113,6 +113,20 @@ unwind_protect
 	__check (__n_rec == 2 && isempty (__answers), 'repeated measurement after clipping');
 	__check (max (abs (y(:,1))) < 0.95, 'data from the repeated measurement returned');
 
+	% clipping without verbose (#131): no prompt (no answers queued), no repetition, but a warning with the identifier mataa:signal_clipped; no warning without clipping:
+	__loopback_gain = [2.5 1]; __n_rec = 0; __answers = {};
+	lastwarn ('', '');
+	warning ('on', 'mataa:signal_clipped');
+	evalc ('[y,in,t] = mataa_measure_signal_response ([x x], fs, 0.01, 0, [1 2]);');
+	[~, wid] = lastwarn ();
+	__check (__n_rec == 1 && strcmp (wid, 'mataa:signal_clipped'), 'clipping with verbose = 0: warning, no repetition');
+	__loopback_gain = [1 1]; __n_rec = 0;
+	lastwarn ('', '');
+	evalc ('[y,in,t] = mataa_measure_signal_response ([x x], fs, 0.01, 0, [1 2]);');
+	[~, wid] = lastwarn ();
+	__check (~strcmp (wid, 'mataa:signal_clipped'), 'no clipping with verbose = 0: no warning');
+	warning ('off', 'all');
+
 	% signal in volts, channel 2 above the DAC limit -> ask, do not measure:
 	cal = mataa_load_calibration ('GENERIC_ELECTRONIC_CHAIN.txt');
 	vmax = cal.DAC.sensitivity;

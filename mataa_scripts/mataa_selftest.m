@@ -135,7 +135,9 @@ try
 	disp('  Starting sound I/O...')
 	% 0.3 s of zeros before and after the signal: covers the latency, and the start-up of inputs that deliver (almost) no signal at first (e.g. built-in digital microphones, about 0.2 s).
 	% verbose = 0: no 'Repeat the measurement?' prompt if the input clips (the self-test must run without user input, e.g. in evalc from mataa_install); clipping is reported below.
+	w_clip = warning ('off','mataa:signal_clipped'); % clipping is reported below
 	in = mataa_measure_signal_response(repmat(out,1,numel(chan)),fs,0.3,0,chan);
+	warning (w_clip);
 	disp('   ...sound input/output done.')
 	disp('   You may have noticed a short beep at the output of your sound output device.')
 	m = max(abs(in),[],1);
