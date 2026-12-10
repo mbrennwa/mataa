@@ -3,7 +3,7 @@ function mataa_test_measure_signal_response
 % function mataa_test_measure_signal_response
 %
 % DESCRIPTION:
-% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels. Also (#119): the unit 'digital' is a deprecated alias of 'FS' (same result, with a warning).
+% Tests mataa_measure_signal_response and functions that use it without audio hardware (issues #62, #70, #105). PlayRec, the PlayRec initialisation and the user prompt (input) are replaced by test functions: the "audio interface" returns the test signal (loopback) with a gain that can be set per call. Checks: one over-range channel in a test signal with more than one channel, a channel above the DAC limit when the signal is given in volts, a repeated measurement after clipping, and the units returned for cal data without DAC or ADC data. Also checks mataa_measure_sine_distortion with a signal length T*fs that is not an integer, and the sample-rate error of mataa_measure_impedance (issue #70). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only). Also (#105): the PlayRec stub is a loopback per channel (input c records output c) and checks that the number of data channels matches the output channels; a single-channel signal with ADC channel 2 is played on outputs 1 and 2; two signals on outputs 1, 2 recorded on inputs 3, 4; cal = [] with two channels; mataa_measure_IR with loopback and one cal for both channels. Also (#119): the unit 'digital' is a deprecated alias of 'FS' (same result, with a warning). Also: cal data with ADC but without SENSOR is calibrated with a 1 V/V sensor (#129); mataa_measure_multitone with a level in V and without cal_REF (#128); smoothed impedance phase across +/-180 degrees (#136).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -229,6 +229,13 @@ unwind_protect
 	__loopback_gain = [0.5 1]; __n_rec = 0;
 	evalc ('[Zmag,Zphase,fZ] = mataa_measure_impedance (100, 5000, 8, fs, 0, [], 0.5);'); % amplitude 0.5: full scale would trigger the clipping check (and its prompt)
 	__check (numel (fZ) > 10 && min (fZ) >= 100 && max (fZ) <= 5000 && max (abs (Zmag - 8)) < 1e-6 && max (abs (Zphase)) < 1e-6, sprintf ('measure_impedance: flat 8 Ohm (got %g ... %g Ohm)', min (Zmag), max (Zmag)));
+	% smoothed phase across +/-180 degrees (#136): DUT channel delayed by 6 samples, Z = R0 * 0.5*exp(-i*psi) / (1 - 0.5*exp(-i*psi)) with psi = 2*pi*f*6/fs; the phase passes -180 degrees at 4 kHz:
+	__n_rec = 0; __delay = [6 0];
+	evalc ('[Zmag,Zphase,fZ] = mataa_measure_impedance (100, 5000, 8, fs, 1/12, [], 0.5);');
+	__delay = 0;
+	E = exp (-1i*2*pi*fZ*6/fs); Zx = 8 * 0.5*E ./ (1 - 0.5*E);
+	dphi = abs (angle (exp (1i*(Zphase - angle (Zx)/pi*180)/180*pi))) / pi*180; % phase error, degrees (a few degrees from the smoothing of the curved phase, about 180 degrees where wrapped phase is averaged)
+	__check (max (dphi) < 5 && max (abs (Zphase)) <= 180, sprintf ('measure_impedance: smoothed phase across +/-180 degrees (max. error %g degrees)', max (dphi)));
 
 	% mataa_measure_multitone and mataa_plot_multitone with a linear loopback (#114): no distortion, the excited bins carry the power:
 	__loopback_gain = [1 1]; __n_rec = 0;

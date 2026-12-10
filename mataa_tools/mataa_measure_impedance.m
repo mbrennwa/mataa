@@ -145,9 +145,9 @@ f = f(index);
 Z = Z(index);
 
 Zmag = abs(Z);
-Zphase = angle(Z)/pi*180;
+Zphase = unwrap(angle(Z))/pi*180; % unwrapped: mataa_FR_smooth averages the phase, which fails across a jump between +180 and -180 degrees (#136)
 
 if resolution > 0 % smooth data:
-	% [Z,f] = mataa_smooth_log(Z,f,resolution);
 	[Zmag,Zphase,f] = mataa_FR_smooth (Zmag,Zphase,f,resolution);
 end
+Zphase = mod (Zphase + 180, 360) - 180; % wrap to -180 ... +180 degrees
