@@ -198,7 +198,9 @@ k = round(length(h)*0.45);
 try
 	t0 = mataa_guess_IR_start(h(k:end),t(k:end),[],0); % verbose = 0: no prompt in the middle of the measurement (#133)
 catch
-	[~,ip] = max(abs(h(k:end))); % no well-shaped impulse found: use the largest sample; the grid is fitted below
+	% no well-shaped impulse found (e.g. no signal at the input: the impulse response is all zeros; or a low crest factor): use the largest sample; the grid is fitted below. No prompt: it would block the measurement.
+	warning('mataa:HD_farina_no_impulse','mataa_measure_HD_farina: the impulse response does not look well-shaped (no signal at the audio input, or masked by noise?). Using the largest sample as the start of the impulse. Check the connections and the result (info.onset_found).');
+	[~,ip] = max(abs(h(k:end)));
 	t0 = t(k+ip-1);
 end
 t = t-t0; % set pulse of fundamental to t = 0

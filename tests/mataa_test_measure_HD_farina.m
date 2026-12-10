@@ -3,7 +3,7 @@ function mataa_test_measure_HD_farina
 % function mataa_test_measure_HD_farina
 %
 % DESCRIPTION:
-% Tests mataa_measure_HD_farina end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. Also an impulse response (echo) longer than the latency padding, which must not be cut by the circular convolution (#130). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
+% Tests mataa_measure_HD_farina end to end without audio hardware (issue #104). PlayRec, the PlayRec initialisation and the user prompt (input, answered N) are replaced by test functions: the "audio interface" passes the test signal through a polynomial DUT, y = x + a2*x^2 + a3*x^3, delayed by a few samples. For a sine of amplitude A this gives a fundamental of amplitude A*(1 + 3/4*a3*A^2) (RMS level in dB-FS: 20*log10 of that), HD2 = a2*A^2/2 and HD3 = a3*A^3/4. Checks: fundamental level and HD2/HD3 percentages across the accurate band, a sweep that ends at fs/2 (no level offset, no aliasing), the ringing before each peak kept (accurate low end), the phase referred to the beginning of each impulse (small, smooth group delay), and the error for a T that is too short for P. Also an impulse response (echo) longer than the latency padding, which must not be cut by the circular convolution (#130). Also a recording without signal (silent DUT): the measurement completes (no prompt) with a warning (#133). The test uses a temporary HOME directory, so the user's settings file is not touched (Linux and macOS only).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -42,8 +42,8 @@ if strcmp (mataa_computer, 'PCWIN')
 	return
 end
 
-global __dut_a2 __dut_a3 __dut_delay __dut_echo
-__dut_echo = [];
+global __dut_a2 __dut_a3 __dut_delay __dut_echo __dut_gain
+__dut_echo = []; __dut_gain = 1;
 home0 = getenv ('HOME');
 home = tempname ();
 mkdir (home);
@@ -52,7 +52,7 @@ stubs = tempname ();
 mkdir (stubs);
 __write (fullfile (stubs, 'playrec.m'), {
 	'function out = playrec (cmd, varargin)'
-	'global __dut_a2 __dut_a3 __dut_delay __dut_echo'
+	'global __dut_a2 __dut_a3 __dut_delay __dut_echo __dut_gain'
 	'persistent page_data is_init'
 	'switch cmd'
 	'	case ''playrec'''
@@ -61,6 +61,7 @@ __write (fullfile (stubs, 'playrec.m'), {
 	'	case ''getRec'''
 	'		x = [zeros(__dut_delay, columns (page_data)) ; page_data(1:end-__dut_delay, :)];'
 	'		out = x + __dut_a2 * x.^2 + __dut_a3 * x.^3;'
+	'		out = __dut_gain * out; % gain of the DUT (0: no signal)'
 	'		if ~isempty (__dut_echo), d = __dut_echo(1); out = out + __dut_echo(2) * [zeros(d, columns (out)) ; out(1:end-d, :)]; end % echo: [delay (samples), gain]'
 	'	case ''getDevices'''
 	'		out = struct (''deviceID'', 0, ''name'', ''TEST DEVICE'', ''hostAPI'', ''ALSA'', ''defaultSampleRate'', 48000, ''inputChans'', 8, ''outputChans'', 8);'
@@ -145,6 +146,18 @@ unwind_protect
 	Lx = 20*log10 (0.5 * abs (1 + 0.5*exp (-2i*pi*f(i)*round(0.03*fs)/fs)));
 	__check (max (abs (hi(1).mag(i) - Lx)) < 0.1, sprintf ('IR longer than the latency: fundamental off by %g dB from the comb of the echo', max (abs (hi(1).mag(i) - Lx))));
 
+	% no signal at the input (microphone unplugged, DUT off; #133): the impulse response is all zeros, mataa_guess_IR_start fails. No prompt (the measurement must not block), the measurement completes with a warning; no such warning for a clean measurement:
+	__dut_a2 = 0.04; __dut_a3 = 0.08; __dut_gain = 0;
+	warning ('on', 'all');
+	msg = evalc ('hn = mataa_measure_HD_farina (8, 2, fs, 3, 0.03, 0.1, [], 0.5);');
+	warning ('off', 'all');
+	__dut_gain = 1;
+	__check (numel (hn) == 3 && ~isempty (strfind (msg, 'does not look well-shaped')), 'silent DUT: measurement completes with the warning');
+	warning ('on', 'all');
+	msg = evalc ('hn = mataa_measure_HD_farina (8, 2, fs, 3, 0.03, 0.1, [], 0.5);');
+	warning ('off', 'all');
+	__check (isempty (strfind (msg, 'does not look well-shaped')), 'clean record: no warning about the shape of the impulse response');
+
 	% deprecated name: warns and returns the old layout (mag_unit, h_unit and onset_found in every element), same values (#119):
 	__dut_a2 = 0.04; __dut_a3 = 0.08;
 	warning ('on', 'all');
@@ -170,7 +183,7 @@ unwind_protect_cleanup
 	confirm_recursive_rmdir (false, 'local');
 	rmdir (stubs, 's');
 	rmdir (home, 's');
-	clear -global __dut_a2 __dut_a3 __dut_delay __dut_echo
+	clear -global __dut_a2 __dut_a3 __dut_delay __dut_echo __dut_gain
 end
 
 disp ('mataa_test_measure_HD_farina: all checks passed.');
