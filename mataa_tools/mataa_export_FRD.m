@@ -94,6 +94,10 @@ if length (phase) ~= N
 	error ('mataa_export_FRD: phase must be of the same size as f.')
 end
 
+if N == 0 % before the file is opened, which would empty an existing file (#145)
+	error ('mataa_export_FRD: no data to export.')
+end
+
 if length (file) == 0
 	error ('mataa_export_FRD: the file name must not be empty.');
 end

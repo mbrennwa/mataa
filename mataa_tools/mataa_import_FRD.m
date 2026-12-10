@@ -79,10 +79,20 @@ unwind_protect
 			break
 		end
 	end
+	pos = ftell (fid); % start of the data
 	x = fscanf (fid, '%f', Inf);
 	rest = fgetl (fid); % fscanf stops at the first text that is not a number
 	if ischar (rest) && ~isempty (strtrim (rest))
 		error ('mataa_import_FRD: cannot read the line ''%s'' in %s (comment lines must start with ''*'').', strtrim (rest), file);
+	end
+	fseek (fid, pos, SEEK_SET); % check the number of columns in each line (#141): the number of values alone can fit by chance
+	txt = fread (fid, Inf, 'char=>char')';
+	sp = isspace (txt);
+	k = find (~sp & [true sp(1:end-1)]); % first character of each value
+	line_no = cumsum (txt == "\n") + 1;
+	n_val = accumarray (line_no(k)(:), 1); % values in each line
+	if any (n_val > 0 & n_val ~= 3)
+		error ('mataa_import_FRD: the data in %s must have three columns (frequency, magnitude, phase).', file);
 	end
 unwind_protect_cleanup
 	fclose (fid);

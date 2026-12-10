@@ -113,6 +113,35 @@ unwind_protect
 	[f2,mag2] = mataa_import_FRD (file);
 	__check (abs (f2(1) - 1e-3) < 1e-12 && abs (mag2(1) - 1e-7) < 1e-16, 'FRD export: 10 significant digits');
 
+	% --- import: wrong number of columns, with a number of values that fits by chance (#141):
+	for c = {{'FRD', '100 90\n200 91\n300 92\n'}, {'TMD', '0 1 2\n1 1 2\n2 1 2\n3 1 2\n'}}
+		file = fullfile (tmp, ['columns.' c{1}{1}]);
+		__write (file, sprintf (c{1}{2}));
+		try
+			feval (['mataa_import_' c{1}{1}], file);
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, 'columns'));
+		end
+		__check (ok, sprintf ('%s import: wrong number of columns is an error', c{1}{1}));
+	end
+	__write (file, sprintf ('0 1\r\n\r\n1\t2\r\n')); % CRLF, empty line, tab
+	[t3,s3] = mataa_import_TMD (file);
+	__check (isequal ([t3 s3], [0 1 ; 1 2]), 'TMD import: CRLF, empty line and tab');
+
+	% --- export of empty data: error, an existing file is not changed (#145):
+	for ext = {'FRD', 'TMD'}
+		file = fullfile (tmp, ['keep.' ext{1}]);
+		__write (file, 'old content');
+		try
+			if strcmp (ext{1}, 'FRD'), mataa_export_FRD ([], [], [], '', file, true); else mataa_export_TMD ([], [], '', file, true); end
+			ok = false;
+		catch err
+			ok = ~isempty (strfind (err.message, 'no data'));
+		end
+		__check (ok && strncmp (fileread (file), 'old content', 11), sprintf ('%s export: empty data do not change an existing file', ext{1}));
+	end
+
 	% --- import: header line without '*', no data (#111):
 	for ext = {'FRD', 'TMD'}
 		file = fullfile (tmp, ['bad.' ext{1}]);
