@@ -7,7 +7,7 @@ function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 %
 % INPUT:
 % s: signal samples
-% t: time values (vector, in seconds), or, alternatively, the sampling frequency of the signal (scalar, in Hz)
+% t: time values (vector, in seconds), or, alternatively, the sampling frequency of the signal (scalar, in Hz). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 % plottit: plot title.
 % ytit: label for the y-axis (the x-axis shows the time)
 % plotWindow: number (handle) of the figure window to be used for the plot. Use plotWindow = [] if the default window is to be used (e.g. the current plot window)

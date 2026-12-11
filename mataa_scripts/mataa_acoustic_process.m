@@ -127,9 +127,9 @@ h = detrend (h);
 
 % SPL response:
 if isempty(res)
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h*spl_scale,X.fs,[],unit_spl);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h*spl_scale,t,[],unit_spl);
 else
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h*spl_scale,X.fs,1/res,unit_spl);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h*spl_scale,t,1/res,unit_spl);
 end
 
 

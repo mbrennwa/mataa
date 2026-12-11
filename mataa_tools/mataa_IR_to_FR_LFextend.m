@@ -7,7 +7,7 @@ function [mag,phase,f,unit] = mataa_IR_to_FR_LFextend (h,t,t1,t2,t3,N,smooth_int
 %
 % INPUT:
 % h: impulse response (in volts)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
+% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If h comes with time values (e.g. from mataa_measure_IR), use them: a sampling rate does not tell the time of the first sample, so the phase refers to the first sample, and a warning is given if the phase output is used.
 % t1, t2, t3: time ranges of the anechoic and the following echoic parts, relative to the first value in t. [t1,t2] is the time range used to calculate the anechoic frequency response, [t1,t3] the time range used to extend the frequency response towards lower frequencies (echoic part).
 % N: number of frequency-response values to calculate in echoic frequency range (N = 0: anechoic part only)
 % smooth_interval (optional): if specified, the frequency response is smoothed over the octave interval smooth_interval.
@@ -50,6 +50,9 @@ if ~exist ('smooth_interval','var')
 end
 
 if isscalar(t)
+	if isargout (2) % the phase is used (not for [mag,~,f] = ...)
+		warning ('mataa:phase_without_time', 'mataa_IR_to_FR_LFextend: sampling rate given instead of time values. The phase refers to the first sample of h. If h has time values (e.g. from mataa_measure_IR), use them instead. To turn this warning off: warning (''off'', ''mataa:phase_without_time'').');
+	end
 	t = [0:1/t:(length(h)-1)/t]';
 end
 

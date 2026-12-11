@@ -258,9 +258,9 @@ end
 
 % SPL response:
 if isempty(res)
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,fs,[],unit_spl);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,th,[],unit_spl);
 else
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,fs,1/res,unit_spl);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (hh*spl_scale,th,1/res,unit_spl);
 end
 
 

@@ -7,7 +7,7 @@ function [s,t] = mataa_signal_crop (s,t,t_start,t_end, rebase_time = true)
 %
 % INPUT:
 % s: signal samples
-% t: time coordinates of impulse response samples (vector, in seconds), or, alternatively, the sampling frequency of s(t) (scalar, in Hz)
+% t: time coordinates of impulse response samples (vector, in seconds), or, alternatively, the sampling frequency of s(t) (scalar, in Hz). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 % t_start, t_end: start and end time of the cropped part (s)
 % rebase_time (optional): if true, the time values of the cropped signal start at zero (default: rebase_time = true)
 %

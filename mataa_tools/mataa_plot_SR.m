@@ -7,7 +7,7 @@ function mataa_plot_SR (h,t,annote,unit)
 %
 % INPUT:
 % h: step response samples
-% t: time coordinates of response response samples (vector), or, alternatively, the sampling frequency of h(t) (scalar)
+% t: time coordinates of response response samples (vector), or, alternatively, the sampling frequency of h(t) (scalar). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 % annote (optional): text note to be added to the plot title.
 % unit (optional): unit of h, shown in the label of the y-axis (e.g. 'Pa/V', as returned by mataa_measure_IR or mataa_IR_demo). If no unit is given, the label has no unit.
 %

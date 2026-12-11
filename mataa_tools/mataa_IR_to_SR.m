@@ -7,7 +7,7 @@ function [s,t] = mataa_IR_to_SR (h,t)
 %
 % INPUT:
 % h: impulse response (units: Pa/V, V/V, Pa, V, etc.)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
+% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 %
 % OUTPUT:
 % s: step response (same unit as h, i.e.: Pa/V, V/V, Pa, V, etc.)

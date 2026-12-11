@@ -8,7 +8,7 @@ function [etc,t] = mataa_IR_to_ETC (h,t)
 %
 % INPUT:
 % h: impulse response (in volts)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
+% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 %
 % OUTPUT:
 % etc: energy-time curve

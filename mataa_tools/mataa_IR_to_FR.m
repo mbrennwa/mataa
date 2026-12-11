@@ -8,7 +8,7 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 %
 % INPUT:
 % h: impulse response (in Pa/V, V/V, FS/FS, etc., or the signal unit V, Pa, FS, etc.)
-% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
+% t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If h comes with time values (e.g. from mataa_measure_IR), use them: a sampling rate does not tell the time of the first sample, so the phase refers to the first sample, and a warning is given if the phase output is used.
 % smooth_interval (optional): if specified, the frequency response is smoothed over the octave interval smooth_interval.
 % unit (optional): unit of h, e.g. 'V' (Volt), 'Pa' (Pascal), 'FS' (digital full scale, values ranging from -1 to +1), or a ratio of units like 'Pa/V', 'V/V' or 'FS/FS'. Impulse responses measured with mataa_measure_IR are in the ratio of the output unit to the input unit (e.g. 'Pa/V' for a loudspeaker, 'V/V' for an electronic device). If no unit is given, unit = 'FS' is assumed.
 %
@@ -62,6 +62,9 @@ if ~exist ('unit','var')
 end
 
 if isscalar(t)
+	if isargout (2) % the phase is used (not for [mag,~,f] = ...)
+		warning ('mataa:phase_without_time', 'mataa_IR_to_FR: sampling rate given instead of time values. The phase refers to the first sample of h. If h has time values (e.g. from mataa_measure_IR), use them instead. To turn this warning off: warning (''off'', ''mataa:phase_without_time'').');
+	end
 	t = [0:1/t:(length(h)-1)/t];
 end
 

@@ -420,6 +420,20 @@ h = zeros (4800,1); h(49) = 1;
 [~,p1,f1] = mataa_IR_to_FR (h, (0:4799)'/fs + 0.002, [], 'V');
 __check (max (abs (p1 + 360*f1*1e-3)) < 1e-6, 'IR_to_FR: phase refers to the first sample if t starts after 0');
 
+% --- warning if the phase is calculated with a sampling rate instead of time values, only if the phase is used:
+w0 = warning ('on', 'all');
+h = [1 ; zeros(199,1)];
+m1 = evalc ('[mag,phase,f] = mataa_IR_to_FR (h, 48000, [], ''V'');');
+m2 = evalc ('[mag,~,f] = mataa_IR_to_FR (h, 48000, [], ''V'');');
+m3 = evalc ('mag = mataa_IR_to_FR (h, 48000, [], ''V'');');
+m4 = evalc ('[mag,phase,f] = mataa_IR_to_FR (h, (0:199)''/48000, [], ''V'');');
+m5 = evalc ('[mag,phase,f] = mataa_IR_to_FR_LFextend (h, 48000, 0, 0.001, 0.004, 2, [], ''V'');');
+m6 = evalc ('[mag,phase,f] = mataa_IR_to_FR_LFextend (h, (0:199)''/48000, 0, 0.001, 0.004, 2, [], ''V'');');
+m7 = evalc ('m = mataa_signal_spectrogram (randn (480,1), 48000, 0.002);');
+warning (w0);
+has = cellfun (@(m) ~isempty (strfind (m, 'instead of time values')), {m1, m2, m3, m4, m5, m6, m7});
+__check (isequal (has, logical ([1 0 0 0 1 0 0])), sprintf ('phase with a sampling rate: warnings %s', mat2str (has)));
+
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);
 s = randn (500,1) + 0.3;

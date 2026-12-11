@@ -22,8 +22,8 @@ function [h,t,unit] = mataa_FR_to_IR (mag,phase,f,unit_mag,N)
 %
 % EXAMPLE:
 % * Impulse response -> frequency response -> impulse response, with the original length (h2 = h without the mean, because mataa_IR_to_FR leaves out f = 0):
-%   h = [ 0 ; 1 ; 0.5 ; 0.2 ; 0 ];
-%   [mag,phase,f,unit] = mataa_IR_to_FR (h,48000,[],'V');
+%   h = [ 0 ; 1 ; 0.5 ; 0.2 ; 0 ]; t = (0:4)'/48000;
+%   [mag,phase,f,unit] = mataa_IR_to_FR (h,t,[],'V');
 %   [h2,t2] = mataa_FR_to_IR (mag,phase,f,unit,length(h));
 %
 % DISCLAIMER:
