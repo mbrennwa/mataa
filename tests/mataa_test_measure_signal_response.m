@@ -227,8 +227,8 @@ unwind_protect
 	evalc ('[h,th,uh] = mataa_measure_IR (0.5*mataa_signal_generator (''sweep_smooth'', fs, 1, [50 20000]), fs, 1, 0.1, 1);');
 	H = 20*log10 (abs (fft (h))); fk = (0:numel (h)-1)'*fs/numel (h); k = fk > 100 & fk < 15000;
 	__check (max (abs (H(k))) < 0.05, sprintf ('measure_IR: level with loopback and a band-limited sweep (max. error %.2f dB)', max (abs (H(k)))));
-	% phase referred to t = 0, as in the help text:
-	[~,ph,fp] = mataa_IR_to_FR (h, th, [], uh); ph = mataa_phase_remove_delay (ph, fp, -th(1)); k = fp > 100 & fp < 15000;
+	% phase referred to t = 0 (mataa_IR_to_FR with the time values of mataa_measure_IR):
+	[~,ph,fp] = mataa_IR_to_FR (h, th, [], uh); k = fp > 100 & fp < 15000;
 	__check (max (abs (mod (ph(k)+180, 360) - 180)) < 1, 'measure_IR: phase with loopback, referred to t = 0');
 
 	% loopback = [] is the default (no loopback), not 'loopback on' (#134): only the DUT channel is recorded:

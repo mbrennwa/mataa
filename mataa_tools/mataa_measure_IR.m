@@ -18,8 +18,7 @@ function [h,t,unit] = mataa_measure_IR (test_signal,fs,N,latency,loopback,cal,un
 %
 % OUTPUT:
 % h: impulse response
-% t: time (s). With loopback, t starts at -10 ms: the impulse is close to t = 0, and the part before it (ringing of the band-limited impulse) is needed for the correct level (#146). Note that mataa_IR_to_FR refers the phase to the first sample of h, so with loopback the phase includes these 10 ms. To refer it to t = 0:
-%   [mag,phase,f] = mataa_IR_to_FR (h,t,[],unit); phase = mataa_phase_remove_delay (phase,f,-t(1));
+% t: time (s). With loopback, t starts at -10 ms: the impulse is close to t = 0, and the part before it (ringing of the band-limited impulse) is needed for the correct level (#146). Use this t (not the sampling rate) with mataa_IR_to_FR, which then refers the phase to t = 0.
 % unit: unit of data in h, the ratio of the unit of the DUT output to the unit of the DUT input ('Pa/V' for a loudspeaker with microphone, 'V/V' for an electronic device, 'FS/FS' without calibration data).
 %
 % EXAMPLE:

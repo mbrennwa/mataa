@@ -214,9 +214,9 @@ input ('Ready to start? Press ENTER...');
 
 % gain / frequency response (in dB-V/V):
 if isempty(res)
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,fs,[],unit);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,[],unit);
 else
-	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,fs,1/res,unit);
+	[mag,phase,f,unit_mag] = mataa_IR_to_FR (h,t,1/res,unit);
 end
 
 

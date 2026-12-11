@@ -412,6 +412,14 @@ h = mataa_IR_deconvolve (x, x, 1, [], 480);
 H = 20*log10 (abs (fft (h))); fk = (0:numel (h)-1)'*48000/numel (h); k = fk > 100 & fk < 15000;
 __check (max (abs (H(k))) < 0.1, sprintf ('IR_deconvolve: pink noise, max. error %.2f dB', max (abs (H(k)))));
 
+% --- mataa_IR_to_FR: phase refers to t = 0 if t starts before 0, otherwise to the first sample (#146). Impulse 1 ms after t = 0, 10 ms kept before t = 0:
+fs = 48000; h = zeros (4800,1); h(480+48+1) = 1;
+[~,p1,f1] = mataa_IR_to_FR (h, ((0:4799)' - 480)/fs, [], 'V');
+__check (max (abs (p1 + 360*f1*1e-3)) < 1e-6, 'IR_to_FR: phase refers to t = 0 if t starts before 0');
+h = zeros (4800,1); h(49) = 1;
+[~,p1,f1] = mataa_IR_to_FR (h, (0:4799)'/fs + 0.002, [], 'V');
+__check (max (abs (p1 + 360*f1*1e-3)) < 1e-6, 'IR_to_FR: phase refers to the first sample if t starts after 0');
+
 % --- mataa_signal_autocorr (#58): compare with the direct sum; sine with known period:
 randn ('state', 1);
 s = randn (500,1) + 0.3;

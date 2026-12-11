@@ -21,7 +21,7 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 %	input unit = 'V/V' ---> output unit = 'dB-V/V'  // gain in dB (e.g. for an electronic device)
 %	other ratios of units 'X/Y' (e.g. 'FS/FS', 'Pa/FS') ---> output unit = 'dB-X/Y', reference 1; other single units 'X' ---> 'dB-X', reference 1 (see mataa_lin_to_dB)
 %	unit with '???' or empty unit: error (no dB reference, see mataa_lin_to_dB)
-% phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.)
+% phase: phase of frequency response (in degrees). This is the TOTAL phase including the 'excess phase' due to (possible) time delay of h(h). phase is unwrapped (i.e. it is not limited to +/-180 degrees, and there are no discontinuities at +/- 180 deg.). The phase refers to the first sample of h. Exception: if t starts before 0 (e.g. impulse responses from mataa_measure_IR with loopback), the phase refers to t = 0. If t starts after 0 (e.g. flight time cut off), the time before the first sample is not included in the phase.
 % f: frequency coordinates of mag and phase
 % unit: unit of mag (see above). mataa_FR_to_IR accepts all of these units, to convert back to the impulse response.
 %
@@ -103,6 +103,9 @@ p_rms = abs(p); % this gives correct levels
 
 
 % unwrap the phase, and convert from radians to degrees
+if t(1) < 0 % h has a part before t = 0 (e.g. mataa_measure_IR with loopback): refer the phase to t = 0, not to the first sample (#146)
+	p = p .* exp (-2i*pi*f*t(1));
+end
 phase = unwrap(angle(p))/pi*180;
 
 if exist("smooth_interval","var")
