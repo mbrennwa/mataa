@@ -1,0 +1,155 @@
+.. _turntable:
+
+Turntable
+=========
+
+MATAA can control a programmable turntable for polar measurements, for example
+to measure the off-axis response of a loudspeaker. At present, MATAA supports
+the ComXim turntables over their USB serial interface. MATAA was tested on
+Linux with an NT600RUBL100ProV6 (firmware V2R05C02).
+
+Requirements
+------------
+
+- The Octave package **instrument-control** (Debian/Ubuntu:
+  ``sudo apt install octave-instrument-control``, elsewhere
+  ``pkg install -forge instrument-control``). See :ref:`octave-packages`.
+- Read and write access to the serial device. On Debian and Ubuntu, add your
+  user to the ``dialout`` group (``sudo adduser $USER dialout``, then log out
+  and in again).
+- Command acknowledgments enabled on the controller (the factory default).
+
+The turntable appears as a serial device such as ``/dev/ttyUSB0``. The name
+under ``/dev/serial/by-id/`` (for example
+``/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0``) does not change when
+other USB serial devices are plugged in, so it is the better choice in scripts.
+
+Usage
+-----
+
+.. code-block:: octave
+
+   tt = mataa_turntable_open ('/dev/ttyUSB0');
+   cleanup = onCleanup (@() mataa_turntable_close (tt));
+   mataa_turntable_zero (tt);        % current orientation is 0 degrees
+   mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
+   mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther
+   angle = mataa_turntable_position (tt)
+   clear cleanup                     % closes the connection
+
+Positive angles are clockwise. Each move waits until the controller reports
+that the movement is complete (``TB_END`` event) and then for the settling time
+given to :mat:func:`mataa_turntable_open`. Absolute moves
+(:mat:func:`mataa_turntable_moveto`) and :mat:func:`mataa_turntable_position`
+need position readback (firmware V2R03C01 or later).
+
+A polar measurement is a loop over the angles:
+
+.. code-block:: octave
+
+   angles = -90:10:90;
+   settling = 2;  % seconds to wait after each move, so the DUT stops swaying
+   tt = mataa_turntable_open ('/dev/ttyUSB0', [], settling);  % [] = default timeout
+   cleanup = onCleanup (@() mataa_turntable_close (tt));
+   mataa_turntable_zero (tt);  % loudspeaker on axis
+   for k = 1:numel (angles)
+       mataa_turntable_moveto (tt, angles(k), 0.02);
+       % measure here, e.g. with mataa_measure_IR, and store the result
+   end
+   mataa_turntable_moveto (tt, 0);  % back on axis
+   clear cleanup
+
+Use :mat:func:`mataa_turntable_moveto` rather than repeated
+:mat:func:`mataa_turntable_moveby` calls: the controller rounds every step (see
+below), and only absolute moves correct the accumulated error.
+
+If a command times out, MATAA refuses further commands on that connection,
+because a late reply from the controller could be taken as the answer to the
+next command. Check that the turntable is idle, then close and reopen the
+connection.
+
+ComXim notes
+------------
+
+Power-up behaviour
+   The controller starts with the rotation parameters stored in its flash. The
+   factory default is continuous rotation, so the table spins after power-up.
+   ``CT+SETSTOP();`` stops it, and so does any single move
+   (:mat:func:`mataa_turntable_moveby`). To make the table stay still at
+   power-up, store stepped mode with zero angle, for example with a serial
+   terminal at 115200 baud::
+
+      CT();  CT+SETMODE(1);  CT+SETANGLE(0);  CT+SETREPEATTIMES(0);
+      CT+SETPAUSETIME(0);  CT+SAVECONF();
+
+   This was verified on one unit (no movement after a power cycle). To restore
+   the factory behaviour: ``CT+SETMODE(0);  CT+SAVECONF();``. Single moves
+   overwrite the controller's current (unsaved) step angle, so do not send
+   ``CT+SAVECONF();`` after moving unless the angle is reset to 0 first, or the
+   table will step at the next power-up.
+
+Speed
+   :mat:func:`mataa_turntable_open` sends ``CT+SETSPEED`` every time because the
+   controller forgets the speed at power-up. The level is 0 to 127, higher is
+   slower, and the default is 40 (see the next section). Levels above about 40
+   are no slower (about 3.7 s per 10 degree move). There is no acceleration
+   setting.
+
+Position readback
+   The controller reports its own count of the commanded movement, not a
+   measured angle, so lost steps do not show in
+   :mat:func:`mataa_turntable_position`. The reply
+   (``CT+GETOFFSETANGLE``) is a signed angle from -180 to 180 degrees followed
+   by a degree sign in GBK encoding, which MATAA handles.
+
+Firmware differences
+   - ``CT+TURNSINGLE`` needs firmware V2R04C02 or later. Older firmware only
+     knows the misspelt ``CT+TRUNSINGLE``. MATAA tries ``TURNSINGLE`` first and
+     falls back automatically.
+   - Firmware V2R05C02 (and possibly others) rejects the bare ``CT();`` that
+     :mat:func:`mataa_turntable_open` sends first to check the connection
+     (``CR+ERR=52``, unknown command). The controller has answered, so MATAA
+     ignores this error and continues.
+   - ``CT+GETFWV();`` returns the firmware version.
+
+Manual
+   The command list is in section 6.3 of the manufacturer's user guide. A copy
+   (English V1.5, 2025, copyright ComXim) is in ``docs/hardware/`` of the MATAA
+   source.
+
+Lost steps with heavy loads
+---------------------------
+
+These measurements were made with a 60 cm platter loaded with a 32 kg block
+(80 cm x 52 cm x 32 cm, long side flat, centred on the platter) plus a 28 kg
+weight centred on the platter rim. Marks on the platter and on the base were
+compared by eye (about 1 mm, or 0.2 degrees at the rim).
+
+- At fast speed levels the platter lost about 0.2 degrees at every start and
+  stop: 36 moves of 10 degrees at level 1 left the mark 4 cm (7.6 degrees)
+  behind. At levels 40 and 60 the error stayed within about 0.2 degrees
+  (1 mm).
+- With the count zeroed at aligned marks, 72 moves of 5 degrees at level 40
+  left the controller count at -0.54 degrees (2.8 mm at the rim), while the
+  mark was 5 mm (0.95 degrees) behind. Most of the lag is the controller
+  rounding each 5 degree step to 4.99 degrees. Only about 0.4 degrees
+  (0.006 degrees per move, near the reading precision) is unexplained,
+  probably slip.
+- 36 moves of 10 degrees left the mark 1 mm (0.2 degrees) ahead, also close to
+  the rounding drift.
+
+The rounding shows in the controller count, so
+:mat:func:`mataa_turntable_moveto` corrects it (a tolerance of 0.02 degrees is
+reasonable). Repeated :mat:func:`mataa_turntable_moveby` calls let it
+accumulate.
+
+To check your own turntable and load, use the interactive test
+``tests/mataa_test_turntable_slip.m``. Align a mark on the platter with a mark
+on the base, run the test, and enter the offset between the marks at the end.
+The test compares it with the controller count and reports any lost steps::
+
+   addpath /path/to/mataa/tests
+   mataa_test_turntable_slip ('/dev/ttyUSB0', 40, 5, 72, 300)
+
+The arguments are the port, the speed level, the step size (degrees), the
+number of steps and the radius of the mark (mm).

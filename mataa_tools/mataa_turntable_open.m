@@ -5,7 +5,7 @@ function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 % DESCRIPTION:
 % Open a ComXim USB serial turntable at 115200 baud. Open the connection while the turntable is idle and use it exclusively. GNU Octave requires the optional instrument-control package (Debian/Ubuntu: octave-instrument-control).
 %
-% The controller does not report a measured angle. It reports its own commanded angle, so steps lost under load are not visible in mataa_turntable_position. In tests with a NT600RUBL100ProV6 and a heavy platter load (60 kg on a 60 cm platter), speed levels up to about 20 lost position (about 0.2 degrees per move, mostly at the start and end of each move), whereas levels 40 and above were slow enough not to lose measurable steps. Levels above about 40 are no slower. See tests/mataa_test_turntable_slip.m and README.txt.
+% The controller does not report a measured angle. It reports its own commanded angle, so steps lost under load are not visible in mataa_turntable_position. In tests with a NT600RUBL100ProV6 and a heavy platter load (60 kg on a 60 cm platter), speed levels up to about 20 lost position (about 0.2 degrees per move, mostly at the start and end of each move), whereas levels 40 and above were slow enough not to lose measurable steps. Levels above about 40 are no slower. See tests/mataa_test_turntable_slip.m and the Turntable chapter of the manual.
 %
 % INPUT:
 % port: serial device, e.g. '/dev/ttyUSB0' or '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'.

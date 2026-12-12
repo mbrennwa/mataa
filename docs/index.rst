@@ -63,6 +63,7 @@ Contents
    manual/setup
    manual/working
    manual/calibration
+   manual/turntable
    manual/primer
 
 .. toctree::

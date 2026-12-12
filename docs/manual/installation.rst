@@ -104,7 +104,7 @@ packages:
   signals are aligned with the stimulus. MATAA loads it when needed, but it
   must be installed.
 - **instrument-control**: needed to control a programmable turntable over a
-  serial (USB) interface (see :mat:func:`mataa_turntable_open`).
+  serial (USB) interface (see :ref:`turntable`).
 
 On Debian and Ubuntu::
 
