@@ -36,7 +36,15 @@ classdef mataa_comxim_turntable < handle
 			tt.settlingTime = settlingTime;
 			tt.port = serialport(port, 115200);
 			tt.port.Timeout = min(timeout, 1);
-			tt.command('CT();');
+			try
+				tt.command('CT();');
+			catch err
+				% Some firmware versions reject the bare probe (ERR=52). The
+				% device did answer, so continue with the real setup commands.
+				if ~strcmp(err.identifier, 'MATAA:TurntableUnknownCommand')
+					rethrow(err)
+				end
+			end
 			tt.command('CT+EVENT(1);');
 			tt.command(sprintf('CT+SETSPEED(%d);', speedLevel));
 		end
