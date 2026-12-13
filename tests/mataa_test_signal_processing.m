@@ -392,7 +392,7 @@ f = (10:10:20000)'; m = 3*sin (f/2000); p = -f/50;
 [m0,p0,f0] = mataa_FR_smooth (m, p, f, 1/12);
 mb = m; mb(5) = -Inf; mb(1000) = NaN; % 50 Hz, 10 kHz
 [m1,p1,f1] = mataa_FR_smooth (mb, p, f, 1/12);
-k = ~(abs (log2 (f0/50)) < 0.3) & ~(abs (log2 (f0/10000)) < 1/24 + 0.01); % bands without the bad values (50 Hz: the data are sparse, also the interpolation between neighbours is affected)
+k = ~(abs (log2 (f0/50)) < 0.4) & ~(abs (log2 (f0/10000)) < 1/24 + 0.01); % bands without the bad values (50 Hz: the data are sparse, the interpolation to the neighbours at 40 and 60 Hz is affected, plus half the smoothing window)
 __check (sum (k) > 900 && all (isfinite (m1(k))) && max (abs (m1(k) - m0(k))) < 1e-9 && any (~isfinite (m1)), 'FR_smooth: NaN and -Inf stay local');
 
 % --- row and column vectors mixed (#145):
