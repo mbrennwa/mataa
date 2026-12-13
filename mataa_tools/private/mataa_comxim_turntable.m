@@ -26,6 +26,7 @@ classdef mataa_comxim_turntable < handle
 		port
 		timeout
 		settlingTime
+		speedLevel
 		synchronized = true
 		singleCommand = 'TURNSINGLE'
 	end
@@ -33,6 +34,7 @@ classdef mataa_comxim_turntable < handle
 	methods
 		function tt = mataa_comxim_turntable(port, timeout, settlingTime, speedLevel)
 			tt.timeout = timeout;
+			tt.speedLevel = speedLevel;
 			tt.settlingTime = settlingTime;
 			tt.port = serialport(port, 115200);
 			tt.port.Timeout = min(timeout, 1);
@@ -54,6 +56,15 @@ classdef mataa_comxim_turntable < handle
 			tt.port = [];
 		end
 
+		function T = moveTime(tt, angle)
+			% Expected time (s) for a move by angle (degrees) at the speed level
+			% of this connection. Measured: about 3.7 s per 10 degrees at speed
+			% levels of 40 and above, and no slower above that. Faster levels are
+			% not calibrated, so the estimate is an upper limit there.
+			secondsPerDegree = 0.37;
+			T = secondsPerDegree * abs(double(angle));
+		end
+
 		function moveBy(tt, angle)
 			tt.checkConnection();
 			magnitude = sprintf('%.6f', abs(angle));
@@ -62,7 +73,7 @@ classdef mataa_comxim_turntable < handle
 			end
 			direction = angle < 0;
 			try
-				tt.command(sprintf('CT+%s(%d,%s);', tt.singleCommand, direction, magnitude), 'motion');
+				tt.command(sprintf('CT+%s(%d,%s);', tt.singleCommand, direction, magnitude), 'motion', tt.moveTime(angle));
 			catch err
 				if ~strcmp(tt.singleCommand, 'TURNSINGLE') || ...
 						~strcmp(err.identifier, 'MATAA:TurntableUnknownCommand')
@@ -70,16 +81,20 @@ classdef mataa_comxim_turntable < handle
 				end
 				% Older firmware uses the original misspelling. Only retry
 				% after an explicit rejection, never after a timeout.
-				tt.command(sprintf('CT+TRUNSINGLE(%d,%s);', direction, magnitude), 'motion');
+				tt.command(sprintf('CT+TRUNSINGLE(%d,%s);', direction, magnitude), 'motion', tt.moveTime(angle));
 				tt.singleCommand = 'TRUNSINGLE';
 			end
 			pause(tt.settlingTime);
 		end
 
-		function position = command(tt, request, response)
+		function position = command(tt, request, response, expected)
 			if nargin < 3
 				response = 'ack';
 			end
+			if nargin < 4
+				expected = 0; % expected duration of the command (s), added to the timeout
+			end
+			limit = tt.timeout + expected;
 			tt.checkConnection();
 
 			% Replies carry no transaction ID. After a timeout or interruption
@@ -89,17 +104,20 @@ classdef mataa_comxim_turntable < handle
 			start = tic;
 			write(tt.port, uint8(request), 'uint8');
 			buffer = '';
+			raw = ''; % all bytes received, for the error message on timeout
 			acknowledged = false;
 			completed = false;
 			position = NaN;
-			while toc(start) < tt.timeout
+			while toc(start) < limit
 				available = tt.port.NumBytesAvailable;
 				if available == 0
-					pause(min(0.01, max(0, tt.timeout - toc(start))));
+					pause(min(0.01, max(0, limit - toc(start))));
 					continue
 				end
 				bytes = read(tt.port, min(available, 1024), 'uint8');
 				buffer = [buffer, char(bytes(:).')]; %#ok<AGROW>
+				raw = [raw, char(bytes(:).')]; %#ok<AGROW>
+				raw = raw(max (1,end-63):end); % keep the last 64 bytes
 				buffer(buffer == '#') = []; % Asynchronous heartbeat bytes.
 				if strcmp(response, 'position')
 					% The degree symbol can be the only end marker for the
@@ -148,9 +166,14 @@ classdef mataa_comxim_turntable < handle
 						'Unterminated ComXim response to %s.', request);
 				end
 			end
+			if isempty (raw)
+				got = 'no bytes received at all';
+			else
+				got = sprintf ('last bytes received (hex): %s', strtrim (sprintf ('%02X ', double (raw))));
+			end
 			error('MATAA:TurntableTimeout', ...
-				'Timed out after %.4g seconds waiting for the %s response to %s.', ...
-				tt.timeout, response, request);
+				'Timed out after %.4g seconds waiting for the %s response to %s (%s).', ...
+				limit, response, request, got);
 		end
 	end
 

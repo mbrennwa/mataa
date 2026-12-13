@@ -9,7 +9,7 @@ function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 %
 % INPUT:
 % port: serial device, e.g. '/dev/ttyUSB0' or '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'.
-% timeout (optional): timeout in seconds per command, including any movement. Default: 60.
+% timeout (optional): timeout in seconds per command. For movements, the expected duration of the move is added to this. Default: 60.
 % settlingTime (optional): time in seconds to wait after the controller reports movement complete. Default: 0.
 % speedLevel (optional): integer 0..127, sent to the controller as CT+SETSPEED on every open because the controller forgets it at power-up. Higher numbers are slower. Default: 40.
 %

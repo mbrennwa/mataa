@@ -3,7 +3,7 @@ function mataa_turntable_moveby(tt, angle)
 % function mataa_turntable_moveby(tt, angle);
 %
 % DESCRIPTION:
-% Rotate the turntable by a given angle relative to the current orientation. This call waits for the movement to complete and for the settling time given to mataa_turntable_open.
+% Rotate the turntable by a given angle relative to the current orientation. This call waits for the movement to complete and for the settling time given to mataa_turntable_open. The timeout for the movement is the timeout given to mataa_turntable_open plus the expected duration of the move (about 0.37 s per degree, from the measured 3.7 s per 10 degrees at speed levels of 40 and above; faster levels are not calibrated, so the timeout is generous there).
 %
 % NOTE: the controller rounds each commanded step (e.g. 5 degrees is applied as 4.99 degrees), and the errors accumulate over repeated calls. mataa_turntable_moveto corrects this using the position readback.
 %

@@ -93,7 +93,10 @@ Speed
    controller forgets the speed at power-up. The level is 0 to 127, higher is
    slower, and the default is 40 (see the next section). Levels above about 40
    are no slower (about 3.7 s per 10 degree move). There is no acceleration
-   setting.
+   setting. The expected duration of a move
+   (0.37 s per degree) is added to the
+   timeout of the move, so the timeout given to
+   :mat:func:`mataa_turntable_open` only needs to cover the controller's response time.
 
 Position readback
    The controller reports its own count of the commanded movement, not a
