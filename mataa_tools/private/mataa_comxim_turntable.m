@@ -103,12 +103,25 @@ classdef mataa_comxim_turntable < handle
 			flush(tt.port, 'input');
 			start = tic;
 			write(tt.port, uint8(request), 'uint8');
+			lastSent = toc(start);
+			% A query (position readback) is harmless to repeat. The controller sometimes
+			% ignores a request and only sends its '#' heartbeat, so a query is sent again
+			% if there is no reply after resendAfter seconds. Motion commands are never repeated.
+			resendAfter = 3;
+			repeatable = strcmp(response, 'position');
 			buffer = '';
 			raw = ''; % all bytes received, for the error message on timeout
 			acknowledged = false;
 			completed = false;
 			position = NaN;
 			while toc(start) < limit
+				if repeatable && ~isfinite(position) && toc(start) - lastSent > resendAfter % (the heartbeat keeps bytes coming, so test the time, not available)
+					flush(tt.port, 'input');
+					buffer = '';
+					write(tt.port, uint8(request), 'uint8');
+					lastSent = toc(start);
+					continue
+				end
 				available = tt.port.NumBytesAvailable;
 				if available == 0
 					pause(min(0.01, max(0, limit - toc(start))));

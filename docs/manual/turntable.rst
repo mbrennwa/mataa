@@ -103,7 +103,11 @@ Position readback
    measured angle, so lost steps do not show in
    :mat:func:`mataa_turntable_position`. The reply
    (``CT+GETOFFSETANGLE``) is a signed angle from -180 to 180 degrees followed
-   by a degree sign in GBK encoding, which MATAA handles.
+   by a degree sign in GBK encoding, which MATAA handles. The controller
+   sometimes ignores a position request and only sends its ``#`` heartbeat
+   bytes (seen once in a long polar measurement). MATAA therefore sends the
+   request again if there is no reply within 3 s. Motion commands are never
+   repeated.
 
 Firmware differences
    - ``CT+TURNSINGLE`` needs firmware V2R04C02 or later. Older firmware only
