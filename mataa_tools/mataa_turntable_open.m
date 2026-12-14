@@ -14,11 +14,10 @@ function tt = mataa_turntable_open(port, timeout, settlingTime, speedLevel)
 % speedLevel (optional): integer 0..127, sent to the controller as CT+SETSPEED on every open because the controller forgets it at power-up. Higher numbers are slower. Default: 40.
 %
 % OUTPUT:
-% tt: turntable connection handle, to be used with the other mataa_turntable_* functions. Close it with mataa_turntable_close.
+% tt: turntable connection handle, to be used with the other mataa_turntable_* functions. The port is closed automatically when tt goes out of scope (e.g. when the function that opened it ends or fails) or is cleared. mataa_turntable_close closes it explicitly.
 %
 % EXAMPLE:
 %   tt = mataa_turntable_open ('/dev/ttyUSB0');
-%   cleanup = onCleanup (@() mataa_turntable_close (tt));
 %   mataa_turntable_zero (tt);        % current orientation is 0 degrees
 %   mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
 %   mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther

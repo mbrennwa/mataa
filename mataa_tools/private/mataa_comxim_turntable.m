@@ -24,6 +24,7 @@ classdef mataa_comxim_turntable < handle
 	% Internal ComXim serial connection and command handling.
 	properties (Access = private)
 		port
+		portName
 		timeout
 		settlingTime
 		speedLevel
@@ -36,19 +37,14 @@ classdef mataa_comxim_turntable < handle
 			tt.timeout = timeout;
 			tt.speedLevel = speedLevel;
 			tt.settlingTime = settlingTime;
-			tt.port = serialport(port, 115200);
-			tt.port.Timeout = min(timeout, 1);
-			try
-				tt.command('CT();');
-			catch err
-				% Some firmware versions reject the bare probe (ERR=52). The
-				% device did answer, so continue with the real setup commands.
-				if ~strcmp(err.identifier, 'MATAA:TurntableUnknownCommand')
-					rethrow(err)
-				end
-			end
-			tt.command('CT+EVENT(1);');
-			tt.command(sprintf('CT+SETSPEED(%d);', speedLevel));
+			tt.portName = port;
+			tt.openPort();
+		end
+
+		function delete(tt)
+			% Close the serial port when the handle is destroyed (goes out of
+			% scope, is cleared, or the function that opened it ends or fails).
+			tt.port = [];
 		end
 
 		function close(tt)
@@ -107,7 +103,11 @@ classdef mataa_comxim_turntable < handle
 			% A query (position readback) is harmless to repeat. The controller sometimes
 			% ignores a request and only sends its '#' heartbeat, so a query is sent again
 			% if there is no reply after resendAfter seconds. Motion commands are never repeated.
+			% If it still does not reply after reopenAfter seconds, the connection is
+			% closed and reopened once (this is what recovers it), then the query is sent again.
 			resendAfter = 3;
+			reopenAfter = 15;
+			reopened = false;
 			repeatable = strcmp(response, 'position');
 			buffer = '';
 			raw = ''; % all bytes received, for the error message on timeout
@@ -115,6 +115,18 @@ classdef mataa_comxim_turntable < handle
 			completed = false;
 			position = NaN;
 			while toc(start) < limit
+				if repeatable && ~reopened && ~isfinite(position) && toc(start) > reopenAfter
+					reopened = true;
+					warning('MATAA:TurntableReopened', ...
+						'No reply to %s for %g s. Reopening the connection.', request, reopenAfter);
+					tt.reopenPort();
+					tt.synchronized = false;
+					flush(tt.port, 'input');
+					buffer = '';
+					write(tt.port, uint8(request), 'uint8');
+					lastSent = toc(start);
+					continue
+				end
 				if repeatable && ~isfinite(position) && toc(start) - lastSent > resendAfter % (the heartbeat keeps bytes coming, so test the time, not available)
 					flush(tt.port, 'input');
 					buffer = '';
@@ -191,6 +203,32 @@ classdef mataa_comxim_turntable < handle
 	end
 
 	methods (Access = private)
+		function openPort(tt)
+			% Open the serial port and set up the controller.
+			tt.port = serialport(tt.portName, 115200);
+			tt.port.Timeout = min(tt.timeout, 1);
+			tt.synchronized = true;
+			try
+				tt.command('CT();');
+			catch err
+				% Some firmware versions reject the bare probe (ERR=52). The
+				% device did answer, so continue with the real setup commands.
+				if ~strcmp(err.identifier, 'MATAA:TurntableUnknownCommand')
+					rethrow(err)
+				end
+			end
+			tt.command('CT+EVENT(1);');
+			tt.command(sprintf('CT+SETSPEED(%d);', tt.speedLevel));
+		end
+
+		function reopenPort(tt)
+			% Recovery from a controller that only sends its heartbeat: re-sending
+			% on the same connection does not help, closing and reopening does.
+			tt.port = [];
+			pause(1);
+			tt.openPort();
+		end
+
 		function checkConnection(tt)
 			if isempty(tt.port)
 				error('MATAA:TurntableClosed', 'The turntable connection is closed.');

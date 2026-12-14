@@ -55,7 +55,6 @@ printf('Align the platter mark with the base mark, then press Enter.\n');
 input('', 's');
 
 tt = mataa_turntable_open(port, 120, 0, speedLevel);
-cleanup = onCleanup(@() mataa_turntable_close(tt));
 
 mataa_turntable_zero(tt);
 t0 = tic;

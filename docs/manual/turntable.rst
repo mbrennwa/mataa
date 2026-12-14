@@ -30,12 +30,11 @@ Usage
 .. code-block:: octave
 
    tt = mataa_turntable_open ('/dev/ttyUSB0');
-   cleanup = onCleanup (@() mataa_turntable_close (tt));
    mataa_turntable_zero (tt);        % current orientation is 0 degrees
    mataa_turntable_moveto (tt, 30);  % absolute angle: 30 degrees from zero
    mataa_turntable_moveby (tt, 10);  % relative rotation: 10 degrees farther
    angle = mataa_turntable_position (tt)
-   clear cleanup                     % closes the connection
+   clear tt                          % closes the connection (also happens automatically when tt goes out of scope)
 
 Positive angles are clockwise. Each move waits until the controller reports
 that the movement is complete (``TB_END`` event) and then for the settling time
@@ -50,14 +49,13 @@ A polar measurement is a loop over the angles:
    angles = -90:10:90;
    settling = 2;  % seconds to wait after each move, so the DUT stops swaying
    tt = mataa_turntable_open ('/dev/ttyUSB0', [], settling);  % [] = default timeout
-   cleanup = onCleanup (@() mataa_turntable_close (tt));
    mataa_turntable_zero (tt);  % loudspeaker on axis
    for k = 1:numel (angles)
        mataa_turntable_moveto (tt, angles(k), 0.02);
        % measure here, e.g. with mataa_measure_IR, and store the result
    end
    mataa_turntable_moveto (tt, 0);  % back on axis
-   clear cleanup
+   clear tt  % closes the connection
 
 Use :mat:func:`mataa_turntable_moveto` rather than repeated
 :mat:func:`mataa_turntable_moveby` calls: the controller rounds every step (see
