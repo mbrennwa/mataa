@@ -133,6 +133,7 @@ settings.plotWindow_ETC = 5;
 settings.plotWindow_HD = 6;
 settings.plotWindow_impedance = 7;
 settings.plotWindow_TBES = 8;
+settings.plotWindow_polars = 9;
 
 settings.channel_DUT = 1;
 settings.channel_REF = 2;

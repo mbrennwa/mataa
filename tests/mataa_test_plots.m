@@ -160,6 +160,62 @@ unwind_protect
 	ax = findobj (gcf, 'type', 'axes');
 	__check (numel (ax) >= 1 && numel (findobj (gcf, 'type', 'line')) >= 2, 'plot_impedance: magnitude and phase drawn');
 
+	% --- polar plots (#148):
+	close all
+	f = logspace (2, 4, 50);
+	ang = [30 0 20 10]; % not sorted
+	Lp = 90 - ang(:)/10 * ones (1, 50); % level falls by 1 dB per 10 degrees, at all frequencies
+	[ax, mn, fg, A] = mataa_plot_polars (Lp, f, ang);
+	__check (isequal (A, [0 10 20 30]) && isequal (fg, f), 'plot_polars: angles sorted, frequencies kept');
+	__check (max (abs (mn(:,1)' - (-[0 10 20 30]/10 + 0.5))) < 1e-9, 'plot_polars: reference = mean dB level within +/-10 degrees (0 and 10)');
+	__check (~isempty (ax.curves) && ~isempty (ax.map) && numel (findobj (ax.curves, 'type', 'line')) == 4, 'plot_polars: two panels, one curve per angle');
+	pc = get (ax.curves, 'position'); pm = get (ax.map, 'position');
+	__check (abs (pc(1) - pm(1)) < 1e-9 && abs (pc(3) - pm(3)) < 1e-9 && isequal (get (ax.curves, 'xlim'), get (ax.map, 'xlim')), 'plot_polars: frequency axes of both panels aligned');
+	% ticks: frequencies at 1, 2, 3, 5 times powers of 10 (also after zooming), angles at multiples of 45 degrees:
+	__check (isequal (get (ax.map, 'xtick'), [100 200 300 500 1000 2000 3000 5000 10000]) && isequal (get (ax.map, 'xticklabel')', {'100', '200', '300', '500', '1k', '2k', '3k', '5k', '10k'}), 'plot_polars: frequency ticks');
+	set (ax.map, 'xlim', [250 4000]);
+	__check (isequal (get (ax.map, 'xtick'), [300 500 1000 2000 3000]) && isequal (get (ax.curves, 'xtick'), [300 500 1000 2000 3000]), 'plot_polars: frequency ticks after zooming, both panels');
+	[ax, ~, ~, A] = mataa_plot_polars (Lp, f, [0 30 60 90], '', '', struct ('mirror', true));
+	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
+	__check (isequal (get (ax.map, 'ytick'), [-90 -45 0 45 90]) && isequal (get (ax.map, 'yticklabel')(:)', {'-90°', '-45°', '0°', '45°', '90°'}) && strcmp (get (get (ax.map, 'ylabel'), 'string'), 'Angle') && any (cellfun (@(t) isequal (t, [0 45 90]), get (cb, 'ytick'))), 'plot_polars: angle ticks at multiples of 45 degrees');
+	% transposed matrix, mirrored data, on-axis reference:
+	[~, mn, ~, A] = mataa_plot_polars (Lp', f, ang, '', '', struct ('mirror', true, 'norm_range', [0 0]));
+	__check (isequal (A, [-30 -20 -10 0 10 20 30]) && max (abs (mn(:,1)' + abs (A)/10)) < 1e-9, 'plot_polars: mirrored angles, on-axis reference');
+	% cells with different frequency grids: the grid with the most values in the common range; empty cell skipped:
+	F = {100:10:1000, [], logspace(log10(200), 4, 400)};
+	M = {zeros(1,91), [], ones(1,400)};
+	[~, mn, fg, A] = mataa_plot_polars (M, F, [0 10 20], '', '', struct ('panels', 'map', 'norm_range', [0 0]));
+	g = F{3}(F{3} >= 200 & F{3} <= 1000);
+	__check (isequal (A, [0 20]) && isequal (fg, g) && max (abs (mn(2,:) - 1)) < 1e-9, 'plot_polars: common frequency grid, empty cell skipped');
+	% band edges at odd multiples of map_step/2, no contour line at the reference (0 dB), band containing 0 dB is red (top of the rainbow map), colour bar ticks at the band centres:
+	close all
+	Lp = 90 - ang(:) * ones (1, 50); % 10 dB per 10 degrees
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'map', 'norm_range', [0 0]));
+	lev = [];
+	for h = findobj (ax.map, 'type', 'hggroup')'
+		if strcmp (get (h, 'fill'), 'off')
+			lev = [lev get(h, 'levellist')];
+		end
+	end
+	__check (~isempty (lev) && ~any (abs (lev) < 1e-9) && any (abs (lev - 1.5) < 1e-9) && any (abs (lev + 1.5) < 1e-9), 'plot_polars: contour lines at +/-1.5 dB, not at 0 dB');
+	red = false;
+	for p = findobj (ax.map, 'type', 'patch')'
+		if abs (get (p, 'cdata')(1) + 1.5) < 1e-9
+			red = isequal (get (p, 'facecolor'), [1 0 0]);
+		end
+	end
+	__check (red, 'plot_polars: 0 dB band is red');
+	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
+	__check (numel (cb) == 1 && all (abs (mod (get (cb, 'ytick'), 3)) < 1e-9) && any (get (cb, 'ytick') == 0) && isequal (get (cb, 'ylim'), [-31.5 1.5]), 'plot_polars: colour bar from -31.5 to 1.5 dB, ticks at band centres');
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'curves'));
+	__check (isempty (ax.map) && ~isempty (ax.curves), 'plot_polars: upper panel only');
+	% errors:
+	__check (__fails (@() mataa_plot_polars (Lp, f, [0 0 10 20]), 'only once'), 'plot_polars: duplicate angles');
+	__check (__fails (@() mataa_plot_polars (Lp, f, [-10 0 10 20], '', '', struct ('mirror', true)), 'not negative'), 'plot_polars: mirror with negative angles');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('norm_range', [40 50])), 'no angles within'), 'plot_polars: no angle for the reference');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('map_steps', 2)), 'unknown option'), 'plot_polars: unknown option');
+	__check (__fails (@() mataa_plot_polars ({1:3, 1:3}, {1:3, 5:7}, [0 10]), 'do not overlap'), 'plot_polars: frequency ranges without overlap');
+
 	% --- log axes: 10^0 and 10^1 are labelled 1 and 10, also after zooming (#124):
 	close all
 	f = logspace (-1, 5, 50)';

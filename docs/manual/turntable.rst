@@ -66,6 +66,35 @@ because a late reply from the controller could be taken as the answer to the
 next command. Check that the turntable is idle, then close and reopen the
 connection.
 
+Plotting the polar response
+---------------------------
+
+:mat:func:`mataa_plot_polars` plots the frequency responses at all angles: the
+levels as curves (upper panel) and, as a map over frequency and angle, the
+levels relative to the mean level within ±10° of the axis (lower panel). It
+takes frequency-domain data, so process the impulse responses first. The right
+gate and smoothing depend on the measurement (distance to the nearest
+reflection, arrival time of the sound at each angle). For example, with the
+impulse responses stored as ``H{k}``, ``T{k}`` (unit ``unit``) in the loop
+above:
+
+.. code-block:: octave
+
+   M = F = cell (size (angles));
+   for k = 1:numel (angles)
+       t0 = mataa_guess_IR_start (H{k}, T{k});
+       [h, t] = mataa_signal_crop (H{k}, T{k}, t0 - 0.2e-3, t0 + 5e-3);  % gate: 5 ms after the arrival of the sound
+       [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);                       % fine frequency grid
+       [mag, phase, f, unit_mag] = mataa_IR_to_FR (h, t, [], unit);
+       [M{k}, ~, F{k}] = mataa_FR_smooth (mag, phase, f, 1/12);
+   end
+   mataa_plot_polars (M, F, angles, 'horizontal', unit_mag, struct ('f_range', [300 20000]));
+
+For a loudspeaker that is symmetric about the axis, measure from 0° to 90° only
+and add ``'mirror', true`` to the options. The options also select the panels,
+the reference level, the colours and the style of the map (colour bands,
+continuous colours, contour lines); see :mat:func:`mataa_plot_polars`.
+
 ComXim notes
 ------------
 
