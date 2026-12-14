@@ -129,13 +129,13 @@ example only has placeholder values:
 
 Gate the impulse response before the first reflection, as in the first
 analysis (look at the plot to find where it arrives), and calculate the
-frequency response:
+frequency response. :mat:func:`mataa_IR_window` finds the start of the impulse
+response, keeps 0.2 ms before and 4 ms after it, and fades the section in and
+out smoothly (here over the last 2 ms):
 
 .. code-block:: octave
 
-   [t_start,t_rise] = mataa_guess_IR_start (h, t);
-   [h,t] = mataa_signal_crop (h, t, t_start, t_start+0.004);   % first reflection after 4 ms
-   h = mataa_signal_window (h, 'hann_half');
+   [h,t] = mataa_IR_window (h, t, 0.0002, 0.004, 0.002);   % first reflection after 4 ms
    [mag,phase,f,unit_mag] = mataa_IR_to_FR (h, t, 1/12, unit);
    mataa_plot_FR (mag, phase, f, 'on axis, 1 m', [], 0, unit_mag);   % dB-SPL @ 1 Vrms
 

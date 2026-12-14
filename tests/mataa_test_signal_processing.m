@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR). mataa_IR_window (#151): t0 from mataa_guess_IR_start, section with absolute times, quarter sine/cosine fades, separate fade shapes, no fades, sampling rate and row vectors, clipping at both ends of the data with warnings and nominal fade shapes, errors for bad arguments.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -445,6 +445,59 @@ s = sin (2*pi*(0:999)'/50); % period 50 samples
 c = mataa_signal_autocorr (s', (0:999)/fs); % row vectors
 [~,k] = max (c(26:75)); % first maximum after T = 0
 __check (c(1) == 1 && k+25 == 51, 'signal_autocorr: sine period');
+
+% --- mataa_IR_window (#151): gate and window around the start of the impulse response:
+N = 2000; h = zeros (N,1); h(500) = 1; h(501) = -0.5; h(503) = 0.2; h = h + 1e-4*sin ((1:N)'/7); % impulse at t = 499/fs
+t = (0:N-1)'/fs + 0.01; % time values not starting at 0
+t_pre = 20/fs; t_len = 300/fs; t_tail = 100/fs;
+t_start = mataa_guess_IR_start (h, t, [], 0);
+[hw,tw,t0] = mataa_IR_window (h, t, t_pre, t_len, t_tail);
+k = round ((tw - t(1))*fs) + 1; % sample indices of the section
+w = hw ./ h(k); w(h(k) == 0) = NaN;
+w_ref = ones (size (tw)); % expected window: quarter sine fade-in, quarter cosine fade-out
+i = find (tw < t0-1e-6/fs); w_ref(i) = sin (pi/2*(0:numel(i)-1)'/(numel(i)-1));
+i = find (tw > t0+t_len-t_tail+1e-6/fs); w_ref(i) = cos (pi/2*(0:numel(i)-1)'/(numel(i)-1));
+__check (t0 == t_start, 'IR_window: t0 from guess_IR_start');
+__check (iscolumn (hw) && iscolumn (tw) && numel (hw) == numel (tw) && all (abs (diff (tw) - 1/fs) < 1e-12), 'IR_window: column vectors, time step');
+__check (tw(1) >= t0-t_pre-1e-12 && tw(1) < t0-t_pre+1/fs && tw(end) <= t0+t_len+1e-12 && tw(end) > t0+t_len-1/fs, 'IR_window: section t0-t_pre ... t0+t_len with absolute times');
+__check (max (abs (hw - h(k).*w_ref)) < 1e-12, 'IR_window: quarter sine fade-in, 1 in between, quarter cosine fade-out');
+__check (abs (hw(1)) < 1e-12 && abs (hw(end)) < 1e-12, 'IR_window: window is 0 at both ends');
+[hf,tf,t0f] = mataa_IR_window (h, fs, t_pre, t_len, t_tail);
+__check (max (abs (hf - hw)) < 1e-12 && max (abs (tf - (tw - t(1)))) < 1e-12 && abs (t0f - (t0 - t(1))) < 1e-12, 'IR_window: sampling rate instead of time values');
+[hr,tr] = mataa_IR_window (h', t', t_pre, t_len, t_tail);
+__check (isrow (hr) && isrow (tr) && isequal (hr', hw), 'IR_window: row vectors');
+% separate fade-in and fade-out shapes:
+hc = mataa_IR_window (h, t, t_pre, t_len, t_tail, {'rect','hann'});
+i_in = tw < t0-1e-6/fs; i_out = tw > t0+t_len-t_tail+1e-6/fs; n = sum (i_out);
+w_out = mataa_signal_window (ones (n,1), 'hann_half');
+__check (isequal (hc(i_in), h(k(i_in))) && max (abs (hc(i_out) - h(k(i_out)).*w_out)) < 1e-12, 'IR_window: rect fade-in, hann fade-out');
+__check (isequal (mataa_IR_window (h, t, t_pre, t_len, t_tail, {'sin','sin'}), hw), 'IR_window: cell with two equal shapes');
+% no fades with t_pre = 0 and t_tail = 0:
+[h0,t0w] = mataa_IR_window (h, t, 0, t_len, 0);
+k0 = round ((t0w - t(1))*fs) + 1;
+__check (isequal (h0, h(k0)) && t0w(1) >= t0-1e-6/fs, 'IR_window: no fades with t_pre = 0 and t_tail = 0');
+% clipped at the start of the data, with a warning; the fade-in keeps its nominal shape:
+w0 = warning ('on', 'all');
+out = evalc ('[hp,tp] = mataa_IR_window (h, t, 600/fs, t_len, t_tail);');
+out_ok = evalc ('mataa_IR_window (h, t, t_pre, t_len, t_tail);');
+warning (w0);
+__check (~isempty (strfind (out, 'starts before the data')) && isempty (strfind (out_ok, 'clipped')), 'IR_window: warning only if the section starts before the data');
+n_out = -ceil ((t0-600/fs-t(1))*fs - 1e-9); % nominal fade-in samples before the data
+n_in = sum (tp < t0-1e-6/fs); % fade-in samples in the data
+w_nom = sin (pi/2*(0:n_out+n_in-1)'/(n_out+n_in-1));
+__check (tp(1) == t(1) && n_out > 0 && max (abs (hp(1:n_in) - h(1:n_in).*w_nom(n_out+1:end))) < 1e-12 && hp(1) ~= 0, 'IR_window: clipped fade-in keeps its nominal shape');
+% clipped at the end of the data:
+w0 = warning ('on', 'all');
+out = evalc ('[hp,tp] = mataa_IR_window (h, t, t_pre, 2000/fs, t_tail);');
+warning (w0);
+__check (~isempty (strfind (out, 'ends after the data')) && tp(end) == t(end) && isequal (hp(end-99:end), h(end-99:end)), 'IR_window: clipped at the end of the data, fade-out beyond the data');
+% errors:
+__check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, 2*t_len)), 'IR_window: error for t_tail > t_len');
+__check (__fails (@() mataa_IR_window (h, t, -t_pre, t_len, t_tail)), 'IR_window: error for t_pre < 0');
+__check (__fails (@() mataa_IR_window (h, t, t_pre, 0, 0)), 'IR_window: error for t_len = 0');
+__check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, {'sin'})), 'IR_window: error for a cell with one window shape');
+__check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, 'gauss')), 'IR_window: error for a window shape with a parameter');
+__check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, 'nonsense')), 'IR_window: error for an unknown window shape');
 
 disp ('mataa_test_signal_processing: all checks passed.');
 
