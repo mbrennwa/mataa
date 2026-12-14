@@ -1,7 +1,7 @@
 .. _theory-farina:
 
-The Farina method
-=================
+The Farina harmonic distortion method
+=====================================
 
 *Measuring impulse response and harmonic distortion with exponential sine
 sweeps.* MATAA uses this method in :mat:func:`mataa_measure_HD_farina`.
