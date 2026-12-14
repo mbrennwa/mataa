@@ -348,9 +348,9 @@ unwind_protect
 	evalc ('[dut,ref] = mataa_measure_multitone (''electronic'', 200, 10000, fs, 0.1, ''FS'', 0.01, [], [], struct (''N'', 4800, ''n_analyse'', 2, ''reference'', false));');
 	__check (isequal (__play.inch, 1) && isequal (__play.outch, 1) && isempty (fieldnames (ref)) && dut.D_mtn_mean < 1e-4, 'measure_multitone: reference = false records the device channel only');
 
-	% mataa_deConvolve undoes mataa_convolve (#114):
+	% mataa_deconvolve undoes mataa_convolve (#114):
 	x = [1 ; 0.5 ; zeros(14,1)]; y = randn (16,1);
-	__check (max (abs (mataa_deConvolve (mataa_convolve (x, y), x) - y)) < 1e-12, 'deConvolve: inverse of convolve');
+	__check (max (abs (mataa_deconvolve (mataa_convolve (x, y), x) - y)) < 1e-12, 'deconvolve: inverse of convolve');
 
 	% mataa_selftest with a clipping loopback (#98, RTX6001 with loopback cables): completes without a prompt (no answers queued, so input () would fail) and reports the clipping:
 	addpath (fullfile (fileparts (script_dir), 'mataa_scripts'));

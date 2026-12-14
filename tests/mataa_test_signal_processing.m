@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_Zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR).
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -204,10 +204,10 @@ __check (mataa_hilbert (3) == 0 && isequal (size (mataa_hilbert (ones (1,9))), [
 % --- mataa_signal_window with no samples in the fade range (#109):
 __check (isequal (mataa_signal_window (ones (10,1), 'hann', [], 1), ones (10,1)), 'signal_window: len = 1 leaves the signal unchanged');
 
-% --- mataa_signal_pad_Zeros: T is a duration, also if t0 does not start at 0 (#109):
-[s1,t1] = mataa_signal_pad_Zeros (ones (10,1), 1 + (0:9)'/10, 2);
-[s0,t0] = mataa_signal_pad_Zeros (ones (10,1), (0:9)'/10, 2);
-__check (numel (s1) == 21 && numel (s0) == 21 && abs (t1(end) - 3) < 1e-12 && abs (t0(end) - 2) < 1e-12 && sum (s1) == 10, 'signal_pad_Zeros: padded to t0(1) + T');
+% --- mataa_signal_pad_zeros: T is a duration, also if t0 does not start at 0 (#109):
+[s1,t1] = mataa_signal_pad_zeros (ones (10,1), 1 + (0:9)'/10, 2);
+[s0,t0] = mataa_signal_pad_zeros (ones (10,1), (0:9)'/10, 2);
+__check (numel (s1) == 21 && numel (s0) == 21 && abs (t1(end) - 3) < 1e-12 && abs (t0(end) - 2) < 1e-12 && sum (s1) == 10, 'signal_pad_zeros: padded to t0(1) + T');
 
 % --- column vectors (#109): mataa_IR_to_FR with smoothing, mataa_FR_smooth, mataa_IR_to_ETC:
 h = zeros (4800,1); h(10) = 1; h(11) = -0.3;
@@ -369,7 +369,7 @@ for fn = {'mataa_realFT0', 'mataa_realFT', 'mataa_IR_to_ETC', 'mataa_IR_to_SR', 
 	end
 	__check (ok, sprintf ('%s: different lengths of signal and time are an error', fn{1}(7:end)));
 end
-for c = {{'mataa_IR_to_FR', [], 'FS'}, {'mataa_signal_crop', 0, 0.05}, {'mataa_signal_pad_Zeros', 1}}
+for c = {{'mataa_IR_to_FR', [], 'FS'}, {'mataa_signal_crop', 0, 0.05}, {'mataa_signal_pad_zeros', 1}}
 	try
 		feval (c{1}{1}, randn (100,1), (0:79)'/1000, c{1}{2:end});
 		ok = false;

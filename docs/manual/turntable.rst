@@ -84,7 +84,7 @@ above:
    for k = 1:numel (angles)
        t0 = mataa_guess_IR_start (H{k}, T{k});
        [h, t] = mataa_signal_crop (H{k}, T{k}, t0 - 0.2e-3, t0 + 5e-3);  % gate: 5 ms after the arrival of the sound
-       [h, t] = mataa_signal_pad_Zeros (h, t, 0.1);                       % fine frequency grid
+       [h, t] = mataa_signal_pad_zeros (h, t, 0.1);                       % fine frequency grid
        [mag, phase, f, unit_mag] = mataa_IR_to_FR (h, t, [], unit);
        [M{k}, ~, F{k}] = mataa_FR_smooth (mag, phase, f, 1/12);
    end

@@ -41,7 +41,7 @@ hw = mataa_signal_window (h,'hann_half',[],1/3);   % flat for the first third, t
 % [window-end]
 
 % [zeropad]
-[hwz,twz] = mataa_signal_pad_Zeros (hw,t,0.1);           % pad zeros to 0.1 s
+[hwz,twz] = mataa_signal_pad_zeros (hw,t,0.1);           % pad zeros to 0.1 s
 [mag_p,phase_p,f_p] = mataa_IR_to_FR (hwz,twz,[],unit);  % SPL on a 10 Hz grid
 % [zeropad-end]
 

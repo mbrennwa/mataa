@@ -6,7 +6,7 @@ function h = mataa_IR_deconvolve (dut, ref, rms, reg, n_pre)
 % Deconvolve dut by ref using the same end-ramp, frequency-domain division,
 % DC removal, and real-part cleanup as mataa_measure_IR, then multiply by rms.
 % The result is the ratio dut/ref (discrete-time impulse response, see mataa_measure_IR), so its unit is the unit of dut divided by the unit of ref. Callers that need no extra scaling pass rms = 1.
-% There is no loopback branch. mataa_deConvolve is not used: it has no end-ramp.
+% There is no loopback branch. mataa_deconvolve is not used: it has no end-ramp.
 % Used by mataa_measure_IR and mataa_measure_IR_external (#130).
 % The division is regularised (Tikhonov): H = D*conj(R) / (|R|^2 + reg*max|R|^2),
 % with D and R the spectra of dut and ref (#130). Where ref has plenty of

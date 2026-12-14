@@ -1,6 +1,6 @@
-function [y] = mataa_deConvolve(z,x)
+function [y] = mataa_deconvolve(z,x)
 
-% function [y] = mataa_deConvolve(z,x);
+% function [y] = mataa_deconvolve(z,x);
 %
 % DESCRIPTION:
 % This function deconvolves z from x. In other words: if z = x*y ('z is the convolution of x and y'), then this function calculates y from z and x. The deconvolution is done using the fourier-transform method. z and x should have the same length (pad zeroes, if necessary).

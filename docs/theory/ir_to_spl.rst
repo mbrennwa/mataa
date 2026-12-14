@@ -119,7 +119,7 @@ Zero padding
 
 *Article: section 5.2, "Is the Gated Impulse Response too Short?".*
 
-:mat:func:`mataa_signal_pad_Zeros` appends zeros up to a total length of 0.1 s,
+:mat:func:`mataa_signal_pad_zeros` appends zeros up to a total length of 0.1 s,
 so the SPL curve is calculated on a 10 Hz grid. This adds no information: the
 data below :math:`1/T` ≈ 317 Hz are still not determined by the measurement.
 

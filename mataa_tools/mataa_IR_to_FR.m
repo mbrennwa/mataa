@@ -78,7 +78,7 @@ h = h(:); % make sure h is column vector
 % 	fMin = 1/T;
 % 	df = fMin*smooth_interval;
 % 	T = 1/df;
-% 	[h,t] = mataa_signal_pad_Zeros(h,t,T); % pad the impulse response to length T, so we can calculate the frequency response with (faked) frequency resolution of df
+% 	[h,t] = mataa_signal_pad_zeros(h,t,T); % pad the impulse response to length T, so we can calculate the frequency response with (faked) frequency resolution of df
 % end
 
 [p,f] = mataa_realFT(h,t);

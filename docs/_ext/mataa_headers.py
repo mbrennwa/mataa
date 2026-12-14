@@ -30,7 +30,7 @@ CATEGORIES = [
     ("Measurement", ["measure", "stimulus"]),
     ("Turntable", ["turntable"]),
     ("Signals", ["signal", "t", "f", "phase", "spectrum", "convolve",
-                 "deConvolve", "hilbert", "interp", "minimum", "smooth",
+                 "deconvolve", "hilbert", "interp", "minimum", "smooth",
                  "realFT", "realFT0", "realIFT", "realIFT0", "running", "select"]),
     ("Impulse and frequency responses", ["IR", "FR", "guess"]),
     ("Impedance and loudspeakers", ["impedance", "speaker"]),
