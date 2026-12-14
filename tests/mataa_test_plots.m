@@ -116,6 +116,16 @@ unwind_protect
 	mataa_plot_FR (mag, phase, ff);
 	labs = arrayfun (@(a) get (get (a, 'ylabel'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
 	__check (any (strcmp (labs, 'Magnitude (dB)')), 'plot_FR: generic label without unit');
+	% title: the annotation, or the default title without it:
+	tits = arrayfun (@(a) get (get (a, 'title'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
+	__check (any (strcmp (tits, 'MATAA: frequency response')), 'plot_FR: default title');
+	close all
+	mataa_plot_FR (mag, phase, ff, 'my speaker');
+	tits = arrayfun (@(a) get (get (a, 'title'), 'string'), findobj (gcf, 'type', 'axes'), 'UniformOutput', false);
+	__check (any (strcmp (tits, 'my speaker')) && ~any (strncmp (tits, 'MATAA', 5)), 'plot_FR: annotation is the title');
+	close all
+	mataa_plot_HD ([1 0.01 0.001], 'my amp');
+	__check (strcmp (get (get (gca, 'title'), 'string'), 'my amp'), 'plot_HD: annotation is the title');
 	% impulse and step response plots: unit in the y-axis label (#119), generic label without it:
 	close all
 	mataa_plot_IR (h, t, '', 'Pa/V');

@@ -9,7 +9,7 @@ function mataa_plot_impedance (mag,phase,f,annote)
 % mag: impedance magnitude (Ohm)
 % phase: impedance phase (degrees)
 % f: frequency (Hz)
-% annote (optional): text note to be added to the plot title.
+% annote (optional): plot title (string) (default: 'MATAA: impedance')
 %
 % OUTPUT:
 % (none)
@@ -39,11 +39,10 @@ if ~exist ('annote','var')
 	annote = '';
 end
 
-if length (annote) > 0
-	annote = sprintf (' (%s)',annote);
-end
 
-annote = sprintf ('MATAA: impedance%s',annote);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: impedance';
+end
 
 h = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,mataa_settings ('plotWindow_impedance'),annote,'Frequency (Hz)','Magnitude (Ohm)','Phase (deg.)');
 

@@ -8,7 +8,7 @@ function mataa_plot_ETC_dB (etc,t,annote,dB_range)
 % INPUT:
 % etc: energy-time curve (vector)
 % t: time values (s)
-% annote (optional): annotation text for the plot title (string)
+% annote (optional): plot title (string) (default: 'MATAA: energy-time curve')
 % dB_range (optional): dB range to be plotted, below the maximum of the curve (default: dB_range = 60)
 %
 % DISCLAIMER:
@@ -36,11 +36,10 @@ if ~exist('annote','var')
 	annote = '';
 end
 
-if length (annote) > 0
-	annote = sprintf (' (%s)',annote);
-end
 
-annote = sprintf ('MATAA: energy-time curve%s',annote);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: energy-time curve';
+end
 etc = 20*log10(etc); % etc is an amplitude envelope (see mataa_IR_to_ETC)
 
 h = mataa_plot_one (t,etc,mataa_settings ('plotWindow_ETC'),annote,'Time (s)','ETC (dB)');

@@ -7,7 +7,7 @@ function mataa_plot_HD (kn,annote)
 %
 % INPUT:
 % kn: normalised distortion spectrum, kn = [ k1 k2 k3 ... kn ]. k1 corresponds to the fundamental frequency or first harmonic (k1 = 1, not plotted), k2 the component of second harmonic relative to the fundamental, k3 that of the third harmonic, etc.
-% annote (optional): optional annotation to be added to the plot title
+% annote (optional): plot title (string) (default: 'MATAA: harmonic distortion spectrum')
 %
 % EXAMPLE:
 %   HD = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 ); % measure harmonic distortion spectrum
@@ -38,9 +38,6 @@ if ~exist('annote','var')
 	annote = '';
 end
 
-if length(annote) > 0
-	annote = [' (' annote ')' ];
-end
 
 if length(kn) < 2
 	error ('mataa_plot_HD: kn must contain at least the fundamental and one harmonic.');
@@ -72,7 +69,10 @@ set (ax(2),'xtick',[],'ygrid','off'); % only the grid of the left axis
 r1 = [ 1.5 length(kn)+0.5 0.0001 100 ]; axis(ax(1),r1);
 mataa_log_ticklabels (ax(1),'y');
 r2 = r1; r2(3:4) = 20*log10(r1(3:4)/100); axis(ax(2),r2);
-title(['MATAA: harmonic distortion spectrum' annote]);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: harmonic distortion spectrum';
+end
+title(annote);
 ylabel(ax(1),'k_n (%)');
 ylabel(ax(2),'k_n (dB)');
 xlabel('n');

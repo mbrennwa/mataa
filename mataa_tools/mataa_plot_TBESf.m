@@ -9,7 +9,7 @@ function mataa_plot_TBESf (f,tau,A,ARange,tauRange,annote)
 % f,tau,A: see description of output of mataa_IR_to_TBES
 % ARange: range of A axis
 % tauRange: range of the tau axis (data with tau > tauRange are not plotted)
-% annote (optional): annotations to the plot title (string)
+% annote (optional): plot title (string) (default: 'MATAA: tone burst energy decay')
 %
 % EXAMPLE:
 %   [h,t] = mataa_IR_demo ('12PR320');
@@ -47,9 +47,6 @@ style = mataa_plot_style (gcf);
 
 if ~exist('annote')
 	annote = '';
-end
-if length(annote) > 0
-	if ~strcmp(annote,''), annote = [' (' annote ')' ]; end;
 end
 
 
@@ -120,7 +117,10 @@ l=line([r(1) r(1)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k','LineWidth',sty
 l=line([r(2) r(2)], [r(3) r(3)], [r(5) r(6)]); set(l,'Color','k','LineWidth',style.axesLineWidth);
 
 
-title(['MATAA: tone burst energy decay' annote]);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: tone burst energy decay';
+end
+title(annote);
 xlabel('Frequency (Hz)');
 ylabel('Cycles');
 zlabel('Level (dB re max.)'); % A is relative to its maximum (mataa_IR_to_TBES)

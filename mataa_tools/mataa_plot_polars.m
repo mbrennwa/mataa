@@ -18,7 +18,7 @@ function [ax, mag_n, fg, angles] = mataa_plot_polars (mag, f, angles, annote, un
 % mag: levels (dB) at the angles. Either a matrix with one row per angle and one column per frequency (on the frequencies f), or a cell array with one vector per angle. An empty cell means that the angle was not measured; it is skipped.
 % f: frequencies (Hz). A vector (with a matrix mag, or with a cell array mag if all angles have the same frequencies), or a cell array with one vector per angle (with a cell array mag). If the angles have different frequencies, the levels are interpolated to a common grid: the frequencies of the angle with the most values within the frequency range covered by all angles.
 % angles: angles (degrees), one per row or cell of mag, in any order (they are sorted).
-% annote (optional): text note added to the plot title.
+% annote (optional): plot title (string) (default: 'MATAA: polar response')
 % unit_mag (optional): dB unit of mag (e.g. 'dB-SPL @ 2.83 Vrms', as returned by mataa_IR_to_FR), shown in the axis label of the upper panel.
 % opts (optional): struct with plot options. Fields that are not given have their default values:
 %   panels: 'both' (default), 'curves' (upper panel only) or 'map' (lower panel only)
@@ -88,9 +88,7 @@ if nargin < 3
 	error ('mataa_plot_polars: mag, f and angles are needed.');
 end
 if ~exist ('annote', 'var') || isempty (annote)
-	annote = '';
-else
-	annote = sprintf (' (%s)', annote);
+	annote = 'MATAA: polar response'; % title: the annotation, or the default title without it
 end
 if ~exist ('unit_mag', 'var')
 	unit_mag = '';
@@ -176,7 +174,7 @@ if do_curves && do_map
 else
 	pos_curves = pos_map = [x0 0.12 w 0.80];
 end
-tit = sprintf ('MATAA: polar response%s', annote);
+tit = annote;
 
 if do_curves
 	ax.curves = axes ('parent', fig, 'position', pos_curves);

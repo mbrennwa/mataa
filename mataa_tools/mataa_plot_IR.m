@@ -8,7 +8,7 @@ function mataa_plot_IR (h,t,annote,unit)
 % INPUT:
 % h: impulse response samples
 % t: time coordinates of impulse response samples (vector, in seconds), or, alternatively, the sampling frequency of h(t) (scalar, in Hz). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
-% annote (optional): text note to be added to the plot title.
+% annote (optional): plot title (string) (default: 'MATAA: Impulse response')
 % unit (optional): unit of h, shown in the label of the y-axis (e.g. 'Pa/V', as returned by mataa_measure_IR or mataa_IR_demo). If no unit is given, the label has no unit.
 %
 % EXAMPLE:
@@ -41,11 +41,10 @@ if ~exist('annote','var')
 	annote = '';
 end
 
-if length (annote) > 0
-	annote = sprintf (' (%s)',annote);
-end
 
-annote = sprintf ('MATAA: Impulse response%s',annote);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: Impulse response';
+end
 
 if ~exist('unit','var') || isempty (unit)
 	ytit = 'Impulse response';

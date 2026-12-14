@@ -3,12 +3,12 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
 % function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl);
 %
 % DESCRIPTION:
-% Plot cumulative spectral decay (CSD) data from mataa_IR_to_CSD(...) in a 3D diagram using slices of constant time t ('waterfall plot'). The argument 'annote' is optional, and can be used to specify annotations to be added to the titles of the plots.
+% Plot cumulative spectral decay (CSD) data from mataa_IR_to_CSD(...) in a 3D diagram using slices of constant time t ('waterfall plot').
 %
 % INPUT:
 % spl,f,t: see description of output of mataa_IR_to_CSD
 % spl_range: the range covered on the y axis of the waterfall diagram (in dB)
-% annote: annotations to the plot title (string, optional)
+% annote (optional): plot title (string) (default: 'MATAA: Cumulative spectral decay')
 % opts: plot opts (string or cell string containing multiple opts, optional). Currently, the following opts are available:
 %     opts = 'contours' : plot contours of waterfall diagram below the waterfall
 %     opts = 'contours2': plot contours (lines) only in a 2-D plot
@@ -57,9 +57,6 @@ if ~exist('unit_spl','var')
 	unit_spl = '';
 end
 
-if length(annote) > 0
-	if ~strcmp(annote,''), annote = [' (' annote ')' ]; end;
-end
 
 color = mataa_settings('plotColor');
 figure(mataa_settings('plotWindow_CSD'));
@@ -173,7 +170,10 @@ else
 end % Octave plotting
 
 
-title(['MATAA: Cumulative spectral decay' annote]);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: Cumulative spectral decay';
+end
+title(annote);
 xlabel('Frequency (Hz)');
 switch scale
 	case  0

@@ -8,7 +8,7 @@ function mataa_plot_ETC_lin (etc,t,annote)
 % INPUT:
 % etc: values of the energy-time curve (vector)
 % t: time values (vector)
-% annote (optional): annotation to the plot title (string)
+% annote (optional): plot title (string) (default: 'MATAA: energy-time curve')
 %
 % OUTPUT:
 % (none)
@@ -43,10 +43,9 @@ if ~exist('annote','var')
 	annote = '';
 end
 
-if length (annote) > 0
-	annote = sprintf (' (%s)',annote);
-end
 
-annote = sprintf ('MATAA: energy-time curve%s',annote);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: energy-time curve';
+end
 
 h = mataa_plot_one (t,etc,mataa_settings ('plotWindow_ETC'),annote,'Time (s)','ETC (linear)');

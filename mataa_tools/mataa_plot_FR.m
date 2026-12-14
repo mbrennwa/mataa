@@ -9,7 +9,7 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap,unit_mag)
 % mag: magnitude of frequency response (in dB)
 % phase (optional): phase of frequency response (in degrees). If you don't want to plot phase, but other optional arguments below are required, use phase = [].
 % f: frequency coordinates of mag and phase (in Hz)
-% annote (optional): text note to be added to the plot title. If you don't want to add a note, but other optional arguments below are required, use annote = ''.
+% annote (optional): plot title (string) (default: 'MATAA: frequency response'). If you want the default title, but other optional arguments below are required, use annote = ''.
 % fNorm (optional): frequency to which the magnitude plot is normalised. If you don't want to normalise the plot, but other optional arguments below are required, use fNorm = [].
 % phaseUnwrap (optional): if phaseUnwrap is not zero, the phase is unwrapped (so that discontinuities at +/- 180 deg. are avoided). Otherwise, phase is wrapped to +/- 180 deg.
 % unit_mag (optional): dB unit of mag (e.g. 'dB-SPL @ 1 Vrms', 'dB-SPL', 'dB-V' or 'dB-V/V', as returned by mataa_IR_to_FR), shown in the axis label. Not shown if the plot is normalised (fNorm).
@@ -19,8 +19,8 @@ function mataa_plot_FR (mag,phase,f,annote,fNorm,phaseUnwrap,unit_mag)
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR(h,t,1/12,unit);
 %   mataa_plot_FR(mag,[],f); % plain vanilla plot of magnitude vs. frequency (without phase)
 %   mataa_plot_FR(mag,phase,f,'demo',[],0,unit_mag); % with phase, and the dB unit in the axis label
-%   mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with an annotation to the plot title and normalises mag by mag(f=1000).
-%   mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with an annotation to the plot title. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
+%   mataa_plot_FR(mag,[],f,'demo',1000); % plots magnitude with the title 'demo' and normalises mag by mag(f=1000).
+%   mataa_plot_FR(mag,phase,f,'demo again',80,1); % plots magnitude and phase with the title 'demo again'. Magnitude is normalised such that mag(f=80) = 0 dB, and phase is unwrapped.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -47,9 +47,6 @@ if ~exist ('annote','var')
 	annote = '';
 end
 
-if length (annote) > 0
-	annote = sprintf (' (%s)',annote);
-end
 
 if ~exist('fNorm','var')
 	fNorm = [];
@@ -70,7 +67,9 @@ if ~exist('phaseUnwrap','var')
 	phaseUnwrap = 0;
 end
 
-annote = sprintf ('MATAA: frequency response%s',annote);
+if isempty (annote) % title: the annotation, or the default title without it
+	annote = 'MATAA: frequency response';
+end
 
 if phaseUnwrap
 	phase = unwrap(phase/180*pi)/pi*180;
