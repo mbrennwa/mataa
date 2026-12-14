@@ -104,30 +104,39 @@ classdef mataa_comxim_turntable < handle
 			% ignores a request and only sends its '#' heartbeat, so a query is sent again
 			% if there is no reply after resendAfter seconds. Motion commands are never repeated.
 			% If it still does not reply after reopenAfter seconds, the connection is
-			% closed and reopened once (this is what recovers it), then the query is sent again.
+			% closed and reopened (this is what recovers it, re-sending alone does not), repeatedly while time is left, then the query is sent again.
 			resendAfter = 3;
 			reopenAfter = 15;
-			reopened = false;
+			nResent = 0; nReopened = 0; % counted for the timeout message
+			lastReopen = 0; % time of the last (re)open, repeated every reopenAfter s while there is no reply and time is left
 			repeatable = strcmp(response, 'position');
 			buffer = '';
 			raw = ''; % all bytes received, for the error message on timeout
 			acknowledged = false;
 			completed = false;
 			position = NaN;
+			tPosition = NaN; % time the angle was received
+			ackGrace = 2; % s to wait for CR+OK after the angle; the angle alone is a complete answer to a query
 			while toc(start) < limit
-				if repeatable && ~reopened && ~isfinite(position) && toc(start) > reopenAfter
-					reopened = true;
+				if strcmp(response, 'position') && isfinite(position) && ~acknowledged && toc(start) - tPosition > ackGrace
+					tt.synchronized = true; % angle received, no CR+OK (the next command flushes the input)
+					return
+				end
+				if repeatable && ~isfinite(position) && toc(start) - lastReopen > reopenAfter && toc(start) + 10 < limit
 					warning('MATAA:TurntableReopened', ...
 						'No reply to %s for %g s. Reopening the connection.', request, reopenAfter);
+					nReopened = nReopened + 1;
 					tt.reopenPort();
 					tt.synchronized = false;
 					flush(tt.port, 'input');
 					buffer = '';
 					write(tt.port, uint8(request), 'uint8');
 					lastSent = toc(start);
+					lastReopen = lastSent;
 					continue
 				end
 				if repeatable && ~isfinite(position) && toc(start) - lastSent > resendAfter % (the heartbeat keeps bytes coming, so test the time, not available)
+					nResent = nResent + 1;
 					flush(tt.port, 'input');
 					buffer = '';
 					write(tt.port, uint8(request), 'uint8');
@@ -176,6 +185,7 @@ classdef mataa_comxim_turntable < handle
 							'tokens', 'once');
 						if ~isempty(parts)
 							position = str2double(parts{1});
+							tPosition = toc(start);
 							acknowledged = acknowledged || (numel(parts) > 1 && strcmp(parts{2}, 'CR+OK'));
 						end
 					end
@@ -197,8 +207,8 @@ classdef mataa_comxim_turntable < handle
 				got = sprintf ('last bytes received (hex): %s', strtrim (sprintf ('%02X ', double (raw))));
 			end
 			error('MATAA:TurntableTimeout', ...
-				'Timed out after %.4g seconds waiting for the %s response to %s (%s).', ...
-				limit, response, request, got);
+				'Timed out after %.4g seconds waiting for the %s response to %s (%s; query re-sent %d times, connection reopened %d times).', ...
+				limit, response, request, got, nResent, nReopened);
 		end
 	end
 
@@ -225,7 +235,7 @@ classdef mataa_comxim_turntable < handle
 			% Recovery from a controller that only sends its heartbeat: re-sending
 			% on the same connection does not help, closing and reopening does.
 			tt.port = [];
-			pause(1);
+			pause(5); % 1 s was not enough in a test; 5 s worked
 			tt.openPort();
 		end
 
