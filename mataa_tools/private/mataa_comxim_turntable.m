@@ -192,7 +192,7 @@ classdef mataa_comxim_turntable < handle
 							id = 'MATAA:TurntableUnknownCommand';
 						end
 						error(id, 'ComXim rejected %s (%s).', request, frame);
-					elseif strcmp(response, 'position') && all(frame < 128) % (regexp fails on bytes that are not valid UTF-8)
+					elseif strcmp(response, 'position') && all(double(frame) < 128) % (regexp fails on bytes that are not valid UTF-8)
 						parts = regexp(frame, ...
 							'^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', ...
 							'tokens', 'once');

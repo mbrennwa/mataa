@@ -399,7 +399,7 @@ while toc(S.t0) - r.tSend < limit
 			return
 		else
 			p = {};
-			if all(f < 128) % (regexp fails on bytes that are not valid UTF-8)
+			if all(double(f) < 128) % (regexp fails on bytes that are not valid UTF-8)
 				p = regexp(f, '^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', 'tokens', 'once');
 			end
 			if ~isempty(p)

@@ -113,6 +113,7 @@ __write (fullfile (stubs, 'serialport.m'), {
 	'	end'
 	'end'});
 w = warning ('off', 'all');
+warning ('error', 'Octave:str-to-num'); % the driver must not compare characters with numbers
 addpath (stubs);
 unwind_protect
 	__tt = struct ('pos', 12.5, 'hash_term', false, 'garbled', false, 'garbled_8f', false, 'garbled_mid', false, 'no_term', false, 'prefix', '', 'sent', {{}});
