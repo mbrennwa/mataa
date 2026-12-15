@@ -32,7 +32,7 @@ function R = mataa_test_turntable_torture(port, speedLevel, step, nRep, gaps, id
 % R: struct with the results of each command (R.rows), the times of the heartbeat bytes (R.heartbeat, seconds from the start), the number of heartbeat bytes that end or cut a reply (R.hashterm), and the name of the log file (R.logfile).
 %
 % LOG FILE:
-% One line per event: time (s from start), phase, tag, text. Tags: TX (sent), RX (received bytes; CR, LF as \r, \n, other non-printable bytes in hex <..>), DONE, TIMEOUT, ERR, STALE (reply received before the next command, i.e. late), UNKNOWN (unexpected frame), HASHTERM (a '#' heartbeat right after a reply character, i.e. in place of its terminator or inside the reply, #152; the test takes '#' as the end of a reply, like the driver), OPEN, REOPEN, RESULT.
+% One line per event: time (s from start), phase, tag, text. Tags: TX (sent), RX (received bytes; CR, LF as \r, \n, other non-printable bytes in hex <..>), DONE, TIMEOUT, ERR, STALE (reply received before the next command, i.e. late), UNKNOWN (unexpected frame), HASHTERM (a '#' heartbeat right after a reply character, i.e. in place of its terminator or inside the reply, #152; the test takes '#' as the end of a reply, like the driver), SPLIT (a reply without terminator, ended at the start of the next reply, CR+ or OffsetAngle, like the driver does), OPENJUNK (bytes received right after opening the port, e.g. the rest of a reply cut off by closing the port; discarded), OPEN, REOPEN, RESULT.
 %
 % EXAMPLE:
 % Default test (takes about 20 minutes with a 5 degree step):
@@ -90,7 +90,7 @@ cleanup = onCleanup(@() fclose(fid)); %#ok<NASGU>
 % The serial port object is kept in a handle (containers.Map), so that copies of S do not keep the port open when it is closed and reopened.
 S = struct('H', containers.Map(), 'portName', port, 'speed', speedLevel, 't0', tic, 'fid', fid, ...
 	'buf', '', 'queue', {cell(0,2)}, 'heartbeat', [], 'dead', false, 'rows', {{}}, ...
-	'expected', 0, 'single', 'TURNSINGLE', 'hashterm', 0);
+	'expected', 0, 'single', 'TURNSINGLE', 'hashterm', 0, 'split', 0);
 
 Q = 'CT+GETOFFSETANGLE();';
 tMove = 0.37 * step; % s, measured at speed levels >= 40 (faster levels are faster)
@@ -211,7 +211,7 @@ if ~S.dead
 end
 
 summarize(S);
-R = struct('rows', [S.rows{:}], 'heartbeat', S.heartbeat, 'hashterm', S.hashterm, 'logfile', logfile);
+R = struct('rows', [S.rows{:}], 'heartbeat', S.heartbeat, 'hashterm', S.hashterm, 'split', S.split, 'logfile', logfile);
 printf('Log file: %s\n', logfile);
 H = S.H;
 if isKey(H, 'port'), remove(H, 'port'); end
@@ -271,6 +271,17 @@ end
 S.buf = '';
 S.queue = cell(0,2);
 logline(S, phase, 'OPEN', S.portName);
+% discard what is left from before (e.g. the rest of a reply cut off by closing the port):
+pause(0.2);
+S = pump(S, phase);
+for i = 1:size(S.queue, 1)
+	logline(S, phase, 'OPENJUNK', S.queue{i,2});
+end
+if ~isempty(S.buf)
+	logline(S, phase, 'OPENJUNK', esc(S.buf));
+end
+S.buf = '';
+S.queue = cell(0,2);
 [S, r] = tt_cmd(S, phase, 'CT();', need(1, 0, 0), 5);
 if ~r.ok && ~strcmp(r.err, 'CR+ERR=52')
 	return
@@ -315,6 +326,16 @@ buf = [S.buf c];
 buf = strrep(buf, char([194 176]), ';'); % degree sign, UTF-8
 buf = strrep(buf, char([161 227]), ';'); % degree sign, GBK
 buf = strrep(buf, char(176), ';');       % degree sign, single byte
+% Every reply starts with CR+ or OffsetAngle: end an unterminated frame there, like the driver (#152), and log it:
+[s1, e1] = regexp(buf, '[^;\r\n]CR\+');
+[s2, e2] = regexp(buf, '[^;\r\n+]OffsetAngle');
+s = [s1 s2]; e = [e1 e2];
+for i = 1:numel(s)
+	S.split = S.split + 1;
+	logline(S, phase, 'SPLIT', esc(buf(max(1, s(i)-20):min(end, e(i)+8))));
+end
+buf = regexprep(buf, '([^;\r\n])(CR\+)', '$1;$2');
+buf = regexprep(buf, '([^;\r\n+])(OffsetAngle)', '$1;$2');
 while true
 	e = find(buf == ';' | buf == char(13) | buf == char(10), 1);
 	if isempty(e), break; end
@@ -515,6 +536,7 @@ if numel(hb) > 1
 	printf('Heartbeat: %d bytes, interval median %.2f s, max %.2f s.\n', numel(hb), median(diff(hb)), max(diff(hb)));
 end
 printf('Heartbeat bytes that end or cut a reply (HASHTERM in the log): %d.\n', S.hashterm);
+printf('Replies without terminator, split at the start of the next reply (SPLIT in the log): %d.\n', S.split);
 if S.dead
 	printf('The test stopped early: the controller did not answer after reopening the port.\n');
 end

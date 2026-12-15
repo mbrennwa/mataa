@@ -132,6 +132,10 @@ while toc(t0) < 60 * minutes
 	end
 	dt = toc(t1);
 	[wmsg, wid] = lastwarn();
+	if strncmp(wid, 'Octave:', 7) % not from MATAA (e.g. Octave:mixed-string-concat in instrument-control)
+		L('OCTWARN', sprintf('%s %s', wid, wmsg));
+		wid = ''; wmsg = '';
+	end
 	mism = NaN;
 	bad = false;
 	if isfinite(pos)

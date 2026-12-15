@@ -160,6 +160,11 @@ classdef mataa_comxim_turntable < handle
 					buffer = strrep(buffer, char([161 227]), ';'); % GBK (observed on hardware)
 					buffer = strrep(buffer, char(176), ';');
 				end
+				% Every reply starts with CR+ or OffsetAngle. If the terminator of the
+				% previous reply was lost (or a reply was cut off, e.g. by closing the
+				% port during a reply), end the previous frame there (#152):
+				buffer = regexprep(buffer, '([^;\r\n])(CR\+)', '$1;$2');
+				buffer = regexprep(buffer, '([^;\r\n+])(OffsetAngle)', '$1;$2');
 
 				while true
 					ending = find(buffer == ';' | buffer == char(13) | buffer == char(10), 1);
