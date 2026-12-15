@@ -135,8 +135,10 @@ Replies and heartbeat
    ``#`` as the end of a reply. It also ends a reply where the next one starts
    (``CR+`` or ``OffsetAngle``), in case the terminator is lost otherwise or a
    reply was cut off (for example by closing the port during a reply), and it
-   accepts ``CR+OK`` and ``CR+EVENT=TB_END`` with extra bytes at the end (seen
-   once: ``CR+OKG``). MATAA itself sends no heartbeat: the controller keeps the
+   accepts ``CR+OK`` and ``CR+EVENT=TB_END`` with extra bytes at the end (seen:
+   ``CR+OKG`` and ``CR+OK`` followed by the byte 0x8F, both followed by ``#``).
+   A move is complete when ``TB_END`` arrives, also if its ``CR+OK`` was
+   garbled. MATAA itself sends no heartbeat: the controller keeps the
    connection open without one.
 
 Position readback

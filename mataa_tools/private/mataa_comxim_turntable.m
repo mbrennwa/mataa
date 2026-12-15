@@ -163,8 +163,15 @@ classdef mataa_comxim_turntable < handle
 				% Every reply starts with CR+ or OffsetAngle. If the terminator of the
 				% previous reply was lost (or a reply was cut off, e.g. by closing the
 				% port during a reply), end the previous frame there (#152):
-				buffer = regexprep(buffer, '([^;\r\n])(CR\+)', '$1;$2');
-				buffer = regexprep(buffer, '([^;\r\n+])(OffsetAngle)', '$1;$2');
+				% (no regexprep: it fails on bytes that are not valid UTF-8, e.g. garbled bytes)
+				k = [strfind(buffer, 'CR+'), strfind(buffer, 'OffsetAngle')];
+				k = sort(k(k > 1));
+				for i = numel(k):-1:1
+					before = buffer(k(i)-1);
+					if ~any(before == [';', char(13), char(10)]) && ~(before == '+' && buffer(k(i)) == 'O') % (CR+OffsetAngle is one reply)
+						buffer = [buffer(1:k(i)-1), ';', buffer(k(i):end)];
+					end
+				end
 
 				while true
 					ending = find(buffer == ';' | buffer == char(13) | buffer == char(10), 1);
@@ -185,7 +192,7 @@ classdef mataa_comxim_turntable < handle
 							id = 'MATAA:TurntableUnknownCommand';
 						end
 						error(id, 'ComXim rejected %s (%s).', request, frame);
-					elseif strcmp(response, 'position')
+					elseif strcmp(response, 'position') && all(frame < 128) % (regexp fails on bytes that are not valid UTF-8)
 						parts = regexp(frame, ...
 							'^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', ...
 							'tokens', 'once');
@@ -196,9 +203,12 @@ classdef mataa_comxim_turntable < handle
 						end
 					end
 				end
-				if acknowledged && (strcmp(response, 'ack') || ...
-						(strcmp(response, 'motion') && completed) || ...
-						(strcmp(response, 'position') && isfinite(position)))
+				% A move is complete with TB_END also if its CR+OK was garbled (the
+				% heartbeat can corrupt the end of a reply, #152). The input was
+				% flushed before the move, so TB_END is from this move.
+				if (acknowledged && (strcmp(response, 'ack') || ...
+						(strcmp(response, 'position') && isfinite(position)))) || ...
+						(strcmp(response, 'motion') && completed)
 					tt.synchronized = true;
 					return
 				end

@@ -100,7 +100,10 @@ printf('ComXim torture test on %s, speed level %d, step %g deg, %d repetitions, 
 	port, speedLevel, step, nRep, strtrim(sprintf('%g ', gaps)));
 printf('Estimated duration: %.0f min. Log file: %s\n', tEst/60, logfile);
 
-[S, ok] = tt_open(S, 'open');
+for k = 1:3 % (a garbled reply during the set-up makes the opening fail)
+	[S, ok] = tt_open(S, 'open');
+	if ok, break; end
+end
 if ~ok
 	error('Cannot open and set up the turntable on %s. See %s.', port, logfile);
 end
@@ -327,15 +330,17 @@ buf = strrep(buf, char([194 176]), ';'); % degree sign, UTF-8
 buf = strrep(buf, char([161 227]), ';'); % degree sign, GBK
 buf = strrep(buf, char(176), ';');       % degree sign, single byte
 % Every reply starts with CR+ or OffsetAngle: end an unterminated frame there, like the driver (#152), and log it:
-[s1, e1] = regexp(buf, '[^;\r\n]CR\+');
-[s2, e2] = regexp(buf, '[^;\r\n+]OffsetAngle');
-s = [s1 s2]; e = [e1 e2];
-for i = 1:numel(s)
-	S.split = S.split + 1;
-	logline(S, phase, 'SPLIT', esc(buf(max(1, s(i)-20):min(end, e(i)+8))));
+% (no regexp: it fails on bytes that are not valid UTF-8, e.g. garbled bytes)
+k = [strfind(buf, 'CR+'), strfind(buf, 'OffsetAngle')];
+k = sort(k(k > 1));
+for i = numel(k):-1:1
+	before = buf(k(i)-1);
+	if ~any(before == [';', char(13), char(10)]) && ~(before == '+' && buf(k(i)) == 'O') % (CR+OffsetAngle is one reply)
+		S.split = S.split + 1;
+		logline(S, phase, 'SPLIT', esc(buf(max(1, k(i)-20):min(end, k(i)+12))));
+		buf = [buf(1:k(i)-1), ';', buf(k(i):end)];
+	end
 end
-buf = regexprep(buf, '([^;\r\n])(CR\+)', '$1;$2');
-buf = regexprep(buf, '([^;\r\n+])(OffsetAngle)', '$1;$2');
 while true
 	e = find(buf == ';' | buf == char(13) | buf == char(10), 1);
 	if isempty(e), break; end
@@ -393,7 +398,10 @@ while toc(S.t0) - r.tSend < limit
 			logline(S, phase, 'ERR', sprintf('%s after %.3f s', f, r.lat));
 			return
 		else
-			p = regexp(f, '^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', 'tokens', 'once');
+			p = {};
+			if all(f < 128) % (regexp fails on bytes that are not valid UTF-8)
+				p = regexp(f, '^(?:CR\+)?OffsetAngle\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(CR\+OK)?$', 'tokens', 'once');
+			end
 			if ~isempty(p)
 				r.pos = str2double(p{1});
 				r.tPos = t;
@@ -409,6 +417,10 @@ while toc(S.t0) - r.tSend < limit
 	if ~done && nd.pos && isfinite(r.pos) && (~nd.fin || isfinite(r.tEnd)) && toc(S.t0) - r.tPos > 2
 		done = true;
 		r.note = 'noack'; % angle without CR+OK, accepted like the driver does
+	end
+	if ~done && nd.fin && isfinite(r.tEnd) && (~nd.pos || isfinite(r.pos))
+		done = true;
+		r.note = 'noack'; % move complete with TB_END, CR+OK missing or garbled; accepted like the driver does (#152)
 	end
 	if done
 		r.ok = true;
@@ -515,7 +527,7 @@ for i = 1:numel(keys)
 		order{end+1} = keys{i}; %#ok<AGROW>
 	end
 end
-printf('\n%-10s %5s %-10s %4s %4s %5s %8s %8s %5s  %s\n', 'phase', 'gap', 'command', 'n', 'fail', 'stale', 'lat_med', 'lat_max', 'pos!', 'recovery');
+printf('\n%-10s %5s %-10s %4s %4s %5s %5s %8s %8s %5s  %s\n', 'phase', 'gap', 'command', 'n', 'fail', 'noack', 'stale', 'lat_med', 'lat_max', 'pos!', 'recovery');
 for i = 1:numel(order)
 	j = strcmp(keys, order{i});
 	x = rows(j);
@@ -532,8 +544,8 @@ for i = 1:numel(order)
 		recs = strjoin(cellfun(@(s) sprintf('%s x%d', s, sum(strcmp(rec, s))), u, 'UniformOutput', false), ', ');
 	end
 	if isnan(x(1).gap), gs = '-'; else, gs = sprintf('%g', x(1).gap); end
-	printf('%-10s %5s %-10s %4d %4d %5d %8.3f %8.3f %5d  %s\n', x(1).phase, gs, x(1).kind, numel(x), ...
-		sum(~[x.ok]), sum([x.stale]), median(lat), max(lat), sum(abs(mism) > 0.1), recs);
+	printf('%-10s %5s %-10s %4d %4d %5d %5d %8.3f %8.3f %5d  %s\n', x(1).phase, gs, x(1).kind, numel(x), ...
+		sum(~[x.ok]), sum(strcmp({x.note}, 'noack')), sum([x.stale]), median(lat), max(lat), sum(abs(mism) > 0.1), recs);
 end
 hb = S.heartbeat;
 if numel(hb) > 1
