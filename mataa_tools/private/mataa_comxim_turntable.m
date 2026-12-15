@@ -152,7 +152,7 @@ classdef mataa_comxim_turntable < handle
 				buffer = [buffer, char(bytes(:).')]; %#ok<AGROW>
 				raw = [raw, char(bytes(:).')]; %#ok<AGROW>
 				raw = raw(max (1,end-63):end); % keep the last 64 bytes
-				buffer(buffer == '#') = []; % Asynchronous heartbeat bytes.
+				buffer(buffer == '#') = ';'; % Asynchronous heartbeat bytes. A '#' can take the place of the ';' that ends a reply (#152), so it ends a frame (empty frames are skipped).
 				if strcmp(response, 'position')
 					% The degree symbol can be the only end marker for the
 					% offset reading. Accept UTF-8 and single-byte encoding.
