@@ -173,9 +173,10 @@ classdef mataa_comxim_turntable < handle
 					end
 					frame = strtrim(buffer(1:ending-1));
 					buffer = buffer(ending+1:end);
-					if strcmp(frame, 'CR+OK')
+					% Accept a reply with extra bytes at its end (seen once: CR+OKG, #152):
+					if strncmp(frame, 'CR+OK', 5)
 						acknowledged = true;
-					elseif strcmp(frame, 'CR+EVENT=TB_END')
+					elseif strncmp(frame, 'CR+EVENT=TB_END', 15)
 						completed = true;
 					elseif strncmp(frame, 'CR+ERR=', 7)
 						tt.synchronized = true;

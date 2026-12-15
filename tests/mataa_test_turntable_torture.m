@@ -32,7 +32,7 @@ function R = mataa_test_turntable_torture(port, speedLevel, step, nRep, gaps, id
 % R: struct with the results of each command (R.rows), the times of the heartbeat bytes (R.heartbeat, seconds from the start), the number of heartbeat bytes that end or cut a reply (R.hashterm), and the name of the log file (R.logfile).
 %
 % LOG FILE:
-% One line per event: time (s from start), phase, tag, text. Tags: TX (sent), RX (received bytes; CR, LF as \r, \n, other non-printable bytes in hex <..>), DONE, TIMEOUT, ERR, STALE (reply received before the next command, i.e. late), UNKNOWN (unexpected frame), HASHTERM (a '#' heartbeat right after a reply character, i.e. in place of its terminator or inside the reply, #152; the test takes '#' as the end of a reply, like the driver), SPLIT (a reply without terminator, ended at the start of the next reply, CR+ or OffsetAngle, like the driver does), OPENJUNK (bytes received right after opening the port, e.g. the rest of a reply cut off by closing the port; discarded), OPEN, REOPEN, RESULT.
+% One line per event: time (s from start), phase, tag, text. Tags: TX (sent), RX (received bytes; CR, LF as \r, \n, other non-printable bytes in hex <..>), DONE, TIMEOUT, ERR, STALE (reply received before the next command, i.e. late), UNKNOWN (unexpected frame), HASHTERM (a '#' heartbeat right after a reply character, i.e. in place of its terminator or inside the reply, #152; the test takes '#' as the end of a reply, like the driver), SPLIT (a reply without terminator, ended at the start of the next reply, CR+ or OffsetAngle, like the driver does), GARBLED (CR+OK or CR+EVENT=TB_END with extra bytes at its end, e.g. CR+OKG; accepted, like the driver does), OPENJUNK (bytes received right after opening the port, e.g. the rest of a reply cut off by closing the port; discarded), OPEN, REOPEN, RESULT.
 %
 % EXAMPLE:
 % Default test (takes about 20 minutes with a 5 degree step):
@@ -90,7 +90,7 @@ cleanup = onCleanup(@() fclose(fid)); %#ok<NASGU>
 % The serial port object is kept in a handle (containers.Map), so that copies of S do not keep the port open when it is closed and reopened.
 S = struct('H', containers.Map(), 'portName', port, 'speed', speedLevel, 't0', tic, 'fid', fid, ...
 	'buf', '', 'queue', {cell(0,2)}, 'heartbeat', [], 'dead', false, 'rows', {{}}, ...
-	'expected', 0, 'single', 'TURNSINGLE', 'hashterm', 0, 'split', 0);
+	'expected', 0, 'single', 'TURNSINGLE', 'hashterm', 0, 'split', 0, 'garbled', 0);
 
 Q = 'CT+GETOFFSETANGLE();';
 tMove = 0.37 * step; % s, measured at speed levels >= 40 (faster levels are faster)
@@ -211,7 +211,7 @@ if ~S.dead
 end
 
 summarize(S);
-R = struct('rows', [S.rows{:}], 'heartbeat', S.heartbeat, 'hashterm', S.hashterm, 'split', S.split, 'logfile', logfile);
+R = struct('rows', [S.rows{:}], 'heartbeat', S.heartbeat, 'hashterm', S.hashterm, 'split', S.split, 'garbled', S.garbled, 'logfile', logfile);
 printf('Log file: %s\n', logfile);
 H = S.H;
 if isKey(H, 'port'), remove(H, 'port'); end
@@ -378,10 +378,14 @@ while toc(S.t0) - r.tSend < limit
 		t = S.queue{1,1};
 		f = S.queue{1,2};
 		S.queue(1,:) = [];
-		if strcmp(f, 'CR+OK')
+		if (strncmp(f, 'CR+OK', 5) && numel(f) > 5) || (strncmp(f, 'CR+EVENT=TB_END', 15) && numel(f) > 15)
+			S.garbled = S.garbled + 1; % reply with extra bytes at its end (seen: CR+OKG), accepted like the driver does (#152)
+			logline(S, phase, 'GARBLED', esc(f));
+		end
+		if strncmp(f, 'CR+OK', 5)
 			r.nAck = r.nAck + 1;
 			if isnan(r.tAck), r.tAck = t; end
-		elseif strcmp(f, 'CR+EVENT=TB_END')
+		elseif strncmp(f, 'CR+EVENT=TB_END', 15)
 			r.tEnd = t;
 		elseif strncmp(f, 'CR+ERR=', 7)
 			r.err = f;
@@ -537,6 +541,7 @@ if numel(hb) > 1
 end
 printf('Heartbeat bytes that end or cut a reply (HASHTERM in the log): %d.\n', S.hashterm);
 printf('Replies without terminator, split at the start of the next reply (SPLIT in the log): %d.\n', S.split);
+printf('Replies with extra bytes at their end (GARBLED in the log): %d.\n', S.garbled);
 if S.dead
 	printf('The test stopped early: the controller did not answer after reopening the port.\n');
 end

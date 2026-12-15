@@ -132,8 +132,12 @@ Replies and heartbeat
    Between replies, the controller sends ``#`` bytes about once per second
    (heartbeat). Sometimes a ``#`` takes the place of the ``;`` at the end of a
    reply (``CR+OK#``, seen once in about 300 replies). MATAA therefore takes
-   ``#`` as the end of a reply. MATAA itself sends no heartbeat: the controller
-   keeps the connection open without one.
+   ``#`` as the end of a reply. It also ends a reply where the next one starts
+   (``CR+`` or ``OffsetAngle``), in case the terminator is lost otherwise or a
+   reply was cut off (for example by closing the port during a reply), and it
+   accepts ``CR+OK`` and ``CR+EVENT=TB_END`` with extra bytes at the end (seen
+   once: ``CR+OKG``). MATAA itself sends no heartbeat: the controller keeps the
+   connection open without one.
 
 Position readback
    The controller reports its own count of the commanded movement, not a
