@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR). mataa_IR_window (#151): t0 from mataa_guess_IR_start, section with absolute times, quarter sine/cosine fades, separate fade shapes, no fades, sampling rate and row vectors, clipping at both ends of the data with warnings and nominal fade shapes, given t0 instead of guess_IR_start, errors for bad arguments.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR). mataa_IR_window (#151): t0 from mataa_guess_IR_start, section with absolute times, quarter sine/cosine fades, separate fade shapes, no fades, sampling rate and row vectors, clipping at both ends of the data with warnings and nominal fade shapes, given t0 instead of guess_IR_start, errors for bad arguments. mataa_IR_to_CSD (#147): the slice at T = 0 equals mataa_IR_to_FR (unit impulse at t = 0, decaying cosine), the window of a later slice rises from T-dT to T.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -508,6 +508,23 @@ __check (__fails (@() mataa_IR_window (h, t, t_pre, 0, 0)), 'IR_window: error fo
 __check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, {'sin'})), 'IR_window: error for a cell with one window shape');
 __check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, 'gauss')), 'IR_window: error for a window shape with a parameter');
 __check (__fails (@() mataa_IR_window (h, t, t_pre, t_len, t_tail, 'nonsense')), 'IR_window: error for an unknown window shape');
+
+% --- mataa_IR_to_CSD (#147): the slice at T = 0 is the frequency response of the full impulse response; the window of a later slice rises from T-dT to T:
+t = (0:4799)'/fs;
+h = zeros (4800,1); h(1) = 1; % unit impulse at t = 0
+m = mataa_IR_to_FR (h, t, [], 'FS');
+[s,f,d] = mataa_IR_to_CSD (h, t, [0 1E-4], [], 'FS');
+__check (max (abs (s(d == 0) - m)) < 1e-9, sprintf ('IR_to_CSD: slice at T = 0 of a unit impulse at t = 0 equals IR_to_FR (was 6 dB too low; max. difference %.3g dB)', max (abs (s(d == 0) - m))));
+h = exp (-t/1e-3) .* cos (2*pi*2000*t); % decaying cosine
+T = 0:1E-4:4E-3; dT = 1E-4;
+m = mataa_IR_to_FR (h, t, [], 'FS');
+[s,f,d] = mataa_IR_to_CSD (h, t, T, [], 'FS');
+__check (max (abs (s(d == 0) - m)) < 1e-9, sprintf ('IR_to_CSD: slice at T = 0 of a decaying cosine equals IR_to_FR (was up to 17.6 dB off; max. difference %.3g dB)', max (abs (s(d == 0) - m))));
+Tn = T(11); % 1 ms
+w = double (t >= Tn); i = find (t > Tn-dT & t < Tn); w(i) = 0.5 + 0.5*sin (pi*(t(i)-Tn+dT/2)/dT);
+m = mataa_IR_to_FR (w.*h, t, [], 'FS');
+k = abs (d - Tn) < 1e-12;
+__check (numel (unique (d)) == numel (T) && max (abs (s(k) - m)) < 1e-9, 'IR_to_CSD: slice at 1 ms equals IR_to_FR of the impulse response faded in over 0.9 ... 1 ms');
 
 disp ('mataa_test_signal_processing: all checks passed.');
 

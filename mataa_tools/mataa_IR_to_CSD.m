@@ -8,7 +8,7 @@ function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit)
 % INPUT:
 % h: values impulse response (vector)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
-% T: desired delay times (should be evenly spaced)
+% T: desired delay times (should be evenly spaced, with spacing dT). For each delay T(n), the beginning of the impulse response is faded out by a window that rises smoothly from 0 at T(n)-dT to 1 at T(n). The slice at T = 0 is therefore the frequency response of the full impulse response (as from mataa_IR_to_FR).
 % smooth_interval (optional): if supplied (and not empty), the SPL curves are smoothed over this octave interval (see mataa_IR_to_FR)
 % unit (optional): unit of h, e.g. 'Pa', 'Pa/V', 'V', 'V/V' or 'FS' (see mataa_IR_to_FR). Default: 'FS'.
 %
@@ -72,16 +72,17 @@ spl=[]; f=[]; d=[];
 dT=T(2)-T(1);
 
 for n=1:length(T)
-	% construct a time window to (smoothly) cut off the beginning of the impulse response:
+	% construct a time window to (smoothly) cut off the beginning of the impulse response.
+	% The window rises from 0 to 1 over T(n)-dT ... T(n), so the impulse response is complete from T(n) on (the slice at T = 0 is the frequency response of the full impulse response):
 	window = repmat(NaN,length(h),1);
-	window(t<T(n)-dT/2) = 0;
-	window(t>T(n)+dT/2) = 1;
+	window(t<=T(n)-dT) = 0;
+	window(t>=T(n)) = 1;
 	i = find(isnan(window));
-	window(i)=0.5+0.5*sin(pi*(t(i)-T(n))/dT); % smooth transition from 0 to 1
-	h = window.*h;
+	window(i)=0.5+0.5*sin(pi*(t(i)-T(n)+dT/2)/dT); % smooth transition from 0 to 1
+	hw = window.*h; % window the original impulse response (not the result of the previous slice)
 
 	if T(n) <= max(t)
-		[splI,phase,fI,unit_spl] = mataa_IR_to_FR(h,t,smooth_interval,unit);
+		[splI,phase,fI,unit_spl] = mataa_IR_to_FR(hw,t,smooth_interval,unit);
 
 		clear phase;
 
