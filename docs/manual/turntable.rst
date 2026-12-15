@@ -125,6 +125,16 @@ Speed
    timeout of the move, so the timeout given to
    :mat:func:`mataa_turntable_open` only needs to cover the controller's response time.
 
+Replies and heartbeat
+   Replies end with ``;`` (``CR+OK;``), the angle reply with CR LF. At the end
+   of a move the controller sends ``CR+EVENT=TB_PAUSE;`` and about 0.17 s later
+   ``CR+EVENT=TB_END;``. MATAA waits for ``TB_END`` and ignores ``TB_PAUSE``.
+   Between replies, the controller sends ``#`` bytes about once per second
+   (heartbeat). Sometimes a ``#`` takes the place of the ``;`` at the end of a
+   reply (``CR+OK#``, seen once in about 300 replies). MATAA therefore takes
+   ``#`` as the end of a reply. MATAA itself sends no heartbeat: the controller
+   keeps the connection open without one.
+
 Position readback
    The controller reports its own count of the commanded movement, not a
    measured angle, so lost steps do not show in
@@ -187,3 +197,27 @@ The test compares it with the controller count and reports any lost steps::
 
 The arguments are the port, the speed level, the step size (degrees), the
 number of steps and the radius of the mark (mm).
+
+Communication stress test
+-------------------------
+
+``tests/mataa_test_turntable_torture.m`` checks when the controller stops
+answering. It talks to the controller directly, not through the MATAA driver.
+It sends position queries and short back-and-forth moves with different pauses
+between the commands, and it sends a query in the middle of a move. Every byte
+sent and received is written to a log file with a time stamp. After a failure,
+the test checks what brings the controller back (new queries or reopening the
+port). At the end it prints a summary for each phase and pause::
+
+   addpath /path/to/mataa/tests
+   R = mataa_test_turntable_torture ('/dev/ttyUSB0');
+
+See ``help mataa_test_turntable_torture`` for the options (speed level, step
+size, repetitions, pauses, idle time, log file).
+
+``tests/mataa_test_turntable_monkey.m`` uses the MATAA turntable functions as a
+user or script would, but in random order, with random angles, random pauses,
+idle times and reconnections. It logs each call and its result, and checks the
+reported positions::
+
+   R = mataa_test_turntable_monkey ('/dev/ttyUSB0', 30);  % 30 minutes
