@@ -375,8 +375,8 @@ r.tSend = toc(S.t0);
 logline(S, phase, 'TX', request);
 end
 
-function [S, r] = tt_wait(S, phase, r, nd, limit)
-% Wait until the condition nd is met or limit seconds after sending.
+function [S, r] = tt_wait(S, phase, r, expect, limit)
+% Wait until the condition expect is met or limit seconds after sending.
 while toc(S.t0) - r.tSend < limit
 	S = pump(S, phase);
 	while ~isempty(S.queue)
@@ -413,12 +413,12 @@ while toc(S.t0) - r.tSend < limit
 			end
 		end
 	end
-	done = r.nAck >= nd.ack && (~nd.fin || isfinite(r.tEnd)) && (~nd.pos || isfinite(r.pos));
-	if ~done && nd.pos && isfinite(r.pos) && (~nd.fin || isfinite(r.tEnd)) && toc(S.t0) - r.tPos > 2
+	done = r.nAck >= expect.ack && (~expect.fin || isfinite(r.tEnd)) && (~expect.pos || isfinite(r.pos));
+	if ~done && expect.pos && isfinite(r.pos) && (~expect.fin || isfinite(r.tEnd)) && toc(S.t0) - r.tPos > 2
 		done = true;
 		r.note = 'noack'; % angle without CR+OK, accepted like the driver does
 	end
-	if ~done && nd.fin && isfinite(r.tEnd) && (~nd.pos || isfinite(r.pos))
+	if ~done && expect.fin && isfinite(r.tEnd) && (~expect.pos || isfinite(r.pos))
 		done = true;
 		r.note = 'noack'; % move complete with TB_END, CR+OK missing or garbled; accepted like the driver does (#152)
 	end
@@ -435,9 +435,9 @@ logline(S, phase, 'TIMEOUT', sprintf('%s after %g s (CR+OK: %d, TB_END: %d, angl
 	r.request, limit, r.nAck, isfinite(r.tEnd), isfinite(r.pos)));
 end
 
-function [S, r] = tt_cmd(S, phase, request, nd, limit)
+function [S, r] = tt_cmd(S, phase, request, expect, limit)
 [S, r] = tt_send(S, phase, request, true);
-[S, r] = tt_wait(S, phase, r, nd, limit);
+[S, r] = tt_wait(S, phase, r, expect, limit);
 end
 
 function req = move_request(S, a)
