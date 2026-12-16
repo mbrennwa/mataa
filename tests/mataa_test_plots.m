@@ -3,7 +3,7 @@ function mataa_test_plots
 % function mataa_test_plots
 %
 % DESCRIPTION:
-% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures. Also (#114): waterfall plots of CSD and TBES data (slices, floor of the plot) and the impedance plot. Also (#122): the common plot style of mataa_plot_style.
+% Tests plot helpers (issues #55, #66): dB scale of mataa_plot_ETC_dB, size checks in mataa_plot_one and mataa_plot_two, the x-axis label of a single plot in mataa_plot_two, and that mataa_plot_HD does not change the default axes position of later plots. Plots are drawn into invisible figures. Also (#114): waterfall plots of CSD and TBES data (slices, floor of the plot) and the impedance plot. Also (#122): the common plot style of mataa_plot_style. Also (#153): the plots go into the current figure (a subplot of the user, hold on), no other figures are opened, and the returned axes handles.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -225,6 +225,57 @@ unwind_protect
 	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('norm_range', [40 50])), 'no angles within'), 'plot_polars: no angle for the reference');
 	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('map_steps', 2)), 'unknown option'), 'plot_polars: unknown option');
 	__check (__fails (@() mataa_plot_polars ({1:3, 1:3}, {1:3, 5:7}, [0 10]), 'do not overlap'), 'plot_polars: frequency ranges without overlap');
+
+	% --- plots into the current figure, returned axes handles (#153):
+	close all
+	[h,t] = mataa_IR_demo ('FE108');
+	[mag,phase,f] = mataa_IR_to_FR (h, t, 1/12, 'FS');
+	fig = figure (10);
+	ax = mataa_plot_FR (mag, phase, f);
+	__check (isequal (get (0, 'children'), fig) && numel (ax) == 2 && all (ishghandle (ax)) && all (cell2mat (get (ax, 'parent')) == fig), 'current figure: plot_FR in figure 10, returns [magnitude phase] axes');
+	ax = mataa_plot_FR (mag, [], f);
+	__check (ishghandle (ax(1)) && isnan (ax(2)) && numel (findobj (fig, 'type', 'axes')) == 1, 'current figure: plot_FR without phase, ax(2) = NaN');
+	% subplot of the user, other subplot kept:
+	clf;
+	a1 = subplot (2,1,1); plot (1:3);
+	a2 = subplot (2,1,2);
+	ax = mataa_plot_IR (h, t);
+	__check (ax == a2 && ishghandle (a1) && numel (get (a1, 'children')) == 1, 'current figure: plot_IR into a subplot of the user');
+	ax = mataa_plot_SR (h, t);
+	__check (ax == a2 && ishghandle (a1), 'current figure: plot_SR into a subplot of the user');
+	ax = mataa_plot_ETC_lin (abs (h), t);
+	__check (ax == a2 && ishghandle (a1), 'current figure: plot_ETC_lin into a subplot of the user');
+	ax = mataa_plot_ETC_dB (abs (h) + eps, t);
+	__check (ax == a2 && ishghandle (a1), 'current figure: plot_ETC_dB into a subplot of the user');
+	% hold on: two frequency responses in one plot:
+	clf;
+	ax = mataa_plot_FR (mag, phase, f);
+	hold on
+	ax2 = mataa_plot_FR (mag-6, phase, f);
+	hold off
+	__check (isequal (ax, ax2) && numel (findobj (ax(1), 'type', 'line')) == 2 && numel (findobj (ax(2), 'type', 'line')) == 2, 'current figure: hold on overlays two plot_FR curves');
+	ax = mataa_plot_FR (mag, phase, f);
+	__check (numel (findobj (ax(1), 'type', 'line')) == 1 && numel (findobj (ax(2), 'type', 'line')) == 1, 'current figure: after hold off, plot_FR replaces the curves in both panels');
+	% plots that replace the content of the current figure, no new figures:
+	ax = mataa_plot_impedance (mag, phase, f);
+	__check (numel (ax) == 2 && all (ishghandle (ax)), 'current figure: plot_impedance returns two axes');
+	ax = mataa_plot_HD ([1 0.01 0.001]);
+	__check (numel (ax) == 2 && all (ishghandle (ax)) && numel (findall (fig, 'type', 'axes')) == 2, 'current figure: plot_HD returns its two axes, replaces the content');
+	[spl,fc,d] = mataa_IR_to_CSD (h, t, linspace (0, 0.003, 5), 1/6, 'FS');
+	ax = mataa_plot_CSDt (spl, fc, d, 40);
+	__check (ishghandle (ax) && get (ax, 'parent') == fig && numel (findall (fig, 'type', 'axes')) == 1, 'current figure: plot_CSDt returns its axes');
+	[A,tau,ft] = mataa_IR_to_TBES (h, t, logspace (3, 4, 5));
+	ax = mataa_plot_TBESf (ft, tau, A, 40, 8);
+	__check (ishghandle (ax) && get (ax, 'parent') == fig && numel (findall (fig, 'type', 'axes')) == 1, 'current figure: plot_TBESf returns its axes');
+	ax = mataa_plot_polars ([mag(:)' ; mag(:)'-3], f, [0 30]);
+	__check (get (ax.curves, 'parent') == fig, 'current figure: plot_polars');
+	fm = (0:1000)'; tb = [100 200 400]'; P = 1e-12 * ones (size (fm)); P(tb+1) = 0.1;
+	r = struct ('f', fm, 'P_mean', P, 'P_coh', P, 'excited', tb+1, 'unit', 'FS', 'f_analyse_high', 1000);
+	[~, ~, ax] = mataa_plot_multitone (r);
+	__check (numel (ax) == 1 && get (ax, 'parent') == fig && numel (findall (fig, 'type', 'axes')) == 1, 'current figure: plot_multitone (device only)');
+	[~, ~, ax] = mataa_plot_multitone (r, r);
+	__check (numel (ax) == 2 && all (cell2mat (get (ax, 'parent')) == fig) && numel (findall (fig, 'type', 'axes')) == 2, 'current figure: plot_multitone (device and reference) replaces the previous plot');
+	__check (isequal (get (0, 'children'), fig), 'current figure: no other figures opened');
 
 	% --- log axes: 10^0 and 10^1 are labelled 1 and 10, also after zooming (#124):
 	close all

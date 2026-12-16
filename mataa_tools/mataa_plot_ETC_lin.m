@@ -1,9 +1,10 @@
-function mataa_plot_ETC_lin (etc,t,annote)
+function ax = mataa_plot_ETC_lin (etc,t,annote)
 
-% function mataa_plot_ETC_lin (etc,t,annote);
+% function ax = mataa_plot_ETC_lin (etc,t,annote);
 %
 % DESCRIPTION:
 % Plots the energy-time-curve (ETC) etc(t), using a linear y-axis scale.
+% The plot is drawn into the current axes of the current figure, like plot (a figure is opened if there is none), and follows hold (e.g. hold on to add curves). For a separate window, call figure before (e.g. figure (10)). This also works in a subplot.
 %
 % INPUT:
 % etc: values of the energy-time curve (vector)
@@ -11,7 +12,7 @@ function mataa_plot_ETC_lin (etc,t,annote)
 % annote (optional): plot title (string) (default: 'MATAA: energy-time curve')
 %
 % OUTPUT:
-% (none)
+% ax: handle to the axes of the plot.
 %
 % EXAMPLE:
 %   t = [0:100]/1000; h = sin(200*t).*exp(-70*t);
@@ -48,4 +49,4 @@ if isempty (annote) % title: the annotation, or the default title without it
 	annote = 'MATAA: energy-time curve';
 end
 
-h = mataa_plot_one (t,etc,mataa_settings ('plotWindow_ETC'),annote,'Time (s)','ETC (linear)');
+ax = mataa_plot_one (t,etc,[],annote,'Time (s)','ETC (linear)');

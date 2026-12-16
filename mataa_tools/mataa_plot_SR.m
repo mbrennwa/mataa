@@ -1,15 +1,19 @@
-function mataa_plot_SR (h,t,annote,unit)
+function ax = mataa_plot_SR (h,t,annote,unit)
 
-% function mataa_plot_SR (h,t,annote,unit);
+% function ax = mataa_plot_SR (h,t,annote,unit);
 %
 % DESCRIPTION:
 % This function plots the step response h(t).
+% The plot is drawn into the current axes of the current figure, like plot (a figure is opened if there is none), and follows hold (e.g. hold on to add curves). For a separate window, call figure before (e.g. figure (10)). This also works in a subplot.
 %
 % INPUT:
 % h: step response samples
 % t: time coordinates of response response samples (vector), or, alternatively, the sampling frequency of h(t) (scalar). If the data come with time values, use them: with a sampling rate, the first sample is taken as t = 0.
 % annote (optional): plot title (string) (default: 'MATAA: Step response')
 % unit (optional): unit of h, shown in the label of the y-axis (e.g. 'Pa/V', as returned by mataa_measure_IR or mataa_IR_demo). If no unit is given, the label has no unit.
+%
+% OUTPUT:
+% ax: handle to the axes of the plot (e.g. to change the axis limits: xlim (ax, [0 0.01]))
 %
 % EXAMPLE:
 %   [h,t,unit] = mataa_IR_demo;
@@ -52,4 +56,4 @@ else
 	ytit = sprintf ('Step response (%s)',unit);
 end
 
-mataa_plot_time_signal (h,t,annote,ytit,mataa_settings ('plotWindow_SR'));
+ax = mataa_plot_time_signal (h,t,annote,ytit,[]);

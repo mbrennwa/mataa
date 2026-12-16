@@ -1,15 +1,19 @@
-function mataa_plot_ETC_dB (etc,t,annote,dB_range)
+function ax = mataa_plot_ETC_dB (etc,t,annote,dB_range)
 
-% function mataa_plot_ETC_dB (etc,t,annote,dB_range);
+% function ax = mataa_plot_ETC_dB (etc,t,annote,dB_range);
 %
 % DESCRIPTION:
 % Same as mataa_plot_ETC_lin, but uses a dB scale for the vertical axis.
+% The plot is drawn into the current axes of the current figure, like plot (a figure is opened if there is none), and follows hold (e.g. hold on to add curves). For a separate window, call figure before (e.g. figure (10)). This also works in a subplot.
 %
 % INPUT:
 % etc: energy-time curve (vector)
 % t: time values (s)
 % annote (optional): plot title (string) (default: 'MATAA: energy-time curve')
 % dB_range (optional): dB range to be plotted, below the maximum of the curve (default: dB_range = 60)
+%
+% OUTPUT:
+% ax: handle to the axes of the plot.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -42,12 +46,11 @@ if isempty (annote) % title: the annotation, or the default title without it
 end
 etc = 20*log10(etc); % etc is an amplitude envelope (see mataa_IR_to_ETC)
 
-h = mataa_plot_one (t,etc,mataa_settings ('plotWindow_ETC'),annote,'Time (s)','ETC (dB)');
+ax = mataa_plot_one (t,etc,[],annote,'Time (s)','ETC (dB)');
 
 if ~exist('dB_range','var')
 	dB_range=60;
 end
 
-r = axis (h); r(3) = max(etc)-dB_range;
-figure (get(h,'parent')); % make sure the right figure window is in front
-axis (r);
+r = axis (ax); r(3) = max(etc)-dB_range;
+axis (ax,r);

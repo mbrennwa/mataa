@@ -1,13 +1,17 @@
-function mataa_plot_HD (kn,annote)
+function ax = mataa_plot_HD (kn,annote)
 
-% function mataa_plot_HD (kn, annote);
+% function ax = mataa_plot_HD (kn, annote);
 %
 % DESCRIPTION:
 % This function plots the harmonic distortion spectrum in kn.
+% The plot replaces the content of the current figure (a figure is opened if there is none), unless hold is on. For a separate window, call figure before (e.g. figure (10)).
 %
 % INPUT:
 % kn: normalised distortion spectrum, kn = [ k1 k2 k3 ... kn ]. k1 corresponds to the fundamental frequency or first harmonic (k1 = 1, not plotted), k2 the component of second harmonic relative to the fundamental, k3 that of the third harmonic, etc.
 % annote (optional): plot title (string) (default: 'MATAA: harmonic distortion spectrum')
+%
+% OUTPUT:
+% ax: handles to the two axes of the plot, ax = [percent dB] (left and right axis).
 %
 % EXAMPLE:
 %   HD = mataa_measure_HD_noise ( 1000,1,44100,10,0.2 ); % measure harmonic distortion spectrum
@@ -43,10 +47,11 @@ if length(kn) < 2
 	error ('mataa_plot_HD: kn must contain at least the fundamental and one harmonic.');
 end
 
-figure(mataa_settings('plotWindow_HD'));
+holdstate = ~isempty (get (gcf, 'currentaxes')) && ishold ();
+if ~holdstate
+	clf; % plotyy only replaces the current axes, not other axes (e.g. subplots) in the figure
+end
 style = mataa_plot_style (gcf);
-
-holdstate=ishold;
 
 yp_min = 1E-10;
 

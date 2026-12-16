@@ -4,6 +4,7 @@ function h = mataa_plot_two (x,y1,y2,figNum,plottit,xtit,y1tit,y2tit)
 %
 % DESCRIPTION:
 % Plots y1 and y2 vs. x.
+% With y2, the figure gets two panels (subplot). hold on / hold off of the current axes applies to both panels (with hold on, the curves are added to both).
 %
 % INPUT:
 % x: x values
@@ -57,12 +58,20 @@ if ~isempty(figNum)
 end
 mataa_plot_style (gcf);
 
+% hold state of the current axes (hold on / hold off), applied to both panels: hold only acts on the current axes, which is the lower panel after an earlier plot (#153):
+if ~isempty (get (gcf, 'currentaxes')) && ishold ()
+	held = 'on';
+else
+	held = 'off';
+end
+
 if length (y2) > 0
 	subplot(2,1,1);
 	% no xlabel on upper subplot
 else
 	subplot(1,1,1) % make sure there's only one (sub)plot, e.g. if there was as previous figure with more than one subplots
 end
+hold (gca, held);
 
 plot (x,y1,color)
 title (plottit);
@@ -75,6 +84,7 @@ h(1) = gca;
 
 if length (y2) > 0
 	subplot (2,1,2)
+	hold (gca, held);
 	plot (x,y2,color);
 	ylabel (y2tit);
 	xlabel (xtit);

@@ -1,6 +1,6 @@
-function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
+function ax = mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 
-% function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow);
+% function ax = mataa_plot_time_signal (s,t,plottit,ytit,plotWindow);
 %
 % DESCRIPTION:
 % This function plots the signal s(t).
@@ -11,6 +11,9 @@ function mataa_plot_time_signal (s,t,plottit,ytit,plotWindow)
 % plottit: plot title.
 % ytit: label for the y-axis (the x-axis shows the time)
 % plotWindow: number (handle) of the figure window to be used for the plot. Use plotWindow = [] if the default window is to be used (e.g. the current plot window)
+%
+% OUTPUT:
+% ax: handle to the axes of the plot.
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -59,4 +62,4 @@ switch scale
 	otherwise
 		unit = sprintf('10^{%i} s',scale);
 end
-mataa_plot_one (t/10^scale,s,plotWindow,plottit,sprintf ('Time (%s)',unit),ytit);
+ax = mataa_plot_one (t/10^scale,s,plotWindow,plottit,sprintf ('Time (%s)',unit),ytit);

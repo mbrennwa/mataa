@@ -1,9 +1,10 @@
-function mataa_plot_impedance (mag,phase,f,annote)
+function ax = mataa_plot_impedance (mag,phase,f,annote)
 
-% function mataa_plot_impedance (mag,phase,f,annote);
+% function ax = mataa_plot_impedance (mag,phase,f,annote);
 %
 % DESCRIPTION:
 % Plots impedance (magnitude and phase) versus frequency.
+% The plot is drawn into the current figure, like plot (a figure is opened if there is none). For a separate window, call figure before (e.g. figure (10)). With phase, the figure gets two panels (subplot), which replace other axes in the figure; with hold on, further curves are added to the panels.
 %
 % INPUT:
 % mag: impedance magnitude (Ohm)
@@ -12,7 +13,7 @@ function mataa_plot_impedance (mag,phase,f,annote)
 % annote (optional): plot title (string) (default: 'MATAA: impedance')
 %
 % OUTPUT:
-% (none)
+% ax: handles to the axes of the magnitude and phase plots, ax = [magnitude phase].
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -44,9 +45,9 @@ if isempty (annote) % title: the annotation, or the default title without it
 	annote = 'MATAA: impedance';
 end
 
-h = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,mataa_settings ('plotWindow_impedance'),annote,'Frequency (Hz)','Magnitude (Ohm)','Phase (deg.)');
+ax = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,[],annote,'Frequency (Hz)','Magnitude (Ohm)','Phase (deg.)');
 
-if ~isnan(h(2))
-	r = axis(h(2)); r([3,4]) = [-180 180]; axis(r);
-	set (h(2),'ytick',[-180:90:180]);
+if ~isnan(ax(2))
+	r = axis(ax(2)); r([3,4]) = [-180 180]; axis(ax(2),r);
+	set (ax(2),'ytick',[-180:90:180]);
 end

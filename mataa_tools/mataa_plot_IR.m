@@ -1,9 +1,10 @@
-function mataa_plot_IR (h,t,annote,unit)
+function ax = mataa_plot_IR (h,t,annote,unit)
 
-% function mataa_plot_IR (h,t,annote,unit);
+% function ax = mataa_plot_IR (h,t,annote,unit);
 %
 % DESCRIPTION:
 % This function plots the impulse response h(t).
+% The plot is drawn into the current axes of the current figure, like plot (a figure is opened if there is none), and follows hold (e.g. hold on to add curves). For a separate window, call figure before (e.g. figure (10)). This also works in a subplot.
 %
 % INPUT:
 % h: impulse response samples
@@ -11,10 +12,17 @@ function mataa_plot_IR (h,t,annote,unit)
 % annote (optional): plot title (string) (default: 'MATAA: Impulse response')
 % unit (optional): unit of h, shown in the label of the y-axis (e.g. 'Pa/V', as returned by mataa_measure_IR or mataa_IR_demo). If no unit is given, the label has no unit.
 %
+% OUTPUT:
+% ax: handle to the axes of the plot (e.g. to change the axis limits: xlim (ax, [0 0.01]))
+%
 % EXAMPLE:
-%   [h,t] = mataa_IR_demo;
 %   [h,t,unit] = mataa_IR_demo;
 %   mataa_plot_IR(h,t,'demo impulse response',unit);
+% (two impulse responses in separate windows, and in one plot):
+%   [h1,t1] = mataa_IR_demo ('CAFMEH'); [h2,t2] = mataa_IR_demo ('12PR320');
+%   figure (1); mataa_plot_IR (h1,t1,'CAFMEH');
+%   figure (2); mataa_plot_IR (h2,t2,'12PR320');
+%   figure (3); mataa_plot_IR (h1,t1); hold on; mataa_plot_IR (h2,t2,'both'); hold off
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -52,4 +60,4 @@ else
 	ytit = sprintf ('Impulse response (%s)',unit);
 end
 
-mataa_plot_time_signal (h,t,annote,ytit,mataa_settings ('plotWindow_IR'));
+ax = mataa_plot_time_signal (h,t,annote,ytit,[]);

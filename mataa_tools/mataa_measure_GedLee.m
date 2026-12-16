@@ -8,7 +8,7 @@ function [Gm,tf] = mataa_measure_GedLee ( f0,T,fs,N_h,latency,cal,amplitude,unit
 % INPUT:
 % f0, T, fs, N_h, latency, cal, N_avg: see mataa_measure_HD_noise
 % amplitude, unit (optional): see mataa_measure_HD_noise. amplitude may be a vector of different amplitude values.
-% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysis. This is useful to check if the right number of harmonics (N_h) is used, or if the harmonics are lost in the noise floor (default: do_plot = true, which plots to figure 15).
+% do_plot (optional): flag (boolean) or figure number (positive integer). Use this to set plotting of the DUT output spectrum used to determine the transfer function for GedLee analysis. This is useful to check if the right number of harmonics (N_h) is used, or if the harmonics are lost in the noise floor With do_plot = true, the spectrum is plotted into the current figure (a figure is opened if there is none); with a figure number, it is plotted into that figure, and the figure that was current before is made current again at the end (default: do_plot = true).
 %
 % OUTPUT:
 % Gm: GedLee metric
@@ -71,20 +71,12 @@ end
 if ~exist ('do_plot','var')
 	do_plot = true;
 end
-if isbool(do_plot)
-	if do_plot
-		do_plot = 15;
+old_fig = [];
+if ~islogical(do_plot) && do_plot > 0 % figure number
+	if ~isempty (findobj ('type','figure'))
+		old_fig = gcf ();
 	end
-end
-
-if do_plot > 0
-	figs = findobj('type','figure');
-	if length(figs) == 0
-		old_fig = -1;
-	else
-		old_fig = gcf();
-	end
-	figure(do_plot); % open new figure
+	figure (do_plot);
 end
 
 % init Gm and tf
@@ -137,8 +129,6 @@ for i = 1:length(amplitude)
 
 end
 
-if do_plot
-	if old_fig > 0
-		figure (old_fig)
-	end
+if ~isempty (old_fig)
+	figure (old_fig)
 end

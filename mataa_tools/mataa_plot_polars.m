@@ -7,6 +7,7 @@ function [ax, mag_n, fg, angles] = mataa_plot_polars (mag, f, angles, annote, un
 %   upper panel: the levels as given (e.g. SPL), one curve per angle, coloured by angle.
 %   lower panel: the levels relative to a reference level (see opts.norm_range), as a map over frequency and angle, drawn as filled colour bands, contour lines, or both.
 % Either panel can also be plotted alone (opts.panels).
+% The plot replaces the content of the current figure (a figure is opened if there is none). For a separate window, call figure before (e.g. figure (10)).
 %
 % The data are frequency-domain data, i.e. the levels (dB) at each angle. Process the impulse responses before (gating, windowing, smoothing, scaling, for example with mataa_signal_crop, mataa_IR_to_FR and mataa_FR_smooth), because the right choices depend on the measurement. To plot FRD files, read them with mataa_import_FRD first (see EXAMPLES).
 %
@@ -160,7 +161,7 @@ end
 mag_n = L - mean (L(in,:), 1);
 
 % plot:
-fig = figure (mataa_settings ('plotWindow_polars'));
+fig = gcf ();
 clf (fig);
 style = mataa_plot_style (fig);
 do_curves = any (strcmp (opts.panels, {'both', 'curves'}));

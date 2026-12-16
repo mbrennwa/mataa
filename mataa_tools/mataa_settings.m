@@ -125,15 +125,6 @@ settings.plotColor = 'b';
 settings.plotFontName = ''; % empty: Arial
 settings.plotFontSize = 10;
 settings.plotLineWidth = 1.6;
-settings.plotWindow_IR = 1;
-settings.plotWindow_SR = 2;
-settings.plotWindow_FR = 3;
-settings.plotWindow_CSD = 4;
-settings.plotWindow_ETC = 5;
-settings.plotWindow_HD = 6;
-settings.plotWindow_impedance = 7;
-settings.plotWindow_TBES = 8;
-settings.plotWindow_polars = 9;
 
 settings.channel_DUT = 1;
 settings.channel_REF = 2;

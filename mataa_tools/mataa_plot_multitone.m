@@ -1,6 +1,6 @@
-function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
+function [h_dut, h_ref, ax] = mataa_plot_multitone (dut, ref, which)
 
-% function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
+% function [h_dut, h_ref, ax] = mataa_plot_multitone (dut, ref, which)
 %
 % DESCRIPTION:
 % Plot a multitone result from mataa_measure_multitone. The device is blue on the left axis. ref is optional; when given and not empty, it is red on the right axis and is drawn underneath the device. The highest point of each spectrum is at the same height, and both axes use the same number of decibels per division, so the two channels can be compared by shape; their absolute levels are read on their own axes. Each channel shows two lines:
@@ -8,6 +8,7 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 %   thick line along the tops of the tones: the stimulus tones, the levels of the excited bins joined by a line, with a dot at each tone.
 % D_mtn_mean and D_mtn_coh summarise distortion and noise over the whole analysis band by power; the result fields band_P_mean and band_P_coh hold the power summed over each 1/6-octave band.
 % Levels are RMS levels in the dB unit that belongs to the unit of the data (see mataa_lin_to_dB): dB-V (0 dB-V = 1 V RMS), dB-SPL (20 uPa RMS), dB-FS for uncalibrated data (AES17: a full-scale sine is at 0 dB-FS).
+% The plot replaces the content of the current figure (a figure is opened if there is none). For a separate window, call figure before (e.g. figure (10)).
 %
 % INPUT:
 % dut: device result struct.
@@ -16,12 +17,13 @@ function [h_dut, h_ref] = mataa_plot_multitone (dut, ref, which)
 %
 % OUTPUT:
 % h_dut, h_ref: structs of line handles with fields spectrum and peaks. h_ref is a struct without fields when no reference is drawn.
+% ax: handles to the axes, ax = [device reference] (only the device axes if no reference is drawn).
 %
 % EXAMPLE:
-%   [h_dut, h_ref] = mataa_plot_multitone (dut, ref);
+%   [h_dut, h_ref, ax] = mataa_plot_multitone (dut, ref);
 % The device and the reference are drawn on two axes on top of each other. To zoom both together (xlim, zoom tool), link their x axes:
-%   linkaxes (findall (gcf, 'type', 'axes'), 'x');
-%   xlim ([1000 20000]);
+%   linkaxes (ax, 'x');
+%   xlim (ax(1), [1000 20000]);
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -58,8 +60,10 @@ end
 have_ref = isstruct(ref) && isfield(ref, 'f') && ~isempty(ref.f);
 
 % Fixed axes positions with room for the tick labels and the axis labels on both sides (the two axes of a reference plot lie on top of each other, so automatic placement of the labels can overlap the tick labels):
-style = mataa_plot_style(figure);
+clf;
+style = mataa_plot_style(gcf);
 h_ref = struct();
+ax_ref = [];
 if have_ref
 	[f_r, L_r, fp_r, Lp_r] = __curves(ref, which);
 	[span, pad, Lmax, Rmax] = __span(L_d, L_r);
@@ -94,6 +98,7 @@ ylim(ax_dut, [Lmax - span, Lmax + pad]);
 grid(ax_dut, 'on');
 xlabel(ax_dut, 'Frequency (Hz)');
 ylabel(ax_dut, __ylab(dut_name, dut.unit));
+ax = [ax_dut ax_ref];
 
 function lim = __flim(f)
 f = f(isfinite(f) & f > 0);

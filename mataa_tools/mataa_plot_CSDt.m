@@ -1,9 +1,10 @@
-function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
+function ax = mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
 
-% function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl);
+% function ax = mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl);
 %
 % DESCRIPTION:
 % Plot cumulative spectral decay (CSD) data from mataa_IR_to_CSD(...) in a 3D diagram using slices of constant time t ('waterfall plot').
+% The plot replaces the content of the current figure (a figure is opened if there is none). For a separate window, call figure before (e.g. figure (10)).
 %
 % INPUT:
 % spl,f,t: see description of output of mataa_IR_to_CSD
@@ -15,6 +16,9 @@ function mataa_plot_CSDt (spl,f,t,spl_range,annote,opts,unit_spl)
 %     opts = 'shaded2': similar to 'contours2', but fills the areas in between the contours with a solid colour)
 %   Without opts, the data are drawn as a waterfall of slices with the OpenGL graphics toolkits (qt, fltk), or as a mesh with gnuplot (which cannot hide the slices behind each other).
 % unit_spl (optional): dB unit of spl (fourth output of mataa_IR_to_CSD), shown in the axis label.
+%
+% OUTPUT:
+% ax: handle to the axes of the plot.
 %
 % EXAMPLE:
 %   [h,t,unit] = mataa_IR_demo ('12PR320'); % woofer, in Pa/V
@@ -59,8 +63,7 @@ end
 
 
 color = mataa_settings('plotColor');
-figure(mataa_settings('plotWindow_CSD'));
-clf; % the slices are drawn with patch, which would add them to an earlier plot
+clf; % the slices are drawn with patch, which would add them to an earlier plot (patch ignores hold)
 style = mataa_plot_style (gcf);
 
 % make sure we've got column vectors:
@@ -169,6 +172,8 @@ else
 
 end % Octave plotting
 
+
+ax = gca;
 
 if isempty (annote) % title: the annotation, or the default title without it
 	annote = 'MATAA: Cumulative spectral decay';
