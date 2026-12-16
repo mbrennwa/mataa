@@ -155,3 +155,14 @@ first 15.5 ms of the reflection-free impulse response:
 Above about 317 Hz, the processed curve (blue) follows the reference (red),
 but the window has smoothed away some detail. Below 317 Hz (dashed), it is
 a by-product of the zero padding and lies well below the reference.
+
+:mat:func:`mataa_IR_to_FR` can also do gating, windowing and zero padding in
+one call, with the optional ``preproc`` argument (see
+:mat:func:`mataa_IR_window` for the gate and fades). It returns only
+the frequencies from :math:`f_\mathrm{min} = 1/T` upwards, so the
+part below 317 Hz that the measurement doesn't determine is left out:
+
+.. literalinclude:: ../../mataa_scripts/mataa_example_IR_to_SPL.m
+   :language: octave
+   :start-after: % [onecall]
+   :end-before: % [onecall-end]

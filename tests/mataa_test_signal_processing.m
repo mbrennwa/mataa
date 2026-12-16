@@ -3,7 +3,7 @@ function mataa_test_signal_processing
 % function mataa_test_signal_processing
 %
 % DESCRIPTION:
-% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR). mataa_IR_window (#151): t0 from mataa_guess_IR_start, section with absolute times, quarter sine/cosine fades, separate fade shapes, no fades, sampling rate and row vectors, clipping at both ends of the data with warnings and nominal fade shapes, given t0 instead of guess_IR_start, errors for bad arguments. mataa_IR_to_CSD (#147): the slice at T = 0 equals mataa_IR_to_FR (unit impulse at t = 0, decaying cosine), the window of a later slice rises from T-dT to T. Zero padding (#50): mataa_signal_pad_zeros to 1/df gives frequency values spaced by df in mataa_IR_to_FR and mataa_IR_to_CSD, with unchanged values at the original frequencies.
+% Tests signal-processing functions with known results (issues #51, #52, #53, #58, #63, #64, #103, #105, #108, #130, #138): impulse response -> frequency response -> impulse response round trip (mataa_IR_to_FR, mataa_FR_to_IR) for even and odd lengths, with the units returned by mataa_IR_to_FR, with an odd length given explicitly (also mataa_realIFT0, mataa_convolve), and on an irregular grid with a wrapped phase, the step response of a unit impulse (mataa_IR_to_SR), mataa_realIFT with row vectors, the centring of mataa_running_mean, removal of a pure delay from the phase (mataa_phase_remove_trend), the matrix shape of mataa_signal_spectrogram with smoothing, mataa_FR_inbox_convert with Vb but without r, and mataa_signal_autocorr. mataa_signal_generator (#105): sweep_smooth with a duration that crashed, error for an MLS order out of range, no reseeding of rand. Also (#109, #113): spectrogram levels independent of dt, TBES without wrap-around, guess_IR_start with fc = 0, hilbert for odd/even lengths and matrices, signal_window with len = 1, signal_pad_zeros with t0 not starting at 0, column vectors of IR_to_FR (smoothing), FR_smooth and IR_to_ETC, FR_smooth_erb (mag, phase, f), FR_extend_LF with level, phase and delay offsets, IR_to_FR_LFextend. mataa_lin_to_dB and mataa_dB_to_lin (#119): RMS references (dB-FS after AES17, dB-V, dB-SPL), ratios (Pa/V is dB-SPL @ 1 Vrms, V/V, FS/FS, Pa/FS and other units X/Y are dB-X/Y with reference 1, other single units dB-X), errors for ??? and ambiguous labels, bare dB with its warning, mean squares, the older spellings with '(rms)', and the round trip (also through mataa_IR_to_FR and mataa_FR_to_IR). mataa_IR_window (#151): t0 from mataa_guess_IR_start, section with absolute times, quarter sine/cosine fades, separate fade shapes, no fades, sampling rate and row vectors, clipping at both ends of the data with warnings and nominal fade shapes, given t0 instead of guess_IR_start, errors for bad arguments. mataa_IR_to_CSD (#147): the slice at T = 0 equals mataa_IR_to_FR (unit impulse at t = 0, decaying cosine), the window of a later slice rises from T-dT to T. Zero padding (#50): mataa_signal_pad_zeros to 1/df gives frequency values spaced by df in mataa_IR_to_FR and mataa_IR_to_CSD, with unchanged values at the original frequencies. mataa_IR_to_FR with preproc (#50): equals mataa_IR_window + mataa_signal_pad_zeros + mataa_IR_to_FR without the frequencies below f_min = 1/t_len, spacing preproc.df, defaults, smoothing, no preproc, f_min of a clipped preproc, errors for bad preproc structs.
 %
 % EXAMPLE:
 %   addpath /path/to/mataa/tests
@@ -539,6 +539,37 @@ __check (numel (hz) == 4*numel (h) && max (abs (diff (fz) - df)) < 1e-9, 'pad_ze
 __check (max (abs (fz(4:4:end) - f)) < 1e-9 && max (abs (mz(4:4:end) - m)) < 1e-9 && max (abs (pz(4:4:end) - p)) < 1e-6, 'pad_zeros + IR_to_FR: magnitude and phase at the original frequencies unchanged');
 [s,fc,d] = mataa_IR_to_CSD (hz, tz, [0 1E-4 2E-4], [], 'FS');
 __check (max (abs (diff (unique (fc)) - df)) < 1e-9 && max (abs (s(d == 0) - mz)) < 1e-9, 'pad_zeros + IR_to_CSD: slices spaced by df, slice at T = 0 equals IR_to_FR of the padded impulse response');
+
+% --- mataa_IR_to_FR with preproc (#50): same as mataa_IR_window + mataa_signal_pad_zeros + mataa_IR_to_FR, without the frequencies below f_min = 1/t_len:
+t = (0:4799)'/fs; % 100 ms
+h = zeros (size (t)); h(97) = 1; h(97:end) = h(97:end) + 0.3*exp (-(t(97:end)-t(97))/1e-3) .* cos (2*pi*2000*(t(97:end)-t(97))); % impulse at 2 ms
+h(97+240) = h(97+240) + 0.5; % reflection 5 ms after the start
+g.t_pre = 0.2E-3; g.t_len = 4E-3; g.t_tail = 2E-3; g.window_shape = 'hann'; g.t0 = t(97); g.df = 25;
+[hw,tw] = mataa_IR_window (h, t, g.t_pre, g.t_len, g.t_tail, g.window_shape, g.t0);
+[hw,tw] = mataa_signal_pad_zeros (hw, tw, 1/g.df);
+[m,p,f] = mataa_IR_to_FR (hw, tw, [], 'FS');
+[mg,pg,fg,ug,f_min] = mataa_IR_to_FR (h, t, [], 'FS', g);
+k = find (f >= 250-1e-9);
+__check (abs (f_min - 250) < 1e-9 && strcmp (ug, 'dB-FS'), 'IR_to_FR with preproc: f_min = 1/t_len');
+__check (isequal (size (fg), size (f(k))) && max (abs (fg - f(k))) < 1e-9 && max (abs (mg - m(k))) < 1e-9 && max (abs (pg - p(k))) < 1e-6, 'IR_to_FR with preproc: equals IR_window + pad_zeros + IR_to_FR above f_min, nothing below f_min');
+__check (max (abs (diff (fg) - g.df)) < 1e-9, 'IR_to_FR with preproc: frequency values spaced by preproc.df');
+g2 = rmfield (g, {'df','t0','window_shape'});
+[hw,tw] = mataa_IR_window (h, t, g2.t_pre, g2.t_len, g2.t_tail);
+[m,~,f] = mataa_IR_to_FR (hw, tw, [], 'FS');
+[mg,~,fg,~,f_min] = mataa_IR_to_FR (h, t, [], 'FS', g2);
+k = find (f >= 250-1e-9);
+__check (f_min == 250 && isequal (fg, f(k)) && max (abs (mg - m(k))) < 1e-9, 'IR_to_FR with preproc: no padding, t0 from guess_IR_start, default fades');
+[mg,~,fg] = mataa_IR_to_FR (h, t, 1/6, 'FS', g);
+__check (iscolumn (mg) && fg(1) >= 250-1e-6, 'IR_to_FR with preproc and smoothing: nothing below f_min');
+[~,~,fg] = mataa_IR_to_FR (h, t, [], 'FS', []);
+[~,~,f,~,f_min] = mataa_IR_to_FR (h, t, [], 'FS');
+__check (isequal (fg, f) && abs (f(1) - fs/numel (h)) < 1e-9 && f_min == 0, 'IR_to_FR without preproc (or preproc = []): all frequencies, f_min = 0');
+g3 = g; g3.t_len = 1; % gate reaches beyond the data: clipped, f_min from the clipped length
+warning ('off', 'all'); [~,~,fg,~,f_min] = mataa_IR_to_FR (h, t, [], 'FS', rmfield (g3, 'df')); warning ('on', 'all');
+__check (abs (f_min - 1/(t(end)+1/fs-t(97))) < 1e-9 && fg(1) >= f_min*(1-1e-9), 'IR_to_FR with preproc: f_min from the clipped gate length');
+__check (__fails (@() mataa_IR_to_FR (h, t, [], 'FS', struct ('t_pre',0,'t_len',1E-3))), 'IR_to_FR: error if preproc.t_tail is missing');
+__check (__fails (@() mataa_IR_to_FR (h, t, [], 'FS', setfield (g, 'tlen', 1))), 'IR_to_FR: error for an unknown preproc field');
+__check (__fails (@() mataa_IR_to_FR (h, t, [], 'FS', 3)), 'IR_to_FR: error if preproc is not a struct');
 
 disp ('mataa_test_signal_processing: all checks passed.');
 

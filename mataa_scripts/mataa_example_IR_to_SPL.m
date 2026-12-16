@@ -53,3 +53,9 @@ xlim ([30 22E3]); ylim ([40 100]);
 xlabel ('Frequency (Hz)'); ylabel (sprintf ('SPL (%s)',unit_mag));
 legend ('reference (15.5 ms)','gated (3.15 ms)','windowed and zero-padded');
 % [reference-end]
+
+% [onecall]
+preproc.t_pre = 0; preproc.t_len = T; preproc.t_tail = 2/3*T; preproc.t0 = t_start; % gate as above, fade-out over the last two thirds
+preproc.window_shape = 'hann'; preproc.df = 10;                         % half-Hann fade-out, 10 Hz grid
+[mag_g,phase_g,f_g,unit_g,f_min] = mataa_IR_to_FR (h0,t0,[],unit,preproc); % SPL from f_min = 1/T (about 317 Hz) upwards
+% [onecall-end]
