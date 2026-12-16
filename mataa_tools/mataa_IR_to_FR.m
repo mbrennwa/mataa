@@ -6,6 +6,8 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 % Calculate frequency response (magnitude in dB and phase in degrees) of a system with impulse response h(t)
 % h is the discrete-time impulse response (the response to one input sample of unit size; for impulse responses from mataa_measure_IR the unit is the ratio output/input, e.g. Pa/V). The frequency response is the discrete Fourier transform of h, without a factor of the sampling interval (see the theory page 'The impulse response and convolution' of the manual).
 %
+% The frequency values are spaced by 1/T, where T is the length of h. For a finer spacing df, pad h with zeros to the length 1/df before calling mataa_IR_to_FR: [h,t] = mataa_signal_pad_zeros (h,t,1/df). Zero padding interpolates the frequency response, but adds no information: the response below about 1/T of the measured (gated) impulse response is not determined by the measurement (see the theory page 'From impulse response to SPL curve' of the manual).
+%
 % INPUT:
 % h: impulse response (in Pa/V, V/V, FS/FS, etc., or the signal unit V, Pa, FS, etc.)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If h comes with time values (e.g. from mataa_measure_IR), use them: a sampling rate does not tell the time of the first sample, so the phase refers to the first sample, and a warning is given if the phase output is used.
@@ -31,8 +33,11 @@ function [mag,phase,f,unit] = mataa_IR_to_FR (h,t,smooth_interval,unit)
 %   subplot (2,1,1); semilogx (f,mag); ylabel (sprintf('SPL (%s)',unit_mag)); % plot magnitude response (dB-SPL @ 1 Vrms)
 %   [mag,phase,f,unit_mag] = mataa_IR_to_FR(h*2.83,t,1/12,'Pa'); % SPL at 2.83 V RMS drive (dB-SPL)
 %   subplot (2,1,2); semilogx (f,phase); ylabel ('Phase (deg.)'); xlabel ('Frequency (Hz)'); % plot phase response
+%   [hz,tz] = mataa_signal_pad_zeros (h,t,1/2); % pad with zeros to 0.5 s, for frequency values spaced by 2 Hz (interpolated)
+%   [mag,phase,f] = mataa_IR_to_FR(hz,tz,[],unit_h);
 %
 % SEE ALSO:
+% mataa_signal_pad_zeros
 % Theory page 'From impulse response to SPL curve' of the manual: https://mataa.readthedocs.io/en/latest/theory/ir_to_spl.html
 %
 % DISCLAIMER:
@@ -72,14 +77,6 @@ h = h(:); % make sure h is column vector
 
 %%% Don't do this (just consider what happens if h(1) = 1 and h(2:end) = 0):
 %%% h = h - linspace(h(1),h(end),length(h))' + mean(h); % make sure s is periodic
-
-% if exist('smooth_interval','var')
-% 	T = max(t)-min(t);
-% 	fMin = 1/T;
-% 	df = fMin*smooth_interval;
-% 	T = 1/df;
-% 	[h,t] = mataa_signal_pad_zeros(h,t,T); % pad the impulse response to length T, so we can calculate the frequency response with (faked) frequency resolution of df
-% end
 
 [p,f] = mataa_realFT(h,t);
 

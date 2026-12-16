@@ -5,6 +5,8 @@ function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit)
 % DESCRIPTION:
 % This function calculates cumulative spectral decay (CSD) data (SPL-responses spl at frequencies f and delay times d).
 %
+% The frequency values are spaced by 1/(length of h), as in mataa_IR_to_FR. For a finer spacing df, pad h with zeros to the length 1/df first (mataa_signal_pad_zeros, see the example). This interpolates the slices, but adds no information.
+%
 % INPUT:
 % h: values impulse response (vector)
 % t: time values of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz)
@@ -25,6 +27,8 @@ function [spl,f,d,unit_spl] = mataa_IR_to_CSD (h,t,T,smooth_interval,unit)
 %   T = [0:1E-4:4E-3];
 %   [spl,f,t,u] = mataa_IR_to_CSD (h,t,T,1/24,unit);
 %   mataa_plot_CSDt (spl,f,t,50,'','',u);
+%   [hz,tz] = mataa_signal_pad_zeros (h,t,1/2); % pad with zeros to 0.5 s, for frequency values spaced by 2 Hz (interpolated)
+%   [spl,f,t,u] = mataa_IR_to_CSD (hz,tz,T,1/24,unit);
 %
 % DISCLAIMER:
 % This file is part of MATAA.

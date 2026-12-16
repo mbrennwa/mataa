@@ -5,6 +5,8 @@ function [mag,phase,f,unit] = mataa_IR_to_FR_LFextend (h,t,t1,t2,t3,N,smooth_int
 % DESCRIPTION:
 % Calculate frequency response (magnitude in dB and phase in degrees) of a loudspeaker with impulse response h(t) in two steps: first, the anechoic part (t < T0) is windowed and fourier transformed. Then, low-frequency bins in the range f0...1/T0 are added by using the part of the impulse response after T0 (the low-frequency response is therefore not anechoic).
 %
+% The frequency values of the anechoic part are spaced by 1/(t2-t1). Zero padding h before calling this function does not change this, because the time ranges are cut out of h. For an interpolated anechoic response on a finer grid, crop the anechoic part, pad it with zeros and use mataa_IR_to_FR: [s,ts] = mataa_signal_crop (h,t,t(1)+t1,t(1)+t2); [s,ts] = mataa_signal_pad_zeros (s,ts,1/df); mataa_IR_to_FR (s,ts,smooth_interval,unit).
+%
 % INPUT:
 % h: impulse response (in volts)
 % t: time coordinates of samples in h (vector, in seconds) or sampling rate of h (scalar, in Hz). If h comes with time values (e.g. from mataa_measure_IR), use them: a sampling rate does not tell the time of the first sample, so the phase refers to the first sample, and a warning is given if the phase output is used.

@@ -5,9 +5,11 @@ function [s,t] = mataa_signal_pad_zeros (s0,t0,T)
 % DESCRIPTION:
 % This function pads a signal s0(t0) with zeroes, i.e. replaces signal s0(t0) with s(t), where...
 % ...s(t=t0) = s0(t0)
-% ...s(t>max(t0) and t<=t0(1)+T) = 0
+% ...s(t>max(t0) and t<t0(1)+T) = 0
 %
-% The new signal s(t) therefore has length T (from t0(1) to t0(1)+T)
+% The new signal s(t) therefore has length T: it has N = round(T/dt) samples with spacing dt, from t0(1) to t0(1)+T-dt. This is the length that sets the frequency spacing 1/T in mataa_IR_to_FR.
+%
+% Use this before mataa_IR_to_FR (or mataa_IR_to_CSD) to get frequency values spaced by df = 1/T: [h,t] = mataa_signal_pad_zeros (h,t,1/df). This interpolates the frequency response, but adds no information.
 %
 % If s0 is already longer than T, a warning is shown and s0(t0) is returned unchanged.
 %
@@ -47,19 +49,18 @@ function [s,t] = mataa_signal_pad_zeros (s0,t0,T)
 if numel (s0) ~= numel (t0)
 	error ('mataa_signal_pad_zeros: the signal and the time vector must have the same length (%i and %i values).', numel (s0), numel (t0));
 end
-if (max(t0)-min(t0)) > T
+dt = t0(2)-t0(1);
+n = round (T/dt); % number of samples of length T = n*dt, from t0(1) to t0(1)+T-dt (T is a duration, also if t0 does not start at 0, #109; n*dt = T gives the frequency spacing 1/T in mataa_IR_to_FR, #50)
+if numel (t0) > n
 	warning('mataa_signal_pad_zeros: signal is longer than desired length after zero padding. No zero padding applied.')
 	s = s0;
 	t = t0;
 else
-	dt = t0(2)-t0(1);
-
 	% make sure we've got column vectors:
 	t0 = t0(:);
 	s0 = s0(:);
 
-	% pad zeros up to t0(1) + T (T is a duration, also if t0 does not start at 0, #109):
-	n = round (T/dt) + 1; % number of samples from t0(1) to t0(1)+T
+	% pad zeros:
 	npad = max (0, n - length(t0));
 	t = [ t0 ; t0(end) + [1:npad]'*dt ];
 	s = [ s0 ; zeros(npad,1) ];
