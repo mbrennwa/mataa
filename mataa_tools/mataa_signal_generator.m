@@ -113,11 +113,17 @@ switch kind
 			s = load(fil).s;
 		else
 			# generate MLS (and save for next time, if the folder is writable):
+			fprintf ('mataa_signal_generator: generating MLS with n = %i (%i samples). This can take a long time for large n, but is only done once: the MLS is saved and loaded from file next time. Please wait...\n', n, 2^n-1);
+			fflush (stdout);
+			tic;
 			s = M_mls(n);
+			fprintf ('mataa_signal_generator: MLS generated (%.1f s).\n', toc);
 			try
 				save('-v6', fil, 's');
+				fprintf ('mataa_signal_generator: MLS saved to %s.\n', fil);
 			catch
 				% not cached (e.g. read-only installation); the MLS is generated again next time
+				fprintf ('mataa_signal_generator: could not save the MLS to %s; it will be generated again next time.\n', fil);
 			end
 		end
 		t = [0:length(s)-1]*dt;
