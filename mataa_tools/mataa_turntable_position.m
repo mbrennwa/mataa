@@ -5,6 +5,8 @@ function angle = mataa_turntable_position(tt)
 % DESCRIPTION:
 % Read the controller's angular offset from the zero position (see mataa_turntable_zero). This requires position readback support (firmware V2R03C01 or later). The returned angle is the controller's own count of the commanded movement, not a measured angle. The range is -180 to +180 degrees.
 %
+% With the cable lock on (default, see mataa_turntable_open), the returned angle is the rotation tracked by MATAA: the controller reading, with the side of the +/-180 degree position the turntable is on (the controller does not distinguish +180 and -180 degrees). If the controller reading differs from the tracked rotation by more than 1 degree (the turntable was moved outside MATAA, or a move went wrong), a warning (MATAA:TurntablePositionDrift) asks to check the cables, and the tracked rotation is set from the controller reading (nearest to the tracked rotation, so it can then be outside -180 to +180 degrees).
+%
 % INPUT:
 % tt: turntable connection handle (see mataa_turntable_open).
 %
@@ -35,4 +37,4 @@ function angle = mataa_turntable_position(tt)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-angle = tt.command('CT+GETOFFSETANGLE();', 'position');
+angle = tt.position();

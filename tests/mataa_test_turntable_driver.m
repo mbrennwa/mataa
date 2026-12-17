@@ -94,7 +94,9 @@ __write (fullfile (stubs, 'serialport.m'), {
 	'				hb = '''';'
 	'				__tt.no_term = false;'
 	'			end'
-	'			if strncmp (s, ''CT+GETOFFSETANGLE'', 17)'
+	'			if strncmp (s, ''CT+GETOFFSETANGLE'', 17) && __tt.no_readback % firmware without position readback'
+	'				r = ''CR+ERR=52;'';'
+	'			elseif strncmp (s, ''CT+GETOFFSETANGLE'', 17)'
 	'				r = [''OffsetAngle= '' sprintf(''%+.2f'', __tt.pos) char([161 227]) sprintf(''\r\n'') ok];'
 	'			elseif strncmp (s, ''CT+TURNSINGLE'', 13)'
 	'				v = sscanf (s, ''CT+TURNSINGLE(%d,%f);'');'
@@ -116,7 +118,7 @@ w = warning ('off', 'all');
 warning ('error', 'Octave:str-to-num'); % the driver must not compare characters with numbers
 addpath (stubs);
 unwind_protect
-	__tt = struct ('pos', 12.5, 'hash_term', false, 'garbled', false, 'garbled_8f', false, 'garbled_mid', false, 'no_term', false, 'prefix', '', 'sent', {{}});
+	__tt = struct ('pos', 12.5, 'hash_term', false, 'garbled', false, 'garbled_8f', false, 'garbled_mid', false, 'no_term', false, 'no_readback', false, 'prefix', '', 'sent', {{}});
 	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
 	__check (any (strcmp (__tt.sent, 'CT+EVENT(1);')) && any (strcmp (__tt.sent, 'CT+SETSPEED(40);')), 'open: events enabled and speed set');
 
@@ -206,6 +208,126 @@ unwind_protect
 	__check (abs (mataa_turntable_position (tt) + 30) < 1e-9, 'moveto -30 deg');
 	__check (any (strcmp (__tt.sent, 'CT+TURNSINGLE(1,37.000000);')), 'moveto: counterclockwise move by 37 deg');
 
+	% cable lock (#158), on by default:
+	mataa_turntable_zero (tt);
+	__check (mataa_turntable_position (tt) == 0, 'lock: zero');
+	mataa_turntable_moveto (tt, 160);
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, -170);
+	__check (__moved (-330) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'lock: moveto -170 from 160 takes the long way (-330)');
+	mataa_turntable_moveto (tt, 170);
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, 20);
+	__check (__moved (-340) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'lock: moveby +20 from 170 takes the long way (-340)');
+	mataa_turntable_moveto (tt, 0);
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, 370);
+	__check (__moved (10) && abs (mataa_turntable_position (tt) - 10) < 1e-9, 'lock: moveby +370 from 0 moves +10');
+	mataa_turntable_moveto (tt, -350);
+	__check (abs (mataa_turntable_position (tt) - 10) < 1e-9, 'lock: moveto -350 = 10, no move');
+
+	% end stop +/-180, reached from the side the turntable is on, and left only backwards:
+	mataa_turntable_moveto (tt, 170);
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, 10);
+	__check (__moved (10) && mataa_turntable_position (tt) == 180, 'lock: +180 from 170 (the controller reads -180)');
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, -180);
+	mataa_turntable_moveto (tt, 180);
+	__check (__moved () && mataa_turntable_position (tt) == 180, 'lock: moveto +/-180 at +180 does not move');
+	mataa_turntable_moveby (tt, 10);
+	__check (__moved (-350) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'lock: moveby +10 at +180 moves -350');
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, 180);
+	__check (__moved (-10) && mataa_turntable_position (tt) == -180, 'lock: moveto 180 from -170 moves -10 to -180');
+	mataa_turntable_moveto (tt, -170);
+	__check (__moved (10) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'lock: moveto -170 at -180 moves +10');
+	mataa_turntable_moveto (tt, -180);
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, 170);
+	__check (__moved (350) && abs (mataa_turntable_position (tt) - 170) < 1e-9, 'lock: moveto 170 at -180 moves +350');
+	mataa_turntable_moveto (tt, 0);
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, 180);
+	__check (__moved (180) && mataa_turntable_position (tt) == 180, 'lock: moveto 180 from 0 moves +180');
+	mataa_turntable_moveto (tt, 0);
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, -180);
+	__check (__moved (-180) && mataa_turntable_position (tt) == -180, 'lock: moveto -180 from 0 moves -180');
+	mataa_turntable_zero (tt);
+	__check (mataa_turntable_position (tt) == 0, 'lock: zero at -180');
+
+	% drift: the turntable was moved outside MATAA:
+	warning ('on', 'MATAA:TurntablePositionDrift');
+	lastwarn ('');
+	__tt.pos = 50;
+	a = mataa_turntable_position (tt);
+	[~, id] = lastwarn ();
+	__check (a == 50 && strcmp (id, 'MATAA:TurntablePositionDrift'), 'lock: drift warning');
+	lastwarn ('');
+	mataa_turntable_moveby (tt, 5);
+	[~, id] = lastwarn ();
+	__check (isempty (id), 'lock: no drift warning after a normal move');
+	__tt.pos = 0.3;
+	mataa_turntable_moveto (tt, 0.3);
+	[~, id] = lastwarn ();
+	__check (strcmp (id, 'MATAA:TurntablePositionDrift') && abs (mataa_turntable_position (tt) - 0.3) < 1e-9, 'lock: drift warning in moveto');
+	warning ('off', 'MATAA:TurntablePositionDrift');
+
+	% open: the tracked rotation starts from the controller reading:
+	__tt.pos = -90;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+	__check (mataa_turntable_position (tt) == -90, 'lock: open at -90');
+	warning ('on', 'MATAA:TurntableAtEndStop');
+	lastwarn ('');
+	__tt.pos = 180;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+	[~, id] = lastwarn ();
+	__check (strcmp (id, 'MATAA:TurntableAtEndStop') && mataa_turntable_position (tt) == 180, 'lock: open at +180, warning');
+	lastwarn ('');
+	__tt.pos = -180;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+	[~, id] = lastwarn ();
+	__check (strcmp (id, 'MATAA:TurntableAtEndStop') && mataa_turntable_position (tt) == -180, 'lock: open at -180, warning');
+	lastwarn ('');
+	__tt.pos = 179.5;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+	[~, id] = lastwarn ();
+	__check (isempty (id), 'lock: open at 179.5, no warning');
+	warning ('off', 'MATAA:TurntableAtEndStop');
+	__tt.pos = -180;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, -10);
+	__check (__moved (350) && abs (mataa_turntable_position (tt) - 170) < 1e-9, 'lock: moveby -10 at -180 moves +350');
+
+	% firmware without position readback: the lock cannot be used:
+	__tt.no_readback = true;
+	try
+		tt = mataa_turntable_open ('/dev/test', 3, 0, 40);
+		ok = false;
+	catch err
+		ok = strcmp (err.identifier, 'MATAA:TurntableNoReadback');
+	end
+	__check (ok, 'lock: open without position readback');
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40, false);
+	mataa_turntable_moveby (tt, 5);
+	__tt.no_readback = false;
+
+	% lock off: shortest path, as before:
+	__tt.pos = 160;
+	tt = mataa_turntable_open ('/dev/test', 3, 0, 40, false);
+	__tt.sent = {};
+	mataa_turntable_moveto (tt, -170);
+	__check (__moved (30) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'no lock: moveto -170 from 160 moves +30');
+	mataa_turntable_moveto (tt, 170);
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, 20);
+	__check (__moved (20) && abs (mataa_turntable_position (tt) + 170) < 1e-9, 'no lock: moveby +20 from 170 moves +20');
+	__tt.sent = {};
+	mataa_turntable_moveby (tt, 370);
+	__check (__moved (370), 'no lock: moveby +370 moves +370');
+
 	mataa_turntable_close (tt);
 	try
 		mataa_turntable_position (tt);
@@ -228,6 +350,17 @@ function __write (file, lines)
 fid = fopen (file, 'wt');
 fprintf (fid, '%s\n', lines{:});
 fclose (fid);
+
+function ok = __moved (varargin)
+% true if exactly the given moves (degrees, positive clockwise) were sent since __tt.sent was cleared
+global __tt
+m = __tt.sent(strncmp (__tt.sent, 'CT+TURNSINGLE', 13));
+ok = numel (m) == numel (varargin);
+for i = 1:min (numel (m), numel (varargin))
+	v = sscanf (m{i}, 'CT+TURNSINGLE(%d,%f);');
+	ok = ok && abs (v(2) * (1 - 2*v(1)) - varargin{i}) < 1e-6;
+end
+__tt.sent = {};
 
 function __check (cond, msg)
 if ~cond

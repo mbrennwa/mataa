@@ -3,7 +3,7 @@ function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
 % function mataa_test_turntable_slip(port, speedLevel, step, nSteps, radius_mm)
 %
 % DESCRIPTION:
-% Test a ComXim turntable for lost steps with your real load. Put a mark on the platter and one on the fixed base and align them. The function zeroes the controller's angle count, moves nSteps times by step degrees, and prints the controller's final angle count and the marker offset predicted by it. Then you measure the offset between the two marks and enter it. The controller rounds each step (e.g. 5 degrees is applied as 4.99 degrees), which its count shows. Any difference between the marker and the count is lost steps (slip) or overshoot at the end of each move, which the controller cannot see.
+% Test a ComXim turntable for lost steps with your real load. Put a mark on the platter and one on the fixed base and align them. The function zeroes the controller's angle count, moves nSteps times by step degrees, and prints the controller's final angle count and the marker offset predicted by it. Then you measure the offset between the two marks and enter it. The controller rounds each step (e.g. 5 degrees is applied as 4.99 degrees), which its count shows. Any difference between the marker and the count is lost steps (slip) or overshoot at the end of each move, which the controller cannot see. The test opens the turntable without the cable lock (see mataa_turntable_open), because it makes a full turn by default: make sure the cables to the platter allow this, or use fewer steps.
 %
 % INPUT:
 % port: serial device, e.g. '/dev/ttyUSB0'.
@@ -54,7 +54,7 @@ printf('Test: %d x %g deg at speed level %d (total %g deg, marker radius %g mm).
 printf('Align the platter mark with the base mark, then press Enter.\n');
 input('', 's');
 
-tt = mataa_turntable_open(port, 120, 0, speedLevel);
+tt = mataa_turntable_open(port, 120, 0, speedLevel, false); % no cable lock: the test makes a full turn by default (#158)
 
 mataa_turntable_zero(tt);
 t0 = tic;

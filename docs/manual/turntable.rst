@@ -66,6 +66,46 @@ because a late reply from the controller could be taken as the answer to the
 next command. Check that the turntable is idle, then close and reopen the
 connection.
 
+Cable lock
+----------
+
+A turntable can rotate any number of turns, which winds up the cables to the
+loudspeaker on the platter. By default, MATAA keeps the rotation within -180 to
++180 degrees from zero and never crosses the ±180° position. Where the shortest
+way would cross it, the turntable takes the long way through 0°:
+
+.. code-block:: octave
+
+   mataa_turntable_moveto (tt, 160);
+   mataa_turntable_moveto (tt, -170);  % moves -330 degrees through 0, not +30 degrees across 180
+   mataa_turntable_moveto (tt, 170);
+   mataa_turntable_moveby (tt, 20);    % moves -340 degrees through 0 to -170 degrees
+
+:mat:func:`mataa_turntable_moveby` moves to the current angle plus the given
+angle, modulo 360 (a move by 370 degrees moves by 10 degrees). The turntable
+reaches ±180° from the side it is on and leaves it only backwards: at +180°
+(reached clockwise), a move to -170° goes -350° through 0°.
+:mat:func:`mataa_turntable_position` returns +180 or -180 accordingly (the
+controller itself does not distinguish them).
+
+The lock needs position readback (firmware V2R03C01 or later). When the
+connection is opened, MATAA starts from the controller reading, assuming that
+the cables are not wound up at that point (for example by an earlier session
+without the lock, or by another program). If the controller reads ±180°, the
+side is not known, and a warning (``MATAA:TurntableAtEndStop``) asks you to
+check the cables. After each move, MATAA compares the controller reading with
+the rotation it expects. A difference of more than 1° (the table was moved
+outside MATAA, or a move went wrong) gives a warning
+(``MATAA:TurntablePositionDrift``); check the cables. Zero the turntable
+(:mat:func:`mataa_turntable_zero`) only when the cables are not wound up.
+
+To turn the lock off (for example with a slip ring, or for a full turn), open
+the turntable with ``lock = false``:
+
+.. code-block:: octave
+
+   tt = mataa_turntable_open ('/dev/ttyUSB0', [], [], [], false);
+
 Plotting the polar response
 ---------------------------
 

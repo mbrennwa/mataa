@@ -3,7 +3,7 @@ function mataa_turntable_zero(tt)
 % function mataa_turntable_zero(tt);
 %
 % DESCRIPTION:
-% Define the current turntable orientation as zero degrees.
+% Define the current turntable orientation as zero degrees. With the cable lock on (default, see mataa_turntable_open), the turntable is then kept within -180 to +180 degrees from this orientation. Zero the turntable only when the cables to the loudspeaker are not wound up.
 %
 % INPUT:
 % tt: turntable connection handle (see mataa_turntable_open).
@@ -32,4 +32,4 @@ function mataa_turntable_zero(tt)
 % Further information: https://mbrennwa.github.io/mataa
 % SPDX-License-Identifier: GPL-3.0-or-later
 
-tt.command('CT+SETZERO();');
+tt.zero();

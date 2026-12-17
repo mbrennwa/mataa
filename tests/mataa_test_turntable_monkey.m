@@ -3,7 +3,7 @@ function R = mataa_test_turntable_monkey(port, minutes, range, seed, logfile)
 % function R = mataa_test_turntable_monkey(port, minutes, range, seed, logfile)
 %
 % DESCRIPTION:
-% Random ("monkey") test of the ComXim turntable functions of MATAA with a real turntable. For the given time, the test calls the mataa_turntable_* functions in random order with random arguments and random pauses between the calls: moves by random angles (from 0.01 to 45 degrees, either direction), moves to random angles, position queries, zeroing, closing and reopening the connection (with speed level 40, 60 or 127), and idle times of up to 60 seconds. The platter is kept within +/-range degrees of its start position (cables), and moved back there at the end.
+% Random ("monkey") test of the ComXim turntable functions of MATAA with a real turntable. For the given time, the test calls the mataa_turntable_* functions in random order with random arguments and random pauses between the calls: moves by random angles (from 0.01 to 45 degrees, either direction), moves to random angles, position queries, zeroing, closing and reopening the connection (with speed level 40, 60 or 127), and idle times of up to 60 seconds. The platter is kept within +/-range degrees of its start position (cables), and moved back there at the end. The test keeps this range itself (also across zeroing), so it opens the turntable without the cable lock of MATAA (see mataa_turntable_open).
 %
 % Each call is logged with its time, arguments, duration and result. A call that fails (error) is logged with the error message (a timeout message includes the last bytes received), and the connection is then closed and reopened. Warnings of the driver (e.g. MATAA:TurntableReopened) are logged too. Position queries are compared with the position expected from the moves since the last query (the controller rounds each move, e.g. 5 degrees to 4.99 degrees, so the tolerance grows with the number of moves).
 %
@@ -68,7 +68,7 @@ printf('ComXim monkey test on %s for %g min, range +/-%g deg, seed %d. Log file:
 
 timeout = 10;
 speed = 40;
-tt = mataa_turntable_open(port, timeout, 0, speed);
+tt = mataa_turntable_open(port, timeout, 0, speed, false); % no cable lock: the test keeps its own range (#158)
 mataa_turntable_zero(tt);
 phys = 0;     % platter angle from the start position (for the range), from the commanded moves
 known = 0;    % expected controller angle
@@ -123,7 +123,7 @@ while toc(t0) < 60 * minutes
 				speed = speeds(randi(3));
 				arg = speed;
 				mataa_turntable_close(tt);
-				tt = mataa_turntable_open(port, timeout, 0, speed);
+				tt = mataa_turntable_open(port, timeout, 0, speed, false); % no cable lock: the test keeps its own range (#158)
 			case 'idle'
 				pause(arg);
 		end
@@ -159,7 +159,7 @@ while toc(t0) < 60 * minutes
 			try
 				mataa_turntable_close(tt);
 				pause(5);
-				tt = mataa_turntable_open(port, timeout, 0, speed);
+				tt = mataa_turntable_open(port, timeout, 0, speed, false); % no cable lock: the test keeps its own range (#158)
 				p = mataa_turntable_position(tt);
 				L('RECOVER', sprintf('reopened (attempt %d), position %+.2f deg (expected %+.2f deg)', k, p, known));
 				% a failed move may or may not have been done:

@@ -30,15 +30,80 @@ classdef mataa_comxim_turntable < handle
 		speedLevel
 		synchronized = true
 		singleCommand = 'TURNSINGLE'
+		lock = true    % keep the rotation within -180..+180 degrees, never cross +/-180 (#158)
+		rotation = 0   % tracked rotation from zero (degrees), with the lock on; +180 and -180 are different
+	end
+
+	properties (Constant, Access = private)
+		driftLimit = 1 % degrees; larger differences between the controller reading and the tracked rotation are reported
 	end
 
 	methods
-		function tt = mataa_comxim_turntable(port, timeout, settlingTime, speedLevel)
+		function tt = mataa_comxim_turntable(port, timeout, settlingTime, speedLevel, lock)
 			tt.timeout = timeout;
 			tt.speedLevel = speedLevel;
 			tt.settlingTime = settlingTime;
 			tt.portName = port;
+			tt.lock = logical(lock);
 			tt.openPort();
+			if tt.lock
+				% Start the tracked rotation from the controller reading. This
+				% assumes that the cables are not wound up.
+				try
+					tt.rotation = tt.readPosition();
+				catch err
+					error('MATAA:TurntableNoReadback', ...
+						'The cable lock needs position readback (firmware V2R03C01 or later), which failed: %s Open the turntable with lock = false to use it without the lock.', err.message);
+				end
+				if abs(tt.rotation) > 179.995
+					warning('MATAA:TurntableAtEndStop', ...
+						'The turntable is at the +/-180 degree end stop, and the side it came from is not known (taken as %+g degrees). Be careful and check the cables for windup before moving it.', tt.rotation);
+				end
+			end
+		end
+
+		function locked = isLocked(tt)
+			% True if the cable lock is on.
+			locked = tt.lock;
+		end
+
+		function angle = trackedRotation(tt)
+			% Tracked rotation (degrees) without querying the controller.
+			angle = tt.rotation;
+		end
+
+		function angle = position(tt)
+			% Controller reading (degrees). With the lock on: the tracked
+			% rotation, updated from the controller reading.
+			angle = tt.readPosition();
+			if tt.lock
+				tt.track(angle, tt.rotation);
+				angle = tt.rotation;
+			end
+		end
+
+		function zero(tt)
+			% Define the current orientation as zero.
+			tt.command('CT+SETZERO();');
+			tt.rotation = 0;
+		end
+
+		function target = lockTarget(tt, angle, side)
+			% Target of a move with the lock on: angle wrapped to -180..+180
+			% degrees. The +/-180 degree end stop is taken on the side the
+			% turntable is on (at zero: the side given by sign(side)), so that
+			% the move does not cross it.
+			target = mod(angle + 180, 360) - 180;
+			if target == -180
+				s = sign(tt.rotation);
+				if s == 0
+					s = sign(side);
+				end
+				if s == 0
+					s = 1;
+				end
+				target = 180 * s;
+			end
 		end
 
 		function delete(tt)
@@ -79,6 +144,9 @@ classdef mataa_comxim_turntable < handle
 				% after an explicit rejection, never after a timeout.
 				tt.command(sprintf('CT+TRUNSINGLE(%d,%s);', direction, magnitude), 'motion', tt.moveTime(angle));
 				tt.singleCommand = 'TRUNSINGLE';
+			end
+			if tt.lock
+				tt.track(tt.readPosition(), tt.rotation + angle);
 			end
 			pause(tt.settlingTime);
 		end
@@ -229,6 +297,24 @@ classdef mataa_comxim_turntable < handle
 	end
 
 	methods (Access = private)
+		function angle = readPosition(tt)
+			angle = tt.command('CT+GETOFFSETANGLE();', 'position');
+		end
+
+		function track(tt, reading, expected)
+			% Update the tracked rotation from the controller reading (-180..+180
+			% degrees): the angle equivalent to the reading that is nearest to
+			% the expected rotation. This absorbs the rounding of each move by
+			% the controller and keeps the side of the +/-180 degree end stop.
+			d = mod(reading - expected + 180, 360) - 180;
+			if abs(d) > tt.driftLimit
+				warning('MATAA:TurntablePositionDrift', ...
+					'The turntable reports %+.2f degrees, but %+.2f degrees were expected. It may have been moved outside MATAA, or a move went wrong. The tracked rotation is set to %+.2f degrees. Check the cables for windup.', ...
+					reading, mod(expected + 180, 360) - 180, expected + d);
+			end
+			tt.rotation = expected + d;
+		end
+
 		function openPort(tt)
 			% Open the serial port and set up the controller.
 			tt.port = serialport(tt.portName, 115200);
