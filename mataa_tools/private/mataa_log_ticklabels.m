@@ -1,17 +1,19 @@
-function mataa_log_ticklabels (ax, which, install)
+function mataa_log_ticklabels (ax, which, install, mant)
 
-% function mataa_log_ticklabels (ax, which, install)
+% function mataa_log_ticklabels (ax, which, install, mant)
 %
 % DESCRIPTION:
-% Internal helper (#124): tick labels of a logarithmic axis. Octave labels all ticks as powers of ten (10^0, 10^1, ...). This function writes '1' and '10' instead of 10^0 and 10^1; all other ticks are labelled as before. The labels are updated when the limits of the axis change (zoom, pan).
+% Internal helper (#124): ticks and tick labels of a logarithmic axis (MATAA default: ticks at 1, 2, 3, 5 times a power of ten). The ticks and labels are updated when the limits of the axis change (zoom, pan).
 %
 % INPUT:
 % ax: axes handle
 % which: 'x' or 'y' (axis to be labelled)
 % install: if true (default), a listener is installed that updates the labels whenever the axis limits change.
+% mant: optional vector of mantissas. Ticks are placed at mant*10^n within the axis limits. Default: [1 2 3 5] (the MATAA default for log axes); decades only if the axis spans more than 4 decades. Labels are plain numbers with k for thousands (1k, 2k, 50k).
 %
 % EXAMPLE:
 %   loglog ([0.1 1e5], [1 2]); mataa_log_ticklabels (gca, 'x');
+%   mataa_log_ticklabels (gca, 'x', true, [1 2 3 5]); % ticks at 1, 2, 3, 5 and decades
 %
 % DISCLAIMER:
 % This file is part of MATAA.
@@ -41,26 +43,31 @@ if ~any (strcmp (which, {'x','y'}))
 	error ('mataa_log_ticklabels: which must be ''x'' or ''y''.');
 end
 
+if nargin < 4 || isempty (mant)
+	mant = [1 2 3 5];
+end
+mant0 = mant; % as requested (the listener starts from this on each update)
+
 if ~strcmp (get (ax, [which 'scale']), 'log')
 	return
 end
 
-% back to automatic ticks and labels, to get the current default ticks:
-set (ax, [which 'ticklabelmode'], 'auto');
-t = get (ax, [which 'tick']);
+lim = get (ax, [which 'lim']);
+if log10 (lim(2)/lim(1)) > 4
+	mant = 1; % decades only if the axis spans more than 4 decades
+end
+t = [];
+for e = floor (log10 (lim(1))):ceil (log10 (lim(2)))
+	t = [t, mant(:)' * 10^e];
+end
+t = t(t >= lim(1)*(1-1e-9) & t <= lim(2)*(1+1e-9));
+set (ax, [which 'tick'], t);
 
 L = cell (size (t));
 for k = 1:numel (t)
-	e = log10 (t(k));
-	if abs (e - round (e)) < 1e-9
-		e = round (e);
-		if e == 0
-			L{k} = '1';
-		elseif e == 1
-			L{k} = '10';
-		else
-			L{k} = sprintf ('10^{%d}', e);
-		end
+	% plain numbers, thousands as k (1k, 2k, 50k, 100k):
+	if t(k) >= 1000
+		L{k} = sprintf ('%gk', t(k)/1000);
 	else
 		L{k} = sprintf ('%g', t(k));
 	end
@@ -68,7 +75,7 @@ end
 set (ax, [which 'ticklabel'], L);
 
 if install
-	addlistener (ax, [which 'lim'], @(h, varargin) mataa_log_ticklabels (h, which, false));
+	addlistener (ax, [which 'lim'], @(h, varargin) mataa_log_ticklabels (h, which, false, mant0));
 end
 
 end

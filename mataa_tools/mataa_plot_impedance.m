@@ -45,9 +45,16 @@ if isempty (annote) % title: the annotation, or the default title without it
 	annote = 'MATAA: impedance';
 end
 
-ax = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,[],annote,'Frequency (Hz)','Magnitude (Ohm)','Phase (deg.)');
+ax = mataa_plot_two_logX (f,mag,mod (phase+180,360)-180,[],annote,'Frequency (Hz)','Magnitude (Ohm)','Phase');
 
 if ~isnan(ax(2))
 	r = axis(ax(2)); r([3,4]) = [-180 180]; axis(ax(2),r);
 	set (ax(2),'ytick',[-180:90:180]);
+	% add degree sign to the tick labels:
+	yt = get (ax(2),'ytick');
+	ytl = cell (size (yt));
+	for k = 1:numel (yt)
+		ytl{k} = sprintf ('%g%s',yt(k),char ([194 176]));
+	end
+	set (ax(2),'yticklabel',ytl);
 end
