@@ -54,17 +54,30 @@ end
 
 function [f, mag] = polar_spl (datadir, angle)
 % SPL at 2.83 V rms from the impulse response measured at 'angle'. All angles come from
-% the same files in datadir (outdoor measurements with a 1 V rms test signal, so the
-% impulse responses are in Pa/V, see README.txt): gate up to 8.4 ms (5 ms after the
-% arrival of the sound), multiplied by 2.83 V rms, 1/12 octave smoothing. Zero padding to 100 ms gives a fine
-% frequency grid, so the smoothed curve has no straight segments.
-[t, h] = mataa_import_TMD (fullfile (datadir, sprintf ('spl_%ddeg.tmd', angle)), 10);
-[h, t] = mataa_signal_crop (h, t, 0, 8.4e-3);
-h = h * 2.83; % sound pressure at 2.83 V rms, in Pa
-[h, t] = mataa_signal_pad_zeros (h, t, 0.1);
-[mag, ph, f] = mataa_IR_to_FR (h, t, 0, 'Pa');
-[mag, ~, f] = mataa_FR_smooth (mag, ph, f, 1/12);
-fi = logspace (log10 (300), log10 (20000), 600);   % 1/100 octave, enough for a smooth line
+% the same polar measurement in datadir/polars.mat (t, h(:,k) for angles(k), setup;
+% 1 V rms test signal, so the impulse responses are in Pa/V, see README.txt). Processing
+% as in the plot_polars.m script of the measurement: gate from 0.3 ms before the direct
+% pulse (peak of |h| within -0.5 ... +1.5 ms of the expected arrival time) to 1/365 s
+% after it, hard start, quarter-cosine fade-out over 15 % of the gate, zero padding to
+% 50 Hz frequency spacing, 1/24 octave smoothing. The SPL is multiplied by 2.83 V rms.
+persistent P
+if isempty (P)
+	P = load (fullfile (datadir, 'polars.mat'));
+end
+c_sound = 343; t_win = [-0.5 1.5]*1e-3;
+t_pre = 0.3e-3; T_gate = 1/365; fade_frac = 0.15; df_FR = 50; res = 1/24;
+k = find (P.angles == angle);
+if isempty (k)
+	error ('make_landing_figure: no polar data at %g degrees.', angle);
+end
+t = P.t; h = P.h(:,k);
+t_arr = P.setup.mic_dist / c_sound;
+iw = find (t >= t_arr + t_win(1) & t <= t_arr + t_win(2));
+[~, ip] = max (abs (h(iw)));
+preproc = struct ('t_pre', t_pre, 't_len', T_gate, 't_tail', fade_frac * (t_pre + T_gate), ...
+	'window_shape', {{'rect', 'sin'}}, 't0', t(iw(ip)), 'df', df_FR);
+[mag, ~, f] = mataa_IR_to_FR (h * 2.83, t, res, 'Pa', preproc); % sound pressure at 2.83 V rms
+fi = logspace (log10 (400), log10 (20000), 600);   % 1/100 octave, enough for a smooth line
 mag = interp1 (f, mag, fi); f = fi;
 end
 
@@ -105,8 +118,8 @@ for k = 1:numel (angles)
 	text (fl, yl, sprintf ('%d°', angles(k)), 'color', col, 'horizontalalignment', 'center', 'verticalalignment', va);
 end
 hold off
-axis ([500 16000 80 120]);
-freq_ticks (ax, [500 1000 2000 5000 10000]); set (ax, 'ytick', 80:10:120);
+axis ([500 20000 70 120]);
+freq_ticks (ax, [500 1000 2000 5000 10000 20000]); set (ax, 'ytick', 70:10:120);
 xlabel ('Frequency (Hz)'); ylabel ('SPL (dB-SPL)');
 
 % --- (3) impedance ----------------------------------------------------
@@ -120,25 +133,22 @@ xlabel ('Frequency (Hz)'); ylabel ('Impedance (Ω)');
 
 % --- (4) directivity ----------------------------------------------------
 ax = axes ('position', [X(2) Y(2) W H]);
-deg = 0:10:90; fmin = 0; fmax = Inf;
-for k = 1:numel (deg)
-	[f, mag] = polar_spl (datadir, deg(k));
-	F{k} = f; M{k} = mag; fmin = max (fmin, min (f)); fmax = min (fmax, max (f));
+A = -90:2:90;
+fg = logspace (log10 (500), log10 (20000), 200);
+D = zeros (numel (A), numel (fg));
+for k = 1:numel (A)
+	[f, mag] = polar_spl (datadir, A(k));
+	D(k,:) = interp1 (f, mag, fg);
 end
-fg = logspace (log10 (max (fmin, 500)), log10 (min (fmax, 16000)), 200);
-S = zeros (numel (deg), numel (fg));
-for k = 1:numel (deg)
-	S(k,:) = interp1 (F{k}, M{k}, fg);
-end
-S = S - (S(1,:) + 2 * S(2,:)) / 3;            % dB re the mean within +/-10 degrees
-A = [-fliplr(deg(2:end)) deg]; D = [flipud(S(2:end,:)); S];
+D = D - mean (D(abs (A) <= 10,:), 1);         % dB re the mean within +/-10 degrees
+D = max (D, -31.4);                           % below the lowest band: fill with the lowest colour (left white otherwise)
 levels = -31.5:3:1.5;                         % 3 dB bands centred on 0, -3, -6, ... dB
 colormap (ax, jet (numel (levels) - 1));
 contourf (fg, A, D, levels, 'linestyle', 'none'); hold on
 contour (fg, A, D, levels(1:end-1), 'linecolor', [0 0 0], 'linewidth', 0.6); hold off
 caxis ([levels(1) levels(end)]);
 axis ([min(fg) max(fg) -90 90]);
-grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000]);
+grid (ax, 'off'); freq_ticks (ax, [500 1000 2000 5000 10000 20000]);
 set (ax, 'ytick', -90:45:90, 'yticklabel', arrayfun (@(a) sprintf ('%d°', a), -90:45:90, 'uniformoutput', false), 'layer', 'top');
 xlabel ('Frequency (Hz)'); ylabel ('Angle');
 
