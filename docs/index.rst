@@ -30,8 +30,8 @@ MATAA can:
 
 MATAA is made of small Octave functions that you can combine in your own
 scripts, and you have the whole of Octave for processing, plotting and exporting
-data. A script records exactly how a measurement is made and how the data are
-processed, so you can repeat both at any time with a single command.
+data. Your scripts record exactly how you make a measurement and process the
+data, so you can repeat both at any time with a single command.
 
 MATAA is developed on Linux.
 
