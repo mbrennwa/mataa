@@ -26,7 +26,8 @@ function [ax, mag_n, fg, angles] = mataa_plot_polars (mag, f, angles, annote, un
 %   f_range: frequency range [fmin fmax] (Hz) of the plot (default: the frequency range covered by the data). The time gate of the impulse responses limits the validity of the data at low frequencies.
 %   mirror: if true, the data are mirrored to negative angles, for a loudspeaker that is symmetric about the axis. The angles must not be negative. (default: false)
 %   norm_range: range of angles [a1 a2] (degrees) for the reference level of the map (default: [-10 10]). Use [0 0] for the on-axis level, or [30 30] for a design axis at 30 degrees. The mirrored angles (opts.mirror) count as measured angles.
-%   curves_angles: angles of the curves in the upper panel (default: all angles)
+%   curves_angles: angles of the curves in the upper panel (default: all angles). The curves are drawn from the angle farthest from the highlighted angle (or from 0 degrees, without highlighted curve) to the nearest, so that the curves near the axis are on top.
+%   curves_highlight: angle (degrees) of a curve that is drawn on top of the others, in black and with twice the line width, e.g. the design axis (default: 0, if 0 degrees was measured). The angle must be one of the measured angles (with opts.mirror, the mirrored angle counts); it is drawn even if it is not in opts.curves_angles. The dark ends of the colour map of the other curves are left out (colours with all RGB components below 0.5), to tell them from the black curve. A black line in the colour bar marks the angle. Use [] for no highlighted curve.
 %   curves_colormap: colour map for the curves, coloured by angle: name of a colour map function (e.g. 'viridis') or N x 3 matrix of RGB values (default: 'viridis'). Use [] to draw all curves in the colour of the MATAA setting plotColor.
 %   curves_key: key to the angles of the curves: 'colorbar' (default), 'legend' (for a few angles; a legend of many angles does not fit next to the panel) or 'none'
 %   map_style: 'both' (default), 'fill' (colour bands only) or 'lines' (contour lines only)
@@ -100,7 +101,7 @@ end
 if ~isstruct (opts)
 	error ('mataa_plot_polars: opts must be a struct.');
 end
-opts = __options (opts);
+[opts, hl_given] = __options (opts);
 
 % data on a common frequency grid (rows: angles, columns: frequencies):
 [L, fg, angles] = __common_grid (mag, f, angles);
@@ -137,6 +138,25 @@ if ~isempty (opts.curves_angles)
 	end
 	a_curves = angles(sel);
 	L_curves = L(sel,:);
+end
+
+% highlighted curve (from the measured angles, before mirroring):
+a_hl = []; L_hl = [];
+if ~isempty (opts.curves_highlight)
+	a = opts.curves_highlight;
+	if opts.mirror
+		a = abs (a);
+	end
+	j = find (abs (angles - a) < 1e-9);
+	if ~isempty (j)
+		a_hl = angles(j);
+		L_hl = L(j,:);
+		keep = abs (a_curves - a_hl) >= 1e-9;
+		a_curves = a_curves(keep);
+		L_curves = L_curves(keep,:);
+	elseif hl_given
+		error ('mataa_plot_polars: the angle opts.curves_highlight = %g is not in the data.', opts.curves_highlight);
+	end
 end
 
 % mirror:
@@ -179,7 +199,7 @@ tit = annote;
 
 if do_curves
 	ax.curves = axes ('parent', fig, 'position', pos_curves);
-	key = __curves (ax.curves, fg, L_curves, a_curves, opts, style);
+	key = __curves (ax.curves, fg, L_curves, a_curves, L_hl, a_hl, opts, style);
 	if isempty (unit_mag)
 		ylabel (ax.curves, 'Level (dB)');
 	else
@@ -218,10 +238,10 @@ if do_curves && do_map
 end
 
 
-function opts = __options (opts)
-% default values of the options
+function [opts, hl_given] = __options (opts)
+% default values of the options (hl_given: opts.curves_highlight is given, i.e. its angle must be in the data)
 def = struct ('panels', 'both', 'f_range', [], 'mirror', false, 'norm_range', [-10 10], ...
-	'curves_angles', [], 'curves_colormap', 'viridis', 'curves_key', 'colorbar', ...
+	'curves_angles', [], 'curves_highlight', 0, 'curves_colormap', 'viridis', 'curves_key', 'colorbar', ...
 	'map_style', 'both', 'map_fill', 'bands', 'map_step', 3, 'map_range', [-31.5 1.5], ...
 	'map_colormap', 'rainbow', 'map_colorbar', true, 'map_linecolor', [], 'map_linewidth', 0.6);
 for name = fieldnames (opts)'
@@ -229,6 +249,7 @@ for name = fieldnames (opts)'
 		error ('mataa_plot_polars: unknown option opts.%s.', name{1});
 	end
 end
+hl_given = isfield (opts, 'curves_highlight');
 for name = fieldnames (def)'
 	if ~isfield (opts, name{1})
 		opts.(name{1}) = def.(name{1});
@@ -238,6 +259,9 @@ __choice (opts.panels, {'both', 'curves', 'map'}, 'panels');
 __choice (opts.curves_key, {'colorbar', 'legend', 'none'}, 'curves_key');
 __choice (opts.map_style, {'both', 'fill', 'lines'}, 'map_style');
 __choice (opts.map_fill, {'bands', 'continuous'}, 'map_fill');
+if ~isempty (opts.curves_highlight) && ~(isnumeric (opts.curves_highlight) && isscalar (opts.curves_highlight))
+	error ('mataa_plot_polars: opts.curves_highlight must be an angle (degrees) or [].');
+end
 if ~isscalar (opts.map_step) || ~(opts.map_step > 0)
 	error ('mataa_plot_polars: opts.map_step must be a positive number.');
 end
@@ -398,25 +422,49 @@ else
 end
 
 
-function key = __curves (ax, fg, L, a, opts, style)
-% upper panel: one curve per angle
+function C = __trim_dark (C)
+% colour map without the dark entries at its ends (all RGB components below 0.5), to tell its colours from black
+light = max (C, [], 2) >= 0.5;
+i1 = find (light, 1, 'first');
+i2 = find (light, 1, 'last');
+if ~isempty (i1) && i2 > i1 % (unchanged if fewer than two colours are left)
+	C = C(i1:i2,:);
+end
+
+
+function key = __curves (ax, fg, L, a, L_hl, a_hl, opts, style)
+% upper panel: one curve per angle (a, L), and the highlighted curve (a_hl, L_hl; empty if none) on top
 hold (ax, 'on');
+alim = [min([a a_hl]) max([a a_hl])];
+if alim(2) == alim(1)
+	alim = alim + [-1 1];
+end
 if isempty (opts.curves_colormap)
 	col = repmat (mataa_settings ('plotColor'), numel (a), 1);
-	col = num2cell (col, 2);
 	use_map = false;
 else
 	C = __colormap (opts.curves_colormap, 256);
-	alim = [min(a) max(a)];
-	if alim(2) == alim(1)
-		alim = alim + [-1 1];
+	if ~isempty (a_hl)
+		C = __trim_dark (C);
 	end
-	col = num2cell (interp1 (linspace (alim(1), alim(2), 256), C, a), 2);
+	col = interp1 (linspace (alim(1), alim(2), size (C, 1)), C, a);
 	use_map = true;
 end
+% from the farthest to the nearest angle (to the highlighted angle, or to 0 degrees):
+if isempty (a_hl)
+	a0 = 0;
+else
+	a0 = a_hl;
+end
+[~, order] = sort (abs (a - a0), 'descend');
 h = zeros (size (a));
-for k = 1:numel (a)
-	h(k) = plot (ax, fg, L(k,:), 'color', col{k}, 'linewidth', style.lineWidth);
+for k = order
+	h(k) = plot (ax, fg, L(k,:), 'color', col(k,:), 'linewidth', style.lineWidth);
+end
+if ~isempty (a_hl)
+	h_hl = plot (ax, fg, L_hl, 'color', [0 0 0], 'linewidth', 2 * style.lineWidth);
+	[a, i] = sort ([a a_hl]); % (for the legend)
+	h = [h h_hl](i);
 end
 hold (ax, 'off');
 grid (ax, 'on');
@@ -430,6 +478,9 @@ switch opts.curves_key
 			t = __angle_ticks (alim);
 			set (key, 'xgrid', 'off', 'ygrid', 'off', 'ytick', t, 'yticklabel', __deg_labels (t));
 			ylabel (key, 'Angle');
+			if ~isempty (a_hl) % (Octave: the colour bar is an axes)
+				line (get (key, 'xlim'), [a_hl a_hl], 'parent', key, 'color', [0 0 0], 'linewidth', 2 * style.lineWidth);
+			end
 		end
 	case 'legend'
 		key = legend (ax, h, arrayfun (@(x) sprintf ('%g°', x), a, 'UniformOutput', false), 'location', 'northeastoutside');

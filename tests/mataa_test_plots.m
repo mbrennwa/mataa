@@ -179,6 +179,14 @@ unwind_protect
 	__check (isequal (A, [0 10 20 30]) && isequal (fg, f), 'plot_polars: angles sorted, frequencies kept');
 	__check (max (abs (mn(:,1)' - (-[0 10 20 30]/10 + 0.5))) < 1e-9, 'plot_polars: reference = mean dB level within +/-10 degrees (0 and 10)');
 	__check (~isempty (ax.curves) && ~isempty (ax.map) && numel (findobj (ax.curves, 'type', 'line')) == 4, 'plot_polars: two panels, one curve per angle');
+	ch = get (ax.curves, 'children'); % (newest first)
+	__check (isequal (get (ch(1), 'color'), [0 0 0]) && abs (get (ch(1), 'linewidth') - 2 * get (ch(2), 'linewidth')) < 1e-9 && max (abs (get (ch(1), 'ydata') - Lp(2,:))) < 1e-9 && ~any (arrayfun (@(c) isequal (get (c, 'color'), [0 0 0]), ch(2:end))), 'plot_polars: 0 degree curve highlighted on top, black, twice the line width');
+	__check (isequal (cellfun (@(y) y(1), get (ch(2:end), 'ydata'))', [89 88 87]), 'plot_polars: curves drawn from the farthest angle to the nearest');
+	cbl = findobj (findobj (gcf (), 'tag', 'colorbar'), 'type', 'line');
+	__check (numel (cbl) == 1 && isequal (get (cbl, 'ydata'), [0 0]), 'plot_polars: highlighted angle marked in the colour bar');
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('curves_highlight', []));
+	__check (~any (arrayfun (@(c) isequal (get (c, 'color'), [0 0 0]), get (ax.curves, 'children'))), 'plot_polars: no highlighted curve');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('curves_highlight', 5)), 'not in the data'), 'plot_polars: highlighted angle not measured');
 	pc = get (ax.curves, 'position'); pm = get (ax.map, 'position');
 	__check (abs (pc(1) - pm(1)) < 1e-9 && abs (pc(3) - pm(3)) < 1e-9 && isequal (get (ax.curves, 'xlim'), get (ax.map, 'xlim')), 'plot_polars: frequency axes of both panels aligned');
 	% ticks: frequencies at 1, 2, 3, 5 times powers of 10 (also after zooming), angles at multiples of 45 degrees:
