@@ -285,14 +285,14 @@ unwind_protect
 	__check (numel (ax) == 2 && all (cell2mat (get (ax, 'parent')) == fig) && numel (findall (fig, 'type', 'axes')) == 2, 'current figure: plot_multitone (device and reference) replaces the previous plot');
 	__check (isequal (get (0, 'children'), fig), 'current figure: no other figures opened');
 
-	% --- log axes: 10^0 and 10^1 are labelled 1 and 10, also after zooming (#124):
+	% --- log axes: plain number labels with k for thousands, decades only above 4 decades, 1, 2, 3, 5 times a power of ten after zooming (#124):
 	close all
 	f = logspace (-1, 5, 50)';
 	h = mataa_plot_two_logX (f, ones (size (f)), ones (size (f)), [], 't', 'f', 'a', 'b');
-	__check (isequal (get (h(1), 'xticklabel'), {'10^{-1}'; '1'; '10'; '10^{2}'; '10^{3}'; '10^{4}'; '10^{5}'}), 'plot_two_logX: labels 1 and 10');
+	__check (isequal (get (h(1), 'xticklabel'), {'0.1'; '1'; '10'; '100'; '1k'; '10k'; '100k'}), 'plot_two_logX: decade labels as plain numbers, k for thousands');
 	__check (~isnan (h(2)) && strcmp (get (h(2), 'xticklabel'){2}, '1'), 'plot_two_logX: labels 1 and 10 on second axes');
 	set (h(1), 'xlim', [1 1000]);
-	__check (isequal (get (h(1), 'xticklabel'), {'1'; '10'; '10^{2}'; '10^{3}'}), 'plot_two_logX: labels follow xlim');
+	__check (isequal (get (h(1), 'xticklabel'), {'1'; '2'; '3'; '5'; '10'; '20'; '30'; '50'; '100'; '200'; '300'; '500'; '1k'}), 'plot_two_logX: ticks at 1, 2, 3, 5 times a power of ten after zooming to 3 decades');
 	% time axis ending at 0, and all delays 0: no infinite loop (#144; a failure hangs the test):
 	mataa_plot_IR (rand (101,1), (-0.1:0.001:0)');
 	mataa_plot_SR (rand (101,1), (-0.1:0.001:0)');
