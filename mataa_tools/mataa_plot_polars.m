@@ -12,8 +12,9 @@ function [ax, mag_n, fg, angles] = mataa_plot_polars (mag, f, angles, annote, un
 % The data are frequency-domain data, i.e. the levels (dB) at each angle. Process the impulse responses before (gating, windowing, smoothing, scaling, for example with mataa_signal_crop, mataa_IR_to_FR and mataa_FR_smooth), because the right choices depend on the measurement. To plot FRD files, read them with mataa_import_FRD first (see EXAMPLES).
 %
 % At each frequency, the reference level is the mean of the dB levels at the angles within opts.norm_range (default: -10 ... +10 degrees). The map shows the level minus the reference level, so 0 dB is the reference.
+% The reference level can be smoothed over frequency (opts.norm_smooth, e.g. 1/3 octave). Without smoothing, the features that the angles within opts.norm_range have in common (e.g. baffle diffraction ripple) cancel, and the map shows only the differences from these angles; but the ripple of the reference then appears, inverted, at all other angles. With smoothing, the fine structure of the reference stays in the map, and the angles within opts.norm_range are no longer exactly at 0 dB.
 %
-% The bands of the map are centred on multiples of opts.map_step (default: 3 dB), i.e. their edges (and the contour lines) are at +/- opts.map_step/2, +/- 3*opts.map_step/2, ... This makes 0 dB (the reference) the centre of a band, so that no contour line runs along the reference level.
+% The contour lines of the map are at the levels opts.map_levels, and the colour bands lie between neighbouring levels. The default, -30:3:6, gives contour lines at 0 dB (the reference), -3, -6, ... dB. Use e.g. -31.5:3:1.5 to make 0 dB the centre of a band, so that no contour line runs along the reference level. The levels need not be evenly spaced.
 %
 % INPUT:
 % mag: levels (dB) at the angles. Either a matrix with one row per angle and one column per frequency (on the frequencies f), or a cell array with one vector per angle. An empty cell means that the angle was not measured; it is skipped.
@@ -26,16 +27,17 @@ function [ax, mag_n, fg, angles] = mataa_plot_polars (mag, f, angles, annote, un
 %   f_range: frequency range [fmin fmax] (Hz) of the plot (default: the frequency range covered by the data). The time gate of the impulse responses limits the validity of the data at low frequencies.
 %   mirror: if true, the data are mirrored to negative angles, for a loudspeaker that is symmetric about the axis. The angles must not be negative. (default: false)
 %   norm_range: range of angles [a1 a2] (degrees) for the reference level of the map (default: [-10 10]). Use [0 0] for the on-axis level, or [30 30] for a design axis at 30 degrees. The mirrored angles (opts.mirror) count as measured angles.
+%   norm_smooth: width (octaves) of the running mean over frequency that smooths the reference level, see above (default: 0, no smoothing). The mean is taken over the dB levels, on a log frequency scale. Near the ends of the frequency range, the window is narrowed symmetrically to the available data.
 %   curves_angles: angles of the curves in the upper panel (default: all angles). The curves are drawn from the angle farthest from the highlighted angle (or from 0 degrees, without highlighted curve) to the nearest, so that the curves near the axis are on top.
 %   curves_highlight: angle (degrees) of a curve that is drawn on top of the others, in black and with twice the line width, e.g. the design axis (default: 0, if 0 degrees was measured). The angle must be one of the measured angles (with opts.mirror, the mirrored angle counts); it is drawn even if it is not in opts.curves_angles. The dark ends of the colour map of the other curves are left out (colours with all RGB components below 0.5), to tell them from the black curve. A black line in the colour bar marks the angle. Use [] for no highlighted curve.
 %   curves_colormap: colour map for the curves, coloured by angle: name of a colour map function (e.g. 'viridis') or N x 3 matrix of RGB values (default: 'viridis'). Use [] to draw all curves in the colour of the MATAA setting plotColor.
 %   curves_key: key to the angles of the curves: 'colorbar' (default), 'legend' (for a few angles; a legend of many angles does not fit next to the panel) or 'none'
 %   map_style: 'both' (default), 'fill' (colour bands only) or 'lines' (contour lines only)
-%   map_fill: 'bands' (default): colour bands of width map_step, or 'continuous': continuous colours
-%   map_step: distance of the band centres (dB), see above (default: 3)
-%   map_range: range of the colour scale [L1 L2] (dB) (default: [-31.5 1.5]). Levels outside the range have the colour of the nearest end. If L1 or L2 is not a band edge, the outermost band is narrower. Example for a range symmetric about 0 dB: [-13.5 13.5].
-%   map_colormap: colour map of the map, from low to high levels: 'rainbow' (default; violet, blue, green, yellow, orange, red: 0 dB is red), name of another colour map function (e.g. 'jet') or N x 3 matrix of RGB values
-%   map_colorbar: if true (default), a colour bar is shown next to the map. Its ticks are at the band centres.
+%   map_fill: 'bands' (default): colour bands between the levels opts.map_levels, or 'continuous': continuous colours
+%   map_levels: levels (dB) of the contour lines and edges of the colour bands, at least two, see above (default: -30:3:6). The colour scale runs from the lowest to the highest level; levels of the data outside this range have the colour of the nearest end. Example for a range symmetric about 0 dB: -13.5:3:13.5.
+%   map_colormap: colour map of the map, from low to high levels: 'rainbow' (default; violet, blue, green, yellow, orange, red), name of another colour map function (e.g. 'jet') or N x 3 matrix of RGB values. With bands, the lowest band has the first colour and the highest band the last colour (with the default levels: the band from 3 to 6 dB is red; with -31.5:3:1.5: the band around 0 dB).
+%   map_colorbar: if true (default), a colour bar is shown next to the map.
+%   map_ticks: ticks of the colour bar (dB) (default: []: at the levels if 0 dB is one of them, otherwise at the centres of the bands; at most about 7 ticks, including 0 dB if it is one of the levels or band centres)
 %   map_linecolor: colour of the contour lines (default: black; with map_style = 'lines': the colours of the levels)
 %   map_linewidth: width of the contour lines (points) (default: 0.6)
 %
@@ -178,7 +180,11 @@ in = angles >= nr(1) - 1e-9 & angles <= nr(2) + 1e-9;
 if ~any (in)
 	error ('mataa_plot_polars: there are no angles within opts.norm_range = [%g %g] degrees.', nr);
 end
-mag_n = L - mean (L(in,:), 1);
+R = mean (L(in,:), 1); % reference level
+if opts.norm_smooth > 0
+	R = __smooth_oct (R, fg, opts.norm_smooth);
+end
+mag_n = L - R;
 
 % plot:
 fig = gcf ();
@@ -216,7 +222,7 @@ end
 
 if do_map
 	ax.map = axes ('parent', fig, 'position', pos_map);
-	cb = __map (ax.map, fg, angles, mag_n, opts, __norm_text (nr));
+	cb = __map (ax.map, fg, angles, mag_n, opts, __norm_text (nr, opts.norm_smooth));
 	xlabel (ax.map, 'Frequency (Hz)');
 	ylabel (ax.map, 'Angle');
 	t = __angle_ticks ([min(angles) max(angles)]);
@@ -240,10 +246,10 @@ end
 
 function [opts, hl_given] = __options (opts)
 % default values of the options (hl_given: opts.curves_highlight is given, i.e. its angle must be in the data)
-def = struct ('panels', 'both', 'f_range', [], 'mirror', false, 'norm_range', [-10 10], ...
+def = struct ('panels', 'both', 'f_range', [], 'mirror', false, 'norm_range', [-10 10], 'norm_smooth', 0, ...
 	'curves_angles', [], 'curves_highlight', 0, 'curves_colormap', 'viridis', 'curves_key', 'colorbar', ...
-	'map_style', 'both', 'map_fill', 'bands', 'map_step', 3, 'map_range', [-31.5 1.5], ...
-	'map_colormap', 'rainbow', 'map_colorbar', true, 'map_linecolor', [], 'map_linewidth', 0.6);
+	'map_style', 'both', 'map_fill', 'bands', 'map_levels', -30:3:6, ...
+	'map_colormap', 'rainbow', 'map_colorbar', true, 'map_ticks', [], 'map_linecolor', [], 'map_linewidth', 0.6);
 for name = fieldnames (opts)'
 	if ~isfield (def, name{1})
 		error ('mataa_plot_polars: unknown option opts.%s.', name{1});
@@ -262,11 +268,18 @@ __choice (opts.map_fill, {'bands', 'continuous'}, 'map_fill');
 if ~isempty (opts.curves_highlight) && ~(isnumeric (opts.curves_highlight) && isscalar (opts.curves_highlight))
 	error ('mataa_plot_polars: opts.curves_highlight must be an angle (degrees) or [].');
 end
-if ~isscalar (opts.map_step) || ~(opts.map_step > 0)
-	error ('mataa_plot_polars: opts.map_step must be a positive number.');
+if ~isnumeric (opts.norm_smooth) || ~isscalar (opts.norm_smooth) || ~(opts.norm_smooth >= 0) || ~isfinite (opts.norm_smooth)
+	error ('mataa_plot_polars: opts.norm_smooth must be a width in octaves (0: no smoothing).');
 end
-if numel (opts.map_range) ~= 2 || ~(opts.map_range(2) > opts.map_range(1))
-	error ('mataa_plot_polars: opts.map_range must be [L1 L2] with L1 < L2.');
+if ~isnumeric (opts.map_levels) || numel (opts.map_levels) < 2 || ~all (isfinite (opts.map_levels(:)))
+	error ('mataa_plot_polars: opts.map_levels must be a vector of at least two levels (dB).');
+end
+opts.map_levels = sort (opts.map_levels(:)');
+if any (diff (opts.map_levels) == 0)
+	error ('mataa_plot_polars: each level in opts.map_levels must be given only once.');
+end
+if ~isnumeric (opts.map_ticks) || ~all (isfinite (opts.map_ticks(:)))
+	error ('mataa_plot_polars: opts.map_ticks must be a vector of levels (dB) or [].');
 end
 if isempty (opts.map_linecolor)
 	if strcmp (opts.map_style, 'lines')
@@ -374,8 +387,8 @@ else
 end
 
 
-function txt = __norm_text (nr)
-% description of the reference level
+function txt = __norm_text (nr, w)
+% description of the reference level (angles nr, smoothing over w octaves)
 if abs (nr(1) - nr(2)) < 1e-9
 	txt = sprintf ('rel. %g°', nr(1));
 elseif abs (nr(1) + nr(2)) < 1e-9
@@ -383,6 +396,29 @@ elseif abs (nr(1) + nr(2)) < 1e-9
 else
 	txt = sprintf ('rel. mean %g° ... %g°', nr);
 end
+if w > 0
+	if abs (1/w - round (1/w)) < 1e-9
+		txt = sprintf ('%s, 1/%d oct.', txt, round (1/w));
+	else
+		txt = sprintf ('%s, %g oct.', txt, w);
+	end
+end
+
+
+function R = __smooth_oct (R, f, w)
+% running mean of the levels R (dB) at the frequencies f over a window of w octaves, centred on each frequency. Near the ends of the frequency range, the window is narrowed symmetrically to the data that are available (no smoothing at the first and last frequency).
+x = log2 (f);
+dx = w / 40; % fine grid, evenly spaced in log frequency
+n = max (ceil ((x(end) - x(1)) / dx), 1) + 1;
+xi = linspace (x(1), x(end), n);
+dx = xi(2) - xi(1);
+Ri = interp1 (x, R, xi);
+m = round (w / 2 / dx); % half width of the window (grid points)
+i = 1:n;
+m = min ([repmat(m, 1, n) ; i-1 ; n-i], [], 1);
+c = [0 cumsum(Ri)];
+Rs = (c(i+m+1) - c(i-m)) ./ (2*m + 1);
+R = interp1 (xi, Rs, x);
 
 
 function C = __colormap (spec, n)
@@ -489,26 +525,20 @@ end
 
 function cb = __map (ax, fg, A, D, opts, norm_txt)
 % lower panel: map of the levels relative to the reference
-s = opts.map_step;
-lo = opts.map_range(1); hi = opts.map_range(2);
-% band edges: odd multiples of s/2 within the range, and the ends of the range:
-k = ceil (lo/s - 0.5):floor (hi/s - 0.5);
-inner = (k + 0.5) * s;
-lines = inner(inner > lo - 1e-9*s & inner < hi + 1e-9*s); % contour lines, also at the ends of the range if they are band edges
-inner = inner(inner > lo + 1e-9*s & inner < hi - 1e-9*s);
-edges = [lo inner hi];
-% band centres (multiples of s) in the range; colours from the lowest to the highest centre:
-c = s * (ceil (lo/s - 1e-9):floor (hi/s + 1e-9));
-if isempty (c)
-	c = (lo + hi) / 2;
-end
+edges = opts.map_levels; % contour lines and band edges (sorted)
+lo = edges(1); hi = edges(end);
+s = min (diff (edges)); % narrowest band (for tolerances)
+cent = (edges(1:end-1) + edges(2:end)) / 2; % band centres; colours from the lowest to the highest centre
 C = __colormap (opts.map_colormap, 256);
-colour_of = @(v) interp1 (linspace (0, 1, 256), C, min (max ((v - c(1)) / max (c(end) - c(1), eps), 0), 1));
-nc = 512; % entries of the colour map of the axes (colour bar)
+if numel (cent) > 1
+	colour_of = @(v) interp1 (linspace (0, 1, 256), C, min (max ((v - cent(1)) / (cent(end) - cent(1)), 0), 1));
+else
+	colour_of = @(v) repmat (C(end,:), numel (v), 1);
+end
+nc = 1024; % entries of the colour map of the axes (colour bar)
 v = lo + (hi - lo) * ((1:nc) - 0.5) / nc;
 if strcmp (opts.map_fill, 'bands')
 	b = sum (v(:) >= edges(2:end-1), 2)' + 1; % band of each entry
-	cent = s * round ((edges(1:end-1) + edges(2:end)) / 2 / s); % nominal centre of each band
 	cmap = colour_of (cent(b));
 else
 	cmap = colour_of (v);
@@ -536,20 +566,17 @@ if do_fill
 		shading (ax, 'interp');
 	end
 end
-if any (strcmp (opts.map_style, {'both', 'lines'})) && ~isempty (lines)
+if any (strcmp (opts.map_style, {'both', 'lines'}))
 	if numel (A) < 2
 		error ('mataa_plot_polars: the map needs at least two angles.');
 	end
-	if isscalar (lines)
-		lines = [lines lines]; % (a scalar would be the number of levels)
-	end
 	if strcmp (opts.map_linecolor, 'levels')
-		[~, hl] = contour (ax, fg, A, D, lines, 'linewidth', opts.map_linewidth);
+		[~, hl] = contour (ax, fg, A, D, edges, 'linewidth', opts.map_linewidth);
 		for p = findobj (hl, 'type', 'patch')'
 			set (p, 'edgecolor', colour_of (get (p, 'cdata')(1)));
 		end
 	else
-		contour (ax, fg, A, D, lines, 'linecolor', opts.map_linecolor, 'linewidth', opts.map_linewidth);
+		contour (ax, fg, A, D, edges, 'linecolor', opts.map_linecolor, 'linewidth', opts.map_linewidth);
 	end
 end
 hold (ax, 'off');
@@ -560,8 +587,19 @@ cb = [];
 if opts.map_colorbar
 	cb = colorbar (ax);
 	set (cb, 'xgrid', 'off', 'ygrid', 'off');
-	% ticks at the band centres, at most about 7:
-	step = s * ceil (numel (c) / 7);
-	set (cb, 'ytick', c(abs (mod (c, step)) < 1e-9*s | abs (mod (c, step) - step) < 1e-9*s));
+	if isempty (opts.map_ticks)
+		% at the levels if 0 dB is one of them, otherwise at the band centres; at most about 7, including 0 dB:
+		if any (abs (edges) < 1e-9*s) || ~any (abs (cent) < 1e-9*s)
+			t = edges;
+		else
+			t = cent;
+		end
+		n = ceil (numel (t) / 7);
+		[~, j0] = min (abs (t));
+		t = t(mod ((1:numel (t)) - j0, n) == 0);
+	else
+		t = sort (opts.map_ticks(:)');
+	end
+	set (cb, 'ytick', t);
 	ylabel (cb, sprintf ('dB %s', norm_txt));
 end

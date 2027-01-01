@@ -179,6 +179,22 @@ unwind_protect
 	__check (isequal (A, [0 10 20 30]) && isequal (fg, f), 'plot_polars: angles sorted, frequencies kept');
 	__check (max (abs (mn(:,1)' - (-[0 10 20 30]/10 + 0.5))) < 1e-9, 'plot_polars: reference = mean dB level within +/-10 degrees (0 and 10)');
 	__check (~isempty (ax.curves) && ~isempty (ax.map) && numel (findobj (ax.curves, 'type', 'line')) == 4, 'plot_polars: two panels, one curve per angle');
+	% smoothed reference (opts.norm_smooth): a reference that is linear in log frequency is not changed (also at the ends); ripple narrower than the window stays in the map:
+	Ls = Lp + ones (numel (ang), 1) * 3*log2 (f/100);
+	[~, mn0] = mataa_plot_polars (Ls, f, ang, '', '', struct ('panels', 'map'));
+	[~, mn1] = mataa_plot_polars (Ls, f, ang, '', '', struct ('panels', 'map', 'norm_smooth', 1/3));
+	__check (max (abs (mn1(:) - mn0(:))) < 1e-9, 'plot_polars: smoothed reference, linear in log frequency, unchanged');
+	fr = logspace (2, 4, 2000);
+	rip = sin (2*pi * 6 * log2 (fr/100)); % 1 dB ripple, period 1/6 octave (two periods in 1/3 octave)
+	Lr = [90 + rip ; 85 + rip];
+	[~, mn0] = mataa_plot_polars (Lr, fr, [0 30], '', '', struct ('panels', 'map', 'norm_range', [0 0]));
+	[~, mn1] = mataa_plot_polars (Lr, fr, [0 30], '', '', struct ('panels', 'map', 'norm_range', [0 0], 'norm_smooth', 1/3));
+	core = fr > 100 * 2^(1/6) & fr < 10000 / 2^(1/6);
+	__check (max (abs (mn0(1,:))) < 1e-9 && max (abs (mn1(1,core) - rip(core))) < 0.1 && max (abs (mn1(2,core) - (rip(core) - 5))) < 0.1, 'plot_polars: smoothed reference, ripple stays in the map');
+	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
+	__check (~isempty (strfind (get (get (cb, 'ylabel'), 'string'), 'rel. 0°, 1/3 oct.')), 'plot_polars: smoothing in the colour bar label');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('norm_smooth', -1)), 'width in octaves'), 'plot_polars: negative smoothing width');
+	ax = mataa_plot_polars (Lp, f, ang); % (again, for the checks below)
 	ch = get (ax.curves, 'children'); % (newest first)
 	__check (isequal (get (ch(1), 'color'), [0 0 0]) && abs (get (ch(1), 'linewidth') - 2 * get (ch(2), 'linewidth')) < 1e-9 && max (abs (get (ch(1), 'ydata') - Lp(2,:))) < 1e-9 && ~any (arrayfun (@(c) isequal (get (c, 'color'), [0 0 0]), ch(2:end))), 'plot_polars: 0 degree curve highlighted on top, black, twice the line width');
 	__check (isequal (cellfun (@(y) y(1), get (ch(2:end), 'ydata'))', [89 88 87]), 'plot_polars: curves drawn from the farthest angle to the nearest');
@@ -205,10 +221,10 @@ unwind_protect
 	[~, mn, fg, A] = mataa_plot_polars (M, F, [0 10 20], '', '', struct ('panels', 'map', 'norm_range', [0 0]));
 	g = F{3}(F{3} >= 200 & F{3} <= 1000);
 	__check (isequal (A, [0 20]) && isequal (fg, g) && max (abs (mn(2,:) - 1)) < 1e-9, 'plot_polars: common frequency grid, empty cell skipped');
-	% band edges at odd multiples of map_step/2, no contour line at the reference (0 dB), band containing 0 dB is red (top of the rainbow map), colour bar ticks at the band centres:
+	% levels -31.5:3:1.5: no contour line at the reference (0 dB), band containing 0 dB is red (top of the rainbow map), colour bar ticks at the band centres:
 	close all
 	Lp = 90 - ang(:) * ones (1, 50); % 10 dB per 10 degrees
-	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'map', 'norm_range', [0 0]));
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'map', 'norm_range', [0 0], 'map_levels', -31.5:3:1.5));
 	lev = [];
 	for h = findobj (ax.map, 'type', 'hggroup')'
 		if strcmp (get (h, 'fill'), 'off')
@@ -225,6 +241,33 @@ unwind_protect
 	__check (red, 'plot_polars: 0 dB band is red');
 	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
 	__check (numel (cb) == 1 && all (abs (mod (get (cb, 'ytick'), 3)) < 1e-9) && any (get (cb, 'ytick') == 0) && isequal (get (cb, 'ylim'), [-31.5 1.5]), 'plot_polars: colour bar from -31.5 to 1.5 dB, ticks at band centres');
+	% default levels -30:3:6: contour lines at the levels, including 0 dB, top band (3...6 dB, here the +10 dB at 0 degrees re 10 degrees) red, colour bar ticks at the levels, including 0 dB:
+	close all
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'map', 'norm_range', [10 10]));
+	lev = [];
+	for h = findobj (ax.map, 'type', 'hggroup')'
+		if strcmp (get (h, 'fill'), 'off')
+			lev = [lev get(h, 'levellist')];
+		end
+	end
+	__check (isequal (sort (lev), -30:3:6), 'plot_polars: contour lines at opts.map_levels, including 0 dB');
+	col = [];
+	for p = findobj (ax.map, 'type', 'patch')'
+		if abs (get (p, 'cdata')(1) - 3) < 1e-9
+			col = get (p, 'facecolor');
+		end
+	end
+	__check (isequal (col, [1 0 0]), 'plot_polars: top band red');
+	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
+	t = get (cb, 'ytick');
+	__check (isequal (get (cb, 'ylim'), [-30 6]) && any (t == 0) && all (ismember (t, -30:3:6)) && numel (t) <= 7, 'plot_polars: colour bar from -30 to 6 dB, ticks at the levels, including 0 dB');
+	% uneven levels and explicit colour bar ticks:
+	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'map', 'norm_range', [0 0], 'map_levels', [3 0 -3 -6 -10 -20 -30], 'map_ticks', [-30 -20 -10 0]));
+	cb = findall (gcf, 'type', 'axes', 'tag', 'colorbar');
+	__check (isequal (get (cb, 'ylim'), [-30 3]) && isequal (get (cb, 'ytick'), [-30 -20 -10 0]), 'plot_polars: uneven levels, explicit colour bar ticks');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('map_levels', 3)), 'at least two levels'), 'plot_polars: a single level');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('map_levels', [0 3 3])), 'only once'), 'plot_polars: duplicate levels');
+	__check (__fails (@() mataa_plot_polars (Lp, f, ang, '', '', struct ('map_step', 3)), 'unknown option'), 'plot_polars: map_step is no longer an option');
 	ax = mataa_plot_polars (Lp, f, ang, '', '', struct ('panels', 'curves'));
 	__check (isempty (ax.map) && ~isempty (ax.curves), 'plot_polars: upper panel only');
 	% errors:
